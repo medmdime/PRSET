@@ -97,6 +97,9 @@
     "resume": "Resume",
     "abandon": "Discard",
     "inProgress": "Workout in progress",
+    "alreadyActiveTitle": "Workout already in progress",
+    "alreadyActiveReplace": "Discard and start",
+    "alreadyActiveResume": "Resume",
     "finish": "Finish",
     "addExercise": "Add exercise",
     "addSet": "Add set",
@@ -1330,6 +1333,12 @@
     "workoutReminder": "It's {{routine}} day 💪",
     "weighIn": "Time to weigh in 📏",
     "streak": "One more workout to keep your streak 🔥"
+  },
+  "relative": {
+    "today": "today",
+    "yesterday": "yesterday",
+    "daysAgo": "{{count}} days ago",
+    "weeksAgo": "{{count}} weeks ago"
   },
   "errors": {
     "required": "Required",

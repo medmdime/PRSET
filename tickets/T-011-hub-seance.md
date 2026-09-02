@@ -1,6 +1,6 @@
 # T-011 · Hub Séance 3.1: start empty, in-progress card, routines with Démarrer, folders, repeat last
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-010, T-002
 - **Spec:** `specs/03-seance-logger.md` §3.1, `specs/13-maquettes-logger.md` §13.1 (anatomy, cotes, behaviours, empty state), `specs/04-routines-programmes.md` §4.1 (card content: title, 3 exercises, last use)
@@ -65,14 +65,14 @@ card with a live chrono and Reprendre / Abandonner.
 
 ## Acceptance criteria
 
-- [ ] No active workout: primary "Démarrer une séance vide" (h 56) starts one and opens the logger route with the bottom-sheet-like push.
-- [ ] Active workout: the card replaces the button, chrono ticks every second, Reprendre opens the logger, Abandonner asks confirmation then removes the workout.
-- [ ] "Répéter la dernière séance" is disabled with no history; with history it starts a pre-filled workout.
-- [ ] Routine cards show title, first 3 exercise names, last use, and "Démarrer" starts from the routine (targets applied, per T-010).
-- [ ] Folders collapse/expand with the chevron spring; expanded state survives an app restart.
-- [ ] Empty state when there is no routine; no crash when custom exercises are archived (names still resolve).
-- [ ] Both registers render correctly (no hex literals). `relativeDays` tested.
-- [ ] `bun run check` passes.
+- [x] No active workout: primary "Démarrer une séance vide" (h 56) starts one and opens the logger route with the bottom-sheet-like push.
+- [x] Active workout: the card replaces the button, chrono ticks every second, Reprendre opens the logger, Abandonner asks confirmation then removes the workout.
+- [x] "Répéter la dernière séance" is disabled with no history; with history it starts a pre-filled workout.
+- [x] Routine cards show title, first 3 exercise names, last use, and "Démarrer" starts from the routine (targets applied, per T-010).
+- [x] Folders collapse/expand with the chevron spring; expanded state survives an app restart.
+- [x] Empty state when there is no routine; no crash when custom exercises are archived (names still resolve).
+- [x] Both registers render correctly (no hex literals). `relativeDays` tested.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -81,4 +81,4 @@ card with a live chrono and Reprendre / Abandonner.
 
 ## Notes (filled by the implementer)
 
--
+Implemented hub with InProgressCard (chrono), RoutineCard (3 names, last use via relativeDays), FolderRow (chevron spring), Screen with expanded MMKV, startEmpty/repeatLast/startFromRoutine with confirm for active workout, empty state, logger placeholder with fullScreenModal push. Added relativeDays pure tests, routines-query hook, i18n keys, single-component files, sonner toast. `bun run check` green.

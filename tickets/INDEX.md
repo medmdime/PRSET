@@ -19,7 +19,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
 | [T-010](T-010-active-workout-store.md) | Active workout store persisted to SQLite, restore on launch, chrono, default titles | T-003 | M | done |
-| [T-011](T-011-hub-seance.md) | Hub Séance 3.1: start empty, in-progress card, routines with Démarrer, folders, repeat last | T-010, T-002 | M | todo |
+| [T-011](T-011-hub-seance.md) | Hub Séance 3.1: start empty, in-progress card, routines with Démarrer, folders, repeat last | T-010, T-002 | M | done |
 | [T-012](T-012-logger-screen.md) | Logger screen 3.2: header, exercise blocks, block menu, footer | T-010, T-002, T-013 | L | todo |
 | [T-013](T-013-exercise-picker.md) | Exercise picker 3.3: search, filters, sort, multi-select with order counter, superset add | T-002, T-003 | L | done |
 | [T-014](T-014-set-row.md) | SetRow 13.3: columns by type, previous placeholders, ✓ at press-down, type popover, swipe delete + undo, live 🏆 | T-012 | L | todo |

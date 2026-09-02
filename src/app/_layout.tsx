@@ -61,6 +61,7 @@ function Root() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="dev/kit" options={{ headerShown: false }} />
+        <Stack.Screen name="logger" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
       </Stack>
       <ToastHost />
       <DialogHost />

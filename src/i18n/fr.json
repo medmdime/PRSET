@@ -97,6 +97,9 @@
     "resume": "Reprendre",
     "abandon": "Abandonner",
     "inProgress": "Séance en cours",
+    "alreadyActiveTitle": "Une séance est déjà en cours",
+    "alreadyActiveReplace": "Abandonner et démarrer",
+    "alreadyActiveResume": "Reprendre",
     "finish": "Terminer",
     "addExercise": "Ajouter un exercice",
     "addSet": "Ajouter une série",
@@ -1330,6 +1333,12 @@
     "workoutReminder": "C'est jour de {{routine}} 💪",
     "weighIn": "C'est l'heure de la pesée 📏",
     "streak": "Plus qu'une séance pour garder ton streak 🔥"
+  },
+  "relative": {
+    "today": "aujourd'hui",
+    "yesterday": "hier",
+    "daysAgo": "il y a {{count}} j",
+    "weeksAgo": "il y a {{count}} sem."
   },
   "errors": {
     "required": "Champ obligatoire",
