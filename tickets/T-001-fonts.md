@@ -1,6 +1,6 @@
 # T-001 · Fonts: Inter + Cabinet Grotesk loading, splash gate
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E0 Base
 - **Depends on:** —
 - **Spec:** `specs/11-design-system.md` §11.3 (tabular numerals, optical tracking), `docs/DESIGN.md` › Type
@@ -68,15 +68,15 @@ because Inter is loaded with tabular figures available.
 
 ## Acceptance criteria
 
-- [ ] `assets/fonts/` contains the 5 Inter files and `CabinetGrotesk-Medium.ttf` (or the documented
-      fallback mapping) plus `LICENSES.md`.
-- [ ] `src/theme/fonts.ts` exports `FONT_MAP` with the six keys named exactly as in `tokens.ts › fonts`.
-- [ ] The splash screen stays until fonts AND migrations are ready; a font failure still lets the app
-      open (system font fallback, warning in console).
-- [ ] `<Text variant="num">` renders with `fontVariant: ['tabular-nums']` (already in tokens; verify the
-      loaded Inter supports `tnum` — the Google static build does).
-- [ ] No component file was changed except `src/app/_layout.tsx`.
-- [ ] `bun run check` passes.
+- [x] `assets/fonts/` contains the 5 Inter files and `CabinetGrotesk-Medium.ttf` (or the documented
+       fallback mapping) plus `LICENSES.md`.
+- [x] `src/theme/fonts.ts` exports `FONT_MAP` with the six keys named exactly as in `tokens.ts › fonts`.
+- [x] The splash screen stays until fonts AND migrations are ready; a font failure still lets the app
+       open (system font fallback, warning in console).
+- [x] `<Text variant="num">` renders with `fontVariant: ['tabular-nums']` (already in tokens; verify the
+       loaded Inter supports `tnum` — the Google static build does).
+- [x] No component file was changed except `src/app/_layout.tsx`.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -86,4 +86,6 @@ because Inter is loaded with tabular figures available.
 
 ## Notes (filled by the implementer)
 
--
+Downloaded Inter v4.1 static TTFs (5 files) from rsms/inter GitHub and Cabinet Grotesk Medium TTF (62 KB) from Fontshare API (WEB/fonts). Added LICENSES.md with OFL and Fontshare Free License. Created `src/theme/fonts.ts` with FONT_MAP (six keys matching `tokens.fonts`) and `useAppFonts` (ready = loaded || error). Updated `src/app/_layout.tsx` to BootGate: splash hides only when fontsReady && (migrations success||error); font error logs warning and falls back to system font. Typecheck green; tabular-nums already in tokens.
+
+// TODO(visual): verify Inter tabular renders without tremble on device.

@@ -12,16 +12,18 @@ import { useDbMigrations } from '@/db/client';
 import { initI18n } from '@/i18n';
 import { useSettings } from '@/store/settings';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+import { useAppFonts } from '@/theme/fonts';
 
 SplashScreen.preventAutoHideAsync();
 
-/** Blocks the tree until SQLite migrations ran. Shows the error instead of a white screen. */
-function DbGate({ children }: { children: React.ReactNode }) {
+/** Blocks the tree until fonts and SQLite migrations are ready. Shows the error instead of a white screen. */
+function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsReady: boolean }) {
   const { success, error } = useDbMigrations();
   const { c } = useTheme();
   useEffect(() => {
-    if (success || error) SplashScreen.hideAsync();
-  }, [success, error]);
+    if (fontsReady && (success || error)) SplashScreen.hideAsync();
+  }, [fontsReady, success, error]);
+  if (!fontsReady || (!success && !error)) return <View style={[styles.center, { backgroundColor: c.bg }]} />;
   if (error) {
     return (
       <View style={[styles.center, { backgroundColor: c.bg }]}>
@@ -32,20 +34,23 @@ function DbGate({ children }: { children: React.ReactNode }) {
       </View>
     );
   }
-  if (!success) return <View style={[styles.center, { backgroundColor: c.bg }]} />;
   return <>{children}</>;
 }
 
 function Root() {
+  const { ready: fontsReady, error: fontsError } = useAppFonts();
+  useEffect(() => {
+    if (fontsError) console.warn('[fonts] failed to load, falling back to system font', fontsError);
+  }, [fontsError]);
   const { c, scheme } = useTheme();
   return (
-    <DbGate>
+    <BootGate fontsReady={fontsReady}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
         <Stack.Screen name="(tabs)" />
         {/* Onboarding, logger, sheets and detail screens register here as tickets land (docs/ROUTES.md). */}
       </Stack>
-    </DbGate>
+    </BootGate>
   );
 }
 
