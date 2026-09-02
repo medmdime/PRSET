@@ -7,10 +7,18 @@ import { kv } from './mmkv';
 
 const KEY = 'device.id';
 
+let memDeviceId: string | null = null;
+
 export function deviceId(): string {
-  const existing = kv().getString(KEY);
-  if (existing) return existing;
-  const id = newId();
-  kv().set(KEY, id);
-  return id;
+  try {
+    const existing = kv().getString(KEY);
+    if (existing) return existing;
+    const id = newId();
+    kv().set(KEY, id);
+    return id;
+  } catch {
+    if (memDeviceId) return memDeviceId;
+    memDeviceId = newId();
+    return memDeviceId;
+  }
 }

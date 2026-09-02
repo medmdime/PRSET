@@ -1,12 +1,80 @@
 // Tiny key/value store for settings, device id and sync metadata (react-native-mmkv v4).
 // Never store workout data here: SQLite (src/db) is the source of truth.
 
-import { createMMKV, type MMKV } from 'react-native-mmkv';
+import type { MMKV } from 'react-native-mmkv';
 
 let instance: MMKV | null = null;
 
+// In-memory fallback for bun tests (react-native-mmkv is native-only).
+const memStore = new Map<string, string | number | boolean | Uint8Array>();
+let useMemory = false;
+
+// Bun test environment cannot parse react-native Flow syntax; force memory fallback.
+const isBunTestEnv = typeof process !== 'undefined' && !!(process as unknown as { versions?: { bun?: string } }).versions?.bun;
+if (isBunTestEnv) useMemory = true;
+
+let cachedCreateMMKV: ((opts: { id: string }) => MMKV) | null = null;
+function getCreateMMKV(): ((opts: { id: string }) => MMKV) | null {
+  if (cachedCreateMMKV) return cachedCreateMMKV;
+  if (useMemory) return null;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require('react-native-mmkv') as { createMMKV: (opts: { id: string }) => MMKV };
+    cachedCreateMMKV = mod.createMMKV;
+    return cachedCreateMMKV;
+  } catch {
+    useMemory = true;
+    return null;
+  }
+}
+
+function memMmkv(): MMKV {
+  return {
+    getString: (k: string) => {
+      const v = memStore.get(k);
+      return typeof v === 'string' ? v : undefined;
+    },
+    set: (k: string, v: string | number | boolean | Uint8Array) => {
+      memStore.set(k, v);
+    },
+    delete: (k: string) => {
+      memStore.delete(k);
+    },
+    getNumber: (k: string) => {
+      const v = memStore.get(k);
+      return typeof v === 'number' ? v : undefined;
+    },
+    getBoolean: (k: string) => {
+      const v = memStore.get(k);
+      return typeof v === 'boolean' ? v : undefined;
+    },
+    getBuffer: (k: string) => {
+      const v = memStore.get(k);
+      return v instanceof Uint8Array ? v : undefined;
+    },
+    contains: (k: string) => memStore.has(k),
+    getAllKeys: () => [...memStore.keys()],
+    clearAll: () => memStore.clear(),
+    recrypt: () => {},
+  } as unknown as MMKV;
+}
+
 export function kv(): MMKV {
-  if (!instance) instance = createMMKV({ id: 'prset' });
+  if (instance) return instance;
+  if (useMemory) {
+    instance = memMmkv();
+    return instance;
+  }
+  const createMMKV = getCreateMMKV();
+  if (createMMKV) {
+    try {
+      instance = createMMKV({ id: 'prset' });
+      return instance;
+    } catch {
+      useMemory = true;
+    }
+  }
+  instance = memMmkv();
   return instance;
 }
 

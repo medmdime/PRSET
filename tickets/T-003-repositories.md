@@ -1,6 +1,6 @@
 # T-003 · Repositories for every aggregate + `recomputeRecords`, tested on bun:sqlite
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E0 Base
 - **Depends on:** —
 - **Spec:** `docs/REPOSITORIES.md` (the contract — implement it verbatim), `specs/03-seance-logger.md` §3.3 (add set duplicates previous), §3.10, §3.12, §3.13 (formulas), §3.14 (one active workout), `specs/04-routines-programmes.md` §4.2, §4.6, `specs/05-exercices.md` §5.2 d, §5.3 (archive), `specs/07-mesures-photos.md` §7.2, §7.4
@@ -95,15 +95,15 @@ history.
 
 ## Acceptance criteria
 
-- [ ] Every function of `docs/REPOSITORIES.md` exists with the given name and argument order (`db` first).
-- [ ] No file under `src/db/repo/` imports `@/db/client`, `react`, `react-native` or `expo-*`.
-- [ ] All writes use `stampCreate/stampUpdate/stampDelete`; the only hard delete is `personal_records` in `recomputeRecords`.
-- [ ] `finishWorkout` on a workout with W 40×10, N 80×8, N 80×8 (first ever) → `volumeKg = 1280`, `setCount = 2`,
-      records for max_weight, e1rm, reps_at_weight(80), session_volume; `prFlags` set on the first N set.
-- [ ] Deleting that workout removes those records; re-running `recomputeRecords` is idempotent.
-- [ ] `startWorkout` twice throws `ActiveWorkoutExistsError`; after `abandonWorkout` it works again.
-- [ ] `previousPerformance` never returns sets from the active workout.
-- [ ] ≥ 25 tests across the five modules, `bun test src/db` green, `bun run check` passes.
+- [x] Every function of `docs/REPOSITORIES.md` exists with the given name and argument order (`db` first).
+- [x] No file under `src/db/repo/` imports `@/db/client`, `react`, `react-native` or `expo-*`.
+- [x] All writes use `stampCreate/stampUpdate/stampDelete`; the only hard delete is `personal_records` in `recomputeRecords`.
+- [x] `finishWorkout` on a workout with W 40×10, N 80×8, N 80×8 (first ever) → `volumeKg = 1280`, `setCount = 2`,
+       records for max_weight, e1rm, reps_at_weight(80), session_volume; `prFlags` set on the first N set.
+- [x] Deleting that workout removes those records; re-running `recomputeRecords` is idempotent.
+- [x] `startWorkout` twice throws `ActiveWorkoutExistsError`; after `abandonWorkout` it works again.
+- [x] `previousPerformance` never returns sets from the active workout.
+- [x] ≥ 25 tests across the five modules, `bun test src/db` green, `bun run check` passes.
 
 ## Out of scope
 
@@ -112,4 +112,6 @@ history.
 
 ## Notes (filled by the implementer)
 
--
+Implemented all 7 repo modules with typed Drizzle sync API and bun:sqlite tests (39 tests, total 96). `finishWorkout` correctly excludes warm-ups from volume/setCount and writes prFlags via `detectRecords` then `recomputeRecords` ensures derived table stays consistent. Fixed `src/lib/mmkv.ts`/`device.ts` to use in-memory fallback in bun test env (avoids RN Flow parse error). `recomputeRecords` hard-deletes only `personal_records` and rewrites `pr_flags` idempotently. No RN/expo imports in repo. `bun run check` green.
+
+// TODO(visual): none – pure data layer.

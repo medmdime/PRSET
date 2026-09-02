@@ -1,0 +1,111 @@
+// Measurements repository — body_measurements and progress_photos.
+// Auto-links weightKg on photo via weightOnDay (same local day).
+
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+
+import type { MeasurementKind, PhotoPose } from '@/domain/enums';
+import { dayKey } from '@/domain/streak';
+import { bodyMeasurements, progressPhotos } from '@/db/schema';
+import type { AppDb } from '@/db/types';
+import { notDeleted, stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
+import { newId, now } from '@/lib/ids';
+
+export function addMeasurement(
+  db: AppDb,
+  input: { kind: MeasurementKind; value: number; measuredAt?: number; note?: string | null; photoUri?: string | null },
+): typeof bodyMeasurements.$inferSelect {
+  const id = newId();
+  const t = input.measuredAt ?? now();
+  const row = {
+    id,
+    kind: input.kind,
+    value: input.value,
+    measuredAt: t,
+    note: input.note ?? null,
+    photoUri: input.photoUri ?? null,
+    ...stampCreate(),
+  };
+  db.insert(bodyMeasurements).values(row as never).run();
+  return db.select().from(bodyMeasurements).where(eq(bodyMeasurements.id, id)).get()! as typeof bodyMeasurements.$inferSelect;
+}
+
+export function updateMeasurement(db: AppDb, id: string, patch: Partial<{ kind: MeasurementKind; value: number; measuredAt: number; note: string | null; photoUri: string | null }>) {
+  const upd: Record<string, unknown> = { ...stampUpdate() };
+  if (patch.kind !== undefined) upd['kind'] = patch.kind;
+  if (patch.value !== undefined) upd['value'] = patch.value;
+  if (patch.measuredAt !== undefined) upd['measuredAt'] = patch.measuredAt;
+  if (patch.note !== undefined) upd['note'] = patch.note;
+  if (patch.photoUri !== undefined) upd['photoUri'] = patch.photoUri;
+  db.update(bodyMeasurements).set(upd as never).where(eq(bodyMeasurements.id, id)).run();
+}
+
+export function deleteMeasurement(db: AppDb, id: string) {
+  db.update(bodyMeasurements).set(stampDelete() as never).where(eq(bodyMeasurements.id, id)).run();
+}
+
+export function listMeasurements(db: AppDb, kind: MeasurementKind, opts: { since?: number } = {}): (typeof bodyMeasurements.$inferSelect)[] {
+  let rows = db
+    .select()
+    .from(bodyMeasurements)
+    .where(and(eq(bodyMeasurements.kind, kind), isNull(bodyMeasurements.deletedAt)))
+    .orderBy(asc(bodyMeasurements.measuredAt))
+    .all() as (typeof bodyMeasurements.$inferSelect)[];
+  if (opts.since != null) rows = rows.filter((r) => r.measuredAt >= opts.since!);
+  return rows;
+}
+
+export function latestByKind(db: AppDb): Partial<Record<MeasurementKind, typeof bodyMeasurements.$inferSelect>> {
+  const all = db.select().from(bodyMeasurements).where(isNull(bodyMeasurements.deletedAt)).orderBy(desc(bodyMeasurements.measuredAt)).all() as (typeof bodyMeasurements.$inferSelect)[];
+  const map: Partial<Record<MeasurementKind, typeof bodyMeasurements.$inferSelect>> = {};
+  for (const r of all) {
+    if (!map[r.kind as MeasurementKind]) map[r.kind as MeasurementKind] = r;
+  }
+  return map;
+}
+
+export function weightOnDay(db: AppDb, t: number): number | null {
+  const key = dayKey(t);
+  const rows = db
+    .select()
+    .from(bodyMeasurements)
+    .where(and(eq(bodyMeasurements.kind, 'weight'), isNull(bodyMeasurements.deletedAt)))
+    .all() as (typeof bodyMeasurements.$inferSelect)[];
+  const sameDay = rows.filter((r) => dayKey(r.measuredAt) === key);
+  if (sameDay.length === 0) return null;
+  // Latest measurement of the day
+  sameDay.sort((a, b) => b.measuredAt - a.measuredAt);
+  return sameDay[0]!.value;
+}
+
+// ── progress photos ────────────────────────────────────────────────────
+
+export function addProgressPhoto(
+  db: AppDb,
+  input: { uri: string; takenAt: number; pose: PhotoPose },
+): typeof progressPhotos.$inferSelect {
+  const id = newId();
+  const weightKg = weightOnDay(db, input.takenAt);
+  const row = {
+    id,
+    uri: input.uri,
+    takenAt: input.takenAt,
+    pose: input.pose,
+    weightKg,
+    ...stampCreate(),
+  };
+  db.insert(progressPhotos).values(row as never).run();
+  return db.select().from(progressPhotos).where(eq(progressPhotos.id, id)).get()! as typeof progressPhotos.$inferSelect;
+}
+
+export function deleteProgressPhoto(db: AppDb, id: string) {
+  db.update(progressPhotos).set(stampDelete() as never).where(eq(progressPhotos.id, id)).run();
+}
+
+export function listProgressPhotos(db: AppDb): (typeof progressPhotos.$inferSelect)[] {
+  return db
+    .select()
+    .from(progressPhotos)
+    .where(isNull(progressPhotos.deletedAt))
+    .orderBy(desc(progressPhotos.takenAt))
+    .all() as (typeof progressPhotos.$inferSelect)[];
+}

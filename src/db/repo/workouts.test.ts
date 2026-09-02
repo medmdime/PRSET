@@ -1,0 +1,331 @@
+import { describe, expect, test } from 'bun:test';
+
+import { createTestDb } from '@/db/test-db';
+import * as workoutsRepo from './workouts';
+import * as exercisesRepo from './exercises';
+import * as recordsRepo from './records';
+
+function makeExercise(db: ReturnType<typeof createTestDb>, name = 'Bench') {
+  return exercisesRepo.createCustomExercise(db, {
+    name,
+    measureType: 'weight_reps',
+    primaryMuscle: 'pectoraux',
+    equipment: 'barre',
+  });
+}
+
+describe('workouts', () => {
+  test('start → second start throws ActiveWorkoutExistsError', () => {
+    const db = createTestDb();
+    workoutsRepo.startWorkout(db, { title: 'A' });
+    expect(() => workoutsRepo.startWorkout(db, { title: 'B' })).toThrow('An active workout already exists');
+    try {
+      workoutsRepo.startWorkout(db, { title: 'B' });
+    } catch (e) {
+      expect((e as Error).name).toBe('ActiveWorkoutExistsError');
+    }
+  });
+
+  test('after abandonWorkout start works again', () => {
+    const db = createTestDb();
+    const w = workoutsRepo.startWorkout(db, { title: 'A' });
+    workoutsRepo.abandonWorkout(db, w.id);
+    const w2 = workoutsRepo.startWorkout(db, { title: 'B' });
+    expect(w2.title).toBe('B');
+  });
+
+  test('add exercise and sets', () => {
+    const db = createTestDb();
+    const w = workoutsRepo.startWorkout(db, { title: 'T' });
+    const ex = makeExercise(db);
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    expect(we.exerciseId).toBe(ex.id);
+    const s1 = workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: true } as never);
+    expect(s1.weightKg).toBe(80);
+    const s2 = workoutsRepo.addSet(db, we.id);
+    // duplicates previous values
+    expect(s2.weightKg).toBe(80);
+    expect(s2.reps).toBe(8);
+    expect(s2.completed).toBe(false);
+  });
+
+  test('addSet duplicates previous values and W→N conversion', () => {
+    const db = createTestDb();
+    const w = workoutsRepo.startWorkout(db, { title: 'T' });
+    const ex = makeExercise(db);
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { setType: 'W', weightKg: 40, reps: 10, completed: true } as never);
+    const s = workoutsRepo.addSet(db, we.id);
+    expect(s.setType).toBe('N');
+    expect(s.weightKg).toBe(40);
+    expect(s.reps).toBe(10);
+    const s2 = workoutsRepo.addSet(db, we.id, { setType: 'N', weightKg: 80, reps: 8, completed: true } as never);
+    // need to add duplicate after s2? Actually s is uncompleted, s2 is last completed, next duplicate should copy s2
+    const s3 = workoutsRepo.addSet(db, we.id);
+    expect(s3.weightKg).toBe(80);
+    expect(s3.setType).toBe('N');
+  });
+
+  test('complete and uncomplete set', () => {
+    const db = createTestDb();
+    const w = workoutsRepo.startWorkout(db, { title: 'T' });
+    const ex = makeExercise(db);
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    const s = workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8 } as never);
+    workoutsRepo.completeSet(db, s.id, { weightKg: 80, reps: 8 });
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    expect(tree.exercises[0]!.sets[0]!.completed).toBe(true);
+    workoutsRepo.uncompleteSet(db, s.id);
+    const tree2 = workoutsRepo.getWorkout(db, w.id)!;
+    expect(tree2.exercises[0]!.sets[0]!.completed).toBe(false);
+  });
+
+  test('delete and restore set (undo)', () => {
+    const db = createTestDb();
+    const w = workoutsRepo.startWorkout(db, { title: 'T' });
+    const ex = makeExercise(db);
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    const s = workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8 } as never);
+    workoutsRepo.deleteSet(db, s.id);
+    let tree = workoutsRepo.getWorkout(db, w.id)!;
+    expect(tree.exercises[0]!.sets.length).toBe(0);
+    workoutsRepo.restoreSet(db, s.id);
+    tree = workoutsRepo.getWorkout(db, w.id)!;
+    expect(tree.exercises[0]!.sets.length).toBe(1);
+  });
+
+  test('previousPerformance returns last completed workout sets and ignores active', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    // first completed workout
+    const w1 = workoutsRepo.startWorkout(db, { title: 'W1', startedAt: 1000 });
+    const we1 = workoutsRepo.addWorkoutExercise(db, w1.id, ex.id);
+    workoutsRepo.addSet(db, we1.id, { weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.addSet(db, we1.id, { weightKg: 80, reps: 7, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w1.id, { endedAt: 2000 });
+    // second completed workout later
+    const w2 = workoutsRepo.startWorkout(db, { title: 'W2', startedAt: 3000 });
+    const we2 = workoutsRepo.addWorkoutExercise(db, w2.id, ex.id);
+    workoutsRepo.addSet(db, we2.id, { weightKg: 85, reps: 5, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w2.id, { endedAt: 4000 });
+    // active workout
+    const wActive = workoutsRepo.startWorkout(db, { title: 'Active', startedAt: 5000 });
+    const weActive = workoutsRepo.addWorkoutExercise(db, wActive.id, ex.id);
+    workoutsRepo.addSet(db, weActive.id, { weightKg: 100, reps: 1, completed: true } as never);
+
+    const prev = workoutsRepo.previousPerformance(db, ex.id);
+    expect(prev.length).toBe(1);
+    expect(prev[0]!.weightKg).toBe(85);
+    const prevExclude = workoutsRepo.previousPerformance(db, ex.id, { excludeWorkoutId: w2.id });
+    expect(prevExclude[0]!.weightKg).toBe(80);
+  });
+
+  test('previousPerformance returns all set types ordered', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.startWorkout(db, { title: 'W', startedAt: 1000 });
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { setType: 'W', weightKg: 40, reps: 10, completed: true } as never);
+    workoutsRepo.addSet(db, we.id, { setType: 'N', weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w.id, { endedAt: 2000 });
+    const prev = workoutsRepo.previousPerformance(db, ex.id);
+    expect(prev.length).toBe(2);
+    expect(prev[0]!.setType).toBe('W');
+    expect(prev[1]!.setType).toBe('N');
+  });
+
+  test('finishWorkout computes volume (warm-ups excluded), setCount, prCount and writes prFlags', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.startWorkout(db, { title: 'T', startedAt: 1000 });
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { setType: 'W', weightKg: 40, reps: 10, completed: true } as never);
+    workoutsRepo.addSet(db, we.id, { setType: 'N', weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.addSet(db, we.id, { setType: 'N', weightKg: 80, reps: 8, completed: true } as never);
+    const res = workoutsRepo.finishWorkout(db, w.id, { endedAt: 2000 });
+    expect(res.workout.volumeKg).toBe(1280);
+    expect(res.workout.setCount).toBe(2);
+    // first ever: max_weight, e1rm, reps_at_weight, session_volume = 4
+    expect(res.workout.prCount).toBe(4);
+    expect(res.records.map((r) => r.kind).sort()).toEqual((['e1rm', 'max_weight', 'reps_at_weight', 'session_volume'] as const).slice().sort());
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    const flagsFirstN = tree.exercises[0]!.sets[1]!.prFlags;
+    expect(flagsFirstN.length).toBeGreaterThan(0);
+    expect(flagsFirstN).toContain('max_weight');
+    // second N set should have no flags because same weight/reps not beating first
+    expect(tree.exercises[0]!.sets[2]!.prFlags).toEqual([]);
+    // warm-up has no flags
+    expect(tree.exercises[0]!.sets[0]!.prFlags).toEqual([]);
+  });
+
+  test('finishWorkout with dropUncompleted and completeAll', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.startWorkout(db, { title: 'T', startedAt: 1000 });
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: false } as never);
+    const res = workoutsRepo.finishWorkout(db, w.id, { endedAt: 2000, dropUncompleted: true });
+    expect(res.workout.setCount).toBe(1);
+    expect(res.workout.volumeKg).toBe(640);
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    // only 1 set remains visible
+    expect(tree.exercises[0]!.sets.length).toBe(1);
+  });
+
+  test('deleteWorkout recomputes records (PR disappears, previous restored)', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w1 = workoutsRepo.startWorkout(db, { title: 'W1', startedAt: 1000 });
+    const we1 = workoutsRepo.addWorkoutExercise(db, w1.id, ex.id);
+    workoutsRepo.addSet(db, we1.id, { weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w1.id, { endedAt: 2000 });
+    const w2 = workoutsRepo.startWorkout(db, { title: 'W2', startedAt: 3000 });
+    const we2 = workoutsRepo.addWorkoutExercise(db, w2.id, ex.id);
+    workoutsRepo.addSet(db, we2.id, { weightKg: 85, reps: 8, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w2.id, { endedAt: 4000 });
+    let recs = recordsRepo.listRecords(db, { exerciseId: ex.id });
+    expect(recs.some((r) => r.value === 85)).toBe(true);
+    workoutsRepo.deleteWorkout(db, w2.id);
+    recs = recordsRepo.listRecords(db, { exerciseId: ex.id });
+    expect(recs.some((r) => r.value === 85)).toBe(false);
+    // best should be 80 again
+    const bests = recordsRepo.getBests(db, ex.id);
+    expect(bests.maxWeightKg).toBe(80);
+  });
+
+  test('recomputeRecords idempotent', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.startWorkout(db, { title: 'W', startedAt: 1000 });
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w.id, { endedAt: 2000 });
+    const before = recordsRepo
+      .listRecords(db, { exerciseId: ex.id })
+      .map((r) => ({ kind: r.kind, value: r.value, previousValue: r.previousValue, weightKg: r.weightKg }));
+    recordsRepo.recomputeRecords(db, [ex.id]);
+    const after = recordsRepo
+      .listRecords(db, { exerciseId: ex.id })
+      .map((r) => ({ kind: r.kind, value: r.value, previousValue: r.previousValue, weightKg: r.weightKg }));
+    expect(after).toEqual(before);
+    recordsRepo.recomputeRecords(db, [ex.id]);
+    const after2 = recordsRepo
+      .listRecords(db, { exerciseId: ex.id })
+      .map((r) => ({ kind: r.kind, value: r.value, previousValue: r.previousValue, weightKg: r.weightKg }));
+    expect(after2).toEqual(before);
+  });
+
+  test('getActiveWorkout and getWorkout assemblage', () => {
+    const db = createTestDb();
+    const w = workoutsRepo.startWorkout(db, { title: 'Active' });
+    const ex = makeExercise(db);
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { weightKg: 60, reps: 10, completed: true } as never);
+    workoutsRepo.addWorkoutPhoto(db, w.id, 'file://photo.jpg');
+    const active = workoutsRepo.getActiveWorkout(db)!;
+    expect(active.id).toBe(w.id);
+    expect(active.exercises.length).toBe(1);
+    expect(active.exercises[0]!.sets.length).toBe(1);
+    expect(active.photos.length).toBe(1);
+    const fetched = workoutsRepo.getWorkout(db, w.id)!;
+    expect(fetched.id).toBe(w.id);
+  });
+
+  test('replaceWorkoutExercise clears values', () => {
+    const db = createTestDb();
+    const w = workoutsRepo.startWorkout(db, { title: 'T' });
+    const ex1 = makeExercise(db, 'Ex1');
+    const ex2 = makeExercise(db, 'Ex2');
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex1.id);
+    workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.replaceWorkoutExercise(db, we.id, ex2.id);
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    expect(tree.exercises[0]!.exerciseId).toBe(ex2.id);
+    expect(tree.exercises[0]!.sets[0]!.weightKg).toBeNull();
+    expect(tree.exercises[0]!.sets[0]!.completed).toBe(false);
+  });
+
+  test('reorder and superset', () => {
+    const db = createTestDb();
+    const w = workoutsRepo.startWorkout(db, { title: 'T' });
+    const ex1 = makeExercise(db, 'A');
+    const ex2 = makeExercise(db, 'B');
+    const we1 = workoutsRepo.addWorkoutExercise(db, w.id, ex1.id);
+    const we2 = workoutsRepo.addWorkoutExercise(db, w.id, ex2.id);
+    expect(we1.position).toBe(0);
+    expect(we2.position).toBe(1);
+    workoutsRepo.reorderWorkoutExercises(db, w.id, [we2.id, we1.id]);
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    expect(tree.exercises[0]!.id).toBe(we2.id);
+    workoutsRepo.setSuperset(db, [we1.id, we2.id], 1);
+    const tree2 = workoutsRepo.getWorkout(db, w.id)!;
+    expect(tree2.exercises.every((e) => e.supersetGroup === 1)).toBe(true);
+  });
+
+  test('removeWorkoutExercise cascades', () => {
+    const db = createTestDb();
+    const w = workoutsRepo.startWorkout(db, { title: 'T' });
+    const ex = makeExercise(db);
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8 } as never);
+    workoutsRepo.removeWorkoutExercise(db, we.id);
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    expect(tree.exercises.length).toBe(0);
+  });
+
+  test('insertCompletedWorkout and startWorkoutFromWorkout and replaceWorkoutTree', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.insertCompletedWorkout(db, {
+      workout: { title: 'Imported', startedAt: 1000, endedAt: 2000 },
+      exercises: [{ exerciseId: ex.id, position: 0, sets: [{ weightKg: 80, reps: 8, completed: true } as never] }],
+    });
+    expect(w.title).toBe('Imported');
+    expect(w.status).toBe('completed');
+    const hist = workoutsRepo.exerciseHistory(db, ex.id);
+    expect(hist.length).toBe(1);
+    const newTree = workoutsRepo.startWorkoutFromWorkout(db, w.id);
+    expect(newTree.exercises[0]!.sets[0]!.completed).toBe(false);
+    // replaceWorkoutTree
+    const weId = newTree.exercises[0]!.id;
+    workoutsRepo.replaceWorkoutTree(db, newTree.id, {
+      exercises: [
+        {
+          id: weId,
+          exerciseId: ex.id,
+          position: 0,
+          sets: [
+            { position: 0, setType: 'N', weightKg: 90, reps: 5, completed: true },
+            { position: 1, setType: 'N', weightKg: 90, reps: 5, completed: true },
+          ],
+        },
+      ],
+    });
+    const updated = workoutsRepo.getWorkout(db, newTree.id)!;
+    expect(updated.exercises[0]!.sets.length).toBe(2);
+    expect(updated.exercises[0]!.sets[0]!.weightKg).toBe(90);
+  });
+
+  test('exerciseHistory pagination', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    for (let i = 0; i < 3; i++) {
+      const w = workoutsRepo.startWorkout(db, { title: `W${i}`, startedAt: 1000 + i * 1000 });
+      const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+      workoutsRepo.addSet(db, we.id, { weightKg: 80 + i, reps: 8, completed: true } as never);
+      workoutsRepo.finishWorkout(db, w.id, { endedAt: 1500 + i * 1000 });
+    }
+    const hist = workoutsRepo.exerciseHistory(db, ex.id, { limit: 2 });
+    expect(hist.length).toBe(2);
+    expect(hist[0]!.workout.title).toBe('W2');
+  });
+
+  test('updateWorkout', () => {
+    const db = createTestDb();
+    const w = workoutsRepo.startWorkout(db, { title: 'Old' });
+    workoutsRepo.updateWorkout(db, w.id, { title: 'New', description: 'desc' });
+    const fetched = workoutsRepo.getWorkout(db, w.id)!;
+    expect(fetched.title).toBe('New');
+  });
+});
