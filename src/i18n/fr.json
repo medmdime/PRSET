@@ -441,6 +441,12 @@
   "exercises": {
     "title": "Exercices",
     "create": "Créer un exercice",
+    "pickTitle": "Ajouter un exercice",
+    "addCount": "Ajouter ({{count}})",
+    "addSuperset": "Ajouter en superset",
+    "replace": "Remplacer",
+    "createNamed": "Créer « {{query}} »",
+    "noResult": "Aucun exercice pour « {{query}} »",
     "custom": "Perso",
     "tabs": {
       "about": "À propos",
@@ -454,6 +460,7 @@
     "rowA11y": "{{name}}, {{muscle}}, {{equipment}}",
     "customA11y": "exercice perso",
     "filters": {
+      "all": "Tous",
       "muscle": "Muscle",
       "equipment": "Matériel",
       "withCount": "{{label}} · {{count}}",

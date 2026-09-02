@@ -1,0 +1,71 @@
+import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { Text } from '@/components/ui/Text';
+import { Chip } from '@/components/ui/Chip';
+import { useTheme } from '@/theme/ThemeProvider';
+import { radius } from '@/theme/tokens';
+import type { ExerciseView } from '@/catalog/types';
+
+export function ExerciseRow({
+  view,
+  selectedOrder,
+  onPress,
+}: {
+  view: ExerciseView;
+  selectedOrder?: number | null;
+  onPress: () => void;
+}) {
+  const { c } = useTheme();
+  const { t } = useTranslation();
+  const selected = selectedOrder != null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={view.name}
+      onPress={onPress}
+      style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }]}
+    >
+      <View style={[styles.thumb, { backgroundColor: c.s2, borderRadius: radius.sm }]} />
+      <View style={styles.texts}>
+        <View style={styles.nameRow}>
+          <Text variant="headline" numberOfLines={1} style={styles.name}>
+            {view.name}
+          </Text>
+          {view.isCustom ? <Chip label="Perso" size="sm" selected={false} /> : null}
+        </View>
+        <Text variant="caption" tone="t3">
+          {t(`muscles.${view.primaryMuscle}`)} · {t(`equipment.${view.equipment}`)}
+        </Text>
+      </View>
+      <View
+        style={[
+          styles.box,
+          {
+            borderColor: c.line,
+            backgroundColor: selected ? c.primary : 'transparent',
+            borderWidth: 1,
+            borderRadius: radius.sm,
+          },
+        ]}
+      >
+        {selected ? (
+          <Text variant="caption" tone="ink" style={styles.order}>
+            {String(selectedOrder)}
+          </Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderWidth: 1, borderRadius: 12 },
+  thumb: { width: 40, height: 40 },
+  texts: { flex: 1, gap: 2 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  name: { flexShrink: 1 },
+  box: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+  order: { textAlign: 'center' },
+});

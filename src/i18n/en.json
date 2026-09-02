@@ -441,6 +441,12 @@
   "exercises": {
     "title": "Exercises",
     "create": "Create exercise",
+    "pickTitle": "Add exercise",
+    "addCount": "Add ({{count}})",
+    "addSuperset": "Add as superset",
+    "replace": "Replace",
+    "createNamed": "Create “{{query}}”",
+    "noResult": "No exercise for “{{query}}”",
     "custom": "Custom",
     "tabs": {
       "about": "About",
@@ -454,6 +460,7 @@
     "rowA11y": "{{name}}, {{muscle}}, {{equipment}}",
     "customA11y": "custom exercise",
     "filters": {
+      "all": "All",
       "muscle": "Muscle",
       "equipment": "Equipment",
       "withCount": "{{label}} · {{count}}",

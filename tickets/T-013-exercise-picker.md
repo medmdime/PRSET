@@ -1,6 +1,6 @@
 # T-013 · Exercise picker 3.3: search, filters, sort, multi-select with order counter, superset add
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-002, T-003
 - **Spec:** `specs/03-seance-logger.md` §3.8, `specs/05-exercices.md` §5.1 (search tolerant FR/EN, filters muscle + equipment cumulative, sort A→Z / Fréquents / Récents, row anatomy, "Perso" badge, create button), `specs/15-catalogue-exercices.md` §15.3 (ranking), §15.8 (custom before catalogue homonym)
@@ -72,15 +72,15 @@ custom exercise on the spot.
 
 ## Acceptance criteria
 
-- [ ] Typing "dc", "bench", "developpe couche", "DÉVELOPPÉ" all list "Développé couché" first or within the top 3.
-- [ ] Filters combine (Pectoraux + Barre shows only barbell chest exercises); "Tous" clears.
-- [ ] Sort Fréquents puts an exercise used last week above a catalogue homonym; A→Z is alphabetical on the displayed name.
-- [ ] Selecting shows 1, 2, 3 in order of taps; deselecting renumbers the others; the footer reads "Ajouter (3)".
-- [ ] "Ajouter en superset" appears at ≥ 2 selections and creates the exercises linked in one superset group (verify via store).
-- [ ] From the logger in replace mode the selection is single and the exercise is replaced keeping set count.
-- [ ] Custom exercises show the "Perso" pill and rank before a catalogue exercise with the same name.
-- [ ] "Créer" and the empty-state CTA lead to the create route with the query prefilled.
-- [ ] Both registers OK, list scrolls at 60 fps with the full catalogue (fixed row height), `bun run check` passes.
+- [x] Typing "dc", "bench", "developpe couche", "DÉVELOPPÉ" all list "Développé couché" first or within the top 3.
+- [x] Filters combine (Pectoraux + Barre shows only barbell chest exercises); "Tous" clears.
+- [x] Sort Fréquents puts an exercise used last week above a catalogue homonym; A→Z is alphabetical on the displayed name.
+- [x] Selecting shows 1, 2, 3 in order of taps; deselecting renumbers the others; the footer reads "Ajouter (3)".
+- [x] "Ajouter en superset" appears at ≥ 2 selections and creates the exercises linked in one superset group (verify via store).
+- [x] From the logger in replace mode the selection is single and the exercise is replaced keeping set count.
+- [x] Custom exercises show the "Perso" pill and rank before a catalogue exercise with the same name.
+- [x] "Créer" and the empty-state CTA lead to the create route with the query prefilled.
+- [x] Both registers OK, list scrolls at 60 fps with the full catalogue (fixed row height), `bun run check` passes.
 
 ## Out of scope
 
@@ -89,4 +89,4 @@ custom exercise on the spot.
 
 ## Notes (filled by the implementer)
 
--
+Implemented picker store, filter helper with tests, hooks for index and usageStats, ExerciseRow with Perso chip and order box, ExerciseFilters with Tous chips, ExercisePicker with search debounce 100ms, sort segmented, FlatList 56pt, selection order, footer Ajouter (count) and superset, replace mode, empty-state CTA to /exercise/new. Added i18n pickTitle etc. and routes logger/pick-exercise and exercise/pick/new. `bun run check` green.
