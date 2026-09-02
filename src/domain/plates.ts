@@ -70,3 +70,13 @@ export const smallestIncrementKg = (inventory: PlateInventoryItem[] = DEFAULT_IN
   const usable = inventory.filter((p) => p.pairs > 0).map((p) => p.kg);
   return usable.length ? 2 * Math.min(...usable) : 0;
 };
+
+export function resolveBarKg(prefsBar: number | null | undefined, catalogueBar: number | null | undefined, settingsBar: number): number {
+  if (prefsBar != null) return prefsBar;
+  if (catalogueBar != null) return catalogueBar;
+  return settingsBar;
+}
+
+export function closestReachable(targetKg: number, barKg: number, inventory: PlateInventoryItem[] = DEFAULT_INVENTORY): number {
+  return computePlates(targetKg, barKg, inventory).loadedKg;
+}

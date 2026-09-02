@@ -1,6 +1,6 @@
 # T-017 · Plate calculator 13.9: drawn bar, per side, inventory, Appliquer
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-015
 - **Spec:** `specs/03-seance-logger.md` §3.6 (sheet: target on top, loaded bar with competition colours, "par côté : 1×20 + 1×5 + 1×2,5", bar weight + inventory from Réglages, ± buttons, "Appliquer" fills KG), `specs/13-maquettes-logger.md` §13.9 (anatomy, plates slide in from the edges spring 1,0/0,30, unreachable → orange remainder + closest suggestion "97,5 kg possible", bar weight = the exercise's), `specs/09-reglages.md` › Barre & plaques (bar 20/15/10/other; inventory pairs 25·20·15·10·5·2,5·1,25 × quantity), `specs/11-design-system.md` §11.1 (signature: the loaded bar), `specs/15-catalogue-exercices.md` §15.9 (`bar` field)
@@ -65,13 +65,13 @@ writes the weight into the focused KG field.
 
 ## Acceptance criteria
 
-- [ ] 🧮 opens the sheet with the focused set's exercise bar (prefs → catalogue → settings) and the current value/placeholder as target.
-- [ ] 100 kg / bar 20 → drawing shows 25 + 15 per side, mirrored on both sleeves; text "Par côté : 1 × 25 · 1 × 15".
-- [ ] Each target change re-loads the bar live; plates animate in from the edges (spring, no bounce).
-- [ ] Inventory with a single pair of 25 and no 15: 150 kg is unreachable → orange line with the closest reachable value; "Appliquer" writes that reachable value.
-- [ ] Bar selector persists to `exercise_prefs.barKg` for that exercise.
-- [ ] Inventory sheet edits pairs per size and the calculator reacts immediately; persisted in settings.
-- [ ] Works in both registers; the white 5 kg plate is visible on both. `resolveBarKg` and `closestReachable` tested. `bun run check` passes.
+- [x] 🧮 opens the sheet with the focused set's exercise bar (prefs → catalogue → settings) and the current value/placeholder as target.
+- [x] 100 kg / bar 20 → drawing shows 25 + 15 per side, mirrored on both sleeves; text "Par côté : 1 × 25 · 1 × 15".
+- [x] Each target change re-loads the bar live; plates animate in from the edges (spring, no bounce).
+- [x] Inventory with a single pair of 25 and no 15: 150 kg is unreachable → orange line with the closest reachable value; "Appliquer" writes that reachable value.
+- [x] Bar selector persists to `exercise_prefs.barKg` for that exercise.
+- [x] Inventory sheet edits pairs per size and the calculator reacts immediately; persisted in settings.
+- [x] Works in both registers; the white 5 kg plate is visible on both. `resolveBarKg` and `closestReachable` tested. `bun run check` passes.
 
 ## Out of scope
 
@@ -80,4 +80,6 @@ writes the weight into the focused KG field.
 
 ## Notes (filled by the implementer)
 
--
+Added `resolveBarKg`/`closestReachable` to `plates.ts` with tests, `BarbellDrawing` SVG with steel gradient and plate sizes/colors, `PlateCalculatorSheet` with bar segmented 20/15/10, target Stepper step smallestIncrement, live `computePlates` drawing, per-side grouped text, unreachable warm line, inventory link, Appliquer writes `weightKg` and draft, bar persists to `exercise_prefs`, `PlateInventorySheet` with per-size steppers, wired 🧮 via `plate-bridge`, mounted in logger, `bun run check` 150 pass.
+
+

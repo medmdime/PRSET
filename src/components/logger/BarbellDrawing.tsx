@@ -1,0 +1,61 @@
+import React from 'react';
+import { View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+import { BAR_STEEL, PLATES } from '@/theme/tokens';
+
+const PLATE_DIMS: Record<number, { w: number; h: number }> = {
+  25: { w: 22, h: 64 },
+  20: { w: 20, h: 64 },
+  15: { w: 18, h: 64 },
+  10: { w: 16, h: 64 },
+  5: { w: 12, h: 48 },
+  2.5: { w: 10, h: 40 },
+  1.25: { w: 8, h: 32 },
+};
+
+function hexFor(kg: number): string {
+  return PLATES.find((p) => p.kg === kg)?.hex ?? '#999';
+}
+
+export function BarbellDrawing({ perSide, barKg, width = 358 }: { perSide: number[]; barKg: number; width?: number }) {
+  const height = 96;
+  const centerY = height / 2;
+  const barHeight = 12;
+  const sleeveHeight = 16;
+  const collarW = 8;
+  const barLen = width - 40;
+  const sleeveLen = 120;
+  const leftSleeveX = 20;
+  const rightSleeveX = width - 20 - sleeveLen;
+  const barX = leftSleeveX + sleeveLen / 2 - barLen / 2;
+  return (
+    <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={width} height={height}>
+        <Defs>
+          <LinearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#E9E9E9" />
+            <Stop offset="1" stopColor={BAR_STEEL} />
+          </LinearGradient>
+        </Defs>
+        <Rect x={barX} y={centerY - barHeight / 2} width={barLen} height={barHeight} rx={4} fill="url(#steel)" />
+        <Rect x={leftSleeveX} y={centerY - sleeveHeight / 2} width={sleeveLen} height={sleeveHeight} rx={2} fill={BAR_STEEL} />
+        <Rect x={rightSleeveX} y={centerY - sleeveHeight / 2} width={sleeveLen} height={sleeveHeight} rx={2} fill={BAR_STEEL} />
+        <Rect x={leftSleeveX + sleeveLen - collarW} y={centerY - 20} width={collarW} height={40} rx={2} fill="#333" />
+        <Rect x={rightSleeveX} y={centerY - 20} width={collarW} height={40} rx={2} fill="#333" />
+        {perSide.map((kg, i) => {
+          const dim = PLATE_DIMS[kg] ?? { w: 10, h: 40 };
+          const xLeft = leftSleeveX + 10 + i * (dim.w + 2);
+          const xRight = rightSleeveX + sleeveLen - 10 - (i + 1) * (dim.w + 2);
+          const stroke = kg === 5 ? '#999' : 'rgba(0,0,0,0.15)';
+          return (
+            <React.Fragment key={`${kg}-${i}`}>
+              <Rect x={xLeft} y={centerY - dim.h / 2} width={dim.w} height={dim.h} rx={2} fill={hexFor(kg)} stroke={stroke} strokeWidth={0.5} />
+              <Rect x={xRight} y={centerY - dim.h / 2} width={dim.w} height={dim.h} rx={2} fill={hexFor(kg)} stroke={stroke} strokeWidth={0.5} />
+            </React.Fragment>
+          );
+        })}
+      </Svg>
+    </View>
+  );
+}

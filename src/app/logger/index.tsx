@@ -22,6 +22,7 @@ import { useSettings } from '@/store/settings';
 import { useLoggerUi } from '@/store/logger-ui';
 import { useTimer } from '@/store/timer';
 import { RestTimerBanner } from '@/components/logger/RestTimerBanner';
+import { PlateCalculatorSheet } from '@/components/logger/PlateCalculatorSheet';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 
 export default function LoggerScreen() {
@@ -142,6 +143,7 @@ export default function LoggerScreen() {
         />
       </View>
       <NumericKeyboard />
+      <PlateCalculatorSheet />
       <Sheet ref={menuRef} snapPoints={['50%']}>
         <WorkoutMenu onClose={() => menuRef.current?.dismiss()} />
       </Sheet>
