@@ -19,12 +19,13 @@ export type ColorScheme = 'dark' | 'light';
 
 /** Dark register — the DEFAULT. The app is used in a gym. */
 export const DARK = {
-  bg: '#000000', // canvas — pure black
-  s1: 'rgba(255,255,255,0.08)', // card, field — level-1 veil
-  s2: 'rgba(255,255,255,0.12)', // sheet, pressed key
-  line: 'rgba(255,255,255,0.16)', // hairline — THIS is what detaches a card
-  chrome: 'rgba(10,10,12,0.52)', // blurred bars (app bar, tab bar, banner)
-  edge: '#FFFFFF', // hard border (ghost button)
+  bg: '#000000',
+  s1: 'rgba(255,255,255,0.08)',
+  s2: 'rgba(255,255,255,0.12)',
+  line: 'rgba(255,255,255,0.16)',
+  chrome: 'rgba(10,10,12,0.52)',
+  chromeHighlight: 'rgba(255,255,255,0.06)',
+  edge: '#FFFFFF',
 
   t1: '#FFFFFF', // titles, values
   t2: '#CCCCCC', // secondary running text
@@ -46,10 +47,11 @@ export const DARK = {
 /** Light register — same system, inverted values. Secondary register. */
 export const LIGHT = {
   bg: '#FFFFFF',
-  s1: '#FFFFFF', // the card floats by its shadow, not by a veil
+  s1: '#FFFFFF',
   s2: '#F2F2F2',
   line: 'rgba(0,0,0,0.10)',
   chrome: 'rgba(255,255,255,0.72)',
+  chromeHighlight: 'rgba(255,255,255,0.06)',
   edge: '#000000',
 
   t1: '#000000',

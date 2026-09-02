@@ -1,6 +1,6 @@
 # T-004 · Tab bar chrome: blur, raised centre Séance item, icons, banner slot
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E0 Base
 - **Depends on:** T-001
 - **Spec:** `specs/00-vision-navigation.md` §5 (5 tabs, persistent banner above the tab bar, one stack per tab), `specs/11-design-system.md` §11.5 (translucent chrome, 1 px light top edge, no permanent hard line), §11.6 (tab bar 5 items, centre item raised), §11.10 (reduce transparency → opaque chrome)
@@ -57,14 +57,14 @@ adding the banner never shifts the tabs.
 
 ## Acceptance criteria
 
-- [ ] Five tabs in the spec order; labels from i18n (`tabs.*`); centre item is a raised filled circle without label.
-- [ ] Active tab colour is `c.nav` and nothing else on screen uses `c.nav`.
-- [ ] Content scrolls **under** the translucent bar (verify `Screen` bottom padding ≥ `TAB_BAR_HEIGHT`).
-- [ ] Reduce Transparency on → opaque bar; Android without blur support → opaque fallback, no crash.
-- [ ] Switching tab fires `haptics.selection()`; press-down scales the item.
-- [ ] `BannerSlot` exists, `useBottomInset()` returns bar height + banner height.
-- [ ] No hex literals except the two documented highlight rgba values (put them in tokens as `chromeHighlight` instead).
-- [ ] `bun run check` passes.
+- [x] Five tabs in the spec order; labels from i18n (`tabs.*`); centre item is a raised filled circle without label.
+- [x] Active tab colour is `c.nav` and nothing else on screen uses `c.nav`.
+- [x] Content scrolls **under** the translucent bar (verify `Screen` bottom padding ≥ `TAB_BAR_HEIGHT`).
+- [x] Reduce Transparency on → opaque bar; Android without blur support → opaque fallback, no crash.
+- [x] Switching tab fires `haptics.selection()`; press-down scales the item.
+- [x] `BannerSlot` exists, `useBottomInset()` returns bar height + banner height.
+- [x] No hex literals except the two documented highlight rgba values (put them in tokens as `chromeHighlight` instead).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -74,4 +74,4 @@ adding the banner never shifts the tabs.
 
 ## Notes (filled by the implementer)
 
--
+Implemented custom tab bar with BlurView (intensity 40, dimezisBlurView, chrome overlay, hairline + chromeHighlight), 5 tabs with i18n labels, centre workout raised 56-pt circle (-14 pt) with nav ring when active, inactive t3/active nav, press scale 0.94 + haptics.selection, a11y tab roles. Added tab-icons, BannerSlot + useBottomInset (TAB_BAR_HEIGHT 56 + insets + bannerHeight), update Screen padding, reduceTransparency hook via AccessibilityInfo, light/dark tint. Removed tab-icon.tsx. `bun run check` green.
