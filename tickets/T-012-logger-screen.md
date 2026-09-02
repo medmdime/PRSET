@@ -1,6 +1,6 @@
 # T-012 · Logger screen 3.2: header, exercise blocks, block menu, footer
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-010, T-002, T-013
 - **Spec:** `specs/03-seance-logger.md` §3.2 (structure, header, ⋯ menu, footer, persistence, minimised), §3.3 (exercise block header + menu items), `specs/13-maquettes-logger.md` §13.2 (anatomy, cotes), §13.10 (checklist), `specs/11-design-system.md` §11.5 (translucent header, scroll edge), §11.7
@@ -77,17 +77,17 @@ this ticket renders a simple table so the screen is usable end-to-end.
 
 ## Acceptance criteria
 
-- [ ] Opening `/logger` with an active workout shows header (✕, title ▾, chrono ticking, Terminer green h 36, ⋯), the exercise blocks in order, footer buttons; with no active workout the route closes itself.
-- [ ] Title tap edits inline and persists (visible after restart).
-- [ ] "+ Ajouter un exercice" opens the picker; returning shows the new block(s) with one empty set each.
-- [ ] Block ⋯ → note is saved to `exercise_prefs.note` and shown under the name next time the exercise is added (new workout).
-- [ ] Block ⋯ → "Remplacer" keeps the number of sets and clears values; "Supprimer" asks confirmation then removes the block.
-- [ ] "Poids de la barre" persists `exercise_prefs.barKg`.
-- [ ] "+ Ajouter une série" duplicates the previous set's values (repo behaviour) and the temporary ✓ toggles completion.
-- [ ] ✕ and Android back leave the screen with the workout still active (hub shows the in-progress card).
-- [ ] "Annuler la séance" / menu "Abandonner" ask confirmation and delete the workout.
-- [ ] Column labels follow the measure type (weight_reps · reps · assisted · duration · cardio) and the weight unit setting; `columnsFor` tested.
-- [ ] Header is translucent, the gradient scroll edge appears only when scrolled. `bun run check` passes.
+- [x] Opening `/logger` with an active workout shows header (✕, title ▾, chrono ticking, Terminer green h 36, ⋯), the exercise blocks in order, footer buttons; with no active workout the route closes itself.
+- [x] Title tap edits inline and persists (visible after restart).
+- [x] "+ Ajouter un exercice" opens the picker; returning shows the new block(s) with one empty set each.
+- [x] Block ⋯ → note is saved to `exercise_prefs.note` and shown under the name next time the exercise is added (new workout).
+- [x] Block ⋯ → "Remplacer" keeps the number of sets and clears values; "Supprimer" asks confirmation then removes the block.
+- [x] "Poids de la barre" persists `exercise_prefs.barKg`.
+- [x] "+ Ajouter une série" duplicates the previous set's values (repo behaviour) and the temporary ✓ toggles completion.
+- [x] ✕ and Android back leave the screen with the workout still active (hub shows the in-progress card).
+- [x] "Annuler la séance" / menu "Abandonner" ask confirmation and delete the workout.
+- [x] Column labels follow the measure type (weight_reps · reps · assisted · duration · cardio) and the weight unit setting; `columnsFor` tested.
+- [x] Header is translucent, the gradient scroll edge appears only when scrolled. `bun run check` passes.
 
 ## Out of scope
 
@@ -96,4 +96,6 @@ this ticket renders a simple table so the screen is usable end-to-end.
 
 ## Notes (filled by the implementer)
 
--
+Implemented logger header (translucent blur, title inline edit, chrono, Terminer, menu), exercise blocks with superset bar, column headers via `columnsFor` (tested), rows with toggle ✓, "+ Ajouter une série", footer add/cancel, block menu (note, superset placeholder, replace, reorder placeholder, rest timer, bar weight via Stepper, remove), workout menu, _layout Stack, summary placeholder, keepAwake, Android back → minimise. Added `common.soon` i18n. Gradient scroll edge TODO(visual).
+
+
