@@ -1,0 +1,90 @@
+# T-043 · Anatomical silhouette SVG (front/back, 16 regions, primary/secondary, heatmap)
+
+- **Status:** todo
+- **Epic:** E3 Exercises
+- **Depends on:** —
+- **Spec:** `specs/05-exercices.md` §5.2 a · `specs/06-profil-statistiques.md` §6.3 (5) · `specs/03-seance-logger.md` §3.10 · `specs/15-catalogue-exercices.md` §15.5 (exact muscle keys) · `specs/11-design-system.md` §11.9 (« Heatmap silhouette : 5 paliers »)
+- **Board:** "Résumé" section (« Muscles travaillés · Silhouette · avant ») and "5.3 Dashboard" (« Vue silhouette → »)
+- **Screen spec:** `docs/screens/05-exercises.md` (layout, every element, label + i18n key, states) — read before the plan
+- **Estimate:** M
+
+## Goal
+
+One reusable component draws a front and a back human silhouette with 16 tappable muscle regions
+keyed by the `Muscle` enum. It renders three things: primary muscles (solid), secondary muscles
+(hatched), and a heatmap (5 intensity steps) for the dashboard. Used by the exercise page, the workout
+summary, the routine detail and the dashboard.
+
+## Context you need
+
+- Muscle keys: `MUSCLES` in `src/domain/enums.ts` — every one of the 16 must map to at least one SVG
+  region on the front or the back (some appear on both: `epaules`, `trapezes`, `mollets`,
+  `adducteurs_abducteurs`). `cardio` and `corps_entier` have no anatomical region: `corps_entier`
+  lights the whole body at low opacity; `cardio` lights nothing (returns an empty region list).
+- Library: `react-native-svg` 15 — `Svg`, `G`, `Path`, `Defs`, `Pattern`, `Rect`, `Line`. Hatching =
+  `<Pattern id="hatch" patternUnits="userSpaceOnUse" width={6} height={6}>` containing a diagonal
+  `<Line>` in `c.t1` at 0.5 opacity, then `fill="url(#hatch)"`.
+- Colours: **never hex** — `useTheme().c`: outline `line`, body fill `s1`, primary fill `t1` at opacity
+  0.9, heatmap = primary `t1` at opacities `[0, 0.2, 0.4, 0.65, 0.9]` for levels 0–4.
+- Keep the paths simple and clean: an outline of ~40 path commands per view is enough. Draw at a
+  200 × 400 viewBox per view; the component scales via `width`. Do not import an external SVG asset
+  (no licensing question, and regions must be individually addressable).
+
+## Implementation plan
+
+1. `src/components/silhouette/regions.ts` (pure, tested):
+   ```ts
+   export type View = 'front' | 'back';
+   export interface Region { id: string; muscle: Muscle; view: View; d: string }
+   export const REGIONS: Region[]           // every region path, both views
+   export const OUTLINE: Record<View, string> // body outline path per view
+   export const regionsFor = (muscle: Muscle): Region[]
+   export const HEAT_OPACITY = [0, 0.2, 0.4, 0.65, 0.9] as const
+   export const heatLevel = (count: number, max: number): 0|1|2|3|4  // 0 when count 0, else ceil(count/max*4)
+   ```
+   Region layout (front): pectoraux (2 mirrored), epaules (2), biceps (2), avant_bras (2), abdominaux (1),
+   quadriceps (2), adducteurs_abducteurs (inner thighs, 2), mollets (front lower legs, 2), trapezes
+   (neck sides). Back: trapezes, dos (lats, 2), lombaires (1), epaules (rear, 2), triceps (2), avant_bras
+   (2), fessiers (2), ischio_jambiers (2), mollets (2). Mirror the left side by writing the right path and
+   generating the left with a `mirror(d)` helper (x → 200 − x) for straight segments — or simply write both.
+2. `src/components/silhouette/Silhouette.tsx`:
+   ```ts
+   interface Props {
+     primary?: Muscle[]; secondary?: Muscle[];
+     heat?: Partial<Record<Muscle, 0|1|2|3|4>>;
+     views?: View[];            // default ['front','back'] side by side
+     width?: number;            // total width, default 200 (both views → 100 each)
+     onPressRegion?: (muscle: Muscle) => void;
+     accessibilityLabel?: string;
+   }
+   ```
+   - Renders one `<Svg viewBox="0 0 200 400">` per view inside a `View` row with `gap: space.md`.
+   - Layer order: outline fill `s1` + stroke `line` 1.5 → regions (default fill transparent) → primary
+     regions fill `t1` opacity 0.9 → secondary regions `url(#hatch)` → heat regions with
+     `HEAT_OPACITY[level]`. When `heat` is provided, ignore `primary`/`secondary`.
+   - `onPressRegion` → wrap each region `Path` in `onPress` (react-native-svg supports `onPress`);
+     minimum hit area: regions are large enough; add `hitSlop` where a region is thin (avant_bras).
+   - `accessibilityLabel` default: « Muscles : {{primary joined}} ; secondaires : {{secondary}} ».
+   - Caption row under the views: `micro` « avant » / « arrière » (i18n `silhouette.front` « avant »,
+     `silhouette.back` « arrière »).
+3. `src/components/silhouette/regions.test.ts`: every `Muscle` except `cardio` has ≥ 1 region;
+   `corps_entier` returns all regions; each `d` starts with `M` and contains no NaN; `heatLevel(0, 10) = 0`,
+   `heatLevel(10, 10) = 4`, `heatLevel(1, 10) = 1`.
+4. Add a dev preview route `src/app/dev/silhouette.tsx` (only rendered in `__DEV__`) that shows the
+   component with a few presets — this is how you verify the drawing without a designer.
+
+## Acceptance criteria
+
+- [ ] `<Silhouette primary={['pectoraux']} secondary={['triceps','epaules']} />` shows solid chest on the front view and hatched triceps on the back view, hatched shoulders on both.
+- [ ] `<Silhouette heat={{ dos: 4, quadriceps: 2 }} />` shows back lats at 0.9 opacity and quads at 0.4, everything else at 0.
+- [ ] Tapping a region calls `onPressRegion` with the right `Muscle`.
+- [ ] Colours come from the theme (works in dark and light); no hex literal outside `tokens.ts`.
+- [ ] `regions.test.ts` passes; `bun run check` passes.
+
+## Out of scope
+
+- Dashboard heat computation (counts of working sets per muscle) → T-054. Any GIF/photo → T-045.
+
+## Notes (filled by the implementer)
+
+-

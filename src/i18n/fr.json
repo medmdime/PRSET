@@ -1,0 +1,1382 @@
+{
+  "app": {
+    "name": "PRSET",
+    "tagline": "Battre ses records, série après série"
+  },
+  "tabs": {
+    "home": "Accueil",
+    "routines": "Routines",
+    "workout": "Séance",
+    "exercises": "Exercices",
+    "profile": "Profil"
+  },
+  "common": {
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "done": "Terminer",
+    "next": "Suivant",
+    "back": "Retour",
+    "later": "Plus tard",
+    "continue": "Continuer",
+    "undo": "Annuler",
+    "close": "Fermer",
+    "search": "Rechercher",
+    "seeAll": "Tout voir",
+    "offline": "Hors ligne",
+    "loading": "Chargement…",
+    "error": "Une erreur est survenue",
+    "ok": "OK",
+    "yes": "Oui",
+    "no": "Non",
+    "retry": "Réessayer",
+    "remove": "Retirer",
+    "camera": "Prendre une photo",
+    "gallery": "Galerie",
+    "disconnect": "Déconnecter",
+    "on": "Activé",
+    "off": "Désactivé",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "offlineBanner": "Hors ligne — tout fonctionne, la sauvegarde attendra.",
+    "emptyTitle": "Rien ici pour l'instant",
+    "add": "Ajouter",
+    "ago": "il y a {{time}}",
+    "charCount": "{{count}}/{{max}}",
+    "clear": "Effacer",
+    "loadMore": "Voir plus",
+    "moreActions": "Plus d'actions",
+    "none": "Aucun",
+    "offlineHint": "Fonctionne aussi hors ligne",
+    "options": "Options",
+    "pickPhoto": "Choisir dans la galerie",
+    "removePhoto": "Retirer la photo",
+    "required": "Obligatoire",
+    "seeMore": "voir plus",
+    "share": "Partager",
+    "skip": "Passer",
+    "takePhoto": "Prendre une photo",
+    "validate": "Valider",
+    "view": "Voir"
+  },
+  "home": {
+    "title": "Accueil",
+    "emptyTitle": "Aucune séance pour l'instant",
+    "emptyCta": "Commencer ma première séance",
+    "streakSheet": "{{done}}/{{goal}} séances cette semaine",
+    "emptyBody": "Ta première séance prend moins d'une minute.",
+    "logPast": "Enregistrer une séance passée",
+    "streakChip": "🔥 {{count}}",
+    "streakA11y": "Série en cours : {{count}} semaines, toucher pour le détail",
+    "cardA11y": "Séance {{title}}, {{date}}, {{volume}}, {{records}} records",
+    "cardMeta": "{{relative}} · {{duration}}",
+    "chipDuration": "⏱ {{duration}}",
+    "chipVolume": "🏋️ {{volume}}",
+    "chipRecords": "🏆 {{count}}",
+    "exerciseLine": "{{count}} × {{name}}",
+    "seeAllExercises": "Voir les {{count}} exercices",
+    "deletedToast": "Séance supprimée",
+    "streak": {
+      "title_one": "🔥 {{count}} semaine",
+      "title_other": "🔥 {{count}} semaines",
+      "explain": "Semaines d'affilée où tu atteins ton objectif hebdo.",
+      "remaining_one": "Plus qu'une séance pour garder ton streak.",
+      "remaining_other": "Plus que {{count}} séances pour garder ton streak.",
+      "weekDone": "Objectif de la semaine atteint 💪",
+      "editGoal": "Modifier mon objectif"
+    }
+  },
+  "workout": {
+    "hubTitle": "Séance",
+    "startEmpty": "Démarrer une séance vide",
+    "repeatLast": "Répéter la dernière séance",
+    "myRoutines": "Mes routines",
+    "start": "Démarrer",
+    "resume": "Reprendre",
+    "abandon": "Abandonner",
+    "inProgress": "Séance en cours",
+    "finish": "Terminer",
+    "addExercise": "Ajouter un exercice",
+    "addSet": "Ajouter une série",
+    "cancelWorkout": "Annuler la séance",
+    "defaultTitleMorning": "Séance du matin",
+    "defaultTitleNoon": "Séance du midi",
+    "defaultTitleEvening": "Séance du soir",
+    "columns": {
+      "set": "Série",
+      "previous": "Précédent",
+      "kg": "Kg",
+      "lb": "Lb",
+      "reps": "Reps",
+      "time": "Temps",
+      "km": "Km",
+      "plusKg": "+Kg",
+      "minusKg": "−Kg"
+    },
+    "setTypes": {
+      "W": "Échauffement",
+      "N": "Normale",
+      "F": "Échec",
+      "D": "Drop set",
+      "WDesc": "montée en charge — exclu du volume",
+      "NDesc": "série de travail",
+      "FDesc": "menée à l'échec",
+      "DDesc": "réduction de charge enchaînée"
+    },
+    "timer": {
+      "skip": "Passer",
+      "minus15": "−15 s",
+      "plus15": "+15 s",
+      "done": "Repos terminé",
+      "remainingA11y": "Repos : {{time}} restant",
+      "context": "{{exercise}} · série {{n}}",
+      "defaultForExercise": "Par défaut pour cet exercice",
+      "globalDefault": "Réglage global : {{time}}",
+      "notificationTitle": "Repos terminé",
+      "notificationBody": "{{exercise}}, série {{n}} — c'est reparti."
+    },
+    "unvalidated": {
+      "title": "{{count}} séries non validées",
+      "body": "Elles ne seront pas comptées.",
+      "validateAll": "Tout valider",
+      "removeThem": "Les supprimer",
+      "continue": "Continuer la séance",
+      "title_one": "{{count}} série non validée",
+      "title_other": "{{count}} séries non validées"
+    },
+    "summary": {
+      "title": "Résumé",
+      "duration": "Durée",
+      "volume": "Volume",
+      "sets": "Séries",
+      "records": "Records battus",
+      "muscles": "Muscles travaillés",
+      "visibility": "Visibilité",
+      "description": "Comment s'est passée cette séance ?",
+      "photos": "Jusqu'à 3 photos",
+      "save": "Enregistrer la séance",
+      "titlePlaceholder": "Titre de la séance",
+      "dateTime": "{{date}} · {{time}}",
+      "durationEdit": "Durée : {{time}}",
+      "counter": "{{n}}/500",
+      "photoCamera": "Prendre une photo",
+      "photoGallery": "Choisir dans la galerie",
+      "strava": "Publier sur Strava",
+      "stravaPrivateHint": "Une séance privée n'est jamais publiée.",
+      "savedToast": "Séance enregistrée"
+    },
+    "updateRoutine": {
+      "title": "Mettre à jour {{routine}} ?",
+      "confirm": "Mettre à jour",
+      "keep": "Non, garder les cibles",
+      "body": "Les charges du jour deviennent les nouvelles cibles.",
+      "row": "{{exercise}} · {{from}} → {{to}}"
+    },
+    "celebration": {
+      "title": "Nouveau record",
+      "share": "Partager",
+      "delta": "{{kind}} · +{{delta}} depuis le {{date}}",
+      "first": "{{kind}} · premier record",
+      "more_one": "{{count}} autre record",
+      "more_other": "{{count}} autres records"
+    },
+    "setDeleted": "Série supprimée",
+    "inProgressHint": "Termine la séance en cours pour en démarrer une autre.",
+    "minimizeA11y": "Réduire la séance",
+    "rpe": "RPE",
+    "setA11y": "Série {{n}}, {{weight}} kilos, {{reps}} répétitions, {{status}}",
+    "setDone": "validée",
+    "setTodo": "non validée",
+    "deleteSet": "Supprimer la série",
+    "setLimitToast": "Limite de 150 séries atteinte pour cette séance",
+    "setTypeSheetTitle": "Type de série",
+    "hub": {
+      "emptyRoutinesTitle": "Crée ta première routine",
+      "emptyRoutinesBody": "Une routine, c'est une séance prête à démarrer en un tap.",
+      "goToRoutines": "Voir les routines"
+    },
+    "menu": {
+      "adjustStart": "Ajuster l'heure de début",
+      "reorder": "Réorganiser les exercices",
+      "settings": "Paramètres de séance",
+      "abandon": "Abandonner la séance",
+      "replace": "Remplacer l'exercice"
+    },
+    "block": {
+      "note": "Ajouter une note",
+      "notePlaceholder": "Ex. prise serrée, banc n°3",
+      "supersetCreate": "Créer un superset",
+      "supersetBreak": "Rompre le superset",
+      "supersetLink": "Lier {{count}} exercices",
+      "replace": "Remplacer l'exercice",
+      "restTimer": "Timer de repos",
+      "barWeight": "Poids de la barre",
+      "barOptions": {
+        "b20": "20 kg (olympique)",
+        "b15": "15 kg (barre femme)",
+        "b10": "10 kg (barre EZ)",
+        "custom": "Autre…"
+      },
+      "remove": "Supprimer de la séance",
+      "removedToast": "Exercice retiré"
+    },
+    "adjustStart": {
+      "title": "Heure de début"
+    },
+    "settingsSheet": {
+      "restDefault": "Timer de repos par défaut",
+      "restAutoStart": "Démarrage automatique du timer",
+      "showRpe": "Afficher le RPE",
+      "keepAwake": "Garder l'écran allumé",
+      "supersetRest": "Repos après la dernière série d'un superset",
+      "allSettings": "Tous les réglages"
+    },
+    "abandonDialog": {
+      "title": "Abandonner la séance ?",
+      "body": "Rien ne sera enregistré."
+    },
+    "longWorkout": {
+      "title": "Séance oubliée ?",
+      "body": "Elle a commencé il y a {{hours}} h. Termine-la avec la bonne heure de fin.",
+      "finish": "Terminer maintenant",
+      "stillTraining": "Je m'entraîne encore"
+    },
+    "edit": {
+      "banner": "Modification d'une séance passée — le chrono est figé",
+      "discardTitle": "Annuler les modifications ?",
+      "discardBody": "La séance restera telle qu'elle était."
+    },
+    "picker": {
+      "title": "Ajouter un exercice",
+      "create": "Créer",
+      "searchPlaceholder": "Rechercher un exercice",
+      "all": "Tous",
+      "add": "Ajouter ({{count}})",
+      "addSuperset": "Ajouter en superset",
+      "noResults": "Aucun exercice pour « {{query}} »",
+      "createFromQuery": "Créer « {{query}} »"
+    },
+    "keyboard": {
+      "plates": "Calculatrice de plaques",
+      "setType": "W/F/D",
+      "validate": "Valider la série",
+      "decrement": "Diminuer",
+      "increment": "Augmenter",
+      "decimal": "virgule",
+      "backspace": "effacer"
+    },
+    "banner": {
+      "a11y": "Séance en cours {{title}}, {{time}}, toucher pour reprendre"
+    },
+    "reorder": {
+      "title": "Réorganiser",
+      "handleA11y": "Déplacer {{name}}",
+      "moveUp": "Monter",
+      "moveDown": "Descendre"
+    },
+    "superset": {
+      "pick": "Choisis les exercices à lier",
+      "a11y": "Superset {{letter}}"
+    },
+    "share": {
+      "formatStory": "Story 9:16",
+      "formatPost": "Post 1:1",
+      "bgBlack": "Noir",
+      "bgGradient": "Dégradé",
+      "bgPhoto": "Photo",
+      "showTitle": "Titre",
+      "showDuration": "Durée",
+      "showVolume": "Volume",
+      "showRecords": "Records",
+      "showTopExercises": "Top 3 exercices",
+      "watermark": "via PRSET",
+      "shareSheet": "Partager…",
+      "saveImage": "Enregistrer",
+      "instagram": "Instagram Stories",
+      "savedToast": "Image enregistrée",
+      "error": "Impossible de générer l'image"
+    }
+  },
+  "plates": {
+    "title": "Calculatrice de plaques",
+    "bar": "Barre {{kg}} kg",
+    "perSide": "Par côté :",
+    "apply": "Appliquer",
+    "unreachable": "{{kg}} kg possible",
+    "inventory": "Inventaire de plaques…",
+    "barOptions": {
+      "custom": "Autre…"
+    },
+    "target": "Cible",
+    "drawingA11y": "{{perSide}} par côté",
+    "perSideList": "{{count}} × {{kg}}",
+    "remainder": "Reste non chargeable : {{kg}} kg",
+    "pairs_one": "{{count}} paire",
+    "pairs_other": "{{count}} paires"
+  },
+  "routines": {
+    "title": "Routines",
+    "new": "Nouvelle routine",
+    "newFolder": "Nouveau dossier",
+    "explore": "Explorer les programmes",
+    "limitReached": "Limite de routines atteinte",
+    "folders": {
+      "count_one": "{{count}} routine",
+      "count_other": "{{count}} routines",
+      "rename": "Renommer",
+      "delete": "Supprimer le dossier",
+      "createTitle": "Nouveau dossier",
+      "renameTitle": "Renommer le dossier",
+      "namePlaceholder": "Nom du dossier",
+      "errorEmpty": "Ce nom est vide",
+      "create": "Créer le dossier",
+      "deleteTitle": "Supprimer « {{name}} » ?",
+      "deleteBody": "Les routines qu'il contient sont conservées et remontent à la racine.",
+      "none": "Aucun dossier"
+    },
+    "card": {
+      "noExercises": "Aucun exercice",
+      "lastUsed": "il y a {{time}}",
+      "neverUsed": "Jamais utilisée",
+      "a11y": "Routine {{title}}, {{count}} exercices"
+    },
+    "menu": {
+      "duplicate": "Dupliquer",
+      "share": "Partager",
+      "move": "Déplacer vers un dossier",
+      "moveTitle": "Déplacer vers…",
+      "archive": "Archiver"
+    },
+    "toast": {
+      "duplicated": "Routine dupliquée",
+      "archived": "Routine archivée",
+      "folderCreated": "Dossier créé",
+      "saved": "Routine enregistrée",
+      "programSaved": "Programme ajouté à tes routines",
+      "imported": "Routine ajoutée"
+    },
+    "confirmDelete": {
+      "title": "Supprimer « {{title}} » ?",
+      "body": "Tes séances passées ne changent pas. Cette action est définitive."
+    },
+    "empty": {
+      "title": "Crée ta première routine",
+      "body": "Une routine, c'est ta séance prête à démarrer."
+    },
+    "editor": {
+      "newTitle": "Nouvelle routine",
+      "editTitle": "Modifier la routine",
+      "titlePlaceholder": "Titre de la routine",
+      "notePlaceholder": "Note (optionnelle)",
+      "errorTitle": "Donne un titre à ta routine",
+      "emptyExercises": "Ajoute ton premier exercice",
+      "discardTitle": "Abandonner les modifications ?",
+      "discardBody": "Ce que tu as changé ne sera pas enregistré.",
+      "discard": "Abandonner",
+      "superset": "Créer un superset",
+      "breakSuperset": "Rompre le superset",
+      "exerciseNote": "Ajouter une note",
+      "rest": "Timer de repos",
+      "colType": "Type",
+      "colTarget": "Cible",
+      "restValue": "Repos : {{time}}",
+      "restDefault": "Repos : par défaut"
+    },
+    "targets": {
+      "title": "Série {{n}} — cible",
+      "kind": {
+        "reps": "Reps",
+        "range": "Fourchette",
+        "duration": "Durée",
+        "distance": "Distance"
+      },
+      "reps": "Reps",
+      "from": "de",
+      "to": "à",
+      "weight": "Poids cible",
+      "duration": "Durée",
+      "distance": "Distance",
+      "rpe": "RPE cible",
+      "a11y": "Série {{n}}, {{type}}, {{target}}"
+    },
+    "detail": {
+      "summary": "≈ {{minutes}} min · {{sets}} séries · {{exercises}} exercices",
+      "setLine": "{{n}} : {{target}}",
+      "rest": "Repos {{time}}",
+      "start": "Démarrer la séance",
+      "notFound": "Routine introuvable"
+    },
+    "programs": {
+      "title": "Programmes",
+      "filterGoal": "Objectif",
+      "filterLevel": "Niveau",
+      "filterEquipment": "Matériel",
+      "suggested": "Suggéré pour toi",
+      "all": "Tous les programmes",
+      "meta": "{{days}} j · {{level}}",
+      "emptyFiltered": "Aucun programme avec ces filtres",
+      "clearFilters": "Effacer les filtres",
+      "pageMeta": "{{level}} · {{days}} j / semaine · ≈ {{minutes}} min",
+      "equipmentLine": "Matériel : {{list}}",
+      "sessions": "Séances",
+      "exerciseCount_one": "{{count}} exercice",
+      "exerciseCount_other": "{{count}} exercices",
+      "save": "Enregistrer dans mes routines",
+      "saveAgain": "Ajouter à nouveau"
+    },
+    "share": {
+      "importTitle": "Ajouter à mes routines",
+      "sharedBy": "partagée par {{name}}",
+      "summary": "{{exercises}} exercices · {{sets}} séries",
+      "more": "+ {{count}} autres",
+      "unknownExercises_one": "{{count}} exercice inconnu sera créé",
+      "unknownExercises_other": "{{count}} exercices inconnus seront créés",
+      "fileTitle": "Routine PRSET : {{title}}",
+      "invalidFile": "Fichier invalide"
+    }
+  },
+  "exercises": {
+    "title": "Exercices",
+    "create": "Créer un exercice",
+    "custom": "Perso",
+    "tabs": {
+      "about": "À propos",
+      "history": "Historique",
+      "charts": "Graphiques",
+      "records": "Records"
+    },
+    "emptyChart": "Fais cet exercice une première fois pour voir ta progression.",
+    "searchPlaceholder": "Rechercher un exercice",
+    "playMedia": "Voir l'animation",
+    "rowA11y": "{{name}}, {{muscle}}, {{equipment}}",
+    "customA11y": "exercice perso",
+    "filters": {
+      "muscle": "Muscle",
+      "equipment": "Matériel",
+      "withCount": "{{label}} · {{count}}",
+      "clearAll": "Tout effacer",
+      "muscleTitle": "Muscles",
+      "equipmentTitle": "Matériel",
+      "apply_one": "Voir {{count}} exercice",
+      "apply_other": "Voir {{count}} exercices"
+    },
+    "sort": {
+      "alpha": "A→Z",
+      "frequent": "Fréquents",
+      "recent": "Récents",
+      "az": "A→Z",
+      "label": "Trier"
+    },
+    "emptySearch": {
+      "title": "Aucun exercice pour « {{query}} »",
+      "body": "Vérifie l'orthographe ou crée-le.",
+      "cta": "Créer « {{query}} »"
+    },
+    "page": {
+      "addToWorkout": "Ajouter à la séance",
+      "addToRoutine": "Ajouter à la routine",
+      "addedToWorkout": "Ajouté à la séance",
+      "addedToRoutine": "Ajouté à la routine",
+      "musclesLine": "Muscles : {{primary}} — {{secondary}}",
+      "musclesLinePrimaryOnly": "Muscles : {{primary}}",
+      "stepsTitle": "Comment faire",
+      "mistakesTitle": "Erreurs fréquentes",
+      "alternativeTitle": "Alternative",
+      "defaultBar": "Barre par défaut : {{kg}} kg",
+      "customHint": "Exercice perso — modifie-le depuis ⋯",
+      "emptyHistory": {
+        "title": "Pas encore d'historique"
+      }
+    },
+    "charts": {
+      "maxWeight": "Poids le plus lourd",
+      "e1rm": "1RM estimé",
+      "e1rmSubtitle": "{{period}} · Epley",
+      "volume": "Volume par séance",
+      "volumeSubtitle": "{{count}} dernières séances · échauffements exclus",
+      "maxReps": "Reps max en une série",
+      "maxDuration": "Temps max",
+      "cardio": "Distance / allure",
+      "distance": "Distance",
+      "pace": "Allure",
+      "seeWorkout": "Voir la séance",
+      "a11ySummary": "{{title}} : {{value}}, {{delta}} sur {{period}}"
+    },
+    "records": {
+      "maxWeight": "Poids max",
+      "e1rm": "1RM estimé",
+      "sessionVolume": "Volume max (séance)",
+      "maxReps": "Reps max (série)",
+      "tableTitle": "Meilleures reps par palier",
+      "colReps": "Reps",
+      "colWeight": "Poids",
+      "colDate": "Date",
+      "thirteenPlus": "13+",
+      "empty": "Pas encore de record"
+    },
+    "form": {
+      "newTitle": "Nouvel exercice",
+      "editTitle": "Modifier l'exercice",
+      "toastSaved": "Exercice enregistré",
+      "photo": "Photo (optionnelle)",
+      "name": "Nom",
+      "namePlaceholder": "Ex. : Développé couché prise serrée",
+      "errorName": "Le nom est obligatoire",
+      "nameEn": "Nom anglais (optionnel)",
+      "measureType": "Type de mesure",
+      "measureTypeHelp": {
+        "weight_reps": "Charge et répétitions (barre, haltères, machine)",
+        "reps": "Répétitions au poids du corps, lest optionnel",
+        "assisted": "Répétitions avec assistance (machine, élastique)",
+        "duration": "Temps de maintien (gainage, suspension)",
+        "cardio": "Durée et distance"
+      },
+      "primaryMuscle": "Muscle principal",
+      "secondaryMuscles": "Muscles secondaires",
+      "equipment": "Matériel",
+      "barWeight": "Poids de la barre",
+      "archive": "Archiver cet exercice",
+      "archiveTitle": "Archiver « {{name}} » ?",
+      "archiveBody": "Il disparaît de la bibliothèque, ton historique est conservé.",
+      "duplicateHint": "Un exercice du catalogue porte ce nom ; le tien sera affiché en premier.",
+      "discardTitle": "Abandonner les modifications ?",
+      "discardBody": "Ce que tu as changé ne sera pas enregistré."
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "dashboard": "Statistiques",
+    "calendar": "Calendrier",
+    "history": "Historique des séances",
+    "measures": "Mesures",
+    "records": "Tous mes records",
+    "settings": "Réglages",
+    "addUsername": "Ajoute un pseudo",
+    "streakWeeks": "🔥 {{count}} sem.",
+    "streakA11y_one": "Série de {{count}} semaine",
+    "streakA11y_other": "Série de {{count}} semaines",
+    "share": "Partager mon profil",
+    "shareText": "{{name}} s'entraîne avec PRSET — {{workouts}} séances, {{volume}} soulevés",
+    "counters": {
+      "workouts": "Séances",
+      "volume": "Volume total",
+      "avgDuration": "Durée moyenne"
+    },
+    "edit": {
+      "title": "Modifier le profil",
+      "changePhoto": "Changer la photo",
+      "username": "Pseudo",
+      "usernameHint": "3 à 20 caractères : minuscules, chiffres, _",
+      "usernameError": "Pseudo invalide",
+      "displayName": "Nom affiché",
+      "bio": "Bio",
+      "link": "Lien",
+      "privateSection": "Privé",
+      "privateHint": "Jamais affiché.",
+      "sex": {
+        "label": "Sexe",
+        "m": "Homme",
+        "f": "Femme",
+        "other": "Autre",
+        "unset": "—"
+      },
+      "birthDate": "Date de naissance",
+      "birthDateHint": "16 ans minimum. Servira aux statistiques comparatives.",
+      "toastSaved": "Profil enregistré"
+    },
+    "goals": {
+      "muscle": "Prendre du muscle",
+      "strength": "Force",
+      "fat_loss": "Perte de gras",
+      "fitness": "Forme générale"
+    },
+    "experience": {
+      "beginner": "Débutant",
+      "intermediate": "Intermédiaire",
+      "advanced": "Avancé"
+    }
+  },
+  "settings": {
+    "title": "Réglages",
+    "account": "Compte",
+    "backup": "Sauvegarde Google Drive",
+    "units": "Unités & format",
+    "workout": "Séance",
+    "appearance": "Apparence",
+    "notifications": "Notifications",
+    "integrations": "Intégrations",
+    "data": "Données",
+    "about": "À propos & aide",
+    "support": "Soutenir PRSET",
+    "sharing": "Partage",
+    "danger": "Zone de danger",
+    "version": "PRSET {{version}} ({{build}})",
+    "debugOn": "Mode debug activé",
+    "debugOff": "Mode debug désactivé",
+    "sections": {
+      "preferences": "Préférences",
+      "connections": "Connexions",
+      "prset": "PRSET"
+    },
+    "pages": {
+      "backup": {
+        "stateOn": "Connecté",
+        "stateOff": "Désactivée",
+        "stateError": "Erreur",
+        "introTitle": "Tes données restent sur ton téléphone.",
+        "introBody": "Active la sauvegarde pour les retrouver sur un nouveau téléphone. Elles vont dans TON Google Drive, dans un dossier privé que seule l'app peut lire.",
+        "nothingElse": "Rien n'est envoyé ailleurs.",
+        "connect": "Se connecter avec Google",
+        "last": "Dernière sauvegarde : {{ago}}",
+        "never": "Jamais",
+        "totals": "{{workouts}} séances · {{size}} · {{photos}} photos",
+        "auto": "Sauvegarde automatique",
+        "photosWifi": "Photos uniquement en Wi-Fi",
+        "now": "Sauvegarder maintenant",
+        "done": "Sauvegarde à jour",
+        "restore": "Restaurer depuis Drive",
+        "disconnect": "Déconnecter Google",
+        "disconnectTitle": "Déconnecter Google ?",
+        "disconnectBody": "Tes données restent sur ce téléphone et dans ton Drive. La sauvegarde s'arrête.",
+        "deleteDrive": "Supprimer la sauvegarde Drive",
+        "deleteDriveBody": "Supprime le fichier de sauvegarde et les photos de ton Drive. Ce téléphone garde ses données.",
+        "deleteDriveConfirm2": "Vraiment supprimer ? Cette action est définitive.",
+        "deleted": "Sauvegarde Drive supprimée",
+        "lastError": "Dernière tentative échouée : {{reason}}"
+      },
+      "units": {
+        "weight": "Poids",
+        "distance": "Distance",
+        "length": "Mensurations",
+        "calendar": "Calendrier",
+        "weekStart": "Premier jour de la semaine",
+        "weekStartHint": "Impacte tous les graphiques et le streak.",
+        "languageSection": "Langue",
+        "language": "Langue",
+        "languageSystem": "Système"
+      },
+      "workout": {
+        "timerSection": "Timer de repos",
+        "keyboardSection": "Clavier",
+        "barSection": "Barre & plaques",
+        "duringSection": "Pendant la séance",
+        "restDefault": "Durée par défaut",
+        "restAutoStart": "Démarrage automatique",
+        "timerVibration": "Vibration à la fin",
+        "timerSound": "Son à la fin",
+        "sound": "Son",
+        "sounds": {
+          "bell": "Cloche",
+          "beep": "Bip",
+          "clack": "Claquement"
+        },
+        "increment": "Incrément par défaut",
+        "showRpe": "Afficher le RPE",
+        "previousPlaceholder": "Valeurs précédentes en placeholder",
+        "previousPlaceholderHint": "Valider sans saisir reprend la performance précédente.",
+        "barWeight": "Poids de barre par défaut",
+        "barOther": "Autre",
+        "inventory": "Inventaire de plaques",
+        "inventoryPairs_one": "{{count}} paire",
+        "inventoryPairs_other": "{{count}} paires",
+        "inventoryHint": "Nombre de PAIRES disponibles par disque.",
+        "smallestIncrement": "Plus petit incrément possible : {{value}}",
+        "inventoryReset": "Réinitialiser",
+        "keepAwake": "Garder l'écran allumé",
+        "supersetRest": "Repos après la dernière série du superset"
+      },
+      "appearance": {
+        "theme": "Thème",
+        "themeHint": "Le sombre est fait pour la salle.",
+        "accessibility": "Accessibilité",
+        "reduceMotion": "Réduire les animations",
+        "reduceTransparency": "Réduire la transparence",
+        "increaseContrast": "Contraste augmenté",
+        "system": "Système : {{state}}",
+        "followsPhone": "Ces réglages suivent ceux de ton téléphone.",
+        "openSystem": "Ouvrir les réglages système"
+      },
+      "notifications": {
+        "master": "Notifications",
+        "denied": "Refusées",
+        "reminders": "Rappels",
+        "workoutReminders": "Rappels d'entraînement",
+        "weighIn": "Rappel de pesée",
+        "streak": "Streak",
+        "streakHint": "« Plus qu'une séance cette semaine »",
+        "timer": "Fin du timer de repos",
+        "timerAlways": "Toujours actif"
+      },
+      "sharing": {
+        "defaultVisibility": "Visibilité par défaut des séances",
+        "hint": "Ne change rien sur ce téléphone : c'est l'étiquette proposée à la fin de chaque séance et la règle pour Strava (une séance privée n'est jamais publiée)."
+      },
+      "integrations": {
+        "stravaShort": "Strava ✓",
+        "healthSection": "Santé",
+        "health": "Apple Santé / Health Connect",
+        "healthSoon": "Bientôt"
+      },
+      "data": {
+        "importSection": "Importer",
+        "exportSection": "Exporter",
+        "storageSection": "Stockage",
+        "importHevy": "Importer depuis Hevy",
+        "importStrong": "Importer depuis Strong",
+        "lastImport": "Dernier import : {{source}}, {{count}} séances, {{date}}",
+        "exportCsv": "Exporter en CSV",
+        "exportJson": "Exporter la sauvegarde complète (JSON)",
+        "exportHint": "Tes données t'appartiennent : les fichiers sont lisibles par n'importe quel tableur.",
+        "exporting": "Préparation de l'export…",
+        "clearCache": "Vider le cache des médias",
+        "clearCacheHint": "N'affecte jamais tes séances ni tes photos.",
+        "clearCacheConfirm": "Vider le cache ? Les images seront retéléchargées au besoin.",
+        "cacheCleared": "Cache vidé"
+      },
+      "about": {
+        "suggest": "Suggérer une fonctionnalité",
+        "reportBug": "Signaler un bug",
+        "rate": "Noter l'app",
+        "source": "Code source (GitHub)",
+        "licenses": "Licences open source",
+        "licenseNotice": "PRSET est distribué sous licence GPL-3.0. Les bibliothèques ci-dessous ont leurs propres licences.",
+        "terms": "Conditions d'utilisation",
+        "privacy": "Politique de confidentialité",
+        "footer": "Gratuit, sans pub, open source. Fait en France."
+      },
+      "danger": {
+        "title": "Effacer toutes mes données locales",
+        "body": "Supprime séances, routines, mesures, photos et réglages de CE téléphone. Ta sauvegarde Google Drive, si elle existe, n'est pas touchée.",
+        "cta": "Effacer mes données",
+        "typeToConfirm": "Pour confirmer, tape {{word}}",
+        "word": "SUPPRIMER",
+        "confirm": "Effacer définitivement"
+      }
+    }
+  },
+  "support": {
+    "title": "Soutenir PRSET",
+    "body": "PRSET est gratuit, sans publicité et open source. Si l'app t'aide, choisis le soutien qui te convient : il paie les licences des GIF, les comptes développeur et le temps de développement.",
+    "choose": "Choisis ton soutien",
+    "small": "Petit soutien",
+    "medium": "Soutien moyen",
+    "large": "Grand soutien",
+    "oneTime": "Paiement unique, sans abonnement.",
+    "thanks": "Merci ! Tu fais vivre PRSET.",
+    "since": "Soutien depuis {{date}}",
+    "restore": "Restaurer mes achats",
+    "bmc": "Ou sur Buy Me a Coffee",
+    "cardTitle": "PRSET te plaît ?",
+    "cardBody": "L'app restera gratuite et sans pub. Un coup de pouce aide à la maintenir.",
+    "cardCta": "Soutenir",
+    "cardDismiss": "Pas maintenant",
+    "smallHint": "Un café",
+    "mediumHint": "Un déjeuner",
+    "largeHint": "Un mois de serveurs",
+    "cta": "Soutenir — {{price}}",
+    "tierLabel": "{{tier}}",
+    "again": "Soutenir à nouveau",
+    "restored": "Achats restaurés",
+    "nothingToRestore": "Aucun achat à restaurer",
+    "unavailable": "Bientôt disponible",
+    "priceFallback": {
+      "small": "4,99 €",
+      "medium": "9,99 €",
+      "large": "19,99 €"
+    },
+    "tierA11y": "{{tier}}, {{price}}"
+  },
+  "onboarding": {
+    "slide1": "Ton carnet d'entraînement, en 2 taps.",
+    "slide2": "Ta progression, en graphiques.",
+    "slide3": "Gratuit, sans pub, et tes données t'appartiennent.",
+    "start": "Commencer",
+    "haveAccount": "J'ai déjà une sauvegarde",
+    "letsGo": "C'est parti 💪",
+    "slide1Body": "Chaque série validée en un geste, même sans réseau.",
+    "slide2Body": "1RM estimé, volume, records par répétitions : tout est calculé pour toi.",
+    "slide3Body": "Tout reste sur ton téléphone. Sauvegarde dans ton propre Drive, export en un tap.",
+    "slideOf": "Diapositive {{n}} sur {{total}}",
+    "stepOf": "Étape {{step}} / {{total}}",
+    "profile": {
+      "title": "Comment on t'appelle ?",
+      "subtitle": "Uniquement sur ton téléphone.",
+      "avatarA11y": "Photo de profil, toucher pour choisir une photo",
+      "addPhoto": "Ajouter une photo",
+      "changePhoto": "Changer la photo",
+      "username": "Pseudo",
+      "usernamePlaceholder": "thomas_r",
+      "usernameHint": "3 à 20 caractères : lettres, chiffres, _",
+      "usernameError": "Au moins 3 caractères, sans espace ni accent.",
+      "displayName": "Nom affiché (optionnel)"
+    },
+    "q": {
+      "units": {
+        "title": "Tes unités",
+        "subtitle": "Tu pourras les changer dans les Réglages.",
+        "weight": "Poids",
+        "distance": "Distance",
+        "length": "Mensurations"
+      },
+      "experience": {
+        "title": "Ton niveau",
+        "beginner": "Débutant",
+        "beginnerHint": "Je remplace le carnet papier",
+        "intermediate": "Intermédiaire",
+        "intermediateHint": "Je m'entraîne depuis plus d'un an",
+        "advanced": "Avancé",
+        "advancedHint": "Je veux des données précises"
+      },
+      "goals": {
+        "title": "Ton objectif",
+        "muscle": "Prendre du muscle",
+        "strength": "Force",
+        "fatLoss": "Perte de gras",
+        "fitness": "Forme générale"
+      },
+      "frequency": {
+        "title": "Combien de séances par semaine ?",
+        "unit_one": "séance par semaine",
+        "unit_other": "séances par semaine",
+        "previewTitle": "Aperçu de ton graphique",
+        "previewLegend": "Ligne pointillée = ton objectif. Barres sous l'objectif atténuées.",
+        "a11y": "Objectif : {{count}} séances par semaine"
+      }
+    },
+    "permissions": {
+      "title": "Reste dans le rythme",
+      "body": "Pour tes rappels d'entraînement et la fin du timer de repos, même quand l'app est fermée.",
+      "later": "Tu peux changer d'avis dans les Réglages.",
+      "enable": "Activer les notifications",
+      "openSettings": "Ouvrir les réglages du téléphone"
+    },
+    "import": {
+      "title": "Tu utilises déjà Hevy ou Strong ?",
+      "subtitle": "Ton historique complet te suit.",
+      "hevy": "Hevy",
+      "strong": "Strong",
+      "none": "Non, je pars de zéro"
+    },
+    "backup": {
+      "title": "Sauvegarder sur Google Drive ?",
+      "body": "Tes données restent sur ton téléphone. Une copie part dans ton propre Drive, invisible pour nous, pour ne jamais rien perdre et retrouver tes séances sur un nouveau téléphone.",
+      "footnote": "Pas de compte PRSET. Google sert uniquement à atteindre ton Drive.",
+      "google": "Continuer avec Google",
+      "enabledToast": "Sauvegarde activée"
+    },
+    "restore": {
+      "title": "Retrouver ma sauvegarde",
+      "body": "Connecte le compte Google qui contient ta sauvegarde PRSET.",
+      "found": "Sauvegarde du {{date}}",
+      "foundMeta": "{{count}} séances · {{size}}",
+      "restore": "Restaurer",
+      "progress": "Restauration en cours…",
+      "doneToast": "Sauvegarde restaurée",
+      "error": "La restauration a échoué. Vérifie ta connexion et réessaie.",
+      "fresh": "Repartir de zéro",
+      "notFoundTitle": "Aucune sauvegarde sur ce compte",
+      "notFoundBody": "Vérifie que tu as choisi le bon compte Google, ou commence une nouvelle histoire.",
+      "continueWithout": "Continuer sans sauvegarde"
+    },
+    "done": {
+      "body": "Ta première séance prend moins d'une minute.",
+      "startWorkout": "Commencer une séance",
+      "explorePrograms": "Explorer les programmes"
+    }
+  },
+  "import": {
+    "title": "Importer depuis {{source}}",
+    "ready": "Ton historique est prêt à bouger.",
+    "preview": "{{workouts}} séances · {{recognised}} exercices reconnus · {{toMap}} à associer",
+    "import": "Importer {{count}} séances",
+    "background": "L'import continue en arrière-plan. Tu peux commencer à t'entraîner.",
+    "screenTitle": "Importer mes données",
+    "sourceTitle": "Tu utilises déjà Hevy ou Strong ?",
+    "sourceBody": "Ton historique complet vient avec toi : séances, séries, records.",
+    "sources": {
+      "hevy": "Hevy",
+      "strong": "Strong",
+      "file": "Un fichier CSV PRSET / autre"
+    },
+    "startFresh": "Non, je pars de zéro",
+    "tutorial": {
+      "title": "Exporte d'abord tes données depuis {{source}} :",
+      "hevy": {
+        "step1": "Ouvre Hevy › Profil › ⚙️ Réglages",
+        "step2": "Touche « Exporter les données » (Export Data)",
+        "step3": "Choisis l'e-mail ou « Enregistrer dans Fichiers »",
+        "step4": "Reviens ici et choisis le fichier .csv"
+      },
+      "strong": {
+        "step1": "Ouvre Strong › Réglages",
+        "step2": "Touche « Exporter les données »",
+        "step3": "Enregistre le fichier CSV dans Fichiers",
+        "step4": "Reviens ici et choisis le fichier .csv"
+      }
+    },
+    "nothingWritten": "Rien n'est écrit avant ta confirmation.",
+    "pickFile": "Choisir le fichier CSV",
+    "parsing": "Analyse de {{file}}…",
+    "rows": "{{count}} lignes",
+    "fileAnalysed": "Fichier {{file}} analysé. Rien n'est écrit avant ta confirmation.",
+    "stats": {
+      "workouts": "Séances",
+      "recognised": "Exercices reconnus",
+      "toMap": "À associer"
+    },
+    "range": "Du {{from}} au {{to}} · {{sets}} séries",
+    "duplicates_one": "{{count}} séance déjà présente sera ignorée.",
+    "duplicates_other": "{{count}} séances déjà présentes seront ignorées.",
+    "mapCta_one": "Associer {{count}} exercice",
+    "mapCta_other": "Associer {{count}} exercices",
+    "otherFile": "Choisir un autre fichier",
+    "errorTitle": "Fichier non reconnu",
+    "errorBody": "Vérifie que c'est bien l'export CSV de {{source}}.",
+    "mapping": {
+      "title": "Associer les exercices",
+      "remaining_one": "{{count}} restant",
+      "remaining_other": "{{count}} restants",
+      "hint": "On propose une correspondance ; tu valides ou tu crées un exercice perso.",
+      "suggestion": "→ {{name}} ?",
+      "noMatch": "Aucune correspondance sûre",
+      "choose": "Choisir un exercice",
+      "create": "Créer comme perso"
+    },
+    "progress": {
+      "running": "Import en cours… {{done}} / {{total}} séances",
+      "done": "{{count}} séances importées · records recalculés",
+      "notificationTitle": "Import terminé",
+      "notificationBody": "{{count}} séances de {{source}} sont dans PRSET.",
+      "failed": "Import interrompu : {{reason}}"
+    }
+  },
+  "strava": {
+    "connect": "Connect with Strava",
+    "poweredBy": "Powered by Strava",
+    "publishToo": "Publier aussi sur Strava ?",
+    "publishBody": "Tes séances de muscu apparaîtront sur ton fil, avec ton volume et tes records.",
+    "deleteWarning": "Cette séance restera visible sur ton Strava. Supprime-la depuis l'app Strava si tu le souhaites.",
+    "reconnect": "Reconnecte ton compte Strava",
+    "retry": "Réessayer",
+    "explain": "Publie tes séances de muscu sur ton fil Strava, avec ton volume et tes records.",
+    "autoPublish": "Publier automatiquement mes séances",
+    "privateNever": "Les séances privées ne sont jamais publiées.",
+    "disconnect": "Déconnecter",
+    "disconnectConfirm": "Tes séances déjà publiées restent sur Strava.",
+    "connectedAs": "Connecté : {{name}}",
+    "notConfigured": "Strava n'est pas configuré dans cette version.",
+    "queueTitle": "À publier",
+    "failed": "Échec ×{{count}}",
+    "pending": "En attente",
+    "sent": "Publiée",
+    "rateLimited": "Quota Strava atteint, réessai demain",
+    "error": {
+      "cancelled": "Connexion annulée",
+      "network": "Pas de connexion",
+      "strava": "Strava n'a pas répondu",
+      "revoked": "Accès Strava révoqué"
+    }
+  },
+  "workoutDetail": {
+    "saveAsRoutine": "Enregistrer comme routine",
+    "savedAsRoutineToast": "Routine créée",
+    "dateRange": "{{date}} · {{start}} → {{end}}",
+    "stravaPublished": "Publiée sur Strava",
+    "stravaPending": "Publication sur Strava en attente",
+    "stravaFailed": "Publication sur Strava échouée",
+    "recordLine": "🏆 {{exercise}} · {{kind}} {{value}}",
+    "recordDelta": "+{{delta}}",
+    "photoA11y": "Photo {{n}} sur {{total}}",
+    "columnType": "Type",
+    "columnLoad": "Poids × reps",
+    "repeat": "Répéter la séance",
+    "deleteTitle": "Supprimer cette séance ?",
+    "deleteBody": "Les records et les statistiques seront recalculés.",
+    "notFoundTitle": "Cette séance n'existe plus"
+  },
+  "dashboard": {
+    "empty": {
+      "title": "Commence une séance pour voir tes stats"
+    },
+    "hideCard": "Masquer",
+    "hiddenCards": "Cartes masquées",
+    "reorderHint": "Glisse pour réorganiser",
+    "tooltip": {
+      "week": "{{count}} séances · semaine du {{date}}",
+      "day_one": "{{date}} · {{count}} séance · {{volume}}",
+      "day_other": "{{date}} · {{count}} séances · {{volume}}"
+    },
+    "sessions": {
+      "title": "Séances par semaine",
+      "goal": "Objectif {{n}}",
+      "goalTitle": "Objectif hebdo",
+      "average": "Moyenne : {{value}} / semaine"
+    },
+    "duration": {
+      "title": "Durée d'entraînement",
+      "perWeek": "Par semaine",
+      "perWorkout": "Par séance",
+      "thisWeek": "{{value}} cette semaine"
+    },
+    "volume": {
+      "title": "Volume",
+      "subtitle": "Échauffements exclus",
+      "thisWeek": "{{value}} cette semaine"
+    },
+    "reps": {
+      "title": "Répétitions",
+      "thisWeek": "{{count}} reps cette semaine"
+    },
+    "split": {
+      "title": "Répartition",
+      "subtitle": "Séries de travail · {{period}}",
+      "viewDonut": "Donut",
+      "viewSilhouette": "Silhouette",
+      "legendRow": "{{percent}} % · {{count}} séries",
+      "regionTitle": "{{muscle}} — {{count}} séries",
+      "regionTop": "Top 3 : {{list}}",
+      "toSilhouette": "Vue silhouette →",
+      "toDonut": "Vue donut →"
+    },
+    "calendar": {
+      "title": "Assiduité",
+      "subtitle": "{{weeks}} dernières semaines",
+      "open": "Voir le calendrier →"
+    },
+    "records": {
+      "title": "🏆 Records récents",
+      "empty": "Bats ton premier record"
+    },
+    "weight": {
+      "title": "Poids corporel",
+      "current": "{{value}}",
+      "delta30": "{{delta}} sur 30 j",
+      "goal": "Objectif : {{value}}",
+      "empty": "Ajoute ta première pesée"
+    }
+  },
+  "calendar": {
+    "monthSummary_one": "{{count}} séance · {{volume}}",
+    "monthSummary_other": "{{count}} séances · {{volume}}",
+    "logPast": "Enregistrer une séance passée",
+    "emptyDay": "Aucune séance ce jour",
+    "logThisDay": "Enregistrer une séance ce jour",
+    "emptyHint": "Tes jours d'entraînement apparaîtront ici",
+    "dayA11y_one": "{{date}}, {{count}} séance, {{volume}}",
+    "dayA11y_other": "{{date}}, {{count}} séances, {{volume}}",
+    "dayA11yEmpty": "{{date}}, aucune séance"
+  },
+  "history": {
+    "searchPlaceholder": "Rechercher une séance",
+    "filterAll": "Routine : toutes",
+    "filterRoutine": "Routine : {{title}}",
+    "filterNone": "Sans routine",
+    "monthHeader_one": "{{month}} — {{count}} séance · {{volume}}",
+    "monthHeader_other": "{{month}} — {{count}} séances · {{volume}}",
+    "empty": "Aucune séance trouvée",
+    "emptySearch": "Rien pour « {{query}} »"
+  },
+  "records": {
+    "kind": {
+      "maxWeight": "Poids max",
+      "e1rm": "1RM estimé",
+      "sessionVolume": "Volume séance",
+      "repsAtWeight": "Reps @ {{weight}}"
+    },
+    "delta": "+{{value}}",
+    "filterExerciseAll": "Exercice : tous",
+    "filterExercise": "Exercice : {{name}}",
+    "filterKindAll": "Type : tous",
+    "empty": "Pas encore de record — chaque série validée peut en être un."
+  },
+  "muscles": {
+    "pectoraux": "Pectoraux",
+    "dos": "Dos",
+    "trapezes": "Trapèzes",
+    "lombaires": "Lombaires",
+    "epaules": "Épaules",
+    "biceps": "Biceps",
+    "triceps": "Triceps",
+    "avant_bras": "Avant-bras",
+    "abdominaux": "Abdominaux",
+    "quadriceps": "Quadriceps",
+    "ischio_jambiers": "Ischio-jambiers",
+    "fessiers": "Fessiers",
+    "mollets": "Mollets",
+    "adducteurs_abducteurs": "Adducteurs / abducteurs",
+    "cardio": "Cardio",
+    "corps_entier": "Corps entier"
+  },
+  "muscleGroups": {
+    "pectoraux": "Pectoraux",
+    "dos": "Dos",
+    "epaules": "Épaules",
+    "bras": "Bras",
+    "jambes": "Jambes",
+    "abdos": "Abdos",
+    "autre": "Autre"
+  },
+  "equipment": {
+    "barre": "Barre",
+    "halteres": "Haltères",
+    "machine": "Machine",
+    "poulie": "Poulie",
+    "poids_du_corps": "Poids du corps",
+    "kettlebell": "Kettlebell",
+    "elastique": "Élastique",
+    "smith": "Smith machine",
+    "autre": "Autre"
+  },
+  "measureTypes": {
+    "weight_reps": "Poids & reps",
+    "reps": "Reps",
+    "assisted": "Assisté",
+    "duration": "Durée",
+    "cardio": "Cardio"
+  },
+  "setTypes": {
+    "W": "Échauffement",
+    "N": "Normale",
+    "F": "Échec",
+    "D": "Drop set",
+    "short": {
+      "W": "W",
+      "N": "N",
+      "F": "F",
+      "D": "D"
+    }
+  },
+  "periods": {
+    "1M": "1M",
+    "8S": "8S",
+    "3M": "3M",
+    "6M": "6M",
+    "1A": "1A",
+    "all": "Tout",
+    "label": {
+      "1M": "Dernier mois",
+      "8S": "8 dernières semaines",
+      "3M": "3 derniers mois",
+      "6M": "6 derniers mois",
+      "1A": "Dernière année",
+      "all": "Depuis le début"
+    }
+  },
+  "body": {
+    "title": "Mesures",
+    "addWeight": "Ajouter une pesée",
+    "addMeasurement": "Ajouter une mesure",
+    "noWeightYet": "Pas encore de pesée",
+    "delta30": "{{delta}} / 30 j",
+    "goalLine": "Objectif : {{value}}",
+    "tileEmpty": "Ajouter",
+    "trendUp": "en hausse",
+    "trendDown": "en baisse",
+    "trendFlat": "stable",
+    "photosRow": "Photos de progression",
+    "photosCount_one": "{{count}} photo",
+    "photosCount_other": "{{count}} photos",
+    "photosNone": "Aucune",
+    "reminderRow": "Rappel de pesée",
+    "reminderValue": "{{days}} {{time}}",
+    "reminderOff": "Désactivé",
+    "emptyTitle": "Suis ton poids et tes mensurations",
+    "emptyCta": "Ajouter ma première pesée",
+    "emptyCtaKind": "Ajouter une mesure",
+    "healthSource": "Synchronisé avec Apple Santé",
+    "saved": "Mesure enregistrée",
+    "tileA11y": "{{kind}}, {{value}}, tendance {{trend}}",
+    "otherMeasures": "Autres mesures",
+    "kinds": {
+      "weight": "Poids",
+      "bodyfat": "Masse grasse",
+      "neck": "Cou",
+      "shoulders": "Épaules",
+      "chest": "Poitrine",
+      "biceps_l": "Biceps gauche",
+      "biceps_r": "Biceps droit",
+      "forearm_l": "Avant-bras gauche",
+      "forearm_r": "Avant-bras droit",
+      "waist": "Taille",
+      "hips": "Hanches",
+      "thigh_l": "Cuisse gauche",
+      "thigh_r": "Cuisse droite",
+      "calf_l": "Mollet gauche",
+      "calf_r": "Mollet droit"
+    },
+    "entry": {
+      "today": "Aujourd'hui, {{date}}",
+      "notePlaceholder": "Note (optionnel)",
+      "addPhoto": "Ajouter une photo",
+      "deleteConfirm": "Supprimer cette mesure ?",
+      "valueLabel": "Valeur en {{unit}}"
+    },
+    "detail": {
+      "deltaPeriod": "{{delta}} sur la période",
+      "emptyTitle": "Pas encore de tendance",
+      "emptyBody": "Ajoute deux mesures pour voir la courbe.",
+      "deleted": "Mesure supprimée",
+      "history": "Historique",
+      "chartA11y": "{{count}} mesures, de {{min}} à {{max}}",
+      "rowA11y": "{{date}}, {{value}}, {{delta}}"
+    },
+    "goal": {
+      "title": "Objectif",
+      "current": "Objectif : {{value}}",
+      "remaining": "{{delta}} restants",
+      "edit": "Modifier",
+      "set": "Définir un objectif",
+      "reached": "Objectif atteint 🎉",
+      "hint": "Ligne pointillée sur ta courbe.",
+      "remove": "Retirer l'objectif",
+      "saved": "Objectif enregistré"
+    },
+    "reminder": {
+      "title": "Rappel de pesée",
+      "enable": "Activer le rappel",
+      "pickDay": "Choisis au moins un jour",
+      "time": "Heure"
+    }
+  },
+  "photos": {
+    "title": "Photos de progression",
+    "compare": "Comparer",
+    "pickTwo": "Choisis 2 photos",
+    "compareNow": "Comparer ({{count}})",
+    "cancelSelection": "Annuler la sélection",
+    "filter": {
+      "all": "Toutes"
+    },
+    "poses": {
+      "front": "Face",
+      "side": "Profil",
+      "back": "Dos"
+    },
+    "add": "Ajouter une photo",
+    "addTitle": "Nouvelle photo",
+    "addConfirm": "Ajouter",
+    "added": "Photo ajoutée",
+    "viewer": "Photo",
+    "changePose": "Changer la pose",
+    "changeDate": "Changer la date",
+    "deleteConfirm": "Supprimer cette photo ? Elle ne pourra pas être récupérée.",
+    "emptyTitle": "Ta première photo de progression",
+    "emptyBody": "Même pose, même lumière, une fois par mois. Elles restent privées.",
+    "privateNote": "Toujours privées : jamais dans le journal ni dans les partages.",
+    "weightOfDay": "Poids du jour : {{value}}",
+    "noWeight": "Pas de pesée ce jour-là",
+    "compareTitle": "Comparer",
+    "export": "Exporter",
+    "exported": "Image enregistrée",
+    "slider": "Curseur de comparaison",
+    "swap": "Inverser",
+    "watermark": "Filigrane PRSET",
+    "compareDelta": "Δ {{delta}} · {{days}} jours",
+    "poseMismatch": "Poses différentes : la comparaison sera moins fiable.",
+    "tileA11y": "Photo du {{date}}, {{pose}}, {{weight}}"
+  },
+  "backup": {
+    "restoreTitle": "Retrouve tes données",
+    "restoreBody": "Connecte le compte Google qui contient ta sauvegarde PRSET.",
+    "searching": "Recherche de ta sauvegarde…",
+    "found": "Sauvegarde trouvée",
+    "foundDetail": "{{workouts}} séances · {{photos}} photos · dernière le {{date}}",
+    "mergeNote_one": "Ce téléphone contient déjà {{count}} séance : elle sera fusionnée, rien n'est écrasé.",
+    "mergeNote_other": "Ce téléphone contient déjà {{count}} séances : elles seront fusionnées, rien n'est écrasé.",
+    "restoreCta": "Restaurer",
+    "keepLocal": "Garder ce téléphone tel quel",
+    "notFoundTitle": "Aucune sauvegarde sur ce compte",
+    "notFoundBody": "Vérifie le compte Google, ou active la sauvegarde pour en créer une.",
+    "enable": "Activer la sauvegarde",
+    "otherAccount": "Essayer un autre compte",
+    "restoring": "Restauration… séances {{done}}/{{total}} · photos {{pDone}}/{{pTotal}}",
+    "doneTitle": "Tes données sont de retour.",
+    "doneDetail": "{{count}} séances · records recalculés"
+  },
+  "permissions": {
+    "notifications": {
+      "title": "Reste dans le rythme",
+      "body": "PRSET t'envoie une notification à la fin du timer de repos et pour tes rappels d'entraînement. Rien d'autre.",
+      "cta": "Activer les notifications"
+    },
+    "photos": {
+      "title": "Tes photos, ton téléphone",
+      "body": "Pour ajouter une photo à une séance ou suivre ta progression. Elles ne quittent jamais ton téléphone, sauf si tu actives la sauvegarde Drive.",
+      "cta": "Autoriser l'accès"
+    },
+    "camera": {
+      "title": "Prendre une photo",
+      "body": "Pour photographier ta séance ou ta progression directement depuis l'app.",
+      "cta": "Autoriser l'appareil photo"
+    },
+    "timerPreview": "Repos terminé — {{exercise}}, série {{n}}",
+    "workoutReminderPreview": "C'est jour de séance 💪",
+    "weighInPreview": "C'est l'heure de la pesée 📏",
+    "streakPreview": "Plus qu'une séance cette semaine pour garder ton streak 🔥"
+  },
+  "errors": {
+    "required": "Champ obligatoire",
+    "invalidNumber": "Nombre invalide",
+    "tooLong": "Trop long ({{max}} caractères max)",
+    "offline": "Pas de connexion",
+    "googleSignIn": "Connexion Google impossible",
+    "driveAuth": "Connexion Google refusée",
+    "driveQuota": "Google Drive est plein",
+    "backupCorrupt": "Sauvegarde illisible",
+    "purchase": "Achat impossible pour le moment",
+    "unknown": "Erreur inattendue"
+  },
+  "units": {
+    "kg": "kg",
+    "lb": "lb",
+    "km": "km",
+    "mi": "mi",
+    "cm": "cm",
+    "in": "in",
+    "percent": "%",
+    "kgValue": "{{value}} kg"
+  },
+  "weekdays": {
+    "letter": {
+      "mon": "L",
+      "tue": "M",
+      "wed": "M",
+      "thu": "J",
+      "fri": "V",
+      "sat": "S",
+      "sun": "D"
+    },
+    "short": {
+      "mon": "lun",
+      "tue": "mar",
+      "wed": "mer",
+      "thu": "jeu",
+      "fri": "ven",
+      "sat": "sam",
+      "sun": "dim"
+    },
+    "long": {
+      "monday": "lundi",
+      "tuesday": "mardi",
+      "wednesday": "mercredi",
+      "thursday": "jeudi",
+      "friday": "vendredi",
+      "saturday": "samedi",
+      "sunday": "dimanche"
+    }
+  },
+  "theme": {
+    "dark": "Sombre",
+    "light": "Clair",
+    "system": "Système"
+  },
+  "db": {
+    "unavailable": "Base de données indisponible"
+  },
+  "visibility": {
+    "public": "Publique",
+    "followers": "Abonnés",
+    "private": "Privée"
+  }
+}

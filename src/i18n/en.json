@@ -1,0 +1,1382 @@
+{
+  "app": {
+    "name": "PRSET",
+    "tagline": "Beat your records, set after set"
+  },
+  "tabs": {
+    "home": "Home",
+    "routines": "Routines",
+    "workout": "Workout",
+    "exercises": "Exercises",
+    "profile": "Profile"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "done": "Finish",
+    "next": "Next",
+    "back": "Back",
+    "later": "Later",
+    "continue": "Continue",
+    "undo": "Undo",
+    "close": "Close",
+    "search": "Search",
+    "seeAll": "See all",
+    "offline": "Offline",
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "ok": "OK",
+    "yes": "Yes",
+    "no": "No",
+    "retry": "Retry",
+    "remove": "Remove",
+    "camera": "Take a photo",
+    "gallery": "Gallery",
+    "disconnect": "Disconnect",
+    "on": "On",
+    "off": "Off",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "offlineBanner": "Offline — everything works, backup will wait.",
+    "emptyTitle": "Nothing here yet",
+    "add": "Add",
+    "ago": "{{time}} ago",
+    "charCount": "{{count}}/{{max}}",
+    "clear": "Clear",
+    "loadMore": "Load more",
+    "moreActions": "More actions",
+    "none": "None",
+    "offlineHint": "Also works offline",
+    "options": "Options",
+    "pickPhoto": "Choose from gallery",
+    "removePhoto": "Remove photo",
+    "required": "Required",
+    "seeMore": "see more",
+    "share": "Share",
+    "skip": "Skip",
+    "takePhoto": "Take a photo",
+    "validate": "Confirm",
+    "view": "View"
+  },
+  "home": {
+    "title": "Home",
+    "emptyTitle": "No workouts yet",
+    "emptyCta": "Start my first workout",
+    "streakSheet": "{{done}}/{{goal}} workouts this week",
+    "emptyBody": "Your first workout takes less than a minute.",
+    "logPast": "Log a past workout",
+    "streakChip": "🔥 {{count}}",
+    "streakA11y": "Current streak: {{count}} weeks, tap for details",
+    "cardA11y": "Workout {{title}}, {{date}}, {{volume}}, {{records}} records",
+    "cardMeta": "{{relative}} · {{duration}}",
+    "chipDuration": "⏱ {{duration}}",
+    "chipVolume": "🏋️ {{volume}}",
+    "chipRecords": "🏆 {{count}}",
+    "exerciseLine": "{{count}} × {{name}}",
+    "seeAllExercises": "See all {{count}} exercises",
+    "deletedToast": "Workout deleted",
+    "streak": {
+      "title_one": "🔥 {{count}} week",
+      "title_other": "🔥 {{count}} weeks",
+      "explain": "Consecutive weeks where you hit your weekly goal.",
+      "remaining_one": "One more workout to keep your streak.",
+      "remaining_other": "{{count}} more workouts to keep your streak.",
+      "weekDone": "Weekly goal reached 💪",
+      "editGoal": "Change my goal"
+    }
+  },
+  "workout": {
+    "hubTitle": "Workout",
+    "startEmpty": "Start an empty workout",
+    "repeatLast": "Repeat last workout",
+    "myRoutines": "My routines",
+    "start": "Start",
+    "resume": "Resume",
+    "abandon": "Discard",
+    "inProgress": "Workout in progress",
+    "finish": "Finish",
+    "addExercise": "Add exercise",
+    "addSet": "Add set",
+    "cancelWorkout": "Cancel workout",
+    "defaultTitleMorning": "Morning workout",
+    "defaultTitleNoon": "Midday workout",
+    "defaultTitleEvening": "Evening workout",
+    "columns": {
+      "set": "Set",
+      "previous": "Previous",
+      "kg": "Kg",
+      "lb": "Lb",
+      "reps": "Reps",
+      "time": "Time",
+      "km": "Km",
+      "plusKg": "+Kg",
+      "minusKg": "−Kg"
+    },
+    "setTypes": {
+      "W": "Warm-up",
+      "N": "Normal",
+      "F": "Failure",
+      "D": "Drop set",
+      "WDesc": "ramp-up — excluded from volume",
+      "NDesc": "working set",
+      "FDesc": "taken to failure",
+      "DDesc": "immediate weight reduction"
+    },
+    "timer": {
+      "skip": "Skip",
+      "minus15": "−15 s",
+      "plus15": "+15 s",
+      "done": "Rest over",
+      "remainingA11y": "Rest: {{time}} left",
+      "context": "{{exercise}} · set {{n}}",
+      "defaultForExercise": "Default for this exercise",
+      "globalDefault": "Global setting: {{time}}",
+      "notificationTitle": "Rest over",
+      "notificationBody": "{{exercise}}, set {{n}} — back to it."
+    },
+    "unvalidated": {
+      "title": "{{count}} sets not completed",
+      "body": "They will not be counted.",
+      "validateAll": "Complete all",
+      "removeThem": "Remove them",
+      "continue": "Continue workout",
+      "title_one": "{{count}} set not completed",
+      "title_other": "{{count}} sets not completed"
+    },
+    "summary": {
+      "title": "Summary",
+      "duration": "Duration",
+      "volume": "Volume",
+      "sets": "Sets",
+      "records": "Records",
+      "muscles": "Muscles worked",
+      "visibility": "Visibility",
+      "description": "How did it go?",
+      "photos": "Up to 3 photos",
+      "save": "Save workout",
+      "titlePlaceholder": "Workout title",
+      "dateTime": "{{date}} · {{time}}",
+      "durationEdit": "Duration: {{time}}",
+      "counter": "{{n}}/500",
+      "photoCamera": "Take a photo",
+      "photoGallery": "Choose from gallery",
+      "strava": "Publish to Strava",
+      "stravaPrivateHint": "A private workout is never published.",
+      "savedToast": "Workout saved"
+    },
+    "updateRoutine": {
+      "title": "Update {{routine}}?",
+      "confirm": "Update",
+      "keep": "No, keep targets",
+      "body": "Today's loads become the new targets.",
+      "row": "{{exercise}} · {{from}} → {{to}}"
+    },
+    "celebration": {
+      "title": "New record",
+      "share": "Share",
+      "delta": "{{kind}} · +{{delta}} since {{date}}",
+      "first": "{{kind}} · first record",
+      "more_one": "{{count}} more record",
+      "more_other": "{{count}} more records"
+    },
+    "setDeleted": "Set deleted",
+    "inProgressHint": "Finish the current workout to start another one.",
+    "minimizeA11y": "Minimise the workout",
+    "rpe": "RPE",
+    "setA11y": "Set {{n}}, {{weight}} kilos, {{reps}} reps, {{status}}",
+    "setDone": "completed",
+    "setTodo": "not completed",
+    "deleteSet": "Delete set",
+    "setLimitToast": "Limit of 150 sets reached for this workout",
+    "setTypeSheetTitle": "Set type",
+    "hub": {
+      "emptyRoutinesTitle": "Create your first routine",
+      "emptyRoutinesBody": "A routine is a workout ready to start in one tap.",
+      "goToRoutines": "See routines"
+    },
+    "menu": {
+      "adjustStart": "Adjust start time",
+      "reorder": "Reorder exercises",
+      "settings": "Workout settings",
+      "abandon": "Discard workout",
+      "replace": "Replace exercise"
+    },
+    "block": {
+      "note": "Add a note",
+      "notePlaceholder": "E.g. close grip, bench #3",
+      "supersetCreate": "Create a superset",
+      "supersetBreak": "Break the superset",
+      "supersetLink": "Link {{count}} exercises",
+      "replace": "Replace exercise",
+      "restTimer": "Rest timer",
+      "barWeight": "Bar weight",
+      "barOptions": {
+        "b20": "20 kg (olympic)",
+        "b15": "15 kg (women's bar)",
+        "b10": "10 kg (EZ bar)",
+        "custom": "Other…"
+      },
+      "remove": "Remove from workout",
+      "removedToast": "Exercise removed"
+    },
+    "adjustStart": {
+      "title": "Start time"
+    },
+    "settingsSheet": {
+      "restDefault": "Default rest timer",
+      "restAutoStart": "Start the timer automatically",
+      "showRpe": "Show RPE",
+      "keepAwake": "Keep the screen on",
+      "supersetRest": "Rest after the last set of a superset",
+      "allSettings": "All settings"
+    },
+    "abandonDialog": {
+      "title": "Discard this workout?",
+      "body": "Nothing will be saved."
+    },
+    "longWorkout": {
+      "title": "Forgotten workout?",
+      "body": "It started {{hours}} h ago. Finish it with the right end time.",
+      "finish": "Finish now",
+      "stillTraining": "I'm still training"
+    },
+    "edit": {
+      "banner": "Editing a past workout — the clock is frozen",
+      "discardTitle": "Discard changes?",
+      "discardBody": "The workout will stay as it was."
+    },
+    "picker": {
+      "title": "Add exercise",
+      "create": "Create",
+      "searchPlaceholder": "Search an exercise",
+      "all": "All",
+      "add": "Add ({{count}})",
+      "addSuperset": "Add as superset",
+      "noResults": "No exercise for “{{query}}”",
+      "createFromQuery": "Create “{{query}}”"
+    },
+    "keyboard": {
+      "plates": "Plate calculator",
+      "setType": "W/F/D",
+      "validate": "Complete the set",
+      "decrement": "Decrease",
+      "increment": "Increase",
+      "decimal": "decimal point",
+      "backspace": "delete"
+    },
+    "banner": {
+      "a11y": "Workout in progress {{title}}, {{time}}, tap to resume"
+    },
+    "reorder": {
+      "title": "Reorder",
+      "handleA11y": "Move {{name}}",
+      "moveUp": "Move up",
+      "moveDown": "Move down"
+    },
+    "superset": {
+      "pick": "Pick the exercises to link",
+      "a11y": "Superset {{letter}}"
+    },
+    "share": {
+      "formatStory": "Story 9:16",
+      "formatPost": "Post 1:1",
+      "bgBlack": "Black",
+      "bgGradient": "Gradient",
+      "bgPhoto": "Photo",
+      "showTitle": "Title",
+      "showDuration": "Duration",
+      "showVolume": "Volume",
+      "showRecords": "Records",
+      "showTopExercises": "Top 3 exercises",
+      "watermark": "via PRSET",
+      "shareSheet": "Share…",
+      "saveImage": "Save",
+      "instagram": "Instagram Stories",
+      "savedToast": "Image saved",
+      "error": "Could not generate the image"
+    }
+  },
+  "plates": {
+    "title": "Plate calculator",
+    "bar": "Bar {{kg}} kg",
+    "perSide": "Per side:",
+    "apply": "Apply",
+    "unreachable": "{{kg}} kg possible",
+    "inventory": "Plate inventory…",
+    "barOptions": {
+      "custom": "Other…"
+    },
+    "target": "Target",
+    "drawingA11y": "{{perSide}} per side",
+    "perSideList": "{{count}} × {{kg}}",
+    "remainder": "Not loadable: {{kg}} kg",
+    "pairs_one": "{{count}} pair",
+    "pairs_other": "{{count}} pairs"
+  },
+  "routines": {
+    "title": "Routines",
+    "new": "New routine",
+    "newFolder": "New folder",
+    "explore": "Explore programs",
+    "limitReached": "Routine limit reached",
+    "folders": {
+      "count_one": "{{count}} routine",
+      "count_other": "{{count}} routines",
+      "rename": "Rename",
+      "delete": "Delete folder",
+      "createTitle": "New folder",
+      "renameTitle": "Rename folder",
+      "namePlaceholder": "Folder name",
+      "errorEmpty": "The name is empty",
+      "create": "Create folder",
+      "deleteTitle": "Delete “{{name}}”?",
+      "deleteBody": "Its routines are kept and move back to the top level.",
+      "none": "No folder"
+    },
+    "card": {
+      "noExercises": "No exercises",
+      "lastUsed": "{{time}} ago",
+      "neverUsed": "Never used",
+      "a11y": "Routine {{title}}, {{count}} exercises"
+    },
+    "menu": {
+      "duplicate": "Duplicate",
+      "share": "Share",
+      "move": "Move to folder",
+      "moveTitle": "Move to…",
+      "archive": "Archive"
+    },
+    "toast": {
+      "duplicated": "Routine duplicated",
+      "archived": "Routine archived",
+      "folderCreated": "Folder created",
+      "saved": "Routine saved",
+      "programSaved": "Program added to your routines",
+      "imported": "Routine added"
+    },
+    "confirmDelete": {
+      "title": "Delete “{{title}}”?",
+      "body": "Your past workouts are not affected. This cannot be undone."
+    },
+    "empty": {
+      "title": "Create your first routine",
+      "body": "A routine is your workout, ready to start."
+    },
+    "editor": {
+      "newTitle": "New routine",
+      "editTitle": "Edit routine",
+      "titlePlaceholder": "Routine title",
+      "notePlaceholder": "Note (optional)",
+      "errorTitle": "Give your routine a title",
+      "emptyExercises": "Add your first exercise",
+      "discardTitle": "Discard changes?",
+      "discardBody": "What you changed will not be saved.",
+      "discard": "Discard",
+      "superset": "Create superset",
+      "breakSuperset": "Break superset",
+      "exerciseNote": "Add a note",
+      "rest": "Rest timer",
+      "colType": "Type",
+      "colTarget": "Target",
+      "restValue": "Rest: {{time}}",
+      "restDefault": "Rest: default"
+    },
+    "targets": {
+      "title": "Set {{n}} — target",
+      "kind": {
+        "reps": "Reps",
+        "range": "Range",
+        "duration": "Duration",
+        "distance": "Distance"
+      },
+      "reps": "Reps",
+      "from": "from",
+      "to": "to",
+      "weight": "Target weight",
+      "duration": "Duration",
+      "distance": "Distance",
+      "rpe": "Target RPE",
+      "a11y": "Set {{n}}, {{type}}, {{target}}"
+    },
+    "detail": {
+      "summary": "≈ {{minutes}} min · {{sets}} sets · {{exercises}} exercises",
+      "setLine": "{{n}}: {{target}}",
+      "rest": "Rest {{time}}",
+      "start": "Start workout",
+      "notFound": "Routine not found"
+    },
+    "programs": {
+      "title": "Programs",
+      "filterGoal": "Goal",
+      "filterLevel": "Level",
+      "filterEquipment": "Equipment",
+      "suggested": "Suggested for you",
+      "all": "All programs",
+      "meta": "{{days}} d · {{level}}",
+      "emptyFiltered": "No program matches these filters",
+      "clearFilters": "Clear filters",
+      "pageMeta": "{{level}} · {{days}} d / week · ≈ {{minutes}} min",
+      "equipmentLine": "Equipment: {{list}}",
+      "sessions": "Workouts",
+      "exerciseCount_one": "{{count}} exercise",
+      "exerciseCount_other": "{{count}} exercises",
+      "save": "Save to my routines",
+      "saveAgain": "Add again"
+    },
+    "share": {
+      "importTitle": "Add to my routines",
+      "sharedBy": "shared by {{name}}",
+      "summary": "{{exercises}} exercises · {{sets}} sets",
+      "more": "+ {{count}} more",
+      "unknownExercises_one": "{{count}} unknown exercise will be created",
+      "unknownExercises_other": "{{count}} unknown exercises will be created",
+      "fileTitle": "PRSET routine: {{title}}",
+      "invalidFile": "Invalid file"
+    }
+  },
+  "exercises": {
+    "title": "Exercises",
+    "create": "Create exercise",
+    "custom": "Custom",
+    "tabs": {
+      "about": "About",
+      "history": "History",
+      "charts": "Charts",
+      "records": "Records"
+    },
+    "emptyChart": "Do this exercise once to see your progress.",
+    "searchPlaceholder": "Search an exercise",
+    "playMedia": "Play animation",
+    "rowA11y": "{{name}}, {{muscle}}, {{equipment}}",
+    "customA11y": "custom exercise",
+    "filters": {
+      "muscle": "Muscle",
+      "equipment": "Equipment",
+      "withCount": "{{label}} · {{count}}",
+      "clearAll": "Clear all",
+      "muscleTitle": "Muscles",
+      "equipmentTitle": "Equipment",
+      "apply_one": "Show {{count}} exercise",
+      "apply_other": "Show {{count}} exercises"
+    },
+    "sort": {
+      "alpha": "A→Z",
+      "frequent": "Frequent",
+      "recent": "Recent",
+      "az": "A→Z",
+      "label": "Sort"
+    },
+    "emptySearch": {
+      "title": "No exercise for “{{query}}”",
+      "body": "Check the spelling or create it.",
+      "cta": "Create “{{query}}”"
+    },
+    "page": {
+      "addToWorkout": "Add to workout",
+      "addToRoutine": "Add to routine",
+      "addedToWorkout": "Added to workout",
+      "addedToRoutine": "Added to routine",
+      "musclesLine": "Muscles: {{primary}} — {{secondary}}",
+      "musclesLinePrimaryOnly": "Muscles: {{primary}}",
+      "stepsTitle": "How to",
+      "mistakesTitle": "Common mistakes",
+      "alternativeTitle": "Alternative",
+      "defaultBar": "Default bar: {{kg}} kg",
+      "customHint": "Custom exercise — edit it from ⋯",
+      "emptyHistory": {
+        "title": "No history yet"
+      }
+    },
+    "charts": {
+      "maxWeight": "Heaviest weight",
+      "e1rm": "Estimated 1RM",
+      "e1rmSubtitle": "{{period}} · Epley",
+      "volume": "Volume per workout",
+      "volumeSubtitle": "Last {{count}} workouts · warm-ups excluded",
+      "maxReps": "Max reps in one set",
+      "maxDuration": "Max time",
+      "cardio": "Distance / pace",
+      "distance": "Distance",
+      "pace": "Pace",
+      "seeWorkout": "See workout",
+      "a11ySummary": "{{title}}: {{value}}, {{delta}} over {{period}}"
+    },
+    "records": {
+      "maxWeight": "Max weight",
+      "e1rm": "Estimated 1RM",
+      "sessionVolume": "Max volume (workout)",
+      "maxReps": "Max reps (set)",
+      "tableTitle": "Best reps per weight tier",
+      "colReps": "Reps",
+      "colWeight": "Weight",
+      "colDate": "Date",
+      "thirteenPlus": "13+",
+      "empty": "No record yet"
+    },
+    "form": {
+      "newTitle": "New exercise",
+      "editTitle": "Edit exercise",
+      "toastSaved": "Exercise saved",
+      "photo": "Photo (optional)",
+      "name": "Name",
+      "namePlaceholder": "E.g. Close-grip bench press",
+      "errorName": "The name is required",
+      "nameEn": "English name (optional)",
+      "measureType": "Measure type",
+      "measureTypeHelp": {
+        "weight_reps": "Load and repetitions (barbell, dumbbells, machine)",
+        "reps": "Bodyweight repetitions, optional added weight",
+        "assisted": "Repetitions with assistance (machine, band)",
+        "duration": "Hold time (plank, hang)",
+        "cardio": "Duration and distance"
+      },
+      "primaryMuscle": "Primary muscle",
+      "secondaryMuscles": "Secondary muscles",
+      "equipment": "Equipment",
+      "barWeight": "Bar weight",
+      "archive": "Archive this exercise",
+      "archiveTitle": "Archive “{{name}}”?",
+      "archiveBody": "It leaves the library; your history is kept.",
+      "duplicateHint": "A catalogue exercise has this name; yours will be shown first.",
+      "discardTitle": "Discard changes?",
+      "discardBody": "What you changed will not be saved."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "dashboard": "Statistics",
+    "calendar": "Calendar",
+    "history": "Workout history",
+    "measures": "Measurements",
+    "records": "All my records",
+    "settings": "Settings",
+    "addUsername": "Add a username",
+    "streakWeeks": "🔥 {{count}} wk",
+    "streakA11y_one": "{{count}} week streak",
+    "streakA11y_other": "{{count}} week streak",
+    "share": "Share my profile",
+    "shareText": "{{name}} trains with PRSET — {{workouts}} workouts, {{volume}} lifted",
+    "counters": {
+      "workouts": "Workouts",
+      "volume": "Total volume",
+      "avgDuration": "Avg. duration"
+    },
+    "edit": {
+      "title": "Edit profile",
+      "changePhoto": "Change photo",
+      "username": "Username",
+      "usernameHint": "3 to 20 characters: lowercase, digits, _",
+      "usernameError": "Invalid username",
+      "displayName": "Display name",
+      "bio": "Bio",
+      "link": "Link",
+      "privateSection": "Private",
+      "privateHint": "Never shown.",
+      "sex": {
+        "label": "Sex",
+        "m": "Male",
+        "f": "Female",
+        "other": "Other",
+        "unset": "—"
+      },
+      "birthDate": "Date of birth",
+      "birthDateHint": "16 years minimum. Used for comparative statistics.",
+      "toastSaved": "Profile saved"
+    },
+    "goals": {
+      "muscle": "Build muscle",
+      "strength": "Strength",
+      "fat_loss": "Fat loss",
+      "fitness": "General fitness"
+    },
+    "experience": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account",
+    "backup": "Google Drive backup",
+    "units": "Units & format",
+    "workout": "Workout",
+    "appearance": "Appearance",
+    "notifications": "Notifications",
+    "integrations": "Integrations",
+    "data": "Data",
+    "about": "About & help",
+    "support": "Support PRSET",
+    "sharing": "Sharing",
+    "danger": "Danger zone",
+    "version": "PRSET {{version}} ({{build}})",
+    "debugOn": "Debug mode on",
+    "debugOff": "Debug mode off",
+    "sections": {
+      "preferences": "Preferences",
+      "connections": "Connections",
+      "prset": "PRSET"
+    },
+    "pages": {
+      "backup": {
+        "stateOn": "Connected",
+        "stateOff": "Off",
+        "stateError": "Error",
+        "introTitle": "Your data stays on your phone.",
+        "introBody": "Turn on backup to get it back on a new phone. It goes to YOUR Google Drive, in a private folder only the app can read.",
+        "nothingElse": "Nothing is sent anywhere else.",
+        "connect": "Sign in with Google",
+        "last": "Last backup: {{ago}}",
+        "never": "Never",
+        "totals": "{{workouts}} workouts · {{size}} · {{photos}} photos",
+        "auto": "Automatic backup",
+        "photosWifi": "Photos on Wi-Fi only",
+        "now": "Back up now",
+        "done": "Backup up to date",
+        "restore": "Restore from Drive",
+        "disconnect": "Disconnect Google",
+        "disconnectTitle": "Disconnect Google?",
+        "disconnectBody": "Your data stays on this phone and in your Drive. Backups stop.",
+        "deleteDrive": "Delete the Drive backup",
+        "deleteDriveBody": "Deletes the backup file and photos from your Drive. This phone keeps its data.",
+        "deleteDriveConfirm2": "Really delete? This cannot be undone.",
+        "deleted": "Drive backup deleted",
+        "lastError": "Last attempt failed: {{reason}}"
+      },
+      "units": {
+        "weight": "Weight",
+        "distance": "Distance",
+        "length": "Body measurements",
+        "calendar": "Calendar",
+        "weekStart": "First day of the week",
+        "weekStartHint": "Affects every chart and the streak.",
+        "languageSection": "Language",
+        "language": "Language",
+        "languageSystem": "System"
+      },
+      "workout": {
+        "timerSection": "Rest timer",
+        "keyboardSection": "Keyboard",
+        "barSection": "Bar & plates",
+        "duringSection": "During the workout",
+        "restDefault": "Default duration",
+        "restAutoStart": "Auto-start",
+        "timerVibration": "Vibrate when done",
+        "timerSound": "Sound when done",
+        "sound": "Sound",
+        "sounds": {
+          "bell": "Bell",
+          "beep": "Beep",
+          "clack": "Clack"
+        },
+        "increment": "Default increment",
+        "showRpe": "Show RPE",
+        "previousPlaceholder": "Previous values as placeholders",
+        "previousPlaceholderHint": "Completing without typing reuses the previous performance.",
+        "barWeight": "Default bar weight",
+        "barOther": "Other",
+        "inventory": "Plate inventory",
+        "inventoryPairs_one": "{{count}} pair",
+        "inventoryPairs_other": "{{count}} pairs",
+        "inventoryHint": "Number of PAIRS available per plate.",
+        "smallestIncrement": "Smallest possible increment: {{value}}",
+        "inventoryReset": "Reset",
+        "keepAwake": "Keep screen awake",
+        "supersetRest": "Rest after the last set of a superset"
+      },
+      "appearance": {
+        "theme": "Theme",
+        "themeHint": "Dark is made for the gym.",
+        "accessibility": "Accessibility",
+        "reduceMotion": "Reduce motion",
+        "reduceTransparency": "Reduce transparency",
+        "increaseContrast": "Increase contrast",
+        "system": "System: {{state}}",
+        "followsPhone": "These follow your phone's settings.",
+        "openSystem": "Open system settings"
+      },
+      "notifications": {
+        "master": "Notifications",
+        "denied": "Denied",
+        "reminders": "Reminders",
+        "workoutReminders": "Workout reminders",
+        "weighIn": "Weigh-in reminder",
+        "streak": "Streak",
+        "streakHint": "“One more workout this week”",
+        "timer": "Rest timer end",
+        "timerAlways": "Always on"
+      },
+      "sharing": {
+        "defaultVisibility": "Default workout visibility",
+        "hint": "Changes nothing on this phone: it is the label suggested at the end of each workout and the rule for Strava (a private workout is never published)."
+      },
+      "integrations": {
+        "stravaShort": "Strava ✓",
+        "healthSection": "Health",
+        "health": "Apple Health / Health Connect",
+        "healthSoon": "Soon"
+      },
+      "data": {
+        "importSection": "Import",
+        "exportSection": "Export",
+        "storageSection": "Storage",
+        "importHevy": "Import from Hevy",
+        "importStrong": "Import from Strong",
+        "lastImport": "Last import: {{source}}, {{count}} workouts, {{date}}",
+        "exportCsv": "Export as CSV",
+        "exportJson": "Export the full backup (JSON)",
+        "exportHint": "Your data is yours: the files open in any spreadsheet.",
+        "exporting": "Preparing the export…",
+        "clearCache": "Clear media cache",
+        "clearCacheHint": "Never affects your workouts or photos.",
+        "clearCacheConfirm": "Clear the cache? Images will be downloaded again when needed.",
+        "cacheCleared": "Cache cleared"
+      },
+      "about": {
+        "suggest": "Suggest a feature",
+        "reportBug": "Report a bug",
+        "rate": "Rate the app",
+        "source": "Source code (GitHub)",
+        "licenses": "Open-source licences",
+        "licenseNotice": "PRSET is distributed under the GPL-3.0 licence. The libraries below have their own licences.",
+        "terms": "Terms of use",
+        "privacy": "Privacy policy",
+        "footer": "Free, ad-free, open source. Made in France."
+      },
+      "danger": {
+        "title": "Erase all my local data",
+        "body": "Deletes workouts, routines, measurements, photos and settings from THIS phone. Your Google Drive backup, if any, is untouched.",
+        "cta": "Erase my data",
+        "typeToConfirm": "To confirm, type {{word}}",
+        "word": "DELETE",
+        "confirm": "Erase permanently"
+      }
+    }
+  },
+  "support": {
+    "title": "Support PRSET",
+    "body": "PRSET is free, ad-free and open source. If it helps you, pick the support that suits you: it pays for GIF licences, the developer accounts and development time.",
+    "choose": "Choose your support",
+    "small": "Small support",
+    "medium": "Medium support",
+    "large": "Big support",
+    "oneTime": "One-time payment, no subscription.",
+    "thanks": "Thank you! You keep PRSET alive.",
+    "since": "Supporter since {{date}}",
+    "restore": "Restore purchases",
+    "bmc": "Or on Buy Me a Coffee",
+    "cardTitle": "Enjoying PRSET?",
+    "cardBody": "The app will stay free and ad-free. A little help keeps it maintained.",
+    "cardCta": "Support",
+    "cardDismiss": "Not now",
+    "smallHint": "A coffee",
+    "mediumHint": "A lunch",
+    "largeHint": "A month of servers",
+    "cta": "Support — {{price}}",
+    "tierLabel": "{{tier}}",
+    "again": "Support again",
+    "restored": "Purchases restored",
+    "nothingToRestore": "Nothing to restore",
+    "unavailable": "Coming soon",
+    "priceFallback": {
+      "small": "€4.99",
+      "medium": "€9.99",
+      "large": "€19.99"
+    },
+    "tierA11y": "{{tier}}, {{price}}"
+  },
+  "onboarding": {
+    "slide1": "Your training log, in 2 taps.",
+    "slide2": "Your progress, in charts.",
+    "slide3": "Free, ad-free, and your data is yours.",
+    "start": "Get started",
+    "haveAccount": "I already have a backup",
+    "letsGo": "Let's go 💪",
+    "slide1Body": "Every set logged in one gesture, even without signal.",
+    "slide2Body": "Estimated 1RM, volume, rep records: all computed for you.",
+    "slide3Body": "Everything stays on your phone. Back up to your own Drive, export in one tap.",
+    "slideOf": "Slide {{n}} of {{total}}",
+    "stepOf": "Step {{step}} / {{total}}",
+    "profile": {
+      "title": "What should we call you?",
+      "subtitle": "Stored on your phone only.",
+      "avatarA11y": "Profile photo, tap to choose a photo",
+      "addPhoto": "Add a photo",
+      "changePhoto": "Change photo",
+      "username": "Username",
+      "usernamePlaceholder": "thomas_r",
+      "usernameHint": "3 to 20 characters: letters, digits, _",
+      "usernameError": "At least 3 characters, no spaces or accents.",
+      "displayName": "Display name (optional)"
+    },
+    "q": {
+      "units": {
+        "title": "Your units",
+        "subtitle": "You can change them in Settings.",
+        "weight": "Weight",
+        "distance": "Distance",
+        "length": "Measurements"
+      },
+      "experience": {
+        "title": "Your level",
+        "beginner": "Beginner",
+        "beginnerHint": "Replacing the paper notebook",
+        "intermediate": "Intermediate",
+        "intermediateHint": "Training for more than a year",
+        "advanced": "Advanced",
+        "advancedHint": "I want precise data"
+      },
+      "goals": {
+        "title": "Your goal",
+        "muscle": "Build muscle",
+        "strength": "Strength",
+        "fatLoss": "Fat loss",
+        "fitness": "General fitness"
+      },
+      "frequency": {
+        "title": "How many workouts per week?",
+        "unit_one": "workout per week",
+        "unit_other": "workouts per week",
+        "previewTitle": "Preview of your chart",
+        "previewLegend": "Dashed line = your goal. Bars below the goal are dimmed.",
+        "a11y": "Goal: {{count}} workouts per week"
+      }
+    },
+    "permissions": {
+      "title": "Stay on track",
+      "body": "For your training reminders and the end of the rest timer, even when the app is closed.",
+      "later": "You can change your mind in Settings.",
+      "enable": "Enable notifications",
+      "openSettings": "Open phone settings"
+    },
+    "import": {
+      "title": "Already using Hevy or Strong?",
+      "subtitle": "Your full history comes with you.",
+      "hevy": "Hevy",
+      "strong": "Strong",
+      "none": "No, I'm starting fresh"
+    },
+    "backup": {
+      "title": "Back up to Google Drive?",
+      "body": "Your data stays on your phone. A copy goes to your own Drive, invisible to us, so you never lose anything and can find your workouts on a new phone.",
+      "footnote": "No PRSET account. Google is only used to reach your Drive.",
+      "google": "Continue with Google",
+      "enabledToast": "Backup enabled"
+    },
+    "restore": {
+      "title": "Find my backup",
+      "body": "Sign in with the Google account that holds your PRSET backup.",
+      "found": "Backup from {{date}}",
+      "foundMeta": "{{count}} workouts · {{size}}",
+      "restore": "Restore",
+      "progress": "Restoring…",
+      "doneToast": "Backup restored",
+      "error": "Restore failed. Check your connection and try again.",
+      "fresh": "Start fresh",
+      "notFoundTitle": "No backup on this account",
+      "notFoundBody": "Check that you picked the right Google account, or start a new story.",
+      "continueWithout": "Continue without a backup"
+    },
+    "done": {
+      "body": "Your first workout takes less than a minute.",
+      "startWorkout": "Start a workout",
+      "explorePrograms": "Explore programs"
+    }
+  },
+  "import": {
+    "title": "Import from {{source}}",
+    "ready": "Your history is ready to move.",
+    "preview": "{{workouts}} workouts · {{recognised}} exercises recognised · {{toMap}} to map",
+    "import": "Import {{count}} workouts",
+    "background": "Import continues in the background. You can start training.",
+    "screenTitle": "Import my data",
+    "sourceTitle": "Already using Hevy or Strong?",
+    "sourceBody": "Your whole history comes with you: workouts, sets, records.",
+    "sources": {
+      "hevy": "Hevy",
+      "strong": "Strong",
+      "file": "A PRSET / other CSV file"
+    },
+    "startFresh": "No, I'm starting fresh",
+    "tutorial": {
+      "title": "First export your data from {{source}}:",
+      "hevy": {
+        "step1": "Open Hevy › Profile › ⚙️ Settings",
+        "step2": "Tap “Export Data”",
+        "step3": "Choose e-mail or “Save to Files”",
+        "step4": "Come back here and pick the .csv file"
+      },
+      "strong": {
+        "step1": "Open Strong › Settings",
+        "step2": "Tap “Export Data”",
+        "step3": "Save the CSV file to Files",
+        "step4": "Come back here and pick the .csv file"
+      }
+    },
+    "nothingWritten": "Nothing is written before you confirm.",
+    "pickFile": "Choose the CSV file",
+    "parsing": "Analysing {{file}}…",
+    "rows": "{{count}} rows",
+    "fileAnalysed": "File {{file}} analysed. Nothing is written before you confirm.",
+    "stats": {
+      "workouts": "Workouts",
+      "recognised": "Exercises recognised",
+      "toMap": "To map"
+    },
+    "range": "From {{from}} to {{to}} · {{sets}} sets",
+    "duplicates_one": "{{count}} workout already present will be skipped.",
+    "duplicates_other": "{{count}} workouts already present will be skipped.",
+    "mapCta_one": "Map {{count}} exercise",
+    "mapCta_other": "Map {{count}} exercises",
+    "otherFile": "Choose another file",
+    "errorTitle": "File not recognised",
+    "errorBody": "Check that this is the CSV export from {{source}}.",
+    "mapping": {
+      "title": "Map exercises",
+      "remaining_one": "{{count}} left",
+      "remaining_other": "{{count}} left",
+      "hint": "We suggest a match; you confirm it or create a custom exercise.",
+      "suggestion": "→ {{name}}?",
+      "noMatch": "No confident match",
+      "choose": "Choose an exercise",
+      "create": "Create as custom"
+    },
+    "progress": {
+      "running": "Importing… {{done}} / {{total}} workouts",
+      "done": "{{count}} workouts imported · records recalculated",
+      "notificationTitle": "Import finished",
+      "notificationBody": "{{count}} workouts from {{source}} are now in PRSET.",
+      "failed": "Import interrupted: {{reason}}"
+    }
+  },
+  "strava": {
+    "connect": "Connect with Strava",
+    "poweredBy": "Powered by Strava",
+    "publishToo": "Also publish to Strava?",
+    "publishBody": "Your lifting sessions will show on your feed, with volume and records.",
+    "deleteWarning": "This workout will stay visible on your Strava. Delete it from the Strava app if you wish.",
+    "reconnect": "Reconnect your Strava account",
+    "retry": "Retry",
+    "explain": "Publish your lifting sessions to your Strava feed, with your volume and records.",
+    "autoPublish": "Publish my workouts automatically",
+    "privateNever": "Private workouts are never published.",
+    "disconnect": "Disconnect",
+    "disconnectConfirm": "Workouts already published stay on Strava.",
+    "connectedAs": "Connected: {{name}}",
+    "notConfigured": "Strava is not configured in this build.",
+    "queueTitle": "To publish",
+    "failed": "Failed ×{{count}}",
+    "pending": "Pending",
+    "sent": "Published",
+    "rateLimited": "Strava quota reached, retrying tomorrow",
+    "error": {
+      "cancelled": "Connection cancelled",
+      "network": "No connection",
+      "strava": "Strava did not respond",
+      "revoked": "Strava access revoked"
+    }
+  },
+  "workoutDetail": {
+    "saveAsRoutine": "Save as routine",
+    "savedAsRoutineToast": "Routine created",
+    "dateRange": "{{date}} · {{start}} → {{end}}",
+    "stravaPublished": "Published to Strava",
+    "stravaPending": "Strava publication pending",
+    "stravaFailed": "Strava publication failed",
+    "recordLine": "🏆 {{exercise}} · {{kind}} {{value}}",
+    "recordDelta": "+{{delta}}",
+    "photoA11y": "Photo {{n}} of {{total}}",
+    "columnType": "Type",
+    "columnLoad": "Weight × reps",
+    "repeat": "Repeat workout",
+    "deleteTitle": "Delete this workout?",
+    "deleteBody": "Records and statistics will be recalculated.",
+    "notFoundTitle": "This workout no longer exists"
+  },
+  "dashboard": {
+    "empty": {
+      "title": "Start a workout to see your stats"
+    },
+    "hideCard": "Hide",
+    "hiddenCards": "Hidden cards",
+    "reorderHint": "Drag to reorder",
+    "tooltip": {
+      "week": "{{count}} workouts · week of {{date}}",
+      "day_one": "{{date}} · {{count}} workout · {{volume}}",
+      "day_other": "{{date}} · {{count}} workouts · {{volume}}"
+    },
+    "sessions": {
+      "title": "Workouts per week",
+      "goal": "Goal {{n}}",
+      "goalTitle": "Weekly goal",
+      "average": "Average: {{value}} / week"
+    },
+    "duration": {
+      "title": "Training time",
+      "perWeek": "Per week",
+      "perWorkout": "Per workout",
+      "thisWeek": "{{value}} this week"
+    },
+    "volume": {
+      "title": "Volume",
+      "subtitle": "Warm-ups excluded",
+      "thisWeek": "{{value}} this week"
+    },
+    "reps": {
+      "title": "Repetitions",
+      "thisWeek": "{{count}} reps this week"
+    },
+    "split": {
+      "title": "Muscle split",
+      "subtitle": "Working sets · {{period}}",
+      "viewDonut": "Donut",
+      "viewSilhouette": "Silhouette",
+      "legendRow": "{{percent}}% · {{count}} sets",
+      "regionTitle": "{{muscle}} — {{count}} sets",
+      "regionTop": "Top 3: {{list}}",
+      "toSilhouette": "Silhouette view →",
+      "toDonut": "Donut view →"
+    },
+    "calendar": {
+      "title": "Consistency",
+      "subtitle": "Last {{weeks}} weeks",
+      "open": "Open calendar →"
+    },
+    "records": {
+      "title": "🏆 Recent records",
+      "empty": "Beat your first record"
+    },
+    "weight": {
+      "title": "Body weight",
+      "current": "{{value}}",
+      "delta30": "{{delta}} over 30 d",
+      "goal": "Goal: {{value}}",
+      "empty": "Add your first weigh-in"
+    }
+  },
+  "calendar": {
+    "monthSummary_one": "{{count}} workout · {{volume}}",
+    "monthSummary_other": "{{count}} workouts · {{volume}}",
+    "logPast": "Log a past workout",
+    "emptyDay": "No workout that day",
+    "logThisDay": "Log a workout on this day",
+    "emptyHint": "Your training days will show up here",
+    "dayA11y_one": "{{date}}, {{count}} workout, {{volume}}",
+    "dayA11y_other": "{{date}}, {{count}} workouts, {{volume}}",
+    "dayA11yEmpty": "{{date}}, no workout"
+  },
+  "history": {
+    "searchPlaceholder": "Search a workout",
+    "filterAll": "Routine: all",
+    "filterRoutine": "Routine: {{title}}",
+    "filterNone": "No routine",
+    "monthHeader_one": "{{month}} — {{count}} workout · {{volume}}",
+    "monthHeader_other": "{{month}} — {{count}} workouts · {{volume}}",
+    "empty": "No workout found",
+    "emptySearch": "Nothing for “{{query}}”"
+  },
+  "records": {
+    "kind": {
+      "maxWeight": "Max weight",
+      "e1rm": "Estimated 1RM",
+      "sessionVolume": "Workout volume",
+      "repsAtWeight": "Reps @ {{weight}}"
+    },
+    "delta": "+{{value}}",
+    "filterExerciseAll": "Exercise: all",
+    "filterExercise": "Exercise: {{name}}",
+    "filterKindAll": "Type: all",
+    "empty": "No record yet — every completed set can be one."
+  },
+  "muscles": {
+    "pectoraux": "Chest",
+    "dos": "Back",
+    "trapezes": "Traps",
+    "lombaires": "Lower back",
+    "epaules": "Shoulders",
+    "biceps": "Biceps",
+    "triceps": "Triceps",
+    "avant_bras": "Forearms",
+    "abdominaux": "Abs",
+    "quadriceps": "Quads",
+    "ischio_jambiers": "Hamstrings",
+    "fessiers": "Glutes",
+    "mollets": "Calves",
+    "adducteurs_abducteurs": "Adductors / abductors",
+    "cardio": "Cardio",
+    "corps_entier": "Full body"
+  },
+  "muscleGroups": {
+    "pectoraux": "Chest",
+    "dos": "Back",
+    "epaules": "Shoulders",
+    "bras": "Arms",
+    "jambes": "Legs",
+    "abdos": "Abs",
+    "autre": "Other"
+  },
+  "equipment": {
+    "barre": "Barbell",
+    "halteres": "Dumbbells",
+    "machine": "Machine",
+    "poulie": "Cable",
+    "poids_du_corps": "Bodyweight",
+    "kettlebell": "Kettlebell",
+    "elastique": "Band",
+    "smith": "Smith machine",
+    "autre": "Other"
+  },
+  "measureTypes": {
+    "weight_reps": "Weight & reps",
+    "reps": "Reps",
+    "assisted": "Assisted",
+    "duration": "Duration",
+    "cardio": "Cardio"
+  },
+  "setTypes": {
+    "W": "Warm-up",
+    "N": "Normal",
+    "F": "Failure",
+    "D": "Drop set",
+    "short": {
+      "W": "W",
+      "N": "N",
+      "F": "F",
+      "D": "D"
+    }
+  },
+  "periods": {
+    "1M": "1M",
+    "8S": "8W",
+    "3M": "3M",
+    "6M": "6M",
+    "1A": "1Y",
+    "all": "All",
+    "label": {
+      "1M": "Last month",
+      "8S": "Last 8 weeks",
+      "3M": "Last 3 months",
+      "6M": "Last 6 months",
+      "1A": "Last year",
+      "all": "All time"
+    }
+  },
+  "body": {
+    "title": "Measurements",
+    "addWeight": "Add a weigh-in",
+    "addMeasurement": "Add a measurement",
+    "noWeightYet": "No weigh-in yet",
+    "delta30": "{{delta}} / 30 d",
+    "goalLine": "Goal: {{value}}",
+    "tileEmpty": "Add",
+    "trendUp": "rising",
+    "trendDown": "falling",
+    "trendFlat": "steady",
+    "photosRow": "Progress photos",
+    "photosCount_one": "{{count}} photo",
+    "photosCount_other": "{{count}} photos",
+    "photosNone": "None",
+    "reminderRow": "Weigh-in reminder",
+    "reminderValue": "{{days}} {{time}}",
+    "reminderOff": "Off",
+    "emptyTitle": "Track your weight and measurements",
+    "emptyCta": "Add my first weigh-in",
+    "emptyCtaKind": "Add a measurement",
+    "healthSource": "Synced with Apple Health",
+    "saved": "Measurement saved",
+    "tileA11y": "{{kind}}, {{value}}, trend {{trend}}",
+    "otherMeasures": "Other measurements",
+    "kinds": {
+      "weight": "Weight",
+      "bodyfat": "Body fat",
+      "neck": "Neck",
+      "shoulders": "Shoulders",
+      "chest": "Chest",
+      "biceps_l": "Left biceps",
+      "biceps_r": "Right biceps",
+      "forearm_l": "Left forearm",
+      "forearm_r": "Right forearm",
+      "waist": "Waist",
+      "hips": "Hips",
+      "thigh_l": "Left thigh",
+      "thigh_r": "Right thigh",
+      "calf_l": "Left calf",
+      "calf_r": "Right calf"
+    },
+    "entry": {
+      "today": "Today, {{date}}",
+      "notePlaceholder": "Note (optional)",
+      "addPhoto": "Add a photo",
+      "deleteConfirm": "Delete this measurement?",
+      "valueLabel": "Value in {{unit}}"
+    },
+    "detail": {
+      "deltaPeriod": "{{delta}} over the period",
+      "emptyTitle": "No trend yet",
+      "emptyBody": "Add two measurements to see the curve.",
+      "deleted": "Measurement deleted",
+      "history": "History",
+      "chartA11y": "{{count}} measurements, from {{min}} to {{max}}",
+      "rowA11y": "{{date}}, {{value}}, {{delta}}"
+    },
+    "goal": {
+      "title": "Goal",
+      "current": "Goal: {{value}}",
+      "remaining": "{{delta}} to go",
+      "edit": "Edit",
+      "set": "Set a goal",
+      "reached": "Goal reached 🎉",
+      "hint": "Dashed line on your chart.",
+      "remove": "Remove goal",
+      "saved": "Goal saved"
+    },
+    "reminder": {
+      "title": "Weigh-in reminder",
+      "enable": "Enable reminder",
+      "pickDay": "Pick at least one day",
+      "time": "Time"
+    }
+  },
+  "photos": {
+    "title": "Progress photos",
+    "compare": "Compare",
+    "pickTwo": "Pick 2 photos",
+    "compareNow": "Compare ({{count}})",
+    "cancelSelection": "Cancel selection",
+    "filter": {
+      "all": "All"
+    },
+    "poses": {
+      "front": "Front",
+      "side": "Side",
+      "back": "Back"
+    },
+    "add": "Add a photo",
+    "addTitle": "New photo",
+    "addConfirm": "Add",
+    "added": "Photo added",
+    "viewer": "Photo",
+    "changePose": "Change pose",
+    "changeDate": "Change date",
+    "deleteConfirm": "Delete this photo? It cannot be recovered.",
+    "emptyTitle": "Your first progress photo",
+    "emptyBody": "Same pose, same light, once a month. They stay private.",
+    "privateNote": "Always private: never in the journal, never in shares.",
+    "weightOfDay": "Weight that day: {{value}}",
+    "noWeight": "No weigh-in that day",
+    "compareTitle": "Compare",
+    "export": "Export",
+    "exported": "Image saved",
+    "slider": "Comparison slider",
+    "swap": "Swap",
+    "watermark": "PRSET watermark",
+    "compareDelta": "Δ {{delta}} · {{days}} days",
+    "poseMismatch": "Different poses: the comparison will be less reliable.",
+    "tileA11y": "Photo from {{date}}, {{pose}}, {{weight}}"
+  },
+  "backup": {
+    "restoreTitle": "Get your data back",
+    "restoreBody": "Sign in with the Google account that holds your PRSET backup.",
+    "searching": "Looking for your backup…",
+    "found": "Backup found",
+    "foundDetail": "{{workouts}} workouts · {{photos}} photos · last on {{date}}",
+    "mergeNote_one": "This phone already has {{count}} workout: it will be merged, nothing is overwritten.",
+    "mergeNote_other": "This phone already has {{count}} workouts: they will be merged, nothing is overwritten.",
+    "restoreCta": "Restore",
+    "keepLocal": "Keep this phone as it is",
+    "notFoundTitle": "No backup on this account",
+    "notFoundBody": "Check the Google account, or turn on backup to create one.",
+    "enable": "Turn on backup",
+    "otherAccount": "Try another account",
+    "restoring": "Restoring… workouts {{done}}/{{total}} · photos {{pDone}}/{{pTotal}}",
+    "doneTitle": "Your data is back.",
+    "doneDetail": "{{count}} workouts · records recalculated"
+  },
+  "permissions": {
+    "notifications": {
+      "title": "Stay on rhythm",
+      "body": "PRSET notifies you when the rest timer ends and for your workout reminders. Nothing else.",
+      "cta": "Enable notifications"
+    },
+    "photos": {
+      "title": "Your photos, your phone",
+      "body": "To add a photo to a workout or track your progress. They never leave your phone unless you turn on Drive backup.",
+      "cta": "Allow access"
+    },
+    "camera": {
+      "title": "Take a photo",
+      "body": "To photograph your workout or your progress right from the app.",
+      "cta": "Allow the camera"
+    },
+    "timerPreview": "Rest over — {{exercise}}, set {{n}}",
+    "workoutReminderPreview": "It's workout day 💪",
+    "weighInPreview": "Time to weigh in 📏",
+    "streakPreview": "One more workout this week to keep your streak 🔥"
+  },
+  "errors": {
+    "required": "Required",
+    "invalidNumber": "Invalid number",
+    "tooLong": "Too long ({{max}} characters max)",
+    "offline": "No connection",
+    "googleSignIn": "Google sign-in failed",
+    "driveAuth": "Google sign-in refused",
+    "driveQuota": "Google Drive is full",
+    "backupCorrupt": "Backup unreadable",
+    "purchase": "Purchase not possible right now",
+    "unknown": "Unexpected error"
+  },
+  "units": {
+    "kg": "kg",
+    "lb": "lb",
+    "km": "km",
+    "mi": "mi",
+    "cm": "cm",
+    "in": "in",
+    "percent": "%",
+    "kgValue": "{{value}} kg"
+  },
+  "weekdays": {
+    "letter": {
+      "mon": "M",
+      "tue": "T",
+      "wed": "W",
+      "thu": "T",
+      "fri": "F",
+      "sat": "S",
+      "sun": "S"
+    },
+    "short": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "long": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    }
+  },
+  "theme": {
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System"
+  },
+  "db": {
+    "unavailable": "Database unavailable"
+  },
+  "visibility": {
+    "public": "Public",
+    "followers": "Followers",
+    "private": "Private"
+  }
+}

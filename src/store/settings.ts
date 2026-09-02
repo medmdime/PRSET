@@ -1,0 +1,155 @@
+// User settings (spec 09) — persisted in MMKV, included in the Drive backup.
+// Everything here has a sensible default so the app works before onboarding.
+
+import { create } from 'zustand';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+
+import type { DistanceUnit, LengthUnit, WeightUnit } from '@/domain/calc';
+import type { Visibility } from '@/domain/enums';
+import { DEFAULT_BAR_KG, DEFAULT_INVENTORY, type PlateInventoryItem } from '@/domain/plates';
+import type { WeekStart } from '@/domain/streak';
+import { kv } from '@/lib/mmkv';
+
+export type ThemeSetting = 'dark' | 'light' | 'system';
+export type Language = 'system' | 'fr' | 'en';
+export type Experience = 'beginner' | 'intermediate' | 'advanced';
+export type Goal = 'muscle' | 'strength' | 'fat_loss' | 'fitness';
+export type WeightIncrement = 1 | 1.25 | 2.5 | 5;
+
+export interface Settings {
+  // Onboarding / profile (spec 01, 06.2)
+  onboardingDone: boolean;
+  username: string;
+  displayName: string;
+  bio: string;
+  avatarUri: string | null;
+  experience: Experience | null;
+  goals: Goal[];
+  weeklyGoal: number;
+  birthDate: string | null; // ISO date, private
+  sex: 'm' | 'f' | 'other' | null;
+
+  // Units & format (spec 09)
+  weightUnit: WeightUnit;
+  distanceUnit: DistanceUnit;
+  lengthUnit: LengthUnit;
+  weekStart: WeekStart;
+  language: Language;
+
+  // Workout (spec 09 › Séance)
+  restDefaultS: number; // 30..300 step 15
+  restAutoStart: boolean;
+  timerSound: boolean;
+  timerVibration: boolean;
+  weightIncrement: WeightIncrement;
+  showRpe: boolean;
+  keepAwake: boolean;
+  barKg: number;
+  plateInventory: PlateInventoryItem[];
+  previousAsPlaceholder: boolean;
+  supersetRestAfterLastOnly: boolean;
+
+  // Appearance
+  theme: ThemeSetting;
+
+  // Notifications
+  notifWorkoutReminders: { days: number[]; hour: number; minute: number } | null;
+  notifWeighIn: { days: number[]; hour: number; minute: number } | null;
+  notifStreak: boolean;
+
+  // Privacy / sharing
+  defaultVisibility: Visibility;
+
+  // Integrations
+  stravaAutoPublish: boolean;
+  stravaPromptShown: boolean; // "Publier aussi sur Strava ?" asked once (spec 16.9)
+  healthWeightSource: 'prset' | 'health' | null;
+
+  // Support (open-source model, no ads: one-time support at 3 levels, like Yuka)
+  supporterSince: number | null;
+  supporterTier: 'small' | 'medium' | 'large' | null;
+  supportCardDismissedAt: number | null;
+
+  // Body goals (spec 07.3)
+  weightGoalKg: number | null;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  onboardingDone: false,
+  username: '',
+  displayName: '',
+  bio: '',
+  avatarUri: null,
+  experience: null,
+  goals: [],
+  weeklyGoal: 3,
+  birthDate: null,
+  sex: null,
+
+  weightUnit: 'kg',
+  distanceUnit: 'km',
+  lengthUnit: 'cm',
+  weekStart: 'monday',
+  language: 'system',
+
+  restDefaultS: 120,
+  restAutoStart: true,
+  timerSound: false,
+  timerVibration: true,
+  weightIncrement: 2.5,
+  showRpe: false,
+  keepAwake: true,
+  barKg: DEFAULT_BAR_KG,
+  plateInventory: DEFAULT_INVENTORY,
+  previousAsPlaceholder: true,
+  supersetRestAfterLastOnly: true,
+
+  theme: 'dark',
+
+  notifWorkoutReminders: null,
+  notifWeighIn: null,
+  notifStreak: true,
+
+  defaultVisibility: 'private',
+
+  stravaAutoPublish: false,
+  stravaPromptShown: false,
+  healthWeightSource: null,
+
+  supporterSince: null,
+  supporterTier: null,
+  supportCardDismissedAt: null,
+
+  weightGoalKg: null,
+};
+
+interface SettingsStore extends Settings {
+  set: (patch: Partial<Settings>) => void;
+  reset: () => void;
+}
+
+const mmkvStorage: StateStorage = {
+  getItem: (name) => kv().getString(name) ?? null,
+  setItem: (name, value) => kv().set(name, value),
+  removeItem: (name) => kv().remove(name),
+};
+
+export const useSettings = create<SettingsStore>()(
+  persist(
+    (set) => ({
+      ...DEFAULT_SETTINGS,
+      set: (patch) => set(patch),
+      reset: () => set(DEFAULT_SETTINGS),
+    }),
+    { name: 'settings', storage: createJSONStorage(() => mmkvStorage), version: 1 },
+  ),
+);
+
+/** Non-hook accessor for modules outside React (sync, strava, notifications). */
+export const getSettings = (): Settings => useSettings.getState();
+
+/** Plain-object snapshot for the backup file (no functions). */
+export const settingsSnapshot = (): Settings => {
+  const { set: _s, reset: _r, ...rest } = useSettings.getState();
+  return rest;
+};

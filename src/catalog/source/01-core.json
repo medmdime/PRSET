@@ -1,0 +1,1702 @@
+[
+  {
+    "id": "developpe-couche-barre",
+    "fr": "Développé couché",
+    "en": "Barbell Bench Press",
+    "a": [
+      "dc",
+      "bench",
+      "bench press",
+      "bench press (barbell)",
+      "developpe couche barre",
+      "developper couche"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "triceps",
+      "epaules"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "developpe-couche-halteres",
+    "steps": {
+      "fr": [
+        "Allonge-toi sur le banc, yeux sous la barre, pieds ancrés au sol.",
+        "Saisis la barre un peu plus large que les épaules, omoplates serrées.",
+        "Décroche la barre et stabilise-la au-dessus de la poitrine.",
+        "Descends la barre sous contrôle jusqu'au bas des pectoraux.",
+        "Pousse en expirant jusqu'à l'extension des bras, sans décoller les fesses."
+      ],
+      "en": [
+        "Lie on the bench with your eyes under the bar, feet planted.",
+        "Grip slightly wider than shoulder width, shoulder blades pinched.",
+        "Unrack and stabilise the bar over your chest.",
+        "Lower under control to the lower chest.",
+        "Press back up while exhaling, hips on the bench."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Rebondir la barre sur la poitrine",
+        "Coudes à 90° trop écartés",
+        "Fesses qui décollent du banc"
+      ],
+      "en": [
+        "Bouncing the bar off the chest",
+        "Elbows flared at 90°",
+        "Hips lifting off the bench"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "developpe-couche-halteres",
+    "fr": "Développé couché haltères",
+    "en": "Dumbbell Bench Press",
+    "a": [
+      "dc halteres",
+      "bench press (dumbbell)",
+      "db bench",
+      "developpe halteres"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "triceps",
+      "epaules"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "developpe-couche-barre",
+    "steps": {
+      "fr": [
+        "Assieds-toi avec les haltères sur les cuisses, puis bascule en arrière.",
+        "Haltères au niveau de la poitrine, coudes à 45°.",
+        "Pousse jusqu'à ce que les haltères se rapprochent au-dessus de la poitrine.",
+        "Redescends lentement jusqu'à un léger étirement."
+      ],
+      "en": [
+        "Sit with dumbbells on your thighs, then kick back onto the bench.",
+        "Dumbbells at chest level, elbows at 45°.",
+        "Press until the dumbbells nearly touch above the chest.",
+        "Lower slowly to a slight stretch."
+      ]
+    },
+    "mistakes": null,
+    "media": null
+  },
+  {
+    "id": "developpe-incline-barre",
+    "fr": "Développé incliné",
+    "en": "Incline Barbell Bench Press",
+    "a": [
+      "incline bench",
+      "incline bench press (barbell)",
+      "developpe incline barre",
+      "di"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "epaules",
+      "triceps"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "developpe-incline-halteres",
+    "steps": {
+      "fr": [
+        "Banc incliné à 30°, yeux sous la barre, pieds au sol.",
+        "Saisis la barre un peu plus large que les épaules, omoplates serrées.",
+        "Descends la barre vers le haut des pectoraux, coudes à 45°.",
+        "Pousse en expirant jusqu'à l'extension des bras."
+      ],
+      "en": [
+        "Bench at 30°, eyes under the bar, feet planted.",
+        "Grip slightly wider than shoulders, shoulder blades pinched.",
+        "Lower the bar to the upper chest, elbows at 45°.",
+        "Press up while exhaling."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Banc trop incliné : les épaules prennent le relais",
+        "Rebondir sur la poitrine"
+      ],
+      "en": [
+        "Bench too steep, shoulders take over",
+        "Bouncing off the chest"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "developpe-incline-halteres",
+    "fr": "Développé incliné haltères",
+    "en": "Incline Dumbbell Bench Press",
+    "a": [
+      "incline bench press (dumbbell)",
+      "incline db press",
+      "developpe incline halteres"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "epaules",
+      "triceps"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "developpe-incline-barre",
+    "steps": {
+      "fr": [
+        "Banc incliné à 30°, haltères à hauteur de poitrine, coudes à 45°.",
+        "Pousse jusqu'à ce que les haltères se rapprochent au-dessus du haut des pectoraux.",
+        "Redescends lentement jusqu'à un léger étirement."
+      ],
+      "en": [
+        "Bench at 30°, dumbbells at chest level, elbows at 45°.",
+        "Press until the dumbbells nearly touch above the upper chest.",
+        "Lower slowly to a slight stretch."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Descendre les coudes trop bas"
+      ],
+      "en": [
+        "Dropping the elbows too low"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "squat-barre",
+    "fr": "Squat",
+    "en": "Barbell Back Squat",
+    "a": [
+      "squat (barbell)",
+      "back squat",
+      "squat barre",
+      "squat nuque"
+    ],
+    "m": "quadriceps",
+    "s": [
+      "fessiers",
+      "ischio_jambiers",
+      "lombaires",
+      "abdominaux"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "presse-a-cuisses",
+    "steps": {
+      "fr": [
+        "Barre posée sur les trapèzes, mains serrées, coudes vers l'arrière.",
+        "Pieds largeur d'épaules, pointes légèrement ouvertes.",
+        "Inspire, gaine, descends en poussant les genoux vers l'extérieur.",
+        "Descends au moins jusqu'à cuisses parallèles au sol.",
+        "Remonte en poussant le sol, buste solide, expire en haut."
+      ],
+      "en": [
+        "Bar on the traps, tight grip, elbows back.",
+        "Feet shoulder width, toes slightly out.",
+        "Brace, then squat down pushing the knees out.",
+        "Reach at least parallel.",
+        "Drive the floor away, chest up, exhale at the top."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Genoux qui rentrent",
+        "Talons qui décollent",
+        "Dos qui s'arrondit en bas"
+      ],
+      "en": [
+        "Knees caving in",
+        "Heels lifting",
+        "Lower back rounding at the bottom"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "souleve-de-terre",
+    "fr": "Soulevé de terre",
+    "en": "Deadlift",
+    "a": [
+      "sdt",
+      "deadlift (barbell)",
+      "conventional deadlift",
+      "souleve de terre barre",
+      "dead lift"
+    ],
+    "m": "ischio_jambiers",
+    "s": [
+      "fessiers",
+      "lombaires",
+      "dos",
+      "trapezes",
+      "avant_bras"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "souleve-de-terre-roumain",
+    "steps": {
+      "fr": [
+        "Barre au-dessus du milieu du pied, tibias proches de la barre.",
+        "Saisis la barre juste à l'extérieur des jambes, bras tendus.",
+        "Baisse les hanches, poitrine haute, dos plat.",
+        "Pousse le sol, garde la barre collée aux jambes.",
+        "Verrouille hanches et genoux en haut, puis redescends sous contrôle."
+      ],
+      "en": [
+        "Bar over mid-foot, shins close to the bar.",
+        "Grip just outside the legs, arms straight.",
+        "Hips down, chest up, flat back.",
+        "Push the floor away, bar dragging along the legs.",
+        "Lock out hips and knees, then lower under control."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Dos arrondi",
+        "Barre qui s'éloigne des jambes",
+        "Hyperextension en haut"
+      ],
+      "en": [
+        "Rounded back",
+        "Bar drifting away from the legs",
+        "Hyperextending at lockout"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "souleve-de-terre-roumain",
+    "fr": "Soulevé de terre roumain",
+    "en": "Romanian Deadlift",
+    "a": [
+      "rdl",
+      "sdt roumain",
+      "romanian deadlift (barbell)",
+      "stiff leg deadlift"
+    ],
+    "m": "ischio_jambiers",
+    "s": [
+      "fessiers",
+      "lombaires"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "souleve-de-terre",
+    "steps": {
+      "fr": [
+        "Barre devant les cuisses, pieds largeur de hanches, genoux à peine fléchis.",
+        "Pousse les hanches en arrière, barre qui glisse le long des jambes, dos plat.",
+        "Arrête-toi à l'étirement des ischios (mi-tibia environ).",
+        "Remonte en serrant les fessiers, sans tirer avec le dos."
+      ],
+      "en": [
+        "Bar in front of the thighs, feet hip width, knees soft.",
+        "Push the hips back, bar sliding down the legs, flat back.",
+        "Stop at the hamstring stretch (about mid-shin).",
+        "Come up squeezing the glutes, not pulling with the back."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Dos qui s'arrondit",
+        "Plier les genoux comme un squat",
+        "Barre qui s'éloigne des jambes"
+      ],
+      "en": [
+        "Rounded back",
+        "Bending the knees like a squat",
+        "Bar drifting away from the legs"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "presse-a-cuisses",
+    "fr": "Presse à cuisses",
+    "en": "Leg Press",
+    "a": [
+      "leg press",
+      "presse",
+      "presse inclinee",
+      "leg press (machine)"
+    ],
+    "m": "quadriceps",
+    "s": [
+      "fessiers",
+      "ischio_jambiers"
+    ],
+    "e": "machine",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "squat-barre",
+    "steps": {
+      "fr": [
+        "Dos et bassin plaqués, pieds largeur d'épaules au milieu de la plateforme.",
+        "Débloque les sécurités, descends jusqu'à ce que les genoux forment 90° ou un peu moins.",
+        "Pousse sur toute la plante du pied sans verrouiller les genoux."
+      ],
+      "en": [
+        "Back and hips flat against the pad, feet shoulder width mid-platform.",
+        "Release the safeties, lower until the knees reach 90° or a bit deeper.",
+        "Push through the whole foot without locking the knees."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Bassin qui décolle en bas",
+        "Verrouiller les genoux en haut"
+      ],
+      "en": [
+        "Hips lifting at the bottom",
+        "Locking the knees at the top"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "developpe-militaire",
+    "fr": "Développé militaire",
+    "en": "Overhead Press",
+    "a": [
+      "ohp",
+      "overhead press (barbell)",
+      "military press",
+      "developpe epaules barre",
+      "shoulder press barbell",
+      "dm"
+    ],
+    "m": "epaules",
+    "s": [
+      "triceps",
+      "trapezes"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "developpe-halteres-assis",
+    "steps": {
+      "fr": [
+        "Debout, barre sur le haut de la poitrine, prise un peu plus large que les épaules.",
+        "Gaine, fessiers serrés, pousse la barre au-dessus de la tête en reculant légèrement le menton.",
+        "Verrouille les bras, tête qui repasse devant la barre.",
+        "Redescends sous contrôle jusqu'aux clavicules."
+      ],
+      "en": [
+        "Standing, bar on the upper chest, grip slightly wider than shoulders.",
+        "Brace, squeeze the glutes, press overhead moving the chin back slightly.",
+        "Lock out with the head back through under the bar.",
+        "Lower under control to the collarbones."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Cambrer le bas du dos",
+        "Pousser avec les jambes (c'est un push press)"
+      ],
+      "en": [
+        "Arching the lower back",
+        "Using the legs (that's a push press)"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "developpe-halteres-assis",
+    "fr": "Développé haltères assis",
+    "en": "Seated Dumbbell Shoulder Press",
+    "a": [
+      "shoulder press (dumbbell)",
+      "developpe epaules halteres",
+      "db shoulder press"
+    ],
+    "m": "epaules",
+    "s": [
+      "triceps"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "developpe-militaire",
+    "steps": {
+      "fr": [
+        "Assis, dossier légèrement incliné, haltères à hauteur d'épaules, paumes vers l'avant.",
+        "Pousse au-dessus de la tête jusqu'à l'extension des bras.",
+        "Redescends sous contrôle jusqu'aux épaules."
+      ],
+      "en": [
+        "Seated, backrest slightly inclined, dumbbells at shoulder height, palms forward.",
+        "Press overhead to full extension.",
+        "Lower under control to the shoulders."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Descendre les coudes trop bas",
+        "Cambrer contre le dossier"
+      ],
+      "en": [
+        "Dropping the elbows too low",
+        "Arching against the backrest"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "rowing-barre",
+    "fr": "Rowing barre",
+    "en": "Barbell Row",
+    "a": [
+      "bent over row (barbell)",
+      "barbell row",
+      "rowing buste penche",
+      "row barre"
+    ],
+    "m": "dos",
+    "s": [
+      "biceps",
+      "lombaires",
+      "trapezes"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "rowing-haltere",
+    "steps": {
+      "fr": [
+        "Barre en main, buste penché à 45°, genoux fléchis, dos plat.",
+        "Tire la barre vers le bas du ventre en serrant les omoplates.",
+        "Redescends lentement bras tendus sans arrondir le dos."
+      ],
+      "en": [
+        "Bar in hand, torso at 45°, knees bent, flat back.",
+        "Row the bar to the lower stomach squeezing the shoulder blades.",
+        "Lower slowly to straight arms without rounding the back."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Se redresser pour tricher",
+        "Dos qui s'arrondit"
+      ],
+      "en": [
+        "Standing up to cheat the rep",
+        "Back rounding"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "rowing-haltere",
+    "fr": "Rowing haltère",
+    "en": "Dumbbell Row",
+    "a": [
+      "dumbbell row",
+      "one arm row",
+      "rowing un bras",
+      "row haltere"
+    ],
+    "m": "dos",
+    "s": [
+      "biceps"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "rowing-barre",
+    "steps": {
+      "fr": [
+        "Main et genou sur le banc, dos plat, haltère bras tendu.",
+        "Tire le coude vers la hanche en serrant l'omoplate.",
+        "Redescends lentement jusqu'à l'étirement complet."
+      ],
+      "en": [
+        "Hand and knee on the bench, flat back, dumbbell hanging.",
+        "Drive the elbow towards the hip squeezing the shoulder blade.",
+        "Lower slowly to a full stretch."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Tourner le buste pour lancer la charge"
+      ],
+      "en": [
+        "Twisting the torso to swing the weight"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "traction",
+    "fr": "Tractions",
+    "en": "Pull Up",
+    "a": [
+      "pull up",
+      "pull-up",
+      "pullups",
+      "traction pronation",
+      "tractions"
+    ],
+    "m": "dos",
+    "s": [
+      "biceps",
+      "avant_bras"
+    ],
+    "e": "poids_du_corps",
+    "t": "reps",
+    "bar": null,
+    "alt": "tirage-vertical",
+    "steps": {
+      "fr": [
+        "Saisis la barre en pronation, un peu plus large que les épaules.",
+        "Tire en menant avec les coudes jusqu'au menton au-dessus de la barre.",
+        "Redescends lentement jusqu'à bras tendus."
+      ],
+      "en": [
+        "Grip the bar overhand, slightly wider than shoulders.",
+        "Pull leading with the elbows until the chin clears the bar.",
+        "Lower slowly to straight arms."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Demi-répétitions",
+        "Balancer les jambes"
+      ],
+      "en": [
+        "Half reps",
+        "Kipping with the legs"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "traction-lestee",
+    "fr": "Tractions lestées",
+    "en": "Weighted Pull Up",
+    "a": [
+      "weighted pull up",
+      "pull up (weighted)",
+      "traction lestee"
+    ],
+    "m": "dos",
+    "s": [
+      "biceps",
+      "avant_bras"
+    ],
+    "e": "poids_du_corps",
+    "t": "reps",
+    "bar": null,
+    "alt": "traction",
+    "steps": {
+      "fr": [
+        "Accroche le lest à une ceinture ou serre un haltère entre les pieds.",
+        "Tractions complètes, menton au-dessus de la barre, descente contrôlée.",
+        "Note le lest dans la colonne +Kg."
+      ],
+      "en": [
+        "Attach the weight to a belt or hold a dumbbell between the feet.",
+        "Full pull ups, chin over the bar, controlled descent.",
+        "Log the added weight in the +Kg column."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Raccourcir l'amplitude à cause du lest"
+      ],
+      "en": [
+        "Shortening the range because of the weight"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "traction-assistee",
+    "fr": "Tractions assistées",
+    "en": "Assisted Pull Up",
+    "a": [
+      "assisted pull up",
+      "pull up (assisted)",
+      "traction machine assistee"
+    ],
+    "m": "dos",
+    "s": [
+      "biceps"
+    ],
+    "e": "machine",
+    "t": "assisted",
+    "bar": null,
+    "alt": "traction",
+    "steps": {
+      "fr": [
+        "Règle l'assistance (plus la charge est haute, plus c'est facile).",
+        "Genoux ou pieds sur la plateforme, tire jusqu'au menton au-dessus des poignées.",
+        "Redescends lentement. Note l'assistance dans la colonne −Kg."
+      ],
+      "en": [
+        "Set the assistance (higher stack = easier).",
+        "Knees or feet on the platform, pull until the chin clears the handles.",
+        "Lower slowly. Log the assistance in the −Kg column."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Se balancer sur la plateforme"
+      ],
+      "en": [
+        "Bouncing on the platform"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "tirage-vertical",
+    "fr": "Tirage vertical",
+    "en": "Lat Pulldown",
+    "a": [
+      "lat pulldown",
+      "lat pulldown (cable)",
+      "tirage poitrine",
+      "tirage vertical poulie"
+    ],
+    "m": "dos",
+    "s": [
+      "biceps"
+    ],
+    "e": "poulie",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "traction",
+    "steps": {
+      "fr": [
+        "Cuisses calées sous les rouleaux, prise large en pronation.",
+        "Buste légèrement en arrière, tire la barre vers le haut de la poitrine.",
+        "Serre les omoplates en bas, remonte lentement."
+      ],
+      "en": [
+        "Thighs locked under the pads, wide overhand grip.",
+        "Slight lean back, pull the bar to the upper chest.",
+        "Squeeze the shoulder blades at the bottom, return slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Se pencher trop en arrière",
+        "Tirer derrière la nuque sans mobilité"
+      ],
+      "en": [
+        "Leaning too far back",
+        "Pulling behind the neck without the mobility"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "tirage-horizontal",
+    "fr": "Tirage horizontal",
+    "en": "Seated Cable Row",
+    "a": [
+      "seated cable row",
+      "seated row",
+      "tirage horizontal poulie",
+      "row poulie basse"
+    ],
+    "m": "dos",
+    "s": [
+      "biceps",
+      "trapezes"
+    ],
+    "e": "poulie",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "rowing-barre",
+    "steps": {
+      "fr": [
+        "Assis, pieds calés, genoux légèrement fléchis, poignée en main.",
+        "Tire vers le nombril en serrant les omoplates, buste droit.",
+        "Reviens lentement en laissant les omoplates s'écarter."
+      ],
+      "en": [
+        "Seated, feet planted, knees slightly bent, handle in hand.",
+        "Pull to the navel squeezing the shoulder blades, torso upright.",
+        "Return slowly letting the shoulder blades protract."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Balancer le buste d'avant en arrière"
+      ],
+      "en": [
+        "Rocking the torso back and forth"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "dips",
+    "fr": "Dips",
+    "en": "Dips",
+    "a": [
+      "dip",
+      "chest dip",
+      "triceps dip",
+      "dips barres paralleles"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "triceps",
+      "epaules"
+    ],
+    "e": "poids_du_corps",
+    "t": "reps",
+    "bar": null,
+    "alt": "dips-lestes",
+    "steps": {
+      "fr": [
+        "Suspendu aux barres, bras tendus, buste légèrement penché.",
+        "Descends jusqu'à ce que les épaules passent sous les coudes.",
+        "Pousse jusqu'à l'extension des bras."
+      ],
+      "en": [
+        "Hang on the bars, arms straight, slight forward lean.",
+        "Lower until the shoulders drop below the elbows.",
+        "Push back to full extension."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Descendre trop bas sans mobilité",
+        "Coudes qui s'écartent"
+      ],
+      "en": [
+        "Going too deep without the mobility",
+        "Elbows flaring"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "dips-lestes",
+    "fr": "Dips lestés",
+    "en": "Weighted Dips",
+    "a": [
+      "weighted dips",
+      "dips (weighted)",
+      "dip leste"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "triceps",
+      "epaules"
+    ],
+    "e": "poids_du_corps",
+    "t": "reps",
+    "bar": null,
+    "alt": "dips",
+    "steps": {
+      "fr": [
+        "Lest à la ceinture, suspendu aux barres, buste légèrement penché.",
+        "Descends sous contrôle jusqu'à ce que les épaules passent sous les coudes.",
+        "Pousse jusqu'à l'extension. Note le lest dans la colonne +Kg."
+      ],
+      "en": [
+        "Weight on the belt, hang on the bars, slight forward lean.",
+        "Lower under control until the shoulders drop below the elbows.",
+        "Push to lockout. Log the added weight in the +Kg column."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Raccourcir l'amplitude à cause du lest"
+      ],
+      "en": [
+        "Shortening the range because of the weight"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "curl-halteres",
+    "fr": "Curl haltères",
+    "en": "Dumbbell Curl",
+    "a": [
+      "bicep curl (dumbbell)",
+      "biceps curl dumbbell",
+      "curl biceps halteres",
+      "db curl"
+    ],
+    "m": "biceps",
+    "s": [
+      "avant_bras"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "curl-barre",
+    "steps": {
+      "fr": [
+        "Debout, haltères le long du corps, paumes vers l'avant.",
+        "Fléchis les coudes sans les avancer, jusqu'à la contraction complète.",
+        "Redescends lentement jusqu'à bras tendus."
+      ],
+      "en": [
+        "Standing, dumbbells at your sides, palms forward.",
+        "Curl without moving the elbows forward, to full contraction.",
+        "Lower slowly to straight arms."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Balancer le buste",
+        "Coudes qui avancent"
+      ],
+      "en": [
+        "Swinging the torso",
+        "Elbows drifting forward"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "curl-barre",
+    "fr": "Curl barre",
+    "en": "Barbell Curl",
+    "a": [
+      "bicep curl (barbell)",
+      "barbell curl",
+      "curl biceps barre",
+      "curl ez"
+    ],
+    "m": "biceps",
+    "s": [
+      "avant_bras"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 10,
+    "alt": "curl-halteres",
+    "steps": {
+      "fr": [
+        "Debout, barre en supination largeur d'épaules, coudes le long du corps.",
+        "Fléchis jusqu'à la contraction complète, coudes fixes.",
+        "Redescends lentement sans verrouiller brutalement."
+      ],
+      "en": [
+        "Standing, underhand grip at shoulder width, elbows at your sides.",
+        "Curl to full contraction, elbows fixed.",
+        "Lower slowly without snapping the elbows."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Balancer le buste",
+        "Prise trop serrée qui fait mal aux poignets (passe à la barre EZ)"
+      ],
+      "en": [
+        "Swinging the torso",
+        "Grip too narrow hurting the wrists (use the EZ bar)"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extension-triceps-poulie",
+    "fr": "Extension triceps à la poulie",
+    "en": "Triceps Pushdown",
+    "a": [
+      "triceps pushdown",
+      "triceps pushdown (cable)",
+      "pushdown",
+      "extension poulie haute",
+      "triceps extension cable"
+    ],
+    "m": "triceps",
+    "s": [],
+    "e": "poulie",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "extension-triceps-haltere",
+    "steps": {
+      "fr": [
+        "Face à la poulie haute, barre courte en main, coudes collés au corps.",
+        "Tends les bras jusqu'à l'extension complète.",
+        "Remonte lentement jusqu'à 90° sans bouger les coudes."
+      ],
+      "en": [
+        "Face the high pulley, short bar in hand, elbows pinned to the sides.",
+        "Extend the arms to full lockout.",
+        "Return slowly to 90° without moving the elbows."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Coudes qui montent",
+        "Se pencher sur la barre"
+      ],
+      "en": [
+        "Elbows rising",
+        "Leaning onto the bar"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extension-triceps-haltere",
+    "fr": "Extension triceps haltère",
+    "en": "Overhead Triceps Extension",
+    "a": [
+      "overhead triceps extension",
+      "triceps extension (dumbbell)",
+      "extension nuque haltere"
+    ],
+    "m": "triceps",
+    "s": [],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "extension-triceps-poulie",
+    "steps": {
+      "fr": [
+        "Assis ou debout, un haltère tenu à deux mains au-dessus de la tête.",
+        "Descends l'haltère derrière la nuque en fléchissant les coudes.",
+        "Remonte en tendant les bras, coudes qui restent près de la tête."
+      ],
+      "en": [
+        "Seated or standing, one dumbbell held with both hands overhead.",
+        "Lower it behind the head bending the elbows.",
+        "Extend back up, elbows staying close to the head."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Coudes qui s'écartent",
+        "Cambrer le bas du dos"
+      ],
+      "en": [
+        "Elbows flaring",
+        "Arching the lower back"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "elevations-laterales",
+    "fr": "Élévations latérales",
+    "en": "Lateral Raise",
+    "a": [
+      "lateral raise (dumbbell)",
+      "side raise",
+      "elevation laterale",
+      "elevations laterales halteres"
+    ],
+    "m": "epaules",
+    "s": [
+      "trapezes"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": null,
+    "steps": {
+      "fr": [
+        "Debout, haltères le long du corps, coudes à peine fléchis.",
+        "Monte les bras sur les côtés jusqu'à l'horizontale, petits doigts légèrement vers le haut.",
+        "Redescends lentement sans laisser tomber."
+      ],
+      "en": [
+        "Standing, dumbbells at your sides, elbows barely bent.",
+        "Raise the arms out to the sides up to horizontal, pinkies slightly up.",
+        "Lower slowly, don't let them drop."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Prendre de l'élan avec le buste",
+        "Monter au-dessus de l'horizontale",
+        "Charger trop lourd"
+      ],
+      "en": [
+        "Swinging with the torso",
+        "Going above horizontal",
+        "Going too heavy"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "fentes-halteres",
+    "fr": "Fentes haltères",
+    "en": "Dumbbell Lunge",
+    "a": [
+      "lunge (dumbbell)",
+      "lunges",
+      "fentes",
+      "fentes marchees"
+    ],
+    "m": "quadriceps",
+    "s": [
+      "fessiers",
+      "ischio_jambiers"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "squat-bulgare",
+    "steps": {
+      "fr": [
+        "Debout, haltères le long du corps, buste droit.",
+        "Grand pas en avant, descends le genou arrière vers le sol.",
+        "Pousse sur le pied avant pour revenir, alterne les jambes."
+      ],
+      "en": [
+        "Standing, dumbbells at your sides, torso upright.",
+        "Big step forward, lower the back knee towards the floor.",
+        "Push through the front foot to return, alternate legs."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Genou avant qui rentre vers l'intérieur",
+        "Pas trop court"
+      ],
+      "en": [
+        "Front knee caving in",
+        "Step too short"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "squat-bulgare",
+    "fr": "Squat bulgare",
+    "en": "Bulgarian Split Squat",
+    "a": [
+      "bulgarian split squat",
+      "split squat",
+      "fente bulgare"
+    ],
+    "m": "quadriceps",
+    "s": [
+      "fessiers",
+      "ischio_jambiers"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "fentes-halteres",
+    "steps": {
+      "fr": [
+        "Pied arrière posé sur un banc, pied avant bien devant, haltères le long du corps.",
+        "Descends le genou arrière vers le sol, buste droit.",
+        "Remonte en poussant sur le talon avant."
+      ],
+      "en": [
+        "Back foot on a bench, front foot well forward, dumbbells at your sides.",
+        "Lower the back knee towards the floor, torso upright.",
+        "Drive up through the front heel."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Pied avant trop près du banc",
+        "Genou avant qui rentre"
+      ],
+      "en": [
+        "Front foot too close to the bench",
+        "Front knee caving in"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "leg-curl-allonge",
+    "fr": "Leg curl allongé",
+    "en": "Lying Leg Curl",
+    "a": [
+      "lying leg curl",
+      "leg curl (machine)",
+      "leg curl",
+      "ischios allonge"
+    ],
+    "m": "ischio_jambiers",
+    "s": [
+      "mollets"
+    ],
+    "e": "machine",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "souleve-de-terre-roumain",
+    "steps": {
+      "fr": [
+        "Allongé sur le ventre, coussin juste au-dessus des chevilles, genoux au bord du banc.",
+        "Fléchis les jambes en ramenant les talons vers les fesses.",
+        "Reviens lentement jusqu'à l'étirement, sans décoller les hanches."
+      ],
+      "en": [
+        "Lying face down, pad just above the ankles, knees at the edge of the bench.",
+        "Curl the heels towards the glutes.",
+        "Return slowly to the stretch without lifting the hips."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Hanches qui se soulèvent",
+        "Charge qui claque en bas"
+      ],
+      "en": [
+        "Hips lifting",
+        "Stack slamming at the bottom"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "leg-extension",
+    "fr": "Leg extension",
+    "en": "Leg Extension",
+    "a": [
+      "leg extension (machine)",
+      "extension jambes",
+      "extension quadriceps"
+    ],
+    "m": "quadriceps",
+    "s": [],
+    "e": "machine",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": null,
+    "steps": {
+      "fr": [
+        "Assis, dos plaqué, coussin sur le bas des tibias, genoux alignés avec l'axe.",
+        "Tends les jambes jusqu'à l'extension complète, marque un temps.",
+        "Redescends lentement sans laisser la charge claquer."
+      ],
+      "en": [
+        "Seated, back flat, pad on the lower shins, knees in line with the pivot.",
+        "Extend the legs to full lockout, pause.",
+        "Lower slowly without letting the stack slam."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Lancer la charge",
+        "Fesses qui décollent du siège"
+      ],
+      "en": [
+        "Kicking the weight up",
+        "Hips lifting off the seat"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "mollets-debout",
+    "fr": "Mollets debout",
+    "en": "Standing Calf Raise",
+    "a": [
+      "standing calf raise",
+      "calf raise",
+      "mollets",
+      "extension mollets debout"
+    ],
+    "m": "mollets",
+    "s": [],
+    "e": "machine",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": null,
+    "steps": {
+      "fr": [
+        "Avant des pieds sur la marche, talons dans le vide, épaules sous les coussins.",
+        "Monte sur la pointe des pieds le plus haut possible, marque un temps.",
+        "Redescends lentement jusqu'à l'étirement complet."
+      ],
+      "en": [
+        "Balls of the feet on the step, heels hanging, shoulders under the pads.",
+        "Rise as high as possible onto the toes, pause.",
+        "Lower slowly to a full stretch."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Rebondir en bas",
+        "Plier les genoux"
+      ],
+      "en": [
+        "Bouncing at the bottom",
+        "Bending the knees"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "hip-thrust",
+    "fr": "Hip thrust",
+    "en": "Barbell Hip Thrust",
+    "a": [
+      "hip thrust (barbell)",
+      "hip thrust",
+      "releve de bassin barre"
+    ],
+    "m": "fessiers",
+    "s": [
+      "ischio_jambiers"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": null,
+    "steps": {
+      "fr": [
+        "Haut du dos contre un banc, barre (avec protection) sur les hanches, pieds à plat.",
+        "Pousse les hanches vers le plafond jusqu'à l'alignement épaules-hanches-genoux.",
+        "Serre les fessiers en haut, menton rentré, redescends sous contrôle."
+      ],
+      "en": [
+        "Upper back on a bench, padded bar over the hips, feet flat.",
+        "Drive the hips to the ceiling until shoulders, hips and knees line up.",
+        "Squeeze the glutes at the top, chin tucked, lower under control."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Cambrer le bas du dos en haut",
+        "Pieds trop loin (les ischios prennent le relais)"
+      ],
+      "en": [
+        "Arching the lower back at the top",
+        "Feet too far out (hamstrings take over)"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "gainage",
+    "fr": "Gainage",
+    "en": "Plank",
+    "a": [
+      "plank",
+      "planche abdominale",
+      "gainage ventral"
+    ],
+    "m": "abdominaux",
+    "s": [
+      "lombaires",
+      "epaules"
+    ],
+    "e": "poids_du_corps",
+    "t": "duration",
+    "bar": null,
+    "alt": null,
+    "steps": {
+      "fr": [
+        "Avant-bras au sol, coudes sous les épaules, pieds joints.",
+        "Corps aligné des talons à la tête, bassin rentré, abdos serrés.",
+        "Respire normalement et tiens la position."
+      ],
+      "en": [
+        "Forearms on the floor, elbows under the shoulders, feet together.",
+        "Straight line from heels to head, pelvis tucked, abs braced.",
+        "Breathe normally and hold."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Hanches qui tombent ou qui montent",
+        "Retenir sa respiration"
+      ],
+      "en": [
+        "Hips sagging or piking",
+        "Holding the breath"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "crunch",
+    "fr": "Crunch",
+    "en": "Crunch",
+    "a": [
+      "crunches",
+      "abdos",
+      "relevé de buste"
+    ],
+    "m": "abdominaux",
+    "s": [],
+    "e": "poids_du_corps",
+    "t": "reps",
+    "bar": null,
+    "alt": "gainage",
+    "steps": {
+      "fr": [
+        "Allongé sur le dos, genoux pliés, mains derrière la tête ou sur la poitrine.",
+        "Enroule le buste pour décoller les épaules du sol, bas du dos collé.",
+        "Redescends lentement sans reposer complètement."
+      ],
+      "en": [
+        "Lying on your back, knees bent, hands behind the head or on the chest.",
+        "Curl the torso to lift the shoulders off the floor, lower back down.",
+        "Lower slowly without fully resting."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Tirer sur la nuque avec les mains",
+        "Décoller le bas du dos"
+      ],
+      "en": [
+        "Pulling on the neck with the hands",
+        "Lifting the lower back"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "pompes",
+    "fr": "Pompes",
+    "en": "Push Up",
+    "a": [
+      "push up",
+      "push-up",
+      "pushups",
+      "pompe"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "triceps",
+      "epaules",
+      "abdominaux"
+    ],
+    "e": "poids_du_corps",
+    "t": "reps",
+    "bar": null,
+    "alt": "developpe-couche-halteres",
+    "steps": {
+      "fr": [
+        "Mains au sol un peu plus larges que les épaules, corps aligné.",
+        "Descends la poitrine jusqu'à frôler le sol, coudes à 45°.",
+        "Pousse jusqu'à l'extension des bras en gardant le corps gainé."
+      ],
+      "en": [
+        "Hands slightly wider than shoulders, body in a straight line.",
+        "Lower the chest until it almost touches the floor, elbows at 45°.",
+        "Push to full extension keeping the body braced."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Hanches qui tombent",
+        "Coudes écartés à 90°",
+        "Demi-répétitions"
+      ],
+      "en": [
+        "Hips sagging",
+        "Elbows flared at 90°",
+        "Half reps"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "face-pull",
+    "fr": "Face pull",
+    "en": "Face Pull",
+    "a": [
+      "face pull (cable)",
+      "tirage visage",
+      "facepull"
+    ],
+    "m": "epaules",
+    "s": [
+      "trapezes",
+      "dos"
+    ],
+    "e": "poulie",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": null,
+    "steps": {
+      "fr": [
+        "Poulie à hauteur du visage, corde en main, un pas en arrière.",
+        "Tire la corde vers le visage en écartant les mains, coudes hauts.",
+        "Serre l'arrière des épaules, reviens lentement."
+      ],
+      "en": [
+        "Pulley at face height, rope in hand, one step back.",
+        "Pull the rope to the face splitting the hands, elbows high.",
+        "Squeeze the rear delts, return slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Charger trop lourd et tirer avec le dos"
+      ],
+      "en": [
+        "Going too heavy and pulling with the back"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "ecarte-poulie",
+    "fr": "Écarté à la poulie",
+    "en": "Cable Fly",
+    "a": [
+      "cable fly",
+      "cable crossover",
+      "chest fly (cable)",
+      "ecarte poulie vis a vis",
+      "crossover"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "epaules"
+    ],
+    "e": "poulie",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "ecarte-halteres",
+    "steps": {
+      "fr": [
+        "Poulies à hauteur d'épaules, un pied devant, coudes légèrement fléchis.",
+        "Ramène les poignées devant la poitrine en arc, sans plier davantage les coudes.",
+        "Serre les pectoraux une seconde, reviens sous contrôle."
+      ],
+      "en": [
+        "Pulleys at shoulder height, one foot forward, elbows slightly bent.",
+        "Bring the handles together in front of the chest in an arc.",
+        "Squeeze the chest for a second, return under control."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Transformer l'écarté en développé"
+      ],
+      "en": [
+        "Turning the fly into a press"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "ecarte-halteres",
+    "fr": "Écarté haltères",
+    "en": "Dumbbell Fly",
+    "a": [
+      "dumbbell fly",
+      "chest fly (dumbbell)",
+      "ecarte couche halteres"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "epaules"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "ecarte-poulie",
+    "steps": {
+      "fr": [
+        "Allongé, haltères au-dessus de la poitrine, coudes légèrement fléchis.",
+        "Ouvre les bras en arc jusqu'à sentir l'étirement des pectoraux.",
+        "Referme en serrant les pectoraux, sans changer l'angle des coudes."
+      ],
+      "en": [
+        "Lying down, dumbbells over the chest, elbows slightly bent.",
+        "Open the arms in an arc until you feel the chest stretch.",
+        "Close by squeezing the chest, elbow angle unchanged."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Descendre trop bas : épaules en danger",
+        "Charger trop lourd"
+      ],
+      "en": [
+        "Going too deep, shoulders at risk",
+        "Going too heavy"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "shrug-halteres",
+    "fr": "Shrug haltères",
+    "en": "Dumbbell Shrug",
+    "a": [
+      "shrug (dumbbell)",
+      "shrugs",
+      "haussements d'epaules"
+    ],
+    "m": "trapezes",
+    "s": [
+      "avant_bras"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": null,
+    "steps": {
+      "fr": [
+        "Debout, haltères le long du corps, bras tendus, épaules basses.",
+        "Monte les épaules vers les oreilles, marque un temps.",
+        "Redescends lentement."
+      ],
+      "en": [
+        "Standing, dumbbells at your sides, arms straight, shoulders down.",
+        "Raise the shoulders towards the ears, pause.",
+        "Lower slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Rouler les épaules",
+        "Plier les coudes"
+      ],
+      "en": [
+        "Rolling the shoulders",
+        "Bending the elbows"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "course-tapis",
+    "fr": "Course sur tapis",
+    "en": "Treadmill Run",
+    "a": [
+      "treadmill",
+      "running",
+      "course",
+      "tapis de course",
+      "run"
+    ],
+    "m": "cardio",
+    "s": [
+      "quadriceps",
+      "mollets"
+    ],
+    "e": "machine",
+    "t": "cardio",
+    "bar": null,
+    "alt": "velo",
+    "steps": {
+      "fr": [
+        "Commence par 3 à 5 minutes de marche rapide.",
+        "Monte progressivement à ton allure cible, buste droit, regard devant.",
+        "Termine par 3 minutes de marche pour redescendre."
+      ],
+      "en": [
+        "Start with 3 to 5 minutes of brisk walking.",
+        "Build up to your target pace, torso upright, eyes forward.",
+        "Finish with 3 minutes of walking to cool down."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Se tenir aux poignées",
+        "Démarrer trop vite"
+      ],
+      "en": [
+        "Holding the handrails",
+        "Starting too fast"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "velo",
+    "fr": "Vélo",
+    "en": "Cycling",
+    "a": [
+      "bike",
+      "cycling",
+      "velo d'appartement",
+      "stationary bike",
+      "spinning"
+    ],
+    "m": "cardio",
+    "s": [
+      "quadriceps"
+    ],
+    "e": "machine",
+    "t": "cardio",
+    "bar": null,
+    "alt": "course-tapis",
+    "steps": {
+      "fr": [
+        "Règle la selle à hauteur de hanche : jambe presque tendue en bas de pédale.",
+        "Pédale à cadence régulière (80 à 100 tours/min), mains détendues.",
+        "Ajuste la résistance plutôt que la cadence pour intensifier."
+      ],
+      "en": [
+        "Set the saddle at hip height: leg almost straight at the bottom of the stroke.",
+        "Pedal at a steady cadence (80 to 100 rpm), hands relaxed.",
+        "Increase resistance rather than cadence to make it harder."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Selle trop basse : genoux qui souffrent"
+      ],
+      "en": [
+        "Saddle too low, knees suffer"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "rameur",
+    "fr": "Rameur",
+    "en": "Rowing Machine",
+    "a": [
+      "rowing machine",
+      "rower",
+      "ergometre",
+      "concept2"
+    ],
+    "m": "cardio",
+    "s": [
+      "dos",
+      "quadriceps"
+    ],
+    "e": "machine",
+    "t": "cardio",
+    "bar": null,
+    "alt": "velo",
+    "steps": {
+      "fr": [
+        "Pieds sanglés, jambes fléchies, bras tendus, buste légèrement penché en avant.",
+        "Pousse d'abord avec les jambes, puis bascule le buste, puis tire les bras vers le sternum.",
+        "Reviens dans l'ordre inverse : bras, buste, jambes."
+      ],
+      "en": [
+        "Feet strapped, legs bent, arms straight, slight forward lean.",
+        "Drive with the legs first, then swing the torso, then pull the arms to the sternum.",
+        "Return in reverse order: arms, torso, legs."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Tirer avec les bras avant de pousser avec les jambes",
+        "Dos arrondi"
+      ],
+      "en": [
+        "Pulling with the arms before driving with the legs",
+        "Rounded back"
+      ]
+    },
+    "media": null
+  }
+]

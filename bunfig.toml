@@ -1,0 +1,4 @@
+# bun test runs the pure TypeScript suites (src/domain, src/catalog, src/import, src/sync).
+# React Native components are NOT tested with bun — see docs/CONVENTIONS.md.
+[test]
+root = "src"

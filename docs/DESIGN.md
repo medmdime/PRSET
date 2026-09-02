@@ -1,0 +1,72 @@
+# PRSET — Design reference for implementers
+
+The agreed design is the board **`design/PRSET-Planche.dc.html`** (open it in a browser). It was
+built from the design system whose sources are in `design/ds-*.mjs` and whose card index is
+`design/ds-manifest.json`. `src/theme/tokens.ts` is the exact port of that system.
+
+## The register
+
+- **Dark by default.** Canvas is pure black `bg`. Surfaces are **white veils** (`s1` 8 %, `s2` 12 %),
+  detached by a **hairline** (`line` 16 %), never by a shadow. Light theme inverts the roles and
+  gets a soft shadow back.
+- **The action is white** (`primary` = white on black). There is no accent colour for buttons.
+- **Warm Sand `nav`** is used for exactly one thing: the active tab.
+- **Colour means status**: `success` (validated set / Terminer), `warm` (W warm-up), `fail` (F
+  failure / destructive), `drop` (D drop set). Letters are always shown next to the colour.
+- **A record has no colour**: it is the only *filled* pill on the row (white on veil) with 🏆.
+  The celebration screen uses the gold disc (`GOLD`) and the pink "Party" glow.
+- Glows/gradients (`GLOW`, `GRADIENTS`) are **surfaces only** (celebration, hero nappe, empty
+  states), never a component.
+- **Plate colours** (`PLATES`) are quarantined content colours: only where a plate is drawn — the
+  plate calculator bar and the rest-timer ring "loaded with plates that unload one by one".
+
+## Type
+
+- Display: Cabinet Grotesk Medium (page titles, big numbers optional). Everything else: Inter.
+- Scale: `type.display 48 · hLg 36 · h 24 · title 22 · hSm 18 · headline 17 · body 16 · bodySm 14 ·
+  caption 13 · micro 11 caps`. Numbers: `num 18 · numLg 30 · numXl 48`, **tabular**.
+- Tracking is negative on large sizes, slightly positive on micro caps. Already in the tokens.
+
+## Grid, shapes, touch
+
+- 4-pt grid (`space`), screen margins 16, cards radius 16, inputs 12, sheets 24 top, pills 999.
+- Touch ≥ 44, **48 in the logger**. Row height of a SetRow = 48. Numeric keys 72 × 56.
+
+## Materials & motion (spec 11.5, 11.7 — unchanged)
+
+- Tab bar, logger app bar and the minimised-workout banner are translucent blurred chrome
+  (`chrome` + `expo-blur`), content scrolls underneath. Scroll edge = gradient mask, no 1-px rule.
+- Sheets "materialise" (blur + scale together). Modal tasks push the background back (scale 0.96).
+- Springs only (`spring('ui' | 'sheet' | 'workoutBanner' | 'reorder' | 'slam' | 'snappy')`).
+  Bounce only when the gesture carried momentum. Everything is interruptible and follows the finger
+  1:1 with the grab offset respected. Release: project from velocity, the *direction* of velocity
+  decides (`projectToAnchor`).
+- Haptics on the same frame as the visual: validate set = light · timer end = medium · PR = success
+  · destructive = rigid · keyboard tick = selection.
+
+## Screens on the board (what exists visually, use as pixel reference)
+
+| Board section | Screen | Spec |
+|---|---|---|
+| Parcours 1 "Première séance en moins de 60 s" | 3.1 Hub Séance → 3.2 Logger → 3.3 Sélecteur → 3.4 Résumé → célébration → "Mettre à jour Push A ?" | 03, 13 |
+| 3.3 | Exercise picker, multi-select with order counter, "Ajouter (3)" / "Ajouter en superset" | 03.8 |
+| 3.2 · 3.9 | Logger with rest timer banner + ring, Dynamic Island mock | 03.9, 13.5 |
+| Onboarding 0.2 / 0.8 / 0.10 | Intro slide, weekly goal picker with chart preview, Hevy import mapping | 01 |
+| 4.2 | Exercise page › Graphiques tab (1RM curve, volume bars, reps-by-tier table) | 05.2 |
+| 5.3 | Dashboard (records, sessions/week vs goal, volume, muscle split donut, assiduity heatmap) | 06.3 |
+| Registre clair | Same screens in light | 09 › Apparence |
+
+Things on the board that changed: the 🔒 "Pro" period locks (6M/1A/Tout) are **gone** — all
+periods are free. The profile header's Abonnés/Abonnements counters are **gone** (no social).
+
+## Anatomy references (from the board)
+
+- **SetRow** grid: `40 | 96 | 64 | 64 | 48` = SÉRIE · PRÉCÉDENT · KG · REPS · ✓, height 48.
+- **Rest timer banner** h 64: ring 40 pt left, remaining time `num` tabular, −15 s · +15 s · Passer.
+- **Numeric keyboard**: non-modal sheet h ≈ 280; toolbar 44 (🧮 · W/F/D · RPE · Suivant→✓);
+  stepper row (− value +); keys 7 8 9 / 4 5 6 / 1 2 3 / , 0 ⌫.
+- **Minimised workout banner** h 56 above the tab bar: ● title · chrono · ▲.
+- **Summary**: stats row `numLg` (Durée · Volume · Records), records list, silhouette, description,
+  photos (≤ 3), visibility segmented, "Enregistrer la séance".
+- **Celebration**: black, pink nappe, gold disc slam ≤ 1.5 s, exercise + value + delta since date,
+  Partager / Plus tard.

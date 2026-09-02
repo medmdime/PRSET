@@ -1,0 +1,128 @@
+# PRSET — Ticket index (work queue)
+
+Work top to bottom. A ticket is available when its status is `todo` and every dependency is `done`.
+Statuses: `todo` · `doing` · `blocked` · `done`. Keep this table in sync with the ticket files.
+Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
+
+## E0 · Base
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-001](T-001-fonts.md) | Fonts: Inter + Cabinet Grotesk loading, splash gate | — | S | todo |
+| [T-002](T-002-ui-primitives.md) | UI primitives: Sheet, Toast+Undo, Chip, Segmented, Field, Toggle, Stepper, IconButton, EmptyState, Skeleton, ConfirmDialog | T-001 | L | todo |
+| [T-003](T-003-repositories.md) | Repositories for every aggregate + `recomputeRecords`, tested on bun:sqlite | — | L | todo |
+| [T-004](T-004-tab-bar-chrome.md) | Tab bar chrome: blur, raised centre Séance item, icons, banner slot | T-001 | M | todo |
+| [T-005](T-005-notifications-lib.md) | Notifications lib: explanation-before-prompt, local scheduling helpers | — | S | todo |
+
+## E1 · Logger (the heart — spec 03 & 13)
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-010](T-010-active-workout-store.md) | Active workout store persisted to SQLite, restore on launch, chrono, default titles | T-003 | M | todo |
+| [T-011](T-011-hub-seance.md) | Hub Séance 3.1: start empty, in-progress card, routines with Démarrer, folders, repeat last | T-010, T-002 | M | todo |
+| [T-012](T-012-logger-screen.md) | Logger screen 3.2: header, exercise blocks, block menu, footer | T-010, T-002, T-013 | L | todo |
+| [T-013](T-013-exercise-picker.md) | Exercise picker 3.3: search, filters, sort, multi-select with order counter, superset add | T-002, T-003 | L | todo |
+| [T-014](T-014-set-row.md) | SetRow 13.3: columns by type, previous placeholders, ✓ at press-down, type popover, swipe delete + undo, live 🏆 | T-012 | L | todo |
+| [T-015](T-015-numeric-keyboard.md) | Custom numeric keyboard 13.4: non-modal sheet, steppers, toolbar, Suivant→✓ focus flow | T-014 | L | todo |
+| [T-016](T-016-rest-timer.md) | Rest timer 13.5: banner + plate ring, ±15/Passer, quick set, priorities, background notification | T-012, T-005 | L | todo |
+| [T-017](T-017-plate-calculator.md) | Plate calculator 13.9: drawn bar, per side, inventory, Appliquer | T-015 | M | todo |
+| [T-018](T-018-minimised-banner.md) | Minimised workout banner 13.8 + minimise/expand gesture (1:1, velocity decides) | T-012, T-004 | M | todo |
+| [T-019](T-019-supersets.md) | Supersets 3.7: create/break, colour bars, grouped reorder, timer after last | T-014, T-016 | M | todo |
+| [T-020](T-020-reorder-and-workout-settings.md) | Reorder exercises (drag), adjust start time, workout settings sheet, abandon | T-012, T-002 | M | todo |
+| [T-021](T-021-finish-and-summary.md) | Finish flow 13.6/13.7: unvalidated modal, Summary, save + PRs + aggregates, routine update diff | T-014, T-003 | L | todo |
+| [T-022](T-022-pr-celebration.md) | PR celebration: gold disc slam, glow, success haptic, records list | T-021 | M | todo |
+| [T-023](T-023-share-image.md) | Share image 3.11: 9:16 & 1:1 templates, save / share sheet / Instagram | T-021 | M | todo |
+| [T-024](T-024-edit-past-workout.md) | Edit / delete past workout, save as routine, repeat | T-021, T-051 | M | todo |
+| [T-025](T-025-logger-edge-cases.md) | Keep awake, 8 h auto-finish prompt, 150-set cap, restore after kill | T-012 | S | todo |
+
+## E2 · Routines (spec 04)
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-030](T-030-routines-tab.md) | Routines tab 2.1: folders, cards, menu, drag reorder | T-003, T-002 | M | todo |
+| [T-031](T-031-routine-editor.md) | Routine editor 2.2: targets per set (fixed / range / duration / distance), rest, supersets, unsaved guard | T-013, T-030 | L | todo |
+| [T-032](T-032-routine-detail.md) | Routine detail 2.3: targets, silhouette, estimated duration, Démarrer | T-031, T-043 | S | todo |
+| [T-033](T-033-programs-library.md) | Programs 2.4/2.5: bundled `programs.json`, grid + filters, program page, copy to routines + folder | T-030, T-044 | M | todo |
+| [T-034](T-034-routine-share-file.md) | Routine export/import as `.prset-routine.json` + deep link "Ajouter à mes routines" | T-031, T-112 | S | todo |
+| [T-035](T-035-start-from-routine.md) | Start from routine: targets as placeholders, previous beats target, update proposal | T-011, T-021, T-031 | S | todo |
+
+## E3 · Exercises (spec 05, 15)
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-040](T-040-exercises-tab.md) | Exercises tab 4.1: unified index, search, filters, sort, Perso badge | T-003, T-002 | M | todo |
+| [T-041](T-041-exercise-page.md) | Exercise page 4.2: À propos · Historique · Graphiques · Records | T-040, T-043, T-052 | L | todo |
+| [T-042](T-042-custom-exercise-form.md) | Create/edit custom exercise 4.3 (closed dropdowns, photo, archive) | T-040 | M | todo |
+| [T-043](T-043-silhouette.md) | Anatomical silhouette SVG (front/back, 16 regions, primary/secondary, heatmap) | — | M | todo |
+| [T-044](T-044-catalog-data.md) | Catalogue data: ≥ 300 exercises, aliases, instructions for the 150 core, programs.json | — | L | todo |
+| [T-045](T-045-exercise-media.md) | Exercise media loader (CDN key → URL, disk cache, placeholder) | T-040 | S | todo |
+
+## E4 · Home, stats, profile (spec 02 adapted, 06)
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-050](T-050-home-journal.md) | Accueil = journal: streak header + sheet, own workout cards, empty states, ad slot | T-003, T-002, T-021 | M | todo |
+| [T-051](T-051-workout-detail.md) | Workout detail: silhouette, set tables with 🏆, actions | T-050, T-043 | M | todo |
+| [T-052](T-052-charts.md) | Chart components (victory-native): line + cursor, bars + goal, donut, heatmap, calendar, period control | T-002 | L | todo |
+| [T-053](T-053-profile-tab.md) | Profile tab 5.1 + edit 5.2 | T-002, T-003 | M | todo |
+| [T-054](T-054-dashboard.md) | Dashboard 5.3: all 8 cards, `repo/stats.ts` tested | T-052, T-053, T-043 | L | todo |
+| [T-055](T-055-calendar-history.md) | Calendar 5.4 + History 5.5 + log a past workout | T-052, T-053 | M | todo |
+| [T-056](T-056-all-records.md) | All records screen (filter by exercise / type) | T-053 | S | todo |
+
+## E5 · Body (spec 07)
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-060](T-060-measurements.md) | Measurements home 5.6, entry sheet 7.2, detail 5.7 (MA7, goal) | T-052, T-053 | L | todo |
+| [T-061](T-061-progress-photos.md) | Progress photos 5.8: gallery, add, comparator slider, export | T-060 | M | todo |
+| [T-062](T-062-reminders.md) | Weigh-in + workout reminders (settings + scheduling) | T-005, T-110 | S | todo |
+
+## E6 · Onboarding & import (spec 01)
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-070](T-070-onboarding.md) | Onboarding 0.1–0.11 (no auth): intro, username/avatar, questionnaire, permissions, import question, backup proposal, end | T-002, T-005 | L | todo |
+| [T-071](T-071-csv-import.md) | Hevy / Strong CSV import: parsers (tested on fixtures), preview, auto-map, manual mapping, background import | T-003, T-002, T-070 | L | todo |
+| [T-072](T-072-export.md) | Export CSV + JSON backup via share sheet; clear media cache | T-003 | S | todo |
+
+## E7 · Sync to Google Drive (docs/ARCHITECTURE §5)
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-080](T-080-google-signin.md) | Google Sign-In with `drive.appdata` scope, account card in Réglages | T-002 | M | todo |
+| [T-081](T-081-backup-format-and-merge.md) | Backup file format + row-LWW merge engine + apply (pure, tested) | T-003 | L | todo |
+| [T-082](T-082-drive-sync-engine.md) | Drive client (appDataFolder, etag) + triggers + status + restore on fresh install | T-080, T-081 | L | todo |
+| [T-083](T-083-photo-sync.md) | Photo binaries sync (lazy, wifi-first) | T-082, T-061 | M | todo |
+
+## E8 · Support (open-source model — no ads, no subscription)
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-091](T-091-support-screen.md) | Support screen (Yuka-style): 3 one-time levels 5 € · 10 € · 20 € via RevenueCat, restore, BMC link, entry points | T-110 | M | todo |
+
+## E9 · Strava (spec 16)
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-100](T-100-strava-oauth.md) | Strava OAuth in-app (direct token exchange, build-time secret) + secure tokens + settings card | T-110 | M | todo |
+| [T-101](T-101-strava-publish.md) | Publish queue: description builder, guards, backoff, retry UI, summary toggle, one-time prompt | T-100, T-021 | L | todo |
+| [T-102](T-102-strava-import.md) | Import Strava cardio activities into the calendar (V1.1) | T-100, T-055 | M | todo |
+
+## E10 · Settings, polish, release
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [T-110](T-110-settings.md) | Settings (spec 09 adapted): every section bound to `useSettings`, plates inventory, danger zone | T-002 | L | todo |
+| [T-111](T-111-theme-and-a11y.md) | Light theme polish, smooth theme transition, reduce-transparency / contrast, font scale audit | T-110 | S | todo |
+| [T-112](T-112-deep-links-and-branding.md) | Deep links, app icon, splash, wordmark | T-004 | S | todo |
+| [T-113](T-113-health.md) | Apple Health / Health Connect (V1.1) | T-060, T-110 | M | todo |
+| [T-114](T-114-live-activity.md) | Live Activity / Dynamic Island timer + Android persistent notification (V1.1) | T-016 | L | todo |
+| [T-115](T-115-release-prep.md) | Happy-path checklist, EAS profiles, privacy policy page, store metadata | all E1–E10 | M | todo |
+
+## Suggested night order (a single agent)
+
+T-003 → T-001 → T-002 → T-004 → T-005 → T-010 → T-013 → T-011 → T-012 → T-014 → T-015 → T-016 →
+T-017 → T-021 → T-022 → T-018 → T-020 → T-019 → T-025 → T-030 → T-031 → T-043 → T-032 → T-044 →
+T-033 → T-035 → T-040 → T-042 → T-052 → T-041 → T-045 → T-050 → T-051 → T-024 → T-023 → T-053 →
+T-054 → T-055 → T-056 → T-060 → T-061 → T-110 → T-062 → T-070 → T-071 → T-072 → T-080 → T-081 →
+T-082 → T-083 → T-091 → T-100 → T-101 → T-112 → T-034 → T-111 → T-102 → T-113 → T-114 → T-115

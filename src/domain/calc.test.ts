@@ -1,0 +1,79 @@
+import { describe, expect, test } from 'bun:test';
+
+import { epley1RM, formatChrono, formatDurationHuman, formatNumber, formatSetShort, formatWeight, kgToLb, lbToKg, setVolumeKg, workoutVolumeKg } from './calc';
+
+describe('units', () => {
+  test('kg ↔ lb round trip', () => {
+    expect(lbToKg(kgToLb(100))).toBeCloseTo(100, 6);
+    expect(kgToLb(100)).toBeCloseTo(220.46, 2);
+  });
+});
+
+describe('volume (spec 03.13)', () => {
+  test('warm-ups and unvalidated sets are excluded', () => {
+    expect(setVolumeKg({ setType: 'W', completed: true, weightKg: 40, reps: 10 })).toBe(0);
+    expect(setVolumeKg({ setType: 'N', completed: false, weightKg: 80, reps: 8 })).toBe(0);
+    expect(setVolumeKg({ setType: 'N', completed: true, weightKg: 80, reps: 8 })).toBe(640);
+    expect(setVolumeKg({ setType: 'F', completed: true, weightKg: 80, reps: 8 })).toBe(640);
+    expect(setVolumeKg({ setType: 'D', completed: true, weightKg: 60, reps: 8 })).toBe(480);
+  });
+  test('bodyweight counts only added load; assisted, duration and cardio count 0', () => {
+    expect(setVolumeKg({ setType: 'N', completed: true, weightKg: 20, reps: 8 }, 'reps')).toBe(160);
+    expect(setVolumeKg({ setType: 'N', completed: true, weightKg: null, reps: 12 }, 'reps')).toBe(0);
+    expect(setVolumeKg({ setType: 'N', completed: true, weightKg: 15, reps: 8 }, 'assisted')).toBe(0);
+    expect(setVolumeKg({ setType: 'N', completed: true, weightKg: null, reps: null, durationS: 60 }, 'duration')).toBe(0);
+  });
+  test('workout volume sums working sets', () => {
+    const vol = workoutVolumeKg([
+      { set: { setType: 'W', completed: true, weightKg: 40, reps: 10 }, measureType: 'weight_reps' },
+      { set: { setType: 'N', completed: true, weightKg: 80, reps: 8 }, measureType: 'weight_reps' },
+      { set: { setType: 'N', completed: true, weightKg: 80, reps: 8 }, measureType: 'weight_reps' },
+    ]);
+    expect(vol).toBe(1280);
+  });
+});
+
+describe('Epley 1RM', () => {
+  test('formula and 12-rep cap', () => {
+    expect(epley1RM(100, 1)).toBe(100);
+    expect(epley1RM(80, 8)).toBeCloseTo(101.33, 2);
+    expect(epley1RM(80, 12)).toBeCloseTo(112, 2);
+    expect(epley1RM(80, 13)).toBeNull();
+    expect(epley1RM(0, 5)).toBeNull();
+    expect(epley1RM(80, 0)).toBeNull();
+  });
+});
+
+describe('formatting', () => {
+  test('chrono', () => {
+    expect(formatChrono(0)).toBe('0:00');
+    expect(formatChrono(48)).toBe('0:48');
+    expect(formatChrono(23 * 60 + 41)).toBe('23:41');
+    expect(formatChrono(3600 + 12 * 60 + 8)).toBe('1:12:08');
+  });
+  test('human duration', () => {
+    expect(formatDurationHuman(48 * 60)).toBe('48 min');
+    expect(formatDurationHuman(3600 + 12 * 60)).toBe('1 h 12');
+  });
+  test('french numbers', () => {
+    expect(formatNumber(12450, 'fr')).toBe('12 450');
+    expect(formatNumber(82.5, 'fr')).toBe('82,5');
+    expect(formatNumber(82.5, 'en')).toBe('82.5');
+    expect(formatNumber(1234567.891, 'en', 1)).toBe('1,234,567.9');
+  });
+  test('weights', () => {
+    expect(formatWeight(82.5)).toBe('82,5 kg');
+    expect(formatWeight(12450)).toBe('12 450 kg');
+    expect(formatWeight(12450, 'kg', { tonnes: true })).toBe('12,4 t'); // spec 06.3 example
+    expect(formatWeight(9999, 'kg', { tonnes: true })).toBe('9 999 kg');
+    expect(formatWeight(100, 'lb')).toBe('220,46 lb');
+  });
+  test('short set formats per measure type', () => {
+    expect(formatSetShort({ weightKg: 80, reps: 8 }, 'weight_reps')).toBe('80 × 8');
+    expect(formatSetShort({ weightKg: 20, reps: 8 }, 'reps')).toBe('+20 × 8');
+    expect(formatSetShort({ weightKg: null, reps: 12 }, 'reps')).toBe('12 reps');
+    expect(formatSetShort({ weightKg: 15, reps: 8 }, 'assisted')).toBe('−15 × 8');
+    expect(formatSetShort({ weightKg: null, reps: null, durationS: 90 }, 'duration')).toBe('1:30');
+    expect(formatSetShort({ weightKg: null, reps: null, durationS: 1500, distanceM: 5000 }, 'cardio')).toBe('5 km · 25:00');
+  });
+});

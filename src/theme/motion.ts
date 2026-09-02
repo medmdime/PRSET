@@ -1,0 +1,63 @@
+// Spring helpers (spec 11.7). Never `withTiming(300)` on anything the finger touches.
+//
+//   translateY.value = withSpring(0, spring('sheet'));
+//   scale.value = withSpring(1, spring('slam'));
+//
+// `reduceMotion` (AccessibilityInfo.isReduceMotionEnabled) → short fade, no bounce.
+
+import { ReduceMotion, type WithSpringConfig } from 'react-native-reanimated';
+
+import { SPRINGS } from './tokens';
+
+export type SpringName = keyof typeof SPRINGS;
+
+/** Duration-based spring overrides (Reanimated's "duration + dampingRatio" form). */
+export interface SpringOverrides {
+  duration?: number;
+  dampingRatio?: number;
+  velocity?: number;
+  overshootClamping?: boolean;
+  reduceMotion?: ReduceMotion;
+}
+
+export function spring(name: SpringName, overrides: SpringOverrides = {}): WithSpringConfig {
+  const s = SPRINGS[name];
+  return {
+    dampingRatio: overrides.dampingRatio ?? s.dampingRatio,
+    duration: overrides.duration ?? s.duration,
+    velocity: overrides.velocity,
+    overshootClamping: overrides.overshootClamping,
+    reduceMotion: overrides.reduceMotion ?? ReduceMotion.System,
+  };
+}
+
+/** Pressed-state scale for buttons: 0.97 at pointer-down (spec 11.7 "Réponse instantanée"). */
+export const PRESS_SCALE = 0.97;
+
+/** Hysteresis before a drag direction is committed (spec 11.7). */
+export const DRAG_HYSTERESIS_PT = 10;
+
+/** Swipe-to-delete engages beyond this offset (spec 13.3). */
+export const SWIPE_DELETE_THRESHOLD_PT = 96;
+
+/** Exponential decay rate used to project a fling's resting position (spec 11.7). */
+export const DECELERATION_RATE = 0.998;
+
+/**
+ * Project where a fling would come to rest, given velocity (pt/s), then pick
+ * the closest anchor. "The DIRECTION of the velocity decides, not the position."
+ */
+export function projectToAnchor(position: number, velocity: number, anchors: number[]): number {
+  'worklet';
+  const projected = position + (velocity / 1000) * (DECELERATION_RATE / (1 - DECELERATION_RATE));
+  let best = anchors[0]!;
+  let bestDist = Math.abs(projected - best);
+  for (const a of anchors) {
+    const d = Math.abs(projected - a);
+    if (d < bestDist) {
+      best = a;
+      bestDist = d;
+    }
+  }
+  return best;
+}

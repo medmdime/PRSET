@@ -1,0 +1,195 @@
+// PRSET — design tokens, ported to React Native.
+//
+// SOURCE OF TRUTH for colours and type. Supersedes the colour/typo tables of
+// specs/11-design-system.md §11.2–11.3 (the board "PRSET Planche" moved the
+// system to a dark, Partiful-derived register). Everything else in spec 11
+// (grid, materials, motion, haptics, charts, accessibility) still applies.
+//
+// Two rules structure the dark register:
+//   1. SURFACES ARE WHITE VEILS, NOT SOLID GREYS. A veil composes with what is
+//      underneath (glow, gradient, photo), so elevation stays legible even
+//      above a PR celebration.
+//   2. A SHADOW IS INVISIBLE ON BLACK. In dark, the hairline separates the
+//      card, not the shadow. In light, the shadow takes that role back.
+//
+// Colour appears in exactly two places: the status of a set, and the
+// gradients/glows — which are surfaces, never a component.
+
+export type ColorScheme = 'dark' | 'light';
+
+/** Dark register — the DEFAULT. The app is used in a gym. */
+export const DARK = {
+  bg: '#000000', // canvas — pure black
+  s1: 'rgba(255,255,255,0.08)', // card, field — level-1 veil
+  s2: 'rgba(255,255,255,0.12)', // sheet, pressed key
+  line: 'rgba(255,255,255,0.16)', // hairline — THIS is what detaches a card
+  chrome: 'rgba(10,10,12,0.52)', // blurred bars (app bar, tab bar, banner)
+  edge: '#FFFFFF', // hard border (ghost button)
+
+  t1: '#FFFFFF', // titles, values
+  t2: '#CCCCCC', // secondary running text
+  t3: '#999999', // descriptions, meaningful placeholders (previous values)
+  t4: '#666666', // captions, metadata
+  t5: '#3A3A3C', // disabled
+
+  primary: '#FFFFFF', // the action is WHITE on black
+  ink: '#000000', // text on the action
+  nav: '#D9C58B', // Warm Sand — ONLY the active tab
+
+  // Set semantics: a status, never a decoration.
+  success: '#31C431', // validated set
+  warm: '#FFAE00', // warm-up (excluded from volume — rule 03.13)
+  fail: '#FF5A5F', // failure
+  drop: '#7B8FE8', // drop set
+} as const;
+
+/** Light register — same system, inverted values. Secondary register. */
+export const LIGHT = {
+  bg: '#FFFFFF',
+  s1: '#FFFFFF', // the card floats by its shadow, not by a veil
+  s2: '#F2F2F2',
+  line: 'rgba(0,0,0,0.10)',
+  chrome: 'rgba(255,255,255,0.72)',
+  edge: '#000000',
+
+  t1: '#000000',
+  t2: '#333333',
+  t3: '#666666',
+  t4: '#999999',
+  t5: '#B3B3B3',
+
+  primary: '#000000',
+  ink: '#FFFFFF',
+  nav: '#8A6D1F', // darkened Warm Sand: it has to hold on white
+
+  // The MEANING does not change — only the lightness adapts to the ground.
+  success: '#1A8F1A',
+  warm: '#7A5200',
+  fail: '#D91F26',
+  drop: '#001666',
+} as const;
+
+export type Palette = { [K in keyof typeof DARK]: string };
+
+export const palette = (scheme: ColorScheme): Palette => (scheme === 'light' ? LIGHT : DARK);
+
+// ── Typography ───────────────────────────────────────────────────────
+// Two families: Cabinet Grotesk for display, Inter for everything else.
+// Fonts are loaded in src/theme/fonts.ts (expo-font). Until the font files
+// are added (ticket T-004), the system font is used as a fallback.
+//
+// Porting note: CSS letter-spacing is in `em`, React Native uses POINTS, so
+// every value below is already multiplied by its font size.
+
+export const fonts = {
+  display: 'CabinetGrotesk-Medium',
+  sans: 'Inter',
+  sansMedium: 'Inter-Medium',
+  sansSemiBold: 'Inter-SemiBold',
+  sansBold: 'Inter-Bold',
+  sansExtraBold: 'Inter-ExtraBold',
+} as const;
+
+export const type = {
+  /** 48 / 1.0 / -0.02em — page titles */
+  display: { fontFamily: fonts.display, fontSize: 48, lineHeight: 48, letterSpacing: -0.96 },
+  /** 36 / 1.2 / -0.04em */
+  hLg: { fontFamily: fonts.sansBold, fontSize: 36, lineHeight: 43, letterSpacing: -1.44 },
+  /** 24 / 1.2 / -0.04em */
+  h: { fontFamily: fonts.sansBold, fontSize: 24, lineHeight: 29, letterSpacing: -0.96 },
+  /** 22 / 1.27 / -0.02em — screen titles ("Séance", "Routines") */
+  title: { fontFamily: fonts.sansBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.44 },
+  /** 18 / 1.4 / -0.02em */
+  hSm: { fontFamily: fonts.sansSemiBold, fontSize: 18, lineHeight: 25, letterSpacing: -0.36 },
+  /** 17 / 1.4 — card titles, exercise names */
+  headline: { fontFamily: fonts.sansSemiBold, fontSize: 17, lineHeight: 24, letterSpacing: -0.34 },
+  /** 16 / 1.4 — body */
+  body: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 22, letterSpacing: -0.32 },
+  /** 14 / 1.4 / -0.02em — dense body (lists, sheets) */
+  bodySm: { fontFamily: fonts.sans, fontSize: 14, lineHeight: 20, letterSpacing: -0.28 },
+  /** 13 / 1.4 — metadata, captions */
+  caption: { fontFamily: fonts.sansMedium, fontSize: 13, lineHeight: 18, letterSpacing: -0.13 },
+  /** 11 / 1.2 / +0.02em, uppercase — column labels (SÉRIE, KG, REPS), section labels */
+  micro: { fontFamily: fonts.sansSemiBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, textTransform: 'uppercase' as const },
+  /** 18 / 1.2 — tabular numbers: mandatory in the logger */
+  num: { fontFamily: fonts.sansSemiBold, fontSize: 18, lineHeight: 22, letterSpacing: -0.36, fontVariant: ['tabular-nums'] as const },
+  /** 30 / 1.13 — summary figures, celebration */
+  numLg: { fontFamily: fonts.sansExtraBold, fontSize: 30, lineHeight: 34, letterSpacing: -0.6, fontVariant: ['tabular-nums'] as const },
+  /** 48 / 0.9 — the big value (chrono, load) */
+  numXl: { fontFamily: fonts.sansExtraBold, fontSize: 48, lineHeight: 43, letterSpacing: -1.44, fontVariant: ['tabular-nums'] as const },
+} as const;
+
+// ── Grid & shapes ────────────────────────────────────────────────────
+
+/** Radii: cards 16 · inputs 12 · pills 999 · sheets 24 (top) — spec 11.4 */
+export const radius = { xs: 4, sm: 8, md: 12, lg: 16, sheet: 24, pill: 999 } as const;
+
+/** 4-pt grid. Intermediate values are not invented. */
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 40 } as const;
+
+/** Screen margins */
+export const screenMargin = 16;
+
+/** Touch targets: 44 everywhere, 48 in the logger (spec 11.4) */
+export const touch = { min: 44, logger: 48 } as const;
+
+/** Hairline thickness — one physical pixel, not one point. Use StyleSheet.hairlineWidth in RN. */
+export const hairline = 1;
+
+// ── Gradients & glows — SURFACES ONLY ────────────────────────────────
+// Never on a button, a field, a badge or a text.
+
+export const GLOW = {
+  pink: 'rgb(248, 196, 255)',
+  mauve: 'rgb(240, 182, 224)',
+  periwinkle: 'rgb(150, 196, 255)',
+  spearmint: 'rgb(133, 218, 220)',
+} as const;
+
+export const GRADIENTS = {
+  party: ['rgb(248, 196, 255)', 'rgb(240, 182, 224)'],
+  periwinkle: ['rgba(150, 196, 255, 0.1)', 'rgb(255, 255, 255)'],
+  spearmint: ['rgb(133, 218, 220)', 'rgb(192, 226, 226)'],
+} as const;
+
+// ── CONTENT colours — quarantined ───────────────────────────────────
+// Only where the object is literally drawn. These are not interface colours
+// and never enter a generic component.
+
+/** Competition plates — plate calculator, rest-timer ring. */
+export const PLATES = [
+  { kg: 25, hex: '#E0402F', name: 'Rouge 25' },
+  { kg: 20, hex: '#3D7DD8', name: 'Bleu 20' },
+  { kg: 15, hex: '#F2B92C', name: 'Jaune 15' },
+  { kg: 10, hex: '#3E9B4F', name: 'Vert 10' },
+  { kg: 5, hex: '#EDEFF3', name: 'Blanc 5' },
+  { kg: 2.5, hex: '#8F8F8F', name: 'Gris 2,5' },
+  { kg: 1.25, hex: '#C9C9C9', name: 'Chrome 1,25' },
+] as const;
+
+/** Gold of the PR badge / celebration disc. */
+export const GOLD = '#F2B92C';
+
+/** Superset cycle — group identifiers brought to a common lightness so none
+ *  jumps out more than the others. */
+export const SUPERSET = ['#5E93E8', '#C264D6', '#2FA8AB', '#001666', '#E07A9B', '#6F6F6F'] as const;
+
+// ── Motion — spring presets (spec 11.7) ─────────────────────────────
+// Reanimated `withSpring` config expressed as damping ratio + response (s).
+// Use `spring()` from src/theme/motion.ts, never `withTiming(300)` on
+// anything the finger can touch.
+
+export const SPRINGS = {
+  /** default UI (menus, transitions) — no bounce */
+  ui: { dampingRatio: 1.0, duration: 320 },
+  /** sheets / drawers — slight bounce because gesture */
+  sheet: { dampingRatio: 0.8, duration: 300 },
+  /** minimised workout ↔ full screen */
+  workoutBanner: { dampingRatio: 0.8, duration: 350 },
+  /** reorder */
+  reorder: { dampingRatio: 1.0, duration: 400 },
+  /** PR slam — the only generous bounce */
+  slam: { dampingRatio: 0.75, duration: 450 },
+  /** chevrons, plate slide-in */
+  snappy: { dampingRatio: 1.0, duration: 300 },
+} as const;

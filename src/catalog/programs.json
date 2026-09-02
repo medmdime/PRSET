@@ -1,0 +1,4455 @@
+{
+  "version": 1,
+  "programs": [
+    {
+      "id": "debutant-full-body-3j",
+      "name": {
+        "fr": "Débutant Full Body 3 j",
+        "en": "Beginner Full Body 3 days"
+      },
+      "level": "beginner",
+      "goals": [
+        "muscle",
+        "strength",
+        "fitness"
+      ],
+      "daysPerWeek": 3,
+      "equipment": [
+        "barre",
+        "halteres",
+        "machine",
+        "poulie",
+        "poids_du_corps"
+      ],
+      "durationMin": 50,
+      "description": {
+        "fr": "Trois séances complètes par semaine, construites autour des grands mouvements. Idéal pour apprendre la technique et progresser vite les premiers mois.",
+        "en": "Three full-body sessions a week built around the big lifts. Ideal to learn technique and progress fast in the first months."
+      },
+      "routines": [
+        {
+          "title": "Full Body A",
+          "note": "Ajoute 2,5 kg quand toutes les séries atteignent le haut de la fourchette.",
+          "exercises": [
+            {
+              "exerciseId": "squat-barre",
+              "restSeconds": 150,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-couche-barre",
+              "restSeconds": 150,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "rowing-barre",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-halteres-assis",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "gainage",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Full Body B",
+          "note": null,
+          "exercises": [
+            {
+              "exerciseId": "presse-a-cuisses",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-incline-halteres",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "tirage-vertical",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "souleve-de-terre-roumain",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "curl-halteres",
+              "restSeconds": 60,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "extension-triceps-poulie",
+              "restSeconds": 60,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Full Body C",
+          "note": null,
+          "exercises": [
+            {
+              "exerciseId": "souleve-de-terre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 3,
+                  "targetRepsMax": 3,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-militaire",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "tirage-horizontal",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "fentes-halteres",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "elevations-laterales",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "crunch",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "push-pull-legs-6j",
+      "name": {
+        "fr": "Push Pull Legs 6 j",
+        "en": "Push Pull Legs 6 days"
+      },
+      "level": "intermediate",
+      "goals": [
+        "muscle"
+      ],
+      "daysPerWeek": 6,
+      "equipment": [
+        "barre",
+        "halteres",
+        "machine",
+        "poulie",
+        "poids_du_corps"
+      ],
+      "durationMin": 70,
+      "description": {
+        "fr": "Le classique de la prise de muscle : chaque groupe est travaillé deux fois par semaine, avec une séance lourde (A) et une séance volume (B).",
+        "en": "The hypertrophy classic: every muscle group twice a week, with a heavy day (A) and a volume day (B)."
+      },
+      "routines": [
+        {
+          "title": "Push A",
+          "note": "Séance lourde. Repos long sur le développé couché.",
+          "exercises": [
+            {
+              "exerciseId": "developpe-couche-barre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-incline-halteres",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-halteres-assis",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "elevations-laterales",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "extension-triceps-poulie",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "extension-triceps-haltere",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Pull A",
+          "note": "Séance lourde.",
+          "exercises": [
+            {
+              "exerciseId": "souleve-de-terre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 3,
+                  "targetRepsMax": 3,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "tirage-vertical",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "tirage-horizontal",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "face-pull",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "curl-barre",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "curl-marteau",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Legs A",
+          "note": "Séance lourde.",
+          "exercises": [
+            {
+              "exerciseId": "squat-barre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "souleve-de-terre-roumain",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "presse-a-cuisses",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "leg-curl-allonge",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "mollets-debout",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "gainage",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Push B",
+          "note": "Séance volume.",
+          "exercises": [
+            {
+              "exerciseId": "developpe-militaire",
+              "restSeconds": 150,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-incline-barre",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "ecarte-poulie",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "elevations-laterales-poulie",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "dips",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "barre-au-front",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Pull B",
+          "note": "Séance volume.",
+          "exercises": [
+            {
+              "exerciseId": "rowing-barre",
+              "restSeconds": 150,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "traction",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "rowing-haltere",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "oiseau-halteres",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "curl-incline",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "curl-pupitre-barre",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Legs B",
+          "note": "Séance volume.",
+          "exercises": [
+            {
+              "exerciseId": "squat-avant",
+              "restSeconds": 150,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "hip-thrust",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat-bulgare",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "leg-extension",
+              "restSeconds": 60,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "leg-curl-assis",
+              "restSeconds": 60,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "mollets-assis",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upper-lower-4j",
+      "name": {
+        "fr": "Upper / Lower 4 j",
+        "en": "Upper / Lower 4 days"
+      },
+      "level": "intermediate",
+      "goals": [
+        "muscle",
+        "strength"
+      ],
+      "daysPerWeek": 4,
+      "equipment": [
+        "barre",
+        "halteres",
+        "machine",
+        "poulie",
+        "poids_du_corps"
+      ],
+      "durationMin": 60,
+      "description": {
+        "fr": "Haut du corps / bas du corps en alternance, deux fois par semaine chacun. Le meilleur compromis force + muscle pour quatre séances.",
+        "en": "Upper and lower body alternated, each twice a week. The best strength + size compromise for four sessions."
+      },
+      "routines": [
+        {
+          "title": "Upper A",
+          "note": "Orientation force : charges lourdes, peu de répétitions.",
+          "exercises": [
+            {
+              "exerciseId": "developpe-couche-barre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 6,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 6,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 6,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 6,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "rowing-barre",
+              "restSeconds": 150,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-halteres-assis",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "tirage-vertical",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "curl-halteres",
+              "restSeconds": 60,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "extension-triceps-poulie",
+              "restSeconds": 60,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Lower A",
+          "note": "Orientation force.",
+          "exercises": [
+            {
+              "exerciseId": "squat-barre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 6,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 6,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 6,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 6,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "souleve-de-terre-roumain",
+              "restSeconds": 150,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "presse-a-cuisses",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "leg-curl-allonge",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "mollets-debout",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Upper B",
+          "note": "Orientation volume.",
+          "exercises": [
+            {
+              "exerciseId": "developpe-militaire",
+              "restSeconds": 150,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 8,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "traction",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 6,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-incline-halteres",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "tirage-horizontal",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "elevations-laterales",
+              "restSeconds": 60,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "face-pull",
+              "restSeconds": 60,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Lower B",
+          "note": "Orientation volume.",
+          "exercises": [
+            {
+              "exerciseId": "souleve-de-terre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 3,
+                  "targetRepsMax": 3,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "fentes-halteres",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "hip-thrust",
+              "restSeconds": 120,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "leg-extension",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "mollets-assis",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "gainage",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "force-5x5",
+      "name": {
+        "fr": "5×5 Force",
+        "en": "5×5 Strength"
+      },
+      "level": "beginner",
+      "goals": [
+        "strength"
+      ],
+      "daysPerWeek": 3,
+      "equipment": [
+        "barre"
+      ],
+      "durationMin": 60,
+      "description": {
+        "fr": "Deux séances A et B en alternance, trois fois par semaine. Cinq séries de cinq sur les mouvements de base, +2,5 kg à chaque séance réussie. La progression la plus simple qui existe.",
+        "en": "Two sessions A and B alternated, three times a week. Five sets of five on the basic lifts, +2.5 kg every successful session. The simplest progression there is."
+      },
+      "routines": [
+        {
+          "title": "5×5 — Séance A",
+          "note": "Alterne A / B / A puis B / A / B. +2,5 kg quand les 5×5 passent (+5 kg au soulevé de terre).",
+          "exercises": [
+            {
+              "exerciseId": "squat-barre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-couche-barre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "rowing-barre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "5×5 — Séance B",
+          "note": "Le soulevé de terre se fait en 1×5 seulement.",
+          "exercises": [
+            {
+              "exerciseId": "squat-barre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-militaire",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "souleve-de-terre",
+              "restSeconds": 180,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "W",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "W",
+                  "targetRepsMin": 3,
+                  "targetRepsMax": 3,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 5,
+                  "targetRepsMax": 5,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "halteres-maison",
+      "name": {
+        "fr": "Haltères à la maison",
+        "en": "Dumbbells at home"
+      },
+      "level": "beginner",
+      "goals": [
+        "muscle",
+        "fitness"
+      ],
+      "daysPerWeek": 3,
+      "equipment": [
+        "halteres",
+        "poids_du_corps"
+      ],
+      "durationMin": 40,
+      "description": {
+        "fr": "Une paire d'haltères et un tapis suffisent. Trois séances courtes pour construire du muscle sans salle.",
+        "en": "A pair of dumbbells and a mat are enough. Three short sessions to build muscle without a gym."
+      },
+      "routines": [
+        {
+          "title": "Haut du corps",
+          "note": null,
+          "exercises": [
+            {
+              "exerciseId": "developpe-couche-halteres-au-sol",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "rowing-haltere",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-halteres-debout",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "elevations-laterales",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "curl-halteres",
+              "restSeconds": 60,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "extension-triceps-haltere",
+              "restSeconds": 60,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Bas du corps",
+          "note": null,
+          "exercises": [
+            {
+              "exerciseId": "squat-goblet",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "souleve-de-terre-roumain-halteres",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "fentes-marchees",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat-bulgare",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "mollets-debout-halteres",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "gainage",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Full body",
+          "note": null,
+          "exercises": [
+            {
+              "exerciseId": "squat-goblet",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "pompes",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "rowing-haltere",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "fentes-arriere",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-arnold",
+              "restSeconds": 90,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "russian-twist",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sans-materiel",
+      "name": {
+        "fr": "Sans matériel (poids du corps)",
+        "en": "No equipment (bodyweight)"
+      },
+      "level": "beginner",
+      "goals": [
+        "fitness",
+        "muscle"
+      ],
+      "daysPerWeek": 3,
+      "equipment": [
+        "poids_du_corps"
+      ],
+      "durationMin": 30,
+      "description": {
+        "fr": "Zéro matériel, trente minutes, n'importe où. Progresse en ajoutant des répétitions, puis passe aux variantes plus dures.",
+        "en": "No equipment, thirty minutes, anywhere. Progress by adding reps, then move to the harder variations."
+      },
+      "routines": [
+        {
+          "title": "Séance A",
+          "note": null,
+          "exercises": [
+            {
+              "exerciseId": "squat-poids-du-corps",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "pompes",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "fentes-poids-du-corps",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "gainage",
+              "restSeconds": 45,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                }
+              ]
+            },
+            {
+              "exerciseId": "crunch",
+              "restSeconds": 45,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Séance B",
+          "note": null,
+          "exercises": [
+            {
+              "exerciseId": "squat-saute",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "pompes-inclinees",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "pont-fessier",
+              "restSeconds": 45,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "superman",
+              "restSeconds": 45,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "mountain-climbers",
+              "restSeconds": 45,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "gainage-lateral",
+              "restSeconds": 45,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Séance C",
+          "note": null,
+          "exercises": [
+            {
+              "exerciseId": "squat-bulgare-poids-du-corps",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "pompes-declinees",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "burpees",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 10,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "hollow-hold",
+              "restSeconds": 45,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                }
+              ]
+            },
+            {
+              "exerciseId": "releve-de-jambes-au-sol",
+              "restSeconds": 45,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "wall-sit",
+              "restSeconds": 45,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 45
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seche-express-30",
+      "name": {
+        "fr": "Sèche express 30 min",
+        "en": "Express fat-loss 30 min"
+      },
+      "level": "intermediate",
+      "goals": [
+        "fat_loss",
+        "fitness"
+      ],
+      "daysPerWeek": 4,
+      "equipment": [
+        "halteres",
+        "kettlebell",
+        "poids_du_corps",
+        "machine",
+        "autre"
+      ],
+      "durationMin": 30,
+      "description": {
+        "fr": "Des circuits en supersets, repos courts, trente minutes chrono. Trois circuits de renforcement et une séance cardio par semaine.",
+        "en": "Superset circuits, short rests, thirty minutes flat. Three strength circuits and one cardio session a week."
+      },
+      "routines": [
+        {
+          "title": "Circuit A",
+          "note": "Enchaîne les deux exercices d'un superset sans repos, puis 45 s de repos.",
+          "exercises": [
+            {
+              "exerciseId": "squat-goblet",
+              "restSeconds": 45,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "pompes",
+              "restSeconds": 45,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "kettlebell-swing",
+              "restSeconds": 45,
+              "supersetGroup": 2,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "rowing-haltere",
+              "restSeconds": 45,
+              "supersetGroup": 2,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "mountain-climbers",
+              "restSeconds": 45,
+              "supersetGroup": 3,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 30,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 30,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 30,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "gainage",
+              "restSeconds": 45,
+              "supersetGroup": 3,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Circuit B",
+          "note": "Enchaîne les deux exercices d'un superset sans repos, puis 45 s de repos.",
+          "exercises": [
+            {
+              "exerciseId": "fentes-marchees",
+              "restSeconds": 45,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "developpe-halteres-debout",
+              "restSeconds": 45,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "burpees",
+              "restSeconds": 45,
+              "supersetGroup": 2,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "russian-twist",
+              "restSeconds": 45,
+              "supersetGroup": 2,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 20,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "step-up",
+              "restSeconds": 45,
+              "supersetGroup": 3,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "elevations-laterales",
+              "restSeconds": 45,
+              "supersetGroup": 3,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 12,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Circuit C",
+          "note": "Enchaîne les deux exercices d'un superset sans repos, puis 45 s de repos.",
+          "exercises": [
+            {
+              "exerciseId": "thruster-halteres",
+              "restSeconds": 45,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "traction-australienne",
+              "restSeconds": 45,
+              "supersetGroup": 1,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 8,
+                  "targetRepsMax": 12,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "kettlebell-swing",
+              "restSeconds": 45,
+              "supersetGroup": 2,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 15,
+                  "targetRepsMax": 20,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "pompes",
+              "restSeconds": 45,
+              "supersetGroup": 2,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 10,
+                  "targetRepsMax": 15,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "jumping-jacks",
+              "restSeconds": 45,
+              "supersetGroup": 3,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": 30,
+                  "targetRepsMax": 40,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 30,
+                  "targetRepsMax": 40,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": 30,
+                  "targetRepsMax": 40,
+                  "targetRpe": null,
+                  "targetDurationS": null
+                }
+              ]
+            },
+            {
+              "exerciseId": "gainage-lateral",
+              "restSeconds": 45,
+              "supersetGroup": 3,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Cardio",
+          "note": "20 minutes en fractionné : 1 min rapide / 1 min lent, puis corde à sauter.",
+          "exercises": [
+            {
+              "exerciseId": "course-tapis",
+              "restSeconds": 0,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 1200
+                }
+              ]
+            },
+            {
+              "exerciseId": "corde-a-sauter",
+              "restSeconds": 60,
+              "supersetGroup": null,
+              "sets": [
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 60
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 60
+                },
+                {
+                  "setType": "N",
+                  "targetRepsMin": null,
+                  "targetRepsMax": null,
+                  "targetRpe": null,
+                  "targetDurationS": 60
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
