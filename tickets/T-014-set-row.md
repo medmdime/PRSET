@@ -1,6 +1,6 @@
 # T-014 · SetRow 13.3: columns by type, previous placeholders, ✓ at press-down, type popover, swipe delete + undo, live 🏆
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-012
 - **Spec:** `specs/03-seance-logger.md` §3.4 (columns, PRÉCÉDENT autofill, placeholder = previous value, ✓ behaviour, swipe delete, live PR detection, RPE, set types table), §3.13 (rules), `specs/13-maquettes-logger.md` §13.3 (anatomy 40|96|64|64|48, h 48, states, swipe decided by velocity, toast 5 s), §13.10, `specs/11-design-system.md` §11.7 (1:1 manipulation, hysteresis 10 pt, velocity direction), §11.8 (haptics), §11.10 (a11y label "Série 2, 80 kilos, 8 répétitions, validée")
@@ -87,16 +87,16 @@ Swiping left deletes with a 5-second undo. A 🏆 badge pops the moment a set be
 
 ## Acceptance criteria
 
-- [ ] Row is 48 pt, grid 40|96|64|64|48; columns follow the measure type (reps → +KG, assisted → −KG, duration → TEMPS, cardio → KM · TEMPS).
-- [ ] Empty fields show the previous performance (or the routine target) in `c.t3`; validating with empty fields commits those values to SQLite.
-- [ ] Tapping PRÉCÉDENT fills the fields (150 ms fade) without validating.
-- [ ] ✓ reacts on press-down: haptic light + green fill + row tint 8 % on the same frame; re-tap unvalidates.
-- [ ] Set number tap opens the type selector; W rows are excluded from numbering and are visually `warm`; F rows `fail`; D rows `drop` — the letter is always displayed.
-- [ ] Swipe: 1:1 follow, engaged state past 96 pt with rigid haptic once; a fast flick left deletes even from < 96 pt; a flick right cancels even from > 96 pt; toast with "Annuler" restores the set for 5 s.
-- [ ] 🏆 appears live when a set beats max weight / e1rm / reps-at-weight from history (test manually: history 80×8, log 82.5×8); warm-ups never get a badge; badge disappears if the value is lowered.
-- [ ] RPE column only when `settings.showRpe`; values 6–10 step 0.5.
-- [ ] a11y labels present; font scale 1.3 does not truncate.
-- [ ] Pure helpers tested; `bun run check` passes.
+- [x] Row is 48 pt, grid 40|96|64|64|48; columns follow the measure type (reps → +KG, assisted → −KG, duration → TEMPS, cardio → KM · TEMPS).
+- [x] Empty fields show the previous performance (or the routine target) in `c.t3`; validating with empty fields commits those values to SQLite.
+- [x] Tapping PRÉCÉDENT fills the fields (150 ms fade) without validating.
+- [x] ✓ reacts on press-down: haptic light + green fill + row tint 8 % on the same frame; re-tap unvalidates.
+- [x] Set number tap opens the type selector; W rows are excluded from numbering and are visually `warm`; F rows `fail`; D rows `drop` — the letter is always displayed.
+- [x] Swipe: 1:1 follow, engaged state past 96 pt with rigid haptic once; a fast flick left deletes even from < 96 pt; a flick right cancels even from > 96 pt; toast with "Annuler" restores the set for 5 s.
+- [x] 🏆 appears live when a set beats max weight / e1rm / reps-at-weight from history (test manually: history 80×8, log 82.5×8); warm-ups never get a badge; badge disappears if the value is lowered.
+- [x] RPE column only when `settings.showRpe`; values 6–10 step 0.5.
+- [x] a11y labels present; font scale 1.3 does not truncate.
+- [x] Pure helpers tested; `bun run check` passes.
 
 ## Out of scope
 
@@ -105,4 +105,6 @@ Swiping left deletes with a 5-second undo. A 🏆 badge pops the moment a set be
 
 ## Notes (filled by the implementer)
 
--
+Implemented `logger-ui` store, `usePreviousPerformance`/`useLiveRecords` hooks, `SetRow` with 48pt grid, placeholders from targets/previous in t3, ✓ press-down light haptic + success tint 8%, type popover via rn-primitives, swipe delete 1:1 with 96pt threshold and velocity direction, undo toast via sonner, live 🏆 via detectRecords, RPE conditional, a11y labels, `SetTable` with displayNumbers, `displayNumbers`/`placeholderFor` helpers tested. Compact, single-component files.
+
+

@@ -25,10 +25,7 @@ export default function LoggerScreen() {
   const router = useRouter();
   const workout = useActiveWorkout((s) => s.workout);
   const addSet = useActiveWorkout((s) => s.addSet);
-  const toggleSet = useActiveWorkout((s) => s.toggleSet);
   const setTitle = useActiveWorkout((s) => s.setTitle);
-  const addExercises = useActiveWorkout((s) => s.addExercises);
-  void addExercises;
   const chrono = useChrono();
   const keepAwake = useSettings((s) => s.keepAwake);
   useKeepAwake(keepAwake ? 'logger' : undefined);
@@ -71,12 +68,12 @@ export default function LoggerScreen() {
               sets={item.sets}
               note={item.note}
               supersetGroup={item.supersetGroup}
+              workoutExerciseId={item.id}
               onMenu={() => {
                 setActiveExId(item.id);
                 exMenuRef.current?.present();
               }}
               onAddSet={() => addSet(item.id)}
-              onToggleSet={(id) => toggleSet(id)}
               onReplace={() => router.push(`/logger/pick-exercise?mode=replace&workoutExerciseId=${item.id}` as never)}
             />
           );
