@@ -19,11 +19,6 @@ import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 
 export default function Kit() {
-  if (!__DEV__) return null;
-  return <KitContent />;
-}
-
-function KitContent() {
   const [seg, setSeg] = useState('a');
   const [chip, setChip] = useState(false);
   const [toggle, setToggle] = useState(false);
@@ -33,7 +28,7 @@ function KitContent() {
   const sheetRef = useRef<SheetHandle>(null);
   const theme = useSettings((s) => s.theme);
   const set = useSettings((s) => s.set);
-
+  if (!__DEV__) return null;
   return (
     <Screen title="UI Kit" fixed={false}>
       <View style={styles.section}>
@@ -44,7 +39,6 @@ function KitContent() {
           <Button title="System" onPress={() => set({ theme: 'system' })} variant={theme === 'system' ? 'primary' : 'secondary'} size="sm" />
         </View>
       </View>
-
       <Card>
         <Text variant="headline">Card + Text</Text>
         <Text tone="t2">Body text in t2, caption in t3.</Text>
@@ -52,7 +46,6 @@ function KitContent() {
           80 × 8 tabular
         </Text>
       </Card>
-
       <View style={styles.section}>
         <Text variant="hSm">Buttons</Text>
         <View style={styles.row}>
@@ -62,13 +55,11 @@ function KitContent() {
         </View>
         <IconButton icon="plus" label="Add" onPress={() => showToast({ message: 'IconButton' })} />
       </View>
-
       <View style={styles.section}>
         <Text variant="hSm">Chip & Segmented</Text>
         <Chip label="Selectable" selected={chip} onPress={() => setChip(!chip)} />
         <SegmentedControl options={[{ key: 'a', label: '8S' }, { key: 'b', label: '3M' }, { key: 'c', label: 'Tout' }]} value={seg} onChange={setSeg} />
       </View>
-
       <View style={styles.section}>
         <Text variant="hSm">Field & NumberDisplayField</Text>
         <Field label="Nom" value={field} onChangeText={setField} placeholder="Placeholder" />
@@ -76,13 +67,11 @@ function KitContent() {
         <NumberDisplayField value="80" placeholder="—" focused={numFocused} onPress={() => setNumFocused(!numFocused)} />
         <NumberDisplayField value={null} placeholder="KG" focused={false} onPress={() => {}} />
       </View>
-
       <View style={styles.section}>
         <Text variant="hSm">Toggle & Stepper</Text>
         <Toggle value={toggle} onValueChange={setToggle} label="Activer" description="Description" />
         <Stepper value={step} onChange={setStep} step={1} min={0} max={20} />
       </View>
-
       <View style={styles.section}>
         <Text variant="hSm">Sheet</Text>
         <Button title="Open sheet" onPress={() => sheetRef.current?.present()} />
@@ -91,7 +80,6 @@ function KitContent() {
           <Button title="Close" onPress={() => sheetRef.current?.dismiss()} variant="ghost" />
         </Sheet>
       </View>
-
       <View style={styles.section}>
         <Text variant="hSm">Toast & Dialog</Text>
         <Button title="Show toast 2.5s" onPress={() => showToast({ message: 'Toast court' })} variant="secondary" />
@@ -105,7 +93,6 @@ function KitContent() {
           variant="ghost"
         />
       </View>
-
       <View style={styles.section}>
         <Text variant="hSm">Empty & Skeleton</Text>
         <EmptyState title="Rien ici" body="Ajoute ta première séance." cta={{ title: 'Commencer', onPress: () => {} }} />

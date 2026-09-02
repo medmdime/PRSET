@@ -191,6 +191,7 @@
     "setTodo": "non validée",
     "deleteSet": "Supprimer la série",
     "setLimitToast": "Limite de 150 séries atteinte pour cette séance",
+    "setLimit": "Limite de 150 séries atteinte pour cette séance",
     "setTypeSheetTitle": "Type de série",
     "hub": {
       "emptyRoutinesTitle": "Crée ta première routine",

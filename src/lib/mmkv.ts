@@ -40,6 +40,9 @@ function memMmkv(): MMKV {
     delete: (k: string) => {
       memStore.delete(k);
     },
+    remove: (k: string) => {
+      memStore.delete(k);
+    },
     getNumber: (k: string) => {
       const v = memStore.get(k);
       return typeof v === 'number' ? v : undefined;

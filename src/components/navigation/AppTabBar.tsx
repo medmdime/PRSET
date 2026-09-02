@@ -1,19 +1,16 @@
 import { BlurView } from 'expo-blur';
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { haptics } from '@/lib/haptics';
 import { useReduceTransparency } from '@/lib/a11y';
 import { TAB_BAR_HEIGHT } from '@/store/ui';
-import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { TabIcon, type TabIconName } from './tab-icons';
-import { Text } from '../ui/Text';
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+import { TabCenterButton } from './TabCenterButton';
+import { TabItem } from './TabItem';
 
 type TabBarState = { routes: Array<{ key: string; name: string }>; index: number };
 type TabBarDescriptors = Record<string, { options: { title?: string } }>;
@@ -65,73 +62,10 @@ export function AppTabBar(props: Record<string, unknown>) {
               </View>
             );
           }
-          return (
-            <TabItem
-              key={route.key}
-              label={label}
-              iconName={iconName}
-              focused={isFocused}
-              onPress={onPress}
-            />
-          );
+          return <TabItem key={route.key} label={label} iconName={iconName} focused={isFocused} onPress={onPress} />;
         })}
       </View>
     </View>
-  );
-}
-
-function TabItem({
-  label,
-  iconName,
-  focused,
-  onPress,
-}: {
-  label: string;
-  iconName: TabIconName;
-  focused: boolean;
-  onPress: () => void;
-}) {
-  const { c } = useTheme();
-  const scale = useSharedValue(1);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
-  return (
-    <AnimatedPressable
-      accessibilityRole="tab"
-      accessibilityState={{ selected: focused }}
-      accessibilityLabel={label}
-      onPressIn={() => scale.set(withSpring(0.94, spring('ui')))}
-      onPressOut={() => scale.set(withSpring(1, spring('ui')))}
-      onPress={onPress}
-      style={[styles.item, animated]}
-    >
-      <TabIcon name={iconName} color={focused ? c.nav : c.t3} size={24} />
-      <Text variant="micro" tone={focused ? 'nav' : 't3'} style={styles.label}>
-        {label}
-      </Text>
-    </AnimatedPressable>
-  );
-}
-
-function TabCenterButton({ focused, onPress, label }: { focused: boolean; onPress: () => void; label: string }) {
-  const { c } = useTheme();
-  const scale = useSharedValue(1);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
-  return (
-    <AnimatedPressable
-      accessibilityRole="tab"
-      accessibilityState={{ selected: focused }}
-      accessibilityLabel={label}
-      onPressIn={() => scale.set(withSpring(0.94, spring('ui')))}
-      onPressOut={() => scale.set(withSpring(1, spring('ui')))}
-      onPress={onPress}
-      style={[
-        styles.centerButton,
-        { backgroundColor: c.primary, borderColor: focused ? c.nav : 'transparent', borderWidth: focused ? 2 : 0 },
-        animated,
-      ]}
-    >
-      <TabIcon name="workout" color={c.ink} size={28} />
-    </AnimatedPressable>
   );
 }
 
@@ -140,15 +74,5 @@ const styles = StyleSheet.create({
   highlight: { position: 'absolute', top: 0, left: 0, right: 0, height: 1 },
   hairline: { position: 'absolute', top: 0, left: 0, right: 0, height: StyleSheet.hairlineWidth },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', flex: 1, paddingTop: 6 },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 44, minHeight: 44 },
-  label: { textAlign: 'center' },
   centerWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  centerButton: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ translateY: -14 }],
-  },
 });

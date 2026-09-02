@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { toast as sonnerToast } from 'sonner-native';
 
 export interface ToastAction {
   label: string;
@@ -29,6 +30,14 @@ export const useToastStore = create<ToastState>((set, get) => ({
     toastTimeout = setTimeout(() => {
       if (get().current?.id === id) set({ current: null });
     }, duration);
+    if (action) {
+      sonnerToast(message, {
+        duration,
+        action: { label: action.label, onClick: action.onPress },
+      });
+    } else {
+      sonnerToast(message, { duration });
+    }
   },
   dismiss: () => {
     if (toastTimeout) clearTimeout(toastTimeout);

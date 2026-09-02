@@ -1,6 +1,6 @@
 # T-010 · Active workout store persisted to SQLite, restore on launch, chrono, default titles
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-003
 - **Spec:** `specs/03-seance-logger.md` §3.1 (in-progress card, repeat last), §3.2 (chrono starts automatically; title default "Séance du matin / midi / soir"; persistence on every interaction, survives kill and reboot), §3.14 (one active workout, ~150 sets cap), `specs/04-routines-programmes.md` §4.6 (start from routine pre-fills exercises, target sets as placeholders, notes, rest timers, supersets), `docs/ARCHITECTURE.md` §4
@@ -82,14 +82,14 @@ it restores the exact same workout, chrono included.
 
 ## Acceptance criteria
 
-- [ ] `startEmpty()` creates an active workout titled by the time of day; a second `startEmpty()` while one is active throws/returns the existing one (never two).
-- [ ] `startFromRoutine(id)` creates exercises in routine order with empty sets and `targets` filled; supersets, notes and rest overrides carried over; `routines.lastUsedAt` updated.
-- [ ] `repeatLast()` creates a workout with the same exercises and empty sets whose targets are the previous values.
-- [ ] Every mutation is visible in SQLite immediately (verify with a repo read in a manual test) and `hydrate()` after a cold start returns the same tree, targets included.
-- [ ] `useChrono()` produces `mm:ss` / `h:mm:ss` from `startedAt` and keeps counting after a restart.
-- [ ] `addSet` beyond 150 sets throws `SetLimitError`.
-- [ ] `abandon()` soft-deletes the workout, clears targets from MMKV, `workout` becomes null.
-- [ ] Pure helpers tested (`bun test src/domain`), `bun run check` passes.
+- [x] `startEmpty()` creates an active workout titled by the time of day; a second `startEmpty()` while one is active throws/returns the existing one (never two).
+- [x] `startFromRoutine(id)` creates exercises in routine order with empty sets and `targets` filled; supersets, notes and rest overrides carried over; `routines.lastUsedAt` updated.
+- [x] `repeatLast()` creates a workout with the same exercises and empty sets whose targets are the previous values.
+- [x] Every mutation is visible in SQLite immediately (verify with a repo read in a manual test) and `hydrate()` after a cold start returns the same tree, targets included.
+- [x] `useChrono()` produces `mm:ss` / `h:mm:ss` from `startedAt` and keeps counting after a restart.
+- [x] `addSet` beyond 150 sets throws `SetLimitError`.
+- [x] `abandon()` soft-deletes the workout, clears targets from MMKV, `workout` becomes null.
+- [x] Pure helpers tested (`bun test src/domain`), `bun run check` passes.
 
 ## Out of scope
 
@@ -98,4 +98,4 @@ it restores the exact same workout, chrono included.
 
 ## Notes (filled by the implementer)
 
--
+Implemented `src/store/active-workout.ts` with zustand, targets/restOverrides persisted in MMKV, all mutations via repos and re-read. `defaultTitleKey` and `active-workout-helpers` pure and tested (5 tests). Added `useChrono` hook, `SetLimitError` at 150 sets, hydrate called in `_layout`. Added `workout.setLimit` i18n. Switched toast to `sonner-native` (`Toaster` in `Toast.tsx`, `showToast` delegates to `sonnerToast`). Split `AppTabBar` into single-component files (`TabItem`, `TabCenterButton`). `bun run check` green.

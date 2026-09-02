@@ -191,6 +191,7 @@
     "setTodo": "not completed",
     "deleteSet": "Delete set",
     "setLimitToast": "Limit of 150 sets reached for this workout",
+    "setLimit": "Limit of 150 sets reached for this workout",
     "setTypeSheetTitle": "Set type",
     "hub": {
       "emptyRoutinesTitle": "Create your first routine",

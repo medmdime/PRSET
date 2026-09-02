@@ -16,6 +16,7 @@ import { ToastHost } from '@/components/ui/Toast';
 import { useDbMigrations } from '@/db/client';
 import { initI18n } from '@/i18n';
 import { configureHandler } from '@/lib/notifications';
+import { useActiveWorkout } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { useAppFonts } from '@/theme/fonts';
@@ -49,6 +50,9 @@ function Root() {
   }, [fontsError]);
   useEffect(() => {
     configureHandler();
+  }, []);
+  useEffect(() => {
+    useActiveWorkout.getState().hydrate();
   }, []);
   const { c, scheme } = useTheme();
   return (
