@@ -28,7 +28,11 @@ import { useLoggerUi } from '@/store/logger-ui';
 import { useTimer } from '@/store/timer';
 import { RestTimerBanner } from '@/components/logger/RestTimerBanner';
 import { PlateCalculatorSheet } from '@/components/logger/PlateCalculatorSheet';
+import { StaleWorkoutSheet } from '@/components/logger/StaleWorkoutSheet';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
+import { AppState } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { showToast } from '@/store/toast';
 
 export default function LoggerScreen() {
   const { t } = useTranslation();
@@ -38,7 +42,18 @@ export default function LoggerScreen() {
   const setTitle = useActiveWorkout((s) => s.setTitle);
   const chrono = useChrono();
   const keepAwake = useSettings((s) => s.keepAwake);
-  useKeepAwake(keepAwake ? 'logger' : undefined);
+  const staleRef = useRef<SheetHandle>(null);
+  const [staleDismissed, setStaleDismissed] = useState(false);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (keepAwake && workout) {
+        const { activateKeepAwakeAsync, deactivateKeepAwake } = require('expo-keep-awake') as typeof import('expo-keep-awake');
+        activateKeepAwakeAsync('logger');
+        return () => deactivateKeepAwake('logger');
+      }
+      return undefined;
+    }, [keepAwake, workout]),
+  );
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const bottomInset = useBottomInset();
   const insets = useSafeAreaInsets();
@@ -59,6 +74,15 @@ export default function LoggerScreen() {
   useEffect(() => {
     progress.set(withSpring(1, spring('workoutBanner')));
   }, [progress]);
+
+  useEffect(() => {
+    if (!workout || staleDismissed) return;
+    if (Date.now() - workout.startedAt > 8 * 3600000) staleRef.current?.present();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && Date.now() - workout.startedAt > 8 * 3600000 && !staleDismissed) staleRef.current?.present();
+    });
+    return () => sub.remove();
+  }, [workout, staleDismissed]);
 
   useEffect(() => {
     if (!workout) router.back();
@@ -167,7 +191,18 @@ export default function LoggerScreen() {
                 setActiveExId(item.id);
                 exMenuRef.current?.present();
               }}
-              onAddSet={() => addSet(item.id)}
+              onAddSet={async () => {
+                const total = workout.exercises.flatMap((e) => e.sets).length;
+                if (total >= 150) {
+                  showToast({ message: t('workout.setLimit') });
+                  return;
+                }
+                try {
+                  await addSet(item.id);
+                } catch {
+                  showToast({ message: t('workout.setLimit') });
+                }
+              }}
               onReplace={() => router.push(`/logger/pick-exercise?mode=replace&workoutExerciseId=${item.id}` as never)}
             />
           );
@@ -190,6 +225,7 @@ export default function LoggerScreen() {
       </View>
       <NumericKeyboard />
       <PlateCalculatorSheet />
+      <StaleWorkoutSheet ref={staleRef} startedAt={workout.startedAt} />
       <Sheet ref={menuRef} snapPoints={['50%']}>
         <WorkoutMenu onClose={() => menuRef.current?.dismiss()} />
       </Sheet>

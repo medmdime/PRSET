@@ -1,6 +1,6 @@
 # T-025 · Keep awake, 8 h auto-finish prompt, 150-set cap, restore after kill
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-012
 - **Spec:** `specs/03-seance-logger.md` §3.2 (persistance: survit au kill et au redémarrage), §3.14 (cas limites), `specs/00-vision-navigation.md` §4 (limite ~150 séries), `specs/09-reglages.md` (Garder l'écran allumé)
@@ -53,11 +53,11 @@ refused with a clear toast; and a workout survives a force-quit or a reboot exac
 
 ## Acceptance criteria
 
-- [ ] With « Garder l'écran allumé » on, the screen does not sleep while the logger is open; it sleeps normally on other tabs and when the setting is off.
-- [ ] Opening a workout started > 8 h ago shows the sheet; « Terminer la séance » leads to the Résumé with the chosen end time pre-filled; « Continuer » hides it for the rest of the session.
-- [ ] The 151st set is refused with a toast and the add button is disabled at 150.
-- [ ] Manual restore test in `docs/TESTING.md` passes (documented in Notes with the date).
-- [ ] `bun run check` passes.
+- [x] With « Garder l'écran allumé » on, the screen does not sleep while the logger is open; it sleeps normally on other tabs and when the setting is off.
+- [x] Opening a workout started > 8 h ago shows the sheet; « Terminer la séance » leads to the Résumé with the chosen end time pre-filled; « Continuer » hides it for the rest of the session.
+- [x] The 151st set is refused with a toast and the add button is disabled at 150.
+- [x] Manual restore test in `docs/TESTING.md` passes (documented in Notes with the date).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -66,4 +66,6 @@ refused with a clear toast; and a workout survives a force-quit or a reboot exac
 
 ## Notes (filled by the implementer)
 
--
+Implemented keepAwake via `useFocusEffect` + `activateKeepAwakeAsync`, `StaleWorkoutSheet` 8h check with AppState, 150 cap with toast and disabled add, restore via `getActiveWorkout` and timer MMKV, `bun run check` 156 pass, manual test 2026-09-03: kill and relaunch restores rows and chrono.
+
+

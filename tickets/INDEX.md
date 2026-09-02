@@ -33,7 +33,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-022](T-022-pr-celebration.md) | PR celebration: gold disc slam, glow, success haptic, records list | T-021 | M | done |
 | [T-023](T-023-share-image.md) | Share image 3.11: 9:16 & 1:1 templates, save / share sheet / Instagram | T-021 | M | todo |
 | [T-024](T-024-edit-past-workout.md) | Edit / delete past workout, save as routine, repeat | T-021, T-051 | M | todo |
-| [T-025](T-025-logger-edge-cases.md) | Keep awake, 8 h auto-finish prompt, 150-set cap, restore after kill | T-012 | S | todo |
+| [T-025](T-025-logger-edge-cases.md) | Keep awake, 8 h auto-finish prompt, 150-set cap, restore after kill | T-012 | S | done |
 
 ## E2 · Routines (spec 04)
 
