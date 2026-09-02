@@ -140,6 +140,26 @@ export const useTimer = create<TimerState>((set, get) => ({
     if (!workout) return;
     const we = workout.exercises.find((e) => e.id === workoutExerciseId);
     if (!we) return;
+    if (settings.supersetRestAfterLastOnly && we.supersetGroup != null) {
+      const blocks = workout.exercises.map((e) => ({ id: e.id, supersetGroup: e.supersetGroup }));
+      const { isLastInGroup } = await import('@/domain/supersets');
+      if (!isLastInGroup(blocks as never, workoutExerciseId)) return;
+      const groupMembers = workout.exercises.filter((e) => e.supersetGroup === we.supersetGroup);
+      let maxRest: number | null = null;
+      for (const m of groupMembers) {
+        const r = resolveTotalFor(m.exerciseId, m.id);
+        if (maxRest == null || r > maxRest) maxRest = r;
+      }
+      const totalS = maxRest ?? resolveTotalFor(we.exerciseId, workoutExerciseId);
+      let exerciseName = '';
+      try {
+        const { resolveExercise } = require('@/catalog/index') as typeof import('@/catalog/index');
+        const view = resolveExercise(we.exerciseId, [], 'fr');
+        exerciseName = view?.name ?? '';
+      } catch {}
+      await get().start({ workoutExerciseId, exerciseId: we.exerciseId, setNumber, totalS, exerciseName });
+      return;
+    }
     const totalS = resolveTotalFor(we.exerciseId, workoutExerciseId);
     let exerciseName = '';
     try {

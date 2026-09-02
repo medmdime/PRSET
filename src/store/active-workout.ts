@@ -62,6 +62,8 @@ interface ActiveWorkoutState {
   removeExercise: (workoutExerciseId: string) => Promise<void>;
   reorder: (orderedWorkoutExerciseIds: string[]) => Promise<void>;
   setSuperset: (workoutExerciseIds: string[], group: number | null) => Promise<void>;
+  createSuperset: (workoutExerciseIds: string[]) => Promise<void>;
+  breakSuperset: (group: number) => Promise<void>;
   setExerciseNote: (workoutExerciseId: string, note: string | null) => Promise<void>;
   addSet: (workoutExerciseId: string) => Promise<void>;
   updateSet: (
@@ -332,6 +334,22 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   },
   setSuperset: async (ids, group) => {
     workoutsRepo.setSuperset(db, ids, group);
+    const tree = workoutsRepo.getActiveWorkout(db);
+    set({ workout: tree });
+  },
+  createSuperset: async (ids) => {
+    const { workout } = get();
+    if (!workout || ids.length < 2) return;
+    const group = nextSupersetGroup(workoutsRepo.getActiveWorkout(db));
+    workoutsRepo.setSuperset(db, ids, group);
+    const tree = workoutsRepo.getActiveWorkout(db);
+    set({ workout: tree });
+  },
+  breakSuperset: async (group) => {
+    const { workout } = get();
+    if (!workout) return;
+    const ids = workout.exercises.filter((e) => e.supersetGroup === group).map((e) => e.id);
+    workoutsRepo.setSuperset(db, ids, null);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },

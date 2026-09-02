@@ -1,0 +1,37 @@
+import { describe, expect, test } from 'bun:test';
+
+import { contiguousChunks, groupColour, groupLabel, isLastInGroup, nextGroup, normaliseGroups } from './supersets';
+
+describe('supersets', () => {
+  test('nextGroup', () => {
+    expect(nextGroup([{ supersetGroup: null }, { supersetGroup: 2 }])).toBe(3);
+    expect(nextGroup([])).toBe(1);
+  });
+  test('groupColour cycles', () => {
+    expect(groupColour(1)).toBeDefined();
+    expect(groupColour(7)).toBe(groupColour(1));
+  });
+  test('groupLabel', () => {
+    expect(groupLabel(1)).toBe('A');
+    expect(groupLabel(2)).toBe('B');
+  });
+  test('normaliseGroups removes singles', () => {
+    const blocks = [{ supersetGroup: 5 }, { supersetGroup: 5 }, { supersetGroup: 9 }];
+    const n = normaliseGroups(blocks as never);
+    expect(n[0]!.supersetGroup).toBe(1);
+    expect(n[1]!.supersetGroup).toBe(1);
+    expect(n[2]!.supersetGroup).toBe(null);
+  });
+  test('isLastInGroup', () => {
+    const blocks = [{ id: 'a', supersetGroup: 1 }, { id: 'b', supersetGroup: 1 }, { id: 'c', supersetGroup: null }];
+    expect(isLastInGroup(blocks, 'a')).toBe(false);
+    expect(isLastInGroup(blocks, 'b')).toBe(true);
+    expect(isLastInGroup(blocks, 'c')).toBe(true);
+  });
+  test('contiguousChunks', () => {
+    const blocks = [{ supersetGroup: 1 }, { supersetGroup: 1 }, { supersetGroup: null }, { supersetGroup: 2 }];
+    const chunks = contiguousChunks(blocks as never);
+    expect(chunks.length).toBe(3);
+    expect(chunks[0]!.length).toBe(2);
+  });
+});

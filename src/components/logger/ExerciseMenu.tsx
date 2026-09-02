@@ -1,16 +1,18 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
+import { Text } from '@/components/ui/Text';
 import { showToast } from '@/store/toast';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useRouter } from 'expo-router';
 import { setExercisePrefs } from '@/db/repo/exercises';
 import { db } from '@/db/client';
 import { Stepper } from '@/components/ui/Stepper';
+import { groupLabel } from '@/domain/supersets';
 
 export function ExerciseMenu({
   workoutExerciseId,
@@ -27,14 +29,32 @@ export function ExerciseMenu({
   const removeExercise = useActiveWorkout((s) => s.removeExercise);
   const noteRef = useRef<SheetHandle>(null);
   const barRef = useRef<SheetHandle>(null);
+  const supersetRef = useRef<SheetHandle>(null);
   const [noteDraft, setNoteDraft] = useState('');
   const [barKg, setBarKg] = useState(20);
+  const workout = useActiveWorkout((s) => s.workout);
+  const current = workout?.exercises.find((e) => e.id === workoutExerciseId);
+  const isInSuperset = current?.supersetGroup != null;
+  const [picked, setPicked] = useState<string[]>([]);
+  const createSuperset = useActiveWorkout((s) => s.createSuperset);
+  const breakSuperset = useActiveWorkout((s) => s.breakSuperset);
   return (
     <View style={styles.container}>
       <Button title={t('workout.block.note')} variant="ghost" onPress={() => noteRef.current?.present()} />
-      <Button title={t('workout.block.supersetCreate')} variant="ghost" onPress={() => showToast({ message: t('common.soon') })} />
+      {isInSuperset ? (
+        <Button
+          title={t('workout.block.supersetBreak')}
+          variant="ghost"
+          onPress={async () => {
+            await breakSuperset(current!.supersetGroup!);
+            onClose();
+          }}
+        />
+      ) : (
+        <Button title={t('workout.block.supersetCreate')} variant="ghost" onPress={() => supersetRef.current?.present()} />
+      )}
       <Button title={t('workout.block.replace')} variant="ghost" onPress={() => router.push(`/logger/pick-exercise?mode=replace&workoutExerciseId=${workoutExerciseId}` as never)} />
-      <Button title={t('workout.reorder.title')} variant="ghost" onPress={() => showToast({ message: t('common.soon') })} />
+      <Button title={t('workout.reorder.title')} variant="ghost" onPress={() => { onClose(); router.push('/logger/reorder' as never); }} />
       <Button title={t('workout.block.restTimer')} variant="ghost" onPress={() => showToast({ message: t('common.soon') })} />
       <Button title={t('workout.block.barWeight')} variant="ghost" onPress={() => barRef.current?.present()} />
       <Button
@@ -65,10 +85,35 @@ export function ExerciseMenu({
           }}
         />
       </Sheet>
+      <Sheet ref={supersetRef} snapPoints={['50%']}>
+        <Text variant="headline">{t('workout.superset.pickTitle', { defaultValue: 'Lier avec…' })}</Text>
+        {workout?.exercises
+          .filter((e) => e.id !== workoutExerciseId)
+          .map((e) => {
+            const selected = picked.includes(e.id);
+            return (
+              <Pressable key={e.id} onPress={() => setPicked((prev) => (selected ? prev.filter((x) => x !== e.id) : [...prev, e.id]))} style={[styles.pickRow, { borderColor: selected ? '#fff' : '#333' }]}>
+                <Text variant="bodySm">{e.exerciseId}</Text>
+                <Text variant="caption">{selected ? '✓' : '○'}</Text>
+              </Pressable>
+            );
+          })}
+        <Button
+          title={t('workout.superset.confirm', { count: picked.length, defaultValue: `Lier (${picked.length})` })}
+          variant="primary"
+          size="md"
+          onPress={async () => {
+            if (picked.length > 0) await createSuperset([workoutExerciseId, ...picked]);
+            supersetRef.current?.dismiss();
+            onClose();
+          }}
+        />
+      </Sheet>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { gap: 8, padding: 16 },
+  pickRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderWidth: 1, borderRadius: 8 },
 });

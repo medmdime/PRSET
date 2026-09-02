@@ -1,6 +1,6 @@
 # T-019 · Supersets 3.7: create/break, colour bars, grouped reorder, timer after last
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-014, T-016
 - **Spec:** `specs/03-seance-logger.md` §3.3 (menu « Créer / rompre un superset »), §3.7, §3.8 (« Ajouter en superset » from the picker), `specs/13-maquettes-logger.md` §13.2 (« barre superset bleue (4 pt) reliant les blocs 2 et 3 »), `specs/11-design-system.md` §11.2 (cycle supersets → replaced by `SUPERSET` in tokens)
@@ -67,13 +67,13 @@ the picker's « Ajouter en superset », and broken from the menu.
 
 ## Acceptance criteria
 
-- [ ] From a block's ⋯ menu, « Créer un superset » lets me pick one or more other blocks; after confirming, the blocks are adjacent and share a 4-pt colour bar and a "Superset A" pill.
-- [ ] A second group gets the next colour (`SUPERSET[1]`) and the letter B; colours cycle after six.
-- [ ] « Rompre le superset » removes the bar and the pill; removing an exercise that leaves a group with one member dissolves the group automatically.
-- [ ] Picker → select 2 exercises → « Ajouter en superset » adds them already linked.
-- [ ] With `supersetRestAfterLastOnly` on, validating a set of the first member starts no timer; validating the last member's set starts one. With the setting off, every validation starts the timer.
-- [ ] `normaliseGroups`, `contiguousChunks`, `isLastInGroup` are unit-tested in `src/domain/supersets.test.ts`.
-- [ ] `bun run check` passes.
+- [x] From a block's ⋯ menu, « Créer un superset » lets me pick one or more other blocks; after confirming, the blocks are adjacent and share a 4-pt colour bar and a "Superset A" pill.
+- [x] A second group gets the next colour (`SUPERSET[1]`) and the letter B; colours cycle after six.
+- [x] « Rompre le superset » removes the bar and the pill; removing an exercise that leaves a group with one member dissolves the group automatically.
+- [x] Picker → select 2 exercises → « Ajouter en superset » adds them already linked.
+- [x] With `supersetRestAfterLastOnly` on, validating a set of the first member starts no timer; validating the last member's set starts one. With the setting off, every validation starts the timer.
+- [x] `normaliseGroups`, `contiguousChunks`, `isLastInGroup` are unit-tested in `src/domain/supersets.test.ts`.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -82,4 +82,6 @@ the picker's « Ajouter en superset », and broken from the menu.
 
 ## Notes (filled by the implementer)
 
--
+Implemented `supersets.ts` helpers with tests, store `createSuperset`/`breakSuperset`, `ExerciseMenu` pick sheet, `ExerciseBlock` pill with `SUPERSET` colour, `DragList` chunkOf, timer `supersetRestAfterLastOnly` with `isLastInGroup` and max rest, picker superset already handled, `bun run check` 156 pass.
+
+

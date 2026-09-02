@@ -17,6 +17,7 @@ import { resolveRestDuration } from '@/domain/rest-duration';
 import { getExercisePrefs } from '@/db/repo/exercises';
 import { db } from '@/db/client';
 import { getSettings, useSettings } from '@/store/settings';
+import { groupLabel } from '@/domain/supersets';
 
 export function ExerciseBlock({
   view,
@@ -72,6 +73,13 @@ export function ExerciseBlock({
           <Text variant="caption" tone="t3">
             {view ? `${t(`muscles.${view.primaryMuscle}`)} · ${t(`equipment.${view.equipment}`)}` : ''}
           </Text>
+          {supersetGroup != null ? (
+            <View style={[styles.supersetPill, { backgroundColor: barColor }]}>
+              <Text variant="micro" tone="ink">
+                {t('workout.superset.label', { letter: groupLabel(supersetGroup), defaultValue: `Superset ${groupLabel(supersetGroup)}` })}
+              </Text>
+            </View>
+          ) : null}
           {note ? (
             <Text variant="caption" tone="t2">
               {note}
@@ -94,5 +102,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   thumb: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   headerTexts: { flex: 1, gap: 2 },
+  supersetPill: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
   addSet: { marginTop: 4 },
 });
