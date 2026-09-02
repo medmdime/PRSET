@@ -1,0 +1,96 @@
+import * as Haptics from 'expo-haptics';
+import React from 'react';
+import { Pressable, StyleSheet, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+
+import { PRESS_SCALE, spring } from '@/theme/motion';
+import { useTheme } from '@/theme/ThemeProvider';
+
+import {
+  IconChevronDown,
+  IconChevronRight,
+  IconCheck,
+  IconClose,
+  IconMinus,
+  IconMoreHorizontal,
+  IconPlus,
+  IconSearch,
+  IconTrash,
+} from './icons';
+
+export type IconName = 'close' | 'check' | 'chevron-down' | 'chevron-right' | 'plus' | 'minus' | 'more-horizontal' | 'trash' | 'search';
+
+const map: Record<IconName, React.ComponentType<{ size?: number; color?: string }>> = {
+  close: IconClose,
+  check: IconCheck,
+  'chevron-down': IconChevronDown,
+  'chevron-right': IconChevronRight,
+  plus: IconPlus,
+  minus: IconMinus,
+  'more-horizontal': IconMoreHorizontal,
+  trash: IconTrash,
+  search: IconSearch,
+};
+
+export interface IconButtonProps {
+  icon: IconName | React.ReactNode;
+  onPress?: () => void;
+  onPressIn?: () => void;
+  onPressOut?: () => void;
+  label: string;
+  size?: 44 | 36;
+  variant?: 'ghost' | 'veil';
+  disabled?: boolean;
+  style?: ViewStyle;
+}
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+export function IconButton({ icon, onPress, onPressIn, onPressOut, label, size = 44, variant = 'ghost', disabled, style }: IconButtonProps) {
+  const { c } = useTheme();
+  const scale = useSharedValue(1);
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+
+  const bg = variant === 'veil' ? c.s1 : 'transparent';
+  const borderColor = variant === 'ghost' ? c.line : 'transparent';
+
+  const renderIcon = () => {
+    if (typeof icon === 'string') {
+      const Comp = map[icon as IconName];
+      if (Comp) return <Comp size={20} color={c.t1} />;
+      return null;
+    }
+    return icon as React.ReactNode;
+  };
+
+  return (
+    <AnimatedPressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPressIn={() => {
+        scale.set(withSpring(PRESS_SCALE, spring('ui')));
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+        onPressIn?.();
+      }}
+      onPressOut={() => {
+        scale.set(withSpring(1, spring('ui')));
+        onPressOut?.();
+      }}
+      onPress={onPress}
+      style={[
+        styles.base,
+        { width: size, height: size, backgroundColor: bg, borderColor, borderWidth: variant === 'ghost' ? StyleSheet.hairlineWidth : 0, opacity: disabled ? 0.4 : 1, borderRadius: 999 },
+        animated,
+        style,
+      ]}
+    >
+      {renderIcon()}
+    </AnimatedPressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  base: { alignItems: 'center', justifyContent: 'center' },
+});

@@ -9,7 +9,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
 | [T-001](T-001-fonts.md) | Fonts: Inter + Cabinet Grotesk loading, splash gate | — | S | done |
-| [T-002](T-002-ui-primitives.md) | UI primitives: Sheet, Toast+Undo, Chip, Segmented, Field, Toggle, Stepper, IconButton, EmptyState, Skeleton, ConfirmDialog | T-001 | L | todo |
+| [T-002](T-002-ui-primitives.md) | UI primitives: Sheet, Toast+Undo, Chip, Segmented, Field, Toggle, Stepper, IconButton, EmptyState, Skeleton, ConfirmDialog | T-001 | L | done |
 | [T-003](T-003-repositories.md) | Repositories for every aggregate + `recomputeRecords`, tested on bun:sqlite | — | L | done |
 | [T-004](T-004-tab-bar-chrome.md) | Tab bar chrome: blur, raised centre Séance item, icons, banner slot | T-001 | M | todo |
 | [T-005](T-005-notifications-lib.md) | Notifications lib: explanation-before-prompt, local scheduling helpers | — | S | todo |

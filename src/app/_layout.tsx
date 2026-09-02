@@ -7,7 +7,11 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+
+import { DialogHost } from '@/components/ui/ConfirmDialog';
 import { Text } from '@/components/ui/Text';
+import { ToastHost } from '@/components/ui/Toast';
 import { useDbMigrations } from '@/db/client';
 import { initI18n } from '@/i18n';
 import { useSettings } from '@/store/settings';
@@ -48,8 +52,11 @@ function Root() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="dev/kit" options={{ headerShown: false }} />
         {/* Onboarding, logger, sheets and detail screens register here as tickets land (docs/ROUTES.md). */}
       </Stack>
+      <ToastHost />
+      <DialogHost />
     </BootGate>
   );
 }
@@ -59,13 +66,15 @@ export default function RootLayout() {
   initI18n(language);
   return (
     <GestureHandlerRootView style={styles.fill}>
-      <SafeAreaProvider>
-        <ThemeProvider>
-          <Root />
-          {/* rn-primitives portal target (popovers, dialogs, menus) — docs/STACK.md §3 */}
-          <PortalHost />
-        </ThemeProvider>
-      </SafeAreaProvider>
+      <BottomSheetModalProvider>
+        <SafeAreaProvider>
+          <ThemeProvider>
+            <Root />
+            {/* rn-primitives portal target (popovers, dialogs, menus) — docs/STACK.md §3 */}
+            <PortalHost />
+          </ThemeProvider>
+        </SafeAreaProvider>
+      </BottomSheetModalProvider>
     </GestureHandlerRootView>
   );
 }

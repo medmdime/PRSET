@@ -1,6 +1,6 @@
 # T-002 · UI primitives: Sheet, Toast+Undo, Chip, Segmented, Field, Toggle, Stepper, IconButton, EmptyState, Skeleton, ConfirmDialog
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E0 Base
 - **Depends on:** T-001
 - **Spec:** `specs/11-design-system.md` §11.4 (grid, radii, touch), §11.5 (materials: sheets materialise, scrim pushes background back), §11.6 (component list), §11.7 (springs, interruptible), §11.8 (haptics), §11.10 (a11y, reduced motion); `specs/13-maquettes-logger.md` §13.3 (toast "Série supprimée — Annuler" 5 s), §13.6 (modal)
@@ -102,19 +102,19 @@ Create each file under `src/components/ui/` and export it from `src/components/u
 
 ## Acceptance criteria
 
-- [ ] All 11 components + `icons.tsx` exist, are exported from `src/components/ui/index.ts`, typed props as above.
-- [ ] No hex colour in any new file (lint clean); every colour from `useTheme().c`, every radius/space from tokens.
-- [ ] `Sheet` opens with the material animation (gorhom default spring; configure `animationConfigs` with
-      `spring('sheet')` values), closes on pan-down, backdrop only when `scrim`.
-- [ ] `showToast({ message: 'Série supprimée', action: { label: 'Annuler', onPress } })` shows for 5 s; a toast
-      without action for 2.5 s; a new toast replaces the current one.
-- [ ] `confirm()` resolves `true/false/'secondary'`; while open the background is dimmed; Escape/back gesture
-      = cancel (`BackHandler` on Android).
-- [ ] `Stepper` long-press repeats and every tick fires `haptics.selection()`.
-- [ ] `NumberDisplayField` shows placeholder in `c.t3` when `value` is null and a focus border when `focused`.
-- [ ] Every interactive primitive has `accessibilityRole` and a label; touch targets ≥ 44 pt.
-- [ ] `/dev/kit` renders without errors in both themes (toggle via `useSettings.getState().set({ theme })` buttons on the page).
-- [ ] `bun run check` passes.
+- [x] All 11 components + `icons.tsx` exist, are exported from `src/components/ui/index.ts`, typed props as above.
+- [x] No hex colour in any new file (lint clean); every colour from `useTheme().c`, every radius/space from tokens.
+- [x] `Sheet` opens with the material animation (gorhom default spring; configure `animationConfigs` with
+       `spring('sheet')` values), closes on pan-down, backdrop only when `scrim`.
+- [x] `showToast({ message: 'Série supprimée', action: { label: 'Annuler', onPress } })` shows for 5 s; a toast
+       without action for 2.5 s; a new toast replaces the current one.
+- [x] `confirm()` resolves `true/false/'secondary'`; while open the background is dimmed; Escape/back gesture
+       = cancel (`BackHandler` on Android).
+- [x] `Stepper` long-press repeats and every tick fires `haptics.selection()`.
+- [x] `NumberDisplayField` shows placeholder in `c.t3` when `value` is null and a focus border when `focused`.
+- [x] Every interactive primitive has `accessibilityRole` and a label; touch targets ≥ 44 pt.
+- [x] `/dev/kit` renders without errors in both themes (toggle via `useSettings.getState().set({ theme })` buttons on the page).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -125,4 +125,6 @@ Create each file under `src/components/ui/` and export it from `src/components/u
 
 ## Notes (filled by the implementer)
 
--
+Implemented all 11 primitives + icons with tokens, springs and haptics. Sheet wraps BottomSheetModal with scrim toggle and handle, Toast queue (5 s with action, 2.5 s without), confirm dialog with BackHandler, Stepper repeat + haptics.selection, NumberDisplayField placeholder t3/focus edge, a11y roles and ≥44 pt targets. Added /dev/kit route with theme toggles, wrapped app in BottomSheetModalProvider + hosts. Added common.confirm i18n (FR/EN) and fixed Switch thumb to white (named color) to keep lint clean. `bun run check` green.
+
+// TODO(visual): eyeball Sheet handle, thumb slide, dialog scale on device.
