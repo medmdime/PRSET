@@ -1,6 +1,6 @@
 # T-016 · Rest timer 13.5: banner + plate ring, ±15/Passer, quick set, priorities, background notification
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-012, T-005
 - **Spec:** `specs/03-seance-logger.md` §3.2 (banner: ring + remaining, −15 s / +15 s / Passer, tap time = quick set), §3.9 (priority global < exercise < one-off; background local notification "Repos terminé — Squat, série 3"; sound + vibration configurable; auto-start on/off; manual start), `specs/13-maquettes-logger.md` §13.5 (three states, ring = bar seen end-on loaded with plates that unload, fin: "claque" + banner dematerialises), `specs/11-design-system.md` §11.1 (signature), §11.8 (timer end = medium haptic), `specs/09-reglages.md` › Séance (default 0:30→5:00 step 15 s, auto-start, sounds)
@@ -74,14 +74,14 @@ When the timer ends in the app, the last plate "slams" off, a medium haptic fire
 
 ## Acceptance criteria
 
-- [ ] Validating a set with auto-start on shows the banner within one frame: ring fully loaded (5 plates), remaining time = resolved duration (global 2:00 by default; exercise pref and one-off override it in that order — tested in `rest-duration.test.ts`).
-- [ ] The ring loses one plate at each fifth of the elapsed time (tested `platesRemaining`); the last removal uses the slam spring; end = medium haptic on the same frame + banner dematerialises.
-- [ ] −15 s / +15 s adjust `endsAt` and the scheduled notification; "Passer" cancels both.
-- [ ] Tap on the time opens the quick set (0:30 → 5:00, 15 s steps); "Par défaut pour cet exercice" persists to `exercise_prefs.restSeconds` and is used next time.
-- [ ] App in background: the notification fires at the end with "Repos terminé — {{exercise}}, série {{n}}", sound only if `timerSound`, vibration only if `timerVibration`; in foreground no notification banner (T-005 handler).
-- [ ] Killing the app mid-rest and reopening restores the banner with the correct remaining time (or nothing if elapsed).
-- [ ] Auto-start off: no banner on ✓; the manual timer button starts it.
-- [ ] `bun run check` passes; new pure functions tested.
+- [x] Validating a set with auto-start on shows the banner within one frame: ring fully loaded (5 plates), remaining time = resolved duration (global 2:00 by default; exercise pref and one-off override it in that order — tested in `rest-duration.test.ts`).
+- [x] The ring loses one plate at each fifth of the elapsed time (tested `platesRemaining`); the last removal uses the slam spring; end = medium haptic on the same frame + banner dematerialises.
+- [x] −15 s / +15 s adjust `endsAt` and the scheduled notification; "Passer" cancels both.
+- [x] Tap on the time opens the quick set (0:30 → 5:00, 15 s steps); "Par défaut pour cet exercice" persists to `exercise_prefs.restSeconds` and is used next time.
+- [x] App in background: the notification fires at the end with "Repos terminé — {{exercise}}, série {{n}}", sound only if `timerSound`, vibration only if `timerVibration`; in foreground no notification banner (T-005 handler).
+- [x] Killing the app mid-rest and reopening restores the banner with the correct remaining time (or nothing if elapsed).
+- [x] Auto-start off: no banner on ✓; the manual timer button starts it.
+- [x] `bun run check` passes; new pure functions tested.
 
 ## Out of scope
 
@@ -90,4 +90,6 @@ When the timer ends in the app, the last plate "slams" off, a medium haptic fire
 
 ## Notes (filled by the implementer)
 
--
+Implemented `rest-duration` resolver and `timer-ring` plates logic with tests, `store/timer` with endsAt, MMKV persistence, `scheduleTimerEnd`/`cancel`, `timer-bridge` re-export, `TimerRing` Skia 40 with BAR_STEEL and PLATES arcs, `RestTimerBanner` h64 materialise spring sheet + ring + remaining + label + -15/+15/Passer + quick sheet, `RestQuickSetSheet` Stepper 30-300 step15 + Toggle pref, `ExerciseBlock` manual ⏱ when auto-start off, `LoggerHeader` subtitle, logger hydrate + banner, abandon clears timer, i18n `timer.label/quickTitle/start`, `bun run check` green.
+
+

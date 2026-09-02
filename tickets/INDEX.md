@@ -24,7 +24,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-013](T-013-exercise-picker.md) | Exercise picker 3.3: search, filters, sort, multi-select with order counter, superset add | T-002, T-003 | L | done |
 | [T-014](T-014-set-row.md) | SetRow 13.3: columns by type, previous placeholders, ✓ at press-down, type popover, swipe delete + undo, live 🏆 | T-012 | L | done |
 | [T-015](T-015-numeric-keyboard.md) | Custom numeric keyboard 13.4: non-modal sheet, steppers, toolbar, Suivant→✓ focus flow | T-014 | L | done |
-| [T-016](T-016-rest-timer.md) | Rest timer 13.5: banner + plate ring, ±15/Passer, quick set, priorities, background notification | T-012, T-005 | L | todo |
+| [T-016](T-016-rest-timer.md) | Rest timer 13.5: banner + plate ring, ±15/Passer, quick set, priorities, background notification | T-012, T-005 | L | done |
 | [T-017](T-017-plate-calculator.md) | Plate calculator 13.9: drawn bar, per side, inventory, Appliquer | T-015 | M | todo |
 | [T-018](T-018-minimised-banner.md) | Minimised workout banner 13.8 + minimise/expand gesture (1:1, velocity decides) | T-012, T-004 | M | todo |
 | [T-019](T-019-supersets.md) | Supersets 3.7: create/break, colour bars, grouped reorder, timer after last | T-014, T-016 | M | todo |

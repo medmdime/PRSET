@@ -12,6 +12,11 @@ import type { ExerciseView } from '@/catalog/types';
 import type { WorkoutSet } from '@/db/schema';
 import { useActiveWorkout } from '@/store/active-workout';
 import { SetTable } from './SetTable';
+import { useTimer } from '@/store/timer';
+import { resolveRestDuration } from '@/domain/rest-duration';
+import { getExercisePrefs } from '@/db/repo/exercises';
+import { db } from '@/db/client';
+import { getSettings, useSettings } from '@/store/settings';
 
 export function ExerciseBlock({
   view,
@@ -35,7 +40,25 @@ export function ExerciseBlock({
   const { t } = useTranslation();
   const { c } = useTheme();
   const targets = useActiveWorkout((s) => s.targets);
+  const restAutoStart = useSettings((s) => s.restAutoStart);
   const barColor = supersetGroup != null ? SUPERSET[supersetGroup % SUPERSET.length] : undefined;
+  const handleManualTimer = () => {
+    const totalS = resolveRestDuration(
+      useActiveWorkout.getState().restOverrides[workoutExerciseId] ?? null,
+      null,
+      (() => {
+        try {
+          return getExercisePrefs(db as unknown as import('@/db/types').AppDb, view?.id ?? '')?.restSeconds ?? null;
+        } catch {
+          return null;
+        }
+      })(),
+      getSettings().restDefaultS,
+    );
+    const name = view?.name ?? '';
+    const lastSetNumber = sets.length;
+    void useTimer.getState().start({ workoutExerciseId, exerciseId: view?.id ?? '', setNumber: lastSetNumber, totalS, exerciseName: name });
+  };
   return (
     <Card style={[styles.card, barColor ? { borderLeftWidth: 4, borderLeftColor: barColor } : null]}>
       <View style={styles.header}>
@@ -55,6 +78,9 @@ export function ExerciseBlock({
             </Text>
           ) : null}
         </View>
+        {!restAutoStart ? (
+          <IconButton icon={<Text>⏱</Text>} label={t('workout.timer.start', { defaultValue: 'Lancer le timer' })} onPress={handleManualTimer} size={36} />
+        ) : null}
         <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={36} />
       </View>
       <SetTable workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} view={view} sets={sets} targets={targets} />

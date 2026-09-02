@@ -20,6 +20,8 @@ import { isNull } from 'drizzle-orm';
 import { useActiveWorkout, useChrono } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
 import { useLoggerUi } from '@/store/logger-ui';
+import { useTimer } from '@/store/timer';
+import { RestTimerBanner } from '@/components/logger/RestTimerBanner';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 
 export default function LoggerScreen() {
@@ -36,10 +38,16 @@ export default function LoggerScreen() {
   const insets = useSafeAreaInsets();
   const focusedField = useLoggerUi((s) => s.focusedField);
   const blur = useLoggerUi((s) => s.blur);
+  const timerActive = useTimer((s) => s.active);
+  const timerHydrate = useTimer((s) => s.hydrate);
   const menuRef = useRef<SheetHandle>(null);
   const exMenuRef = useRef<SheetHandle>(null);
   const listRef = useRef<FlatList>(null);
   const [activeExId, setActiveExId] = useState<string | null>(null);
+
+  useEffect(() => {
+    timerHydrate();
+  }, [timerHydrate]);
 
   useEffect(() => {
     if (!workout) router.back();
@@ -75,10 +83,21 @@ export default function LoggerScreen() {
   const keyboardVisible = focusedField != null;
   const panelHeight = 280 + insets.bottom;
 
+  const headerSubtitle = (() => {
+    if (!timerActive) return null;
+    try {
+      const view = resolveExercise(timerActive.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr');
+      const name = view?.name ?? timerActive.exerciseId;
+      return `${name} · série ${timerActive.setNumber}`;
+    } catch {
+      return `série ${timerActive.setNumber}`;
+    }
+  })();
+
   return (
     <View style={styles.container}>
-      <LoggerHeader title={workout.title} onTitleChange={setTitle} chrono={chrono} onClose={() => router.back()} onFinish={onFinish} onMenu={() => menuRef.current?.present()} />
-      <View style={styles.timerSlot} />
+      <LoggerHeader title={workout.title} onTitleChange={setTitle} chrono={chrono} subtitle={headerSubtitle} onClose={() => router.back()} onFinish={onFinish} onMenu={() => menuRef.current?.present()} />
+      <RestTimerBanner />
       <FlatList
         ref={listRef}
         data={workout.exercises}

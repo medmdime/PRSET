@@ -358,6 +358,10 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       del(targetsKey(workout.id));
       del(restKey(workout.id));
     } catch {}
+    try {
+      const { useTimer } = await import('@/store/timer');
+      await useTimer.getState().skip();
+    } catch {}
     set({ workout: null, targets: {}, restOverrides: {} });
   },
   clear: () => {

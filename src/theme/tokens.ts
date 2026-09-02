@@ -169,7 +169,9 @@ export const PLATES = [
   { kg: 1.25, hex: '#C9C9C9', name: 'Chrome 1,25' },
 ] as const;
 
-/** Gold of the PR badge / celebration disc. */
+export const BAR_STEEL = '#8F8F8F';
+
+ /** Gold of the PR badge / celebration disc. */
 export const GOLD = '#F2B92C';
 
 /** Superset cycle — group identifiers brought to a common lightness so none

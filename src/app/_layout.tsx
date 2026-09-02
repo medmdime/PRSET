@@ -18,6 +18,7 @@ import { initI18n } from '@/i18n';
 import { configureHandler } from '@/lib/notifications';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
+import { useTimer } from '@/store/timer';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { useAppFonts } from '@/theme/fonts';
 
@@ -53,6 +54,7 @@ function Root() {
   }, []);
   useEffect(() => {
     useActiveWorkout.getState().hydrate();
+    useTimer.getState().hydrate();
   }, []);
   const { c, scheme } = useTheme();
   return (

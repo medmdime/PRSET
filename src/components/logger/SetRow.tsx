@@ -15,6 +15,7 @@ import { formatChrono, formatNumber, kgToUnit } from '@/domain/calc';
 import { useActiveWorkout } from '@/store/active-workout';
 import { showToast } from '@/store/toast';
 import { useSettings } from '@/store/settings';
+import { useTimer } from '@/store/timer';
 import type { WorkoutSet } from '@/db/schema';
 import type { MeasureType } from '@/domain/enums';
 import * as PopoverPrimitive from '@rn-primitives/popover';
@@ -31,6 +32,8 @@ export function SetRow({
   showRpe,
   onFocus,
   focused,
+  workoutExerciseId,
+  setNumber,
 }: {
   set: WorkoutSet;
   index: number;
@@ -42,6 +45,8 @@ export function SetRow({
   showRpe: boolean;
   focused: { setId: string; field: string } | null;
   onFocus: (field: 'weight' | 'reps' | 'duration' | 'distance' | 'rpe') => void;
+  workoutExerciseId: string;
+  setNumber: number;
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
@@ -118,7 +123,9 @@ export function SetRow({
     haptics.light();
     rowBg.set(withSpring(0.08, spring('ui')));
     const patch = commitPlaceholders();
-    toggleSet(set.id, patch as unknown as Partial<WorkoutSet>);
+    void toggleSet(set.id, patch as unknown as Partial<WorkoutSet>).then((res) => {
+      if (res === 'completed') void useTimer.getState().onSetCompleted(workoutExerciseId, Number(setNumber) || index + 1);
+    });
   };
 
   const handlePreviousTap = () => {

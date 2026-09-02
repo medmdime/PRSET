@@ -13,6 +13,7 @@ export function LoggerHeader({
   title,
   onTitleChange,
   chrono,
+  subtitle,
   onClose,
   onFinish,
   onMenu,
@@ -20,6 +21,7 @@ export function LoggerHeader({
   title: string;
   onTitleChange: (t: string) => void;
   chrono: string;
+  subtitle?: string | null;
   onClose: () => void;
   onFinish: () => void;
   onMenu: () => void;
@@ -59,9 +61,16 @@ export function LoggerHeader({
         <Button title={t('workout.finish')} variant="success" size="sm" onPress={onFinish} />
       </View>
       <View style={styles.row2}>
-        <Text variant="num" tabular>
-          {chrono}
-        </Text>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="num" tabular>
+            {chrono}
+          </Text>
+          {subtitle ? (
+            <Text variant="caption" tone="t3" numberOfLines={1}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
         <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={36} />
       </View>
     </View>

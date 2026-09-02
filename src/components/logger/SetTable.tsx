@@ -62,6 +62,8 @@ export function SetTable({
             isRecord={indices.has(idx)}
             showRpe={showRpe}
             focused={focused}
+            workoutExerciseId={workoutExerciseId}
+            setNumber={(display[idx] as number) ?? idx + 1}
             onFocus={(field) => {
               if (focused?.setId === s.id && focused?.field === field) blur();
               else setFocus({ setId: s.id, field });

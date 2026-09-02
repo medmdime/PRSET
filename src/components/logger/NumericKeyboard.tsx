@@ -21,6 +21,7 @@ import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
 import { usePlateBridge } from '@/store/plate-bridge';
 import { useSettings } from '@/store/settings';
+import { useTimer } from '@/store/timer';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
 import * as PopoverPrimitive from '@rn-primitives/popover';
@@ -253,7 +254,9 @@ export function NumericKeyboard() {
     const setIdx = workout.exercises.flatMap((e) => e.sets).findIndex((s) => s.id === focusedField.setId);
     const flat = workout.exercises.flatMap((e) => e.sets.map((s) => ({ weId: e.id, s })));
     const nextFlat = flat[setIdx + 1];
-    toggleSet(focusedField.setId, patch as unknown as Partial<import('@/db/schema').WorkoutSet>).then(() => {
+    const setNumber = idx + 1;
+    toggleSet(focusedField.setId, patch as unknown as Partial<import('@/db/schema').WorkoutSet>).then((res) => {
+      if (res === 'completed') void useTimer.getState().onSetCompleted(focusedSet.we.id, setNumber);
       if (nextFlat) {
         const nextView = resolveExercise(workout.exercises.find((e) => e.id === nextFlat.weId)!.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr');
         const mt = nextView?.measureType ?? 'weight_reps';
