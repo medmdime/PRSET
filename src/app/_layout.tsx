@@ -21,6 +21,7 @@ import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { useAppFonts } from '@/theme/fonts';
+import { WorkoutPresentationProvider } from '@/components/logger/WorkoutPresentationProvider';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -80,8 +81,10 @@ export default function RootLayout() {
       <BottomSheetModalProvider>
         <SafeAreaProvider>
           <ThemeProvider>
-            <Root />
-            <PortalHost />
+            <WorkoutPresentationProvider>
+              <Root />
+              <PortalHost />
+            </WorkoutPresentationProvider>
           </ThemeProvider>
         </SafeAreaProvider>
       </BottomSheetModalProvider>

@@ -13,6 +13,11 @@ import { LoggerHeader } from '@/components/logger/LoggerHeader';
 import { WorkoutMenu } from '@/components/logger/WorkoutMenu';
 import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
 import { resolveExercise } from '@/catalog/index';
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, withSpring, runOnJS } from 'react-native-reanimated';
+import { spring, projectToAnchor, DRAG_HYSTERESIS_PT } from '@/theme/motion';
+import { Dimensions } from 'react-native';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
@@ -41,6 +46,7 @@ export default function LoggerScreen() {
   const blur = useLoggerUi((s) => s.blur);
   const timerActive = useTimer((s) => s.active);
   const timerHydrate = useTimer((s) => s.hydrate);
+  const { progress, minimise } = useWorkoutPresentation();
   const menuRef = useRef<SheetHandle>(null);
   const exMenuRef = useRef<SheetHandle>(null);
   const listRef = useRef<FlatList>(null);
@@ -49,6 +55,10 @@ export default function LoggerScreen() {
   useEffect(() => {
     timerHydrate();
   }, [timerHydrate]);
+
+  useEffect(() => {
+    progress.set(withSpring(1, spring('workoutBanner')));
+  }, [progress]);
 
   useEffect(() => {
     if (!workout) router.back();
@@ -108,9 +118,32 @@ export default function LoggerScreen() {
     }
   })();
 
+  const SCREEN_H = Dimensions.get('window').height;
+  const animatedContainer = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - progress.get()) * SCREEN_H }],
+    borderTopLeftRadius: (1 - progress.get()) * 24,
+    borderTopRightRadius: (1 - progress.get()) * 24,
+    overflow: 'hidden' as const,
+  }));
+  const headerPan = Gesture.Pan()
+    .activeOffsetY([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
+    .onUpdate((e) => {
+      const p = Math.max(0, Math.min(1, 1 - e.translationY / 300));
+      progress.set(p);
+    })
+    .onEnd((e) => {
+      const target = projectToAnchor(progress.get() * 300, -e.velocityY, [0, 300]) === 0 ? 0 : 1;
+      progress.set(withSpring(target, spring('workoutBanner')));
+      if (target === 0) runOnJS(minimise)();
+    });
+
   return (
-    <View style={styles.container}>
-      <LoggerHeader title={workout.title} onTitleChange={setTitle} chrono={chrono} subtitle={headerSubtitle} onClose={() => router.back()} onFinish={onFinish} onMenu={() => menuRef.current?.present()} />
+    <Animated.View style={[styles.container, animatedContainer]}>
+      <GestureDetector gesture={headerPan}>
+        <View>
+          <LoggerHeader title={workout.title} onTitleChange={setTitle} chrono={chrono} subtitle={headerSubtitle} onClose={minimise} onFinish={onFinish} onMenu={() => menuRef.current?.present()} />
+        </View>
+      </GestureDetector>
       <RestTimerBanner />
       <FlatList
         ref={listRef}
@@ -165,7 +198,7 @@ export default function LoggerScreen() {
           <ExerciseMenu workoutExerciseId={activeExId} exerciseId={workout.exercises.find((e) => e.id === activeExId)?.exerciseId ?? ''} onClose={() => exMenuRef.current?.dismiss()} />
         ) : null}
       </Sheet>
-    </View>
+    </Animated.View>
   );
 }
 

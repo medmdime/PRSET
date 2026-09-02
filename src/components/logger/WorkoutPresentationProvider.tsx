@@ -1,0 +1,38 @@
+import React, { createContext, useContext, useCallback } from 'react';
+import { useRouter } from 'expo-router';
+import { useSharedValue, withSpring } from 'react-native-reanimated';
+
+import { spring } from '@/theme/motion';
+
+interface WorkoutPresentationContextValue {
+  progress: ReturnType<typeof useSharedValue<number>>;
+  expand: () => void;
+  minimise: () => void;
+}
+
+const WorkoutPresentationContext = createContext<WorkoutPresentationContextValue | null>(null);
+
+export function WorkoutPresentationProvider({ children }: { children: React.ReactNode }) {
+  const progress = useSharedValue(0);
+  const router = useRouter();
+
+  const expand = useCallback(() => {
+    progress.set(withSpring(1, spring('workoutBanner')));
+    router.push('/logger' as never);
+  }, [progress, router]);
+
+  const minimise = useCallback(() => {
+    progress.set(withSpring(0, spring('workoutBanner')));
+    router.back();
+  }, [progress, router]);
+
+  return (
+    <WorkoutPresentationContext.Provider value={{ progress, expand, minimise }}>{children}</WorkoutPresentationContext.Provider>
+  );
+}
+
+export function useWorkoutPresentation(): WorkoutPresentationContextValue {
+  const v = useContext(WorkoutPresentationContext);
+  if (!v) throw new Error('Missing WorkoutPresentationProvider');
+  return v;
+}

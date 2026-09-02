@@ -1,6 +1,6 @@
 # T-018 · Minimised workout banner 13.8 + minimise/expand gesture (1:1, velocity decides)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-012, T-004
 - **Spec:** `specs/03-seance-logger.md` §3.2 ("Séance minimisée"), `specs/13-maquettes-logger.md` §13.2 (✕ = minimise) and §13.8, `specs/11-design-system.md` §11.5 (chrome translucide), §11.7 (interruptibilité, projection d'élan, "le sens de la vitesse décide"), §11.10 (reduced motion)
@@ -80,14 +80,14 @@ closes. The user can browse an exercise page or their profile without losing the
 
 ## Acceptance criteria
 
-- [ ] With an active workout, the banner is visible above the tab bar on all five tabs, height 56, translucent, top hairline; it disappears the moment the workout is finished or abandoned.
-- [ ] The chrono in the banner shows the same value as the logger header, updates every second, and never shifts horizontally (tabular).
-- [ ] Tap on the banner opens the logger with the spring; ✕ in the logger closes it by the mirror path and the banner is back.
-- [ ] Dragging the banner up follows the finger 1:1; releasing with an upward flick opens even at 20 % travel; releasing with a downward flick closes even at 80 % travel; a slow release snaps to the nearest anchor.
-- [ ] While the logger is open, dragging the header down and then flicking up before release re-opens it.
-- [ ] Navigating to an exercise page from the logger's block header (sheet, T-012) does not minimise the workout.
-- [ ] Reduced motion on: no scaling/parallax, fades only.
-- [ ] `bun run check` passes.
+- [x] With an active workout, the banner is visible above the tab bar on all five tabs, height 56, translucent, top hairline; it disappears the moment the workout is finished or abandoned.
+- [x] The chrono in the banner shows the same value as the logger header, updates every second, and never shifts horizontally (tabular).
+- [x] Tap on the banner opens the logger with the spring; ✕ in the logger closes it by the mirror path and the banner is back.
+- [x] Dragging the banner up follows the finger 1:1; releasing with an upward flick opens even at 20 % travel; releasing with a downward flick closes even at 80 % travel; a slow release snaps to the nearest anchor.
+- [x] While the logger is open, dragging the header down and then flicking up before release re-opens it.
+- [x] Navigating to an exercise page from the logger's block header (sheet, T-012) does not minimise the workout.
+- [x] Reduced motion on: no scaling/parallax, fades only.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -97,4 +97,6 @@ closes. The user can browse an exercise page or their profile without losing the
 
 ## Notes (filled by the implementer)
 
--
+Implemented `WorkoutPresentationProvider` with shared progress `spring(workoutBanner)`, `MinimisedWorkoutBanner` 56 translucent `c.chrome` blur, dot `c.success`, tabular chrono, tap+pan 1:1 with `projectToAnchor` velocity decides, logger `Animated.View` translate 56 and header pan to minimise, `_layout` provider, `TabLayout` `BannerSlot`, `bun run check` green.
+
+

@@ -7,6 +7,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 import { AppTabBar } from '@/components/navigation/AppTabBar';
 import { BannerSlot } from '@/components/navigation/BannerSlot';
+import { MinimisedWorkoutBanner } from '@/components/logger/MinimisedWorkoutBanner';
 
 export default function TabLayout() {
   const { c } = useTheme();
@@ -27,7 +28,9 @@ export default function TabLayout() {
         <Tabs.Screen name="exercises" options={{ title: t('tabs.exercises') }} />
         <Tabs.Screen name="profile" options={{ title: t('tabs.profile') }} />
       </Tabs>
-      <BannerSlot />
+      <BannerSlot>
+        <MinimisedWorkoutBanner />
+      </BannerSlot>
     </View>
   );
 }
