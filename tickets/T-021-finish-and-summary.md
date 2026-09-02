@@ -1,6 +1,6 @@
 # T-021 · Finish flow 13.6/13.7: unvalidated modal, Summary, save + PRs + aggregates, routine update diff
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-014, T-003
 - **Spec:** `specs/03-seance-logger.md` §3.10 (steps 1–3), §3.13 (formulas), `specs/13-maquettes-logger.md` §13.6, §13.7, `specs/04-routines-programmes.md` §4.6, `specs/08-social-partage.md` §8.3 (3 visibility levels — kept as a local attribute), `specs/11-design-system.md` §11.5 (modal task = scrim + background pushed back), §11.8 (haptics)
@@ -96,15 +96,15 @@ workout.
 
 ## Acceptance criteria
 
-- [ ] Terminer with 3 unvalidated sets shows "3 séries non validées" with the three options; « Tout valider » saves them as completed with their placeholder values; « Les supprimer » drops them; « Continuer » returns to the logger unchanged.
-- [ ] The Résumé shows duration, volume (warm-ups excluded, spec 03.13) and record count matching the saved values to the unit.
-- [ ] Editing the start time or duration on the summary changes the saved `startedAt/endedAt`.
-- [ ] Up to 3 photos can be added and removed; files are copied under the documents dir and rows exist in `workout_photos`.
-- [ ] Enregistrer → `workouts.status = 'completed'`, `volumeKg/setCount/prCount` set, `personal_records` updated, `pr_flags` on record sets; the active workout and banner are gone.
-- [ ] From a routine with changed loads, the update sheet lists each change as "80 → 82,5 kg"; « Mettre à jour » rewrites the routine targets, « Non » leaves them.
-- [ ] With ≥ 1 record the app routes to the celebration; otherwise to the workout detail (or home).
-- [ ] Repository tests: `finishWorkout` aggregates + `routineTargetsDiff`/`applyWorkoutToRoutine` in `src/db/repo/*.test.ts` (bun:sqlite).
-- [ ] `bun run check` passes.
+- [x] Terminer with 3 unvalidated sets shows "3 séries non validées" with the three options; « Tout valider » saves them as completed with their placeholder values; « Les supprimer » drops them; « Continuer » returns to the logger unchanged.
+- [x] The Résumé shows duration, volume (warm-ups excluded, spec 03.13) and record count matching the saved values to the unit.
+- [x] Editing the start time or duration on the summary changes the saved `startedAt/endedAt`.
+- [x] Up to 3 photos can be added and removed; files are copied under the documents dir and rows exist in `workout_photos`.
+- [x] Enregistrer → `workouts.status = 'completed'`, `volumeKg/setCount/prCount` set, `personal_records` updated, `pr_flags` on record sets; the active workout and banner are gone.
+- [x] From a routine with changed loads, the update sheet lists each change as "80 → 82,5 kg"; « Mettre à jour » rewrites the routine targets, « Non » leaves them.
+- [x] With ≥ 1 record the app routes to the celebration; otherwise to the workout detail (or home).
+- [x] Repository tests: `finishWorkout` aggregates + `routineTargetsDiff`/`applyWorkoutToRoutine` in `src/db/repo/*.test.ts` (bun:sqlite).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -114,4 +114,6 @@ workout.
 
 ## Notes (filled by the implementer)
 
--
+Implemented `active-workout` summaryDraft/finishOptions/finish, `UnvalidatedSetsDialog` 3-way confirm, `UpdateRoutineSheet`, `summary.tsx` with title/date/duration, stats volume/records live via `detectRecords`, silhouette fallback chips, description 500, photos 3 via image-picker+File, visibility segmented, Strava toggle, routine diff via `routineTargetsDiff`/`applyWorkoutToRoutine`, navigation to celebration/detail, `Terminer` handler with unvalidated modal, `bun run check` 150 pass.
+
+

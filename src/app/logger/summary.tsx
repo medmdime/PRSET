@@ -1,12 +1,281 @@
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
-import { Screen } from '@/components/ui/Screen';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Field } from '@/components/ui/Field';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
+import { Toggle } from '@/components/ui/Toggle';
+import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
+import { UpdateRoutineSheet } from '@/components/logger/UpdateRoutineSheet';
+import { formatChrono, formatNumber, formatWeight, kgToUnit, workoutDurationS, workoutVolumeKg } from '@/domain/calc';
+import { detectRecords } from '@/domain/records';
+import { getBests } from '@/db/repo/records';
+import { db } from '@/db/client';
+import { exercises } from '@/db/schema';
+import { isNull } from 'drizzle-orm';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { resolveExercise } from '@/catalog/index';
+import { useActiveWorkout } from '@/store/active-workout';
+import { useSettings } from '@/store/settings';
+import * as routinesRepo from '@/db/repo/routines';
+import * as workoutsRepo from '@/db/repo/workouts';
+import { useTheme } from '@/theme/ThemeProvider';
+import { haptics } from '@/lib/haptics';
+import { newId } from '@/lib/ids';
+import { showToast } from '@/store/toast';
 
-export default function SummaryPlaceholder() {
+export default function SummaryScreen() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { c } = useTheme();
+  const workout = useActiveWorkout((s) => s.workout);
+  const summaryDraft = useActiveWorkout((s) => s.summaryDraft);
+  const setSummaryDraft = useActiveWorkout((s) => s.setSummaryDraft);
+  const finish = useActiveWorkout((s) => s.finish);
+  const weightUnit = useSettings((s) => s.weightUnit);
+  const defaultVisibility = useSettings((s) => s.defaultVisibility);
+  const stravaAuto = useSettings((s) => s.stravaAutoPublish);
+  const [showDate, setShowDate] = useState(false);
+  const [showRoutineSheet, setShowRoutineSheet] = useState<{ name: string; diffs: { exerciseId: string; name: string; from: string; to: string }[]; routineId: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
+
+  const records = useMemo(() => {
+    if (!workout) return [] as { exerciseId: string; kind: string; value: number }[];
+    const all: { exerciseId: string; kind: string; value: number }[] = [];
+    for (const we of workout.exercises) {
+      const mt = (() => {
+        try {
+          return resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr')?.measureType ?? 'weight_reps';
+        } catch {
+          return 'weight_reps';
+        }
+      })();
+      const likes = we.sets.map((s) => ({ setType: s.setType as import('@/domain/enums').SetType, completed: !!s.completed, weightKg: s.weightKg, reps: s.reps, durationS: s.durationS, distanceM: s.distanceM }));
+      try {
+        const bests = getBests(db as unknown as import('@/db/types').AppDb, we.exerciseId, { excludeWorkoutId: workout.id });
+        const hits = detectRecords(likes, mt as import('@/domain/enums').MeasureType, bests);
+        for (const h of hits) all.push({ exerciseId: we.exerciseId, kind: h.kind, value: 0 });
+      } catch {}
+    }
+    return all;
+  }, [workout, custom]);
+
+  useEffect(() => {
+    if (!workout) router.back();
+    else if (!summaryDraft) useActiveWorkout.getState().prepareSummary();
+  }, [workout, summaryDraft, router]);
+
+  if (!workout || !summaryDraft) return null;
+
+  const durationS = workoutDurationS(summaryDraft.startedAt, summaryDraft.endedAt);
+  const volumeSets = workout.exercises.flatMap((we) => {
+    const mt = (() => {
+      try {
+        return resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr')?.measureType ?? 'weight_reps';
+      } catch {
+        return 'weight_reps';
+      }
+    })();
+    return we.sets.map((s) => ({
+      set: { setType: s.setType as import('@/domain/enums').SetType, completed: !!s.completed, weightKg: s.weightKg, reps: s.reps },
+      measureType: mt as import('@/domain/enums').MeasureType,
+    }));
+  });
+  const volumeKg = workoutVolumeKg(volumeSets);
+
+  const onSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    haptics.medium();
+    const hasValidated = workout.exercises.some((we) => we.sets.some((s) => s.completed));
+    if (!hasValidated) {
+      const { confirm } = await import('@/store/dialog');
+      const ok = await confirm({ title: t('workout.summary.noSets.title', { defaultValue: 'Aucune série validée' }), body: t('workout.summary.noSets.body', { defaultValue: 'Enregistrer quand même ?' }), confirmLabel: t('common.save'), cancelLabel: t('common.cancel') });
+      if (!ok) {
+        setSaving(false);
+        return;
+      }
+    }
+    const res = await finish({
+      title: summaryDraft.title,
+      description: summaryDraft.description,
+      visibility: summaryDraft.visibility,
+      startedAt: summaryDraft.startedAt,
+      endedAt: summaryDraft.endedAt,
+    });
+    for (const uri of summaryDraft.photos) {
+      try {
+        workoutsRepo.addWorkoutPhoto(db, res.workout.id, uri);
+      } catch {}
+    }
+    if (workout.routineId) {
+      try {
+        const diffs = routinesRepo.routineTargetsDiff(db, workout.routineId, res.workout.id);
+        if (diffs.length > 0) {
+          const routine = routinesRepo.getRoutine(db, workout.routineId);
+          const mapped = diffs.map((d) => {
+            const name = (() => {
+              try {
+                return resolveExercise(d.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr')?.name ?? d.exerciseId;
+              } catch {
+                return d.exerciseId;
+              }
+            })();
+            const from = d.from.weightKg != null ? formatNumber(kgToUnit(d.from.weightKg, weightUnit), 'fr', 2) + ` ${weightUnit}` : `${d.from.repsMin ?? '—'}`;
+            const to = d.to.weightKg != null ? formatNumber(kgToUnit(d.to.weightKg, weightUnit), 'fr', 2) + ` ${weightUnit}` : `${d.to.reps ?? '—'}`;
+            return { exerciseId: d.exerciseId, name, from, to };
+          });
+          setShowRoutineSheet({ name: routine?.title ?? 'Routine', diffs: mapped, routineId: workout.routineId });
+          return;
+        }
+      } catch {}
+    }
+    completeNavigation(res.records as unknown as { kind: string }[]);
+  };
+
+  const completeNavigation = (recordsList: { kind: string }[]) => {
+    if (recordsList.length > 0) {
+      router.replace(`/logger/celebration?workoutId=${(workout as unknown as { id: string }).id}` as never);
+    } else {
+      router.dismissAll();
+      router.replace('/(tabs)/workout' as never);
+    }
+    showToast({ message: t('workout.summary.savedToast') });
+  };
+
+  const handleRoutineConfirm = () => {
+    if (!showRoutineSheet) return;
+    try {
+      routinesRepo.applyWorkoutToRoutine(db, showRoutineSheet.routineId, (workout as unknown as { id: string }).id);
+    } catch {}
+    setShowRoutineSheet(null);
+    router.dismissAll();
+  };
+  const handleRoutineCancel = () => {
+    setShowRoutineSheet(null);
+    router.dismissAll();
+  };
+
+  const pickPhotos = async (fromCamera: boolean) => {
+    const picker = await import('expo-image-picker');
+    const res = fromCamera
+      ? await picker.launchCameraAsync({ quality: 0.8, allowsEditing: false })
+      : await picker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, allowsMultipleSelection: true, selectionLimit: 3 - summaryDraft.photos.length });
+    if (res.canceled) return;
+    const assets = res.assets ?? [];
+    for (const a of assets) {
+      if (summaryDraft.photos.length >= 3) break;
+      try {
+        const { File, Directory, Paths } = await import('expo-file-system');
+        const dir = new Directory(Paths.document, 'photos');
+        if (!dir.exists) dir.create();
+        const dest = new File(dir, `${newId()}.jpg`);
+        new File(a.uri).copy(dest);
+        setSummaryDraft({ photos: [...summaryDraft.photos, dest.uri] });
+      } catch {
+        setSummaryDraft({ photos: [...summaryDraft.photos, a.uri] });
+      }
+    }
+  };
+
   return (
-    <Screen title="Résumé — T-021">
-      <Text>Summary — T-021</Text>
-    </Screen>
+    <ScrollView style={[styles.container, { backgroundColor: c.bg }]} contentContainerStyle={styles.content}>
+      <View style={styles.header}>
+        <Button title={t('common.back')} variant="ghost" size="sm" onPress={() => router.back()} />
+        <Text variant="headline">{t('workout.summary.title')}</Text>
+        <Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} />
+      </View>
+      <Field value={summaryDraft.title} onChangeText={(v) => setSummaryDraft({ title: v })} placeholder={t('workout.summary.titlePlaceholder')} />
+      <Pressable onPress={() => setShowDate(true)} style={[styles.dateRow, { borderColor: c.line }]}>
+        <Text variant="caption">
+          {new Date(summaryDraft.startedAt).toLocaleDateString()} · {new Date(summaryDraft.startedAt).toLocaleTimeString()} → {new Date(summaryDraft.endedAt).toLocaleTimeString()}
+        </Text>
+      </Pressable>
+      {showDate ? <DateTimePicker value={new Date(summaryDraft.startedAt)} mode="datetime" onChange={(_, d) => d && setSummaryDraft({ startedAt: d.getTime() })} /> : null}
+      <Card style={styles.stats}>
+        <View style={styles.statCol}>
+          <Text variant="numLg" tabular>
+            {formatChrono(durationS)}
+          </Text>
+          <Text variant="micro" tone="t3">
+            {t('workout.summary.duration')}
+          </Text>
+        </View>
+        <View style={styles.statCol}>
+          <Text variant="numLg" tabular>
+            {formatWeight(volumeKg, weightUnit, { tonnes: true })}
+          </Text>
+          <Text variant="micro" tone="t3">
+            {t('workout.summary.volume')}
+          </Text>
+        </View>
+        <View style={styles.statCol}>
+          <Text variant="numLg" tabular>
+            🏆 {records.length}
+          </Text>
+          <Text variant="micro" tone="t3">
+            {t('workout.summary.records')}
+          </Text>
+        </View>
+      </Card>
+      {records.length > 0 ? (
+        <Card style={styles.card}>
+          {records.map((r, i) => (
+            <Text key={i} variant="caption">
+              🏆 {r.exerciseId} — {r.kind}
+            </Text>
+          ))}
+        </Card>
+      ) : null}
+      <Field value={summaryDraft.description ?? ''} onChangeText={(v) => setSummaryDraft({ description: v })} placeholder={t('workout.summary.description')} multiline maxLength={500} />
+      <Text variant="caption" tone="t3">
+        {t('workout.summary.counter', { n: String(summaryDraft.description?.length ?? 0) })}
+      </Text>
+      <View style={styles.photos}>
+        {summaryDraft.photos.map((uri, i) => (
+          <Pressable key={uri} onPress={() => setSummaryDraft({ photos: summaryDraft.photos.filter((_, idx) => idx !== i) })} style={styles.thumb}>
+            <Text variant="caption">✕</Text>
+          </Pressable>
+        ))}
+        {summaryDraft.photos.length < 3 ? <Button title="+ Photos" variant="ghost" size="sm" onPress={() => pickPhotos(false)} /> : null}
+        <Button title={t('workout.summary.photoCamera')} variant="ghost" size="sm" onPress={() => pickPhotos(true)} />
+      </View>
+      <SegmentedControl
+        options={[
+          { key: 'public', label: t('visibility.public') },
+          { key: 'followers', label: t('visibility.followers') },
+          { key: 'private', label: t('visibility.private') },
+        ]}
+        value={summaryDraft.visibility}
+        onChange={(k) => setSummaryDraft({ visibility: k as import('@/domain/enums').Visibility })}
+      />
+      <View style={styles.stravaRow}>
+        <Text variant="bodySm" style={{ flex: 1 }}>
+          {t('workout.summary.strava')}
+        </Text>
+        <Toggle value={summaryDraft.publishToStrava} onValueChange={(v) => setSummaryDraft({ publishToStrava: v })} />
+      </View>
+      <Button title={t('workout.summary.save')} variant="primary" size="lg" onPress={onSave} />
+      {showRoutineSheet ? <UpdateRoutineSheet routineName={showRoutineSheet.name} diffs={showRoutineSheet.diffs} onConfirm={handleRoutineConfirm} onCancel={handleRoutineCancel} /> : null}
+    </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  content: { gap: 12, padding: 16, paddingBottom: 40 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  dateRow: { padding: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8 },
+  stats: { flexDirection: 'row', justifyContent: 'space-around', padding: 16 },
+  statCol: { alignItems: 'center', gap: 4 },
+  card: { gap: 4, padding: 12 },
+  photos: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
+  thumb: { width: 72, height: 72, borderRadius: 12, backgroundColor: '#222', alignItems: 'center', justifyContent: 'center' },
+  stravaRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+});

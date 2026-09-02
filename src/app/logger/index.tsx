@@ -80,7 +80,20 @@ export default function LoggerScreen() {
 
   if (!workout) return null;
 
-  const onFinish = () => router.push('/logger/summary' as never);
+  const onFinish = async () => {
+    const uncompleted = workout.exercises.flatMap((we) => we.sets).filter((s) => !s.completed).length;
+    if (uncompleted > 0) {
+      const { confirmUnvalidated } = await import('@/components/logger/UnvalidatedSetsDialog');
+      const choice = await confirmUnvalidated(uncompleted);
+      if (choice === 'continue') return;
+      if (choice === 'validateAll') useActiveWorkout.getState().setFinishOptions({ completeAll: true });
+      if (choice === 'removeThem') useActiveWorkout.getState().setFinishOptions({ dropUncompleted: true });
+    } else {
+      useActiveWorkout.getState().setFinishOptions(null);
+    }
+    useActiveWorkout.getState().prepareSummary();
+    router.push('/logger/summary' as never);
+  };
   const keyboardVisible = focusedField != null;
   const panelHeight = 280 + insets.bottom;
 

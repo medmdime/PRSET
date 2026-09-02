@@ -32,11 +32,27 @@ type TargetSet = {
   distanceM?: number | null;
 };
 
+export interface SummaryDraft {
+  title: string;
+  startedAt: number;
+  endedAt: number;
+  description: string | null;
+  photos: string[];
+  visibility: import('@/domain/enums').Visibility;
+  publishToStrava: boolean;
+}
+
 interface ActiveWorkoutState {
   workout: WorkoutTree | null;
   hydrated: boolean;
   targets: Record<string, TargetSet[]>;
   restOverrides: Record<string, number>;
+  summaryDraft: SummaryDraft | null;
+  finishOptions: { completeAll?: boolean; dropUncompleted?: boolean } | null;
+  setFinishOptions: (opts: { completeAll?: boolean; dropUncompleted?: boolean } | null) => void;
+  setSummaryDraft: (patch: Partial<SummaryDraft>) => void;
+  prepareSummary: () => void;
+  finish: (opts?: { title?: string; description?: string | null; visibility?: import('@/domain/enums').Visibility; startedAt?: number; endedAt?: number; dropUncompleted?: boolean; completeAll?: boolean }) => Promise<{ workout: import('@/db/schema').Workout; records: unknown[] }>;
   hydrate: () => Promise<void>;
   startEmpty: () => Promise<WorkoutTree>;
   startFromRoutine: (routineId: string) => Promise<WorkoutTree>;
@@ -93,6 +109,63 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   hydrated: false,
   targets: {},
   restOverrides: {},
+  summaryDraft: null,
+  finishOptions: null,
+  setFinishOptions: (opts) => set({ finishOptions: opts }),
+  setSummaryDraft: (patch) => {
+    const cur = get().summaryDraft;
+    if (!cur) return;
+    set({ summaryDraft: { ...cur, ...patch } });
+  },
+  prepareSummary: () => {
+    const { workout } = get();
+    if (!workout) return;
+    const { getSettings } = require('@/store/settings') as typeof import('@/store/settings');
+    const settings = getSettings();
+    const now = Date.now();
+    const endedAt = now;
+    const title = workout.title;
+    const draft: SummaryDraft = {
+      title,
+      startedAt: workout.startedAt,
+      endedAt,
+      description: null,
+      photos: [],
+      visibility: settings.defaultVisibility,
+      publishToStrava: settings.stravaAutoPublish,
+    };
+    set({ summaryDraft: draft });
+  },
+  finish: async (opts) => {
+    const { workout, summaryDraft, finishOptions } = get();
+    if (!workout) throw new Error('No active workout');
+    const title = opts?.title ?? summaryDraft?.title ?? workout.title;
+    const description = opts?.description ?? summaryDraft?.description ?? null;
+    const visibility = opts?.visibility ?? summaryDraft?.visibility ?? 'private';
+    const startedAt = opts?.startedAt ?? summaryDraft?.startedAt ?? workout.startedAt;
+    const endedAt = opts?.endedAt ?? summaryDraft?.endedAt ?? Date.now();
+    const res = workoutsRepo.finishWorkout(db, workout.id, {
+      title,
+      description,
+      visibility,
+      startedAt,
+      endedAt,
+      dropUncompleted: opts?.dropUncompleted ?? finishOptions?.dropUncompleted,
+      completeAll: opts?.completeAll ?? finishOptions?.completeAll,
+    });
+    try {
+      const store = kv() as unknown as { delete: (k: string) => void; remove: (k: string) => void };
+      const del = store.remove ?? store.delete;
+      del(targetsKey(workout.id));
+      del(restKey(workout.id));
+    } catch {}
+    try {
+      const { useTimer } = await import('@/store/timer');
+      await useTimer.getState().skip();
+    } catch {}
+    set({ workout: null, targets: {}, restOverrides: {}, summaryDraft: null, finishOptions: null });
+    return res as unknown as { workout: import('@/db/schema').Workout; records: unknown[] };
+  },
   hydrate: async () => {
     const workout = workoutsRepo.getActiveWorkout(db);
     if (!workout) {
