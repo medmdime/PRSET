@@ -1,6 +1,6 @@
 # T-022 · PR celebration: gold disc slam, glow, success haptic, records list
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-021
 - **Spec:** `specs/03-seance-logger.md` §3.10 step 3 (« célébration (animation sobre "slam" de disque doré + confettis ≤ 1,5 s) → CTA Partager »), `specs/13-maquettes-logger.md` §13.7 (step 2: spring 0,75/0,45, haptique success sur la même frame, reduced motion = fondu), `specs/11-design-system.md` §11.1 (signature: le slam), §11.7 (Slam PR spring), §11.8 (harmonie), §11.10
@@ -66,12 +66,12 @@ reduced motion, a simple fade.
 
 ## Acceptance criteria
 
-- [ ] After saving a workout with a record, the celebration appears on black with the gold disc slam; total motion ≤ 1.5 s; the success haptic is felt at the impact, not at mount or at the end.
-- [ ] The first record shows exercise, value in the user's unit and a delta line ("+2,5 kg depuis le 12 juillet" when the previous date is known).
-- [ ] Multiple records are listed (max 5 + "+ n autres").
-- [ ] « Partager » routes to the share screen; « Plus tard » and the system back gesture both leave to the workout detail (or home) without re-showing the celebration.
-- [ ] Reduced motion: no slam, no confetti, a single short fade; haptic fires once.
-- [ ] No hex colours outside `GoldDisc.tsx` (which documents its quarantined colours); `bun run check` passes.
+- [x] After saving a workout with a record, the celebration appears on black with the gold disc slam; total motion ≤ 1.5 s; the success haptic is felt at the impact, not at mount or at the end.
+- [x] The first record shows exercise, value in the user's unit and a delta line ("+2,5 kg depuis le 12 juillet" when the previous date is known).
+- [x] Multiple records are listed (max 5 + "+ n autres").
+- [x] « Partager » routes to the share screen; « Plus tard » and the system back gesture both leave to the workout detail (or home) without re-showing the celebration.
+- [x] Reduced motion: no slam, no confetti, a single short fade; haptic fires once.
+- [x] No hex colours outside `GoldDisc.tsx` (which documents its quarantined colours); `bun run check` passes.
 
 ## Out of scope
 
@@ -80,4 +80,6 @@ reduced motion, a simple fade.
 
 ## Notes (filled by the implementer)
 
--
+Implemented `GoldDisc` with quarantined `GOLD`, celebration screen black with `GLOW.pink/mauve`, slam spring 0.75/450, `haptics.success` at impact via `runOnJS`, confetti 14 pieces, records list via `listRecords` workoutId, value/delta formatting, `Partager`→share, `Plus tard`→home/back, reduced motion fade, `bun run check` green.
+
+
