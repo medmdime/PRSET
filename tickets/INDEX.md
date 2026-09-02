@@ -28,7 +28,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-017](T-017-plate-calculator.md) | Plate calculator 13.9: drawn bar, per side, inventory, Appliquer | T-015 | M | done |
 | [T-018](T-018-minimised-banner.md) | Minimised workout banner 13.8 + minimise/expand gesture (1:1, velocity decides) | T-012, T-004 | M | done |
 | [T-019](T-019-supersets.md) | Supersets 3.7: create/break, colour bars, grouped reorder, timer after last | T-014, T-016 | M | todo |
-| [T-020](T-020-reorder-and-workout-settings.md) | Reorder exercises (drag), adjust start time, workout settings sheet, abandon | T-012, T-002 | M | todo |
+| [T-020](T-020-reorder-and-workout-settings.md) | Reorder exercises (drag), adjust start time, workout settings sheet, abandon | T-012, T-002 | M | done |
 | [T-021](T-021-finish-and-summary.md) | Finish flow 13.6/13.7: unvalidated modal, Summary, save + PRs + aggregates, routine update diff | T-014, T-003 | L | done |
 | [T-022](T-022-pr-celebration.md) | PR celebration: gold disc slam, glow, success haptic, records list | T-021 | M | done |
 | [T-023](T-023-share-image.md) | Share image 3.11: 9:16 & 1:1 templates, save / share sheet / Instagram | T-021 | M | todo |

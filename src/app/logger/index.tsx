@@ -76,6 +76,25 @@ export default function LoggerScreen() {
     return () => sub.remove();
   }, [router, focusedField, blur]);
 
+  const SCREEN_H = Dimensions.get('window').height;
+  const animatedContainer = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - progress.get()) * SCREEN_H }],
+    borderTopLeftRadius: (1 - progress.get()) * 24,
+    borderTopRightRadius: (1 - progress.get()) * 24,
+    overflow: 'hidden' as const,
+  }));
+  const headerPan = Gesture.Pan()
+    .activeOffsetY([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
+    .onUpdate((e) => {
+      const p = Math.max(0, Math.min(1, 1 - e.translationY / 300));
+      progress.set(p);
+    })
+    .onEnd((e) => {
+      const target = projectToAnchor(progress.get() * 300, -e.velocityY, [0, 300]) === 0 ? 0 : 1;
+      progress.set(withSpring(target, spring('workoutBanner')));
+      if (target === 0) runOnJS(minimise)();
+    });
+
   useEffect(() => {
     if (!focusedField || !workout) return;
     const idx = workout.exercises.findIndex((we) => we.sets.some((s) => s.id === focusedField.setId));
@@ -117,25 +136,6 @@ export default function LoggerScreen() {
       return `série ${timerActive.setNumber}`;
     }
   })();
-
-  const SCREEN_H = Dimensions.get('window').height;
-  const animatedContainer = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - progress.get()) * SCREEN_H }],
-    borderTopLeftRadius: (1 - progress.get()) * 24,
-    borderTopRightRadius: (1 - progress.get()) * 24,
-    overflow: 'hidden' as const,
-  }));
-  const headerPan = Gesture.Pan()
-    .activeOffsetY([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
-    .onUpdate((e) => {
-      const p = Math.max(0, Math.min(1, 1 - e.translationY / 300));
-      progress.set(p);
-    })
-    .onEnd((e) => {
-      const target = projectToAnchor(progress.get() * 300, -e.velocityY, [0, 300]) === 0 ? 0 : 1;
-      progress.set(withSpring(target, spring('workoutBanner')));
-      if (target === 0) runOnJS(minimise)();
-    });
 
   return (
     <Animated.View style={[styles.container, animatedContainer]}>

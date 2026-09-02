@@ -160,14 +160,14 @@ export const useTimer = create<TimerState>((set, get) => ({
 
 export function useTimerRemaining(): number | null {
   const active = useTimer((s) => s.active);
-  const [tick, setTick] = useState(0);
+  const [remaining, setRemaining] = useState<number | null>(() => (active ? active.totalS : null));
   useEffect(() => {
     if (!active) return;
-    const id = setInterval(() => setTick((v) => v + 1), 250);
+    const id = setInterval(() => {
+      setRemaining(Math.max(0, Math.ceil((active.endsAt - Date.now()) / 1000)));
+    }, 250);
     return () => clearInterval(id);
   }, [active]);
   if (!active) return null;
-  void tick;
-  // eslint-disable-next-line react-hooks/purity
-  return Math.max(0, Math.ceil((active.endsAt - Date.now()) / 1000));
+  return remaining;
 }

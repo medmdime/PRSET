@@ -72,8 +72,7 @@ export function RestTimerBanner() {
   const remainingText = useMemo(() => {
     if (!active) return '';
     if (remaining != null) return formatChrono(remaining);
-    // eslint-disable-next-line react-hooks/purity
-    return formatChrono(Math.max(0, Math.ceil((active.endsAt - Date.now()) / 1000)));
+    return formatChrono(active.totalS);
   }, [remaining, active]);
 
   if (!active) {

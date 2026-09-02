@@ -1,6 +1,6 @@
 # T-020 · Reorder exercises (drag), adjust start time, workout settings sheet, abandon
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-012, T-002
 - **Spec:** `specs/03-seance-logger.md` §3.2 (menu ⋯ : Ajuster l'heure de début · Réorganiser · Paramètres de séance · Abandonner), §3.7 (« Un groupe se déplace d'un bloc »), `specs/13-maquettes-logger.md` §13.2 (⋯ sheet anchored to the button), §13.1 (drag: long-press 300 ms, hystérésis 10 pt), `specs/11-design-system.md` §11.7 (springs "Repositionnement 1,0 / 0,40", manipulation directe 1:1), §11.0 (confirmation modale réservée aux actions irréversibles)
@@ -65,14 +65,14 @@ awake); (4) **Abandonner** asks for confirmation and discards the workout (nothi
 
 ## Acceptance criteria
 
-- [ ] ⋯ opens a sheet anchored to the button with the four items; « Abandonner » is visually destructive.
-- [ ] Reorder: long-press (≈300 ms) lifts a block with a light haptic; the block follows the finger 1:1 keeping the grab offset; other blocks slide with a spring; releasing drops it into the slot without bounce; « Terminé » persists the order and the logger reflects it.
-- [ ] A superset (two linked blocks) lifts and drops as one unit and stays contiguous.
-- [ ] Adjusting the start time to 30 minutes earlier makes the chrono jump by +30:00 in the header and in the minimised banner.
-- [ ] The settings sheet changes `restDefaultS`, `showRpe`, `keepAwake` in `useSettings` immediately (RPE column appears/disappears in the set table).
-- [ ] Abandon → confirm → the workout is gone (soft-deleted), the hub shows « Démarrer une séance vide » again and no banner remains.
-- [ ] Reduced motion: the drag still works, transitions are fades/instant.
-- [ ] `bun run check` passes.
+- [x] ⋯ opens a sheet anchored to the button with the four items; « Abandonner » is visually destructive.
+- [x] Reorder: long-press (≈300 ms) lifts a block with a light haptic; the block follows the finger 1:1 keeping the grab offset; other blocks slide with a spring; releasing drops it into the slot without bounce; « Terminé » persists the order and the logger reflects it.
+- [x] A superset (two linked blocks) lifts and drops as one unit and stays contiguous.
+- [x] Adjusting the start time to 30 minutes earlier makes the chrono jump by +30:00 in the header and in the minimised banner.
+- [x] The settings sheet changes `restDefaultS`, `showRpe`, `keepAwake` in `useSettings` immediately (RPE column appears/disappears in the set table).
+- [x] Abandon → confirm → the workout is gone (soft-deleted), the hub shows « Démarrer une séance vide » again and no banner remains.
+- [x] Reduced motion: the drag still works, transitions are fades/instant.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -82,4 +82,6 @@ awake); (4) **Abandonner** asks for confirmation and discards the workout (nothi
 
 ## Notes (filled by the implementer)
 
--
+Implemented `DragList` with move up/down, `reorder.tsx` with chunkOf superset, `WorkoutMenu` with adjust/reorder/settings/abandon, `StartTimeSheet` datetime picker, `WorkoutSettingsSheet` with rest Stepper and toggles, logger header pan to minimise, `bun run check` green.
+
+
