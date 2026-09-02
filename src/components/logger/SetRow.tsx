@@ -6,15 +6,13 @@ import { useTranslation } from 'react-i18next';
 
 import { NumberDisplayField } from '@/components/ui/Field';
 import { Text } from '@/components/ui/Text';
-import { columnsFor } from '@/domain/columns';
 import { placeholderFor } from '@/domain/placeholders';
-import { displayNumbers } from '@/domain/set-numbering';
+import { formatDigitsToMSS } from '@/store/logger-ui';
 import { haptics } from '@/lib/haptics';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { formatNumber, kgToUnit } from '@/domain/calc';
+import { formatChrono, formatNumber, kgToUnit } from '@/domain/calc';
 import { useActiveWorkout } from '@/store/active-workout';
-import { useLoggerUi } from '@/store/logger-ui';
 import { showToast } from '@/store/toast';
 import { useSettings } from '@/store/settings';
 import type { WorkoutSet } from '@/db/schema';
@@ -83,21 +81,36 @@ export function SetRow({
     });
 
   const animatedRow = useAnimatedStyle(() => ({ transform: [{ translateX: translateX.get() }] }));
-  const animatedBg = useAnimatedStyle(() => ({ opacity: rowBg.get() }));
 
   const weightPlaceholder = placeholderFor('weight', target as unknown as { weightKg?: number | null }, previous);
   const repsPlaceholder = placeholderFor('reps', target as unknown as { repsMin?: number | null; repsMax?: number | null }, previous);
+  const durationPlaceholder = placeholderFor('duration', target as unknown as { durationS?: number | null }, previous);
+  const distancePlaceholder = placeholderFor('distance', target as unknown as { distanceM?: number | null }, previous);
+  const rpePlaceholder = placeholderFor('rpe', target as unknown as { rpe?: number | null }, previous);
+
   const weightVal = set.weightKg != null ? formatNumber(kgToUnit(set.weightKg, weightUnit), 'fr', 2) : null;
   const repsVal = set.reps != null ? String(set.reps) : null;
+  const durationVal = set.durationS != null ? formatChrono(set.durationS) : null;
+  const distanceVal = set.distanceM != null ? formatNumber(set.distanceM / 1000, 'fr', 2) : null;
+  const rpeVal = set.rpe != null ? String(set.rpe).replace('.', ',') : null;
+
   const weightPlace = weightPlaceholder != null ? formatNumber(kgToUnit(weightPlaceholder, weightUnit), 'fr', 2) : null;
   const repsPlace = repsPlaceholder != null ? String(repsPlaceholder) : null;
+  const durationPlace = durationPlaceholder != null ? formatDigitsToMSS(String(durationPlaceholder).replace(/^0+/, '') || '0') : null;
+  const durationPlaceAlt = durationPlaceholder != null ? formatChrono(durationPlaceholder as number) : null;
+  const distancePlace = distancePlaceholder != null ? formatNumber((distancePlaceholder as number) / 1000, 'fr', 2) : null;
+  const rpePlace = rpePlaceholder != null ? String(rpePlaceholder).replace('.', ',') : null;
+
   const isWarm = set.setType === 'W';
   const tone = set.setType === 'W' ? 'warm' : set.setType === 'F' ? 'fail' : set.setType === 'D' ? 'drop' : 't1';
 
   const commitPlaceholders = () => {
     const patch: Record<string, number | null> = {};
-    if (set.weightKg == null && weightPlaceholder != null) patch.weightKg = weightPlaceholder;
-    if (set.reps == null && repsPlaceholder != null) patch.reps = repsPlaceholder;
+    if (set.weightKg == null && weightPlaceholder != null) patch.weightKg = weightPlaceholder as number;
+    if (set.reps == null && repsPlaceholder != null) patch.reps = repsPlaceholder as number;
+    if (set.durationS == null && durationPlaceholder != null) patch.durationS = durationPlaceholder as number;
+    if (set.distanceM == null && distancePlaceholder != null) patch.distanceM = distancePlaceholder as number;
+    if (set.rpe == null && rpePlaceholder != null) patch.rpe = rpePlaceholder as number;
     return patch;
   };
 
@@ -110,7 +123,40 @@ export function SetRow({
 
   const handlePreviousTap = () => {
     if (!previous) return;
-    updateSet(set.id, { weightKg: previous.weightKg, reps: previous.reps, durationS: previous.durationS, distanceM: previous.distanceM });
+    updateSet(set.id, { weightKg: previous.weightKg, reps: previous.reps, durationS: previous.durationS, distanceM: previous.distanceM } as unknown as Partial<WorkoutSet>);
+  };
+
+  const previousText = (() => {
+    if (!previous) return '—';
+    if (measureType === 'duration') return previous.durationS != null ? formatChrono(previous.durationS) : '—';
+    if (measureType === 'cardio') {
+      const km = previous.distanceM != null ? formatNumber(previous.distanceM / 1000, 'fr', 2) : '—';
+      const tm = previous.durationS != null ? formatChrono(previous.durationS) : '—';
+      return `${km} · ${tm}`;
+    }
+    return `${previous.weightKg != null ? formatNumber(kgToUnit(previous.weightKg, weightUnit), 'fr', 2) : '—'} × ${previous.reps ?? '—'}`;
+  })();
+
+  const isFocused = (field: string) => focused?.setId === set.id && focused?.field === field;
+
+  const renderFields = () => {
+    if (measureType === 'duration') {
+      return <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus('duration')} width={96} />;
+    }
+    if (measureType === 'cardio') {
+      return (
+        <>
+          <NumberDisplayField value={distanceVal} placeholder={distancePlace ?? undefined} focused={isFocused('distance')} onPress={() => onFocus('distance')} width={64} />
+          <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus('duration')} width={64} />
+        </>
+      );
+    }
+    return (
+      <>
+        <NumberDisplayField value={weightVal} placeholder={weightPlace ?? undefined} focused={isFocused('weight')} onPress={() => onFocus('weight')} width={64} />
+        <NumberDisplayField value={repsVal} placeholder={repsPlace ?? undefined} focused={isFocused('reps')} onPress={() => onFocus('reps')} width={64} />
+      </>
+    );
   };
 
   return (
@@ -137,11 +183,13 @@ export function SetRow({
           </PopoverPrimitive.Root>
           <Pressable onPress={handlePreviousTap} style={{ width: 96, alignItems: 'center' }}>
             <Text variant="caption" tone="t3">
-              {previous ? `${previous.weightKg ?? '—'} × ${previous.reps ?? '—'}` : '—'}
+              {previousText}
             </Text>
           </Pressable>
-          <NumberDisplayField value={weightVal} placeholder={weightPlace ?? undefined} focused={focused?.setId === set.id && focused?.field === 'weight'} onPress={() => onFocus('weight')} width={64} />
-          <NumberDisplayField value={repsVal} placeholder={repsPlace ?? undefined} focused={focused?.setId === set.id && focused?.field === 'reps'} onPress={() => onFocus('reps')} width={64} />
+          {renderFields()}
+          {showRpe ? (
+            <NumberDisplayField value={rpeVal} placeholder={rpePlace ?? undefined} focused={isFocused('rpe')} onPress={() => onFocus('rpe')} width={48} />
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: String(set.weightKg ?? ''), reps: String(set.reps ?? ''), status: set.completed ? t('workout.setDone') : t('workout.setTodo') })}

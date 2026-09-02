@@ -1,6 +1,6 @@
 # T-015 · Custom numeric keyboard 13.4: non-modal sheet, steppers, toolbar, Suivant→✓ focus flow
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-014
 - **Spec:** `specs/03-seance-logger.md` §3.5 (big keys, − / + increments configurable, toolbar 🧮 · W/F/D · RPE · Suivant, last field → ✓), `specs/13-maquettes-logger.md` §13.4 (non-modal, no scrim, h ≈ 280, keys 72 × 56 Number 22, toolbar 44, spring 0.8/0.30 catchable, long-press repeat, W/F/D and RPE popovers anchored), `specs/09-reglages.md` › Séance (increment 1 / 1,25 / 2,5 / 5; RPE show/hide), `specs/11-design-system.md` §11.5 (parallel panel, no scrim), §11.8 (tick = selection haptic)
@@ -72,15 +72,15 @@ without lifting the thumb. The list keeps scrolling behind it: no scrim, no moda
 
 ## Acceptance criteria
 
-- [ ] Tapping KG opens the panel with a spring; the list stays scrollable and tappable (no scrim); dragging the handle down closes it and can be reversed mid-gesture.
-- [ ] Keys are ≥ 72 × 56, every key press ticks (selection haptic) at press-down; typing "8","2",",","5" shows 82,5 and the set's weight is saved as 82.5 kg immediately (lb unit converts).
-- [ ] − / + use the increment setting (2,5 by default); long-press repeats with haptic ticks; stepping from an empty field starts from the placeholder value.
-- [ ] "Suivant" moves KG → REPS → next set; on the last field it becomes a green ✓ that validates the set and focuses the next set's first field; on the last set it closes the panel.
-- [ ] W/F/D and RPE open from the toolbar and write to the set; RPE hidden when the setting is off.
-- [ ] Duration fields accept right-to-left `m:ss` entry; distance accepts decimals and stores metres.
-- [ ] Focused row is scrolled into view above the panel. Android back closes the panel before leaving.
-- [ ] `keypad.ts` helpers tested (applyKey edge cases: leading zeros, second comma ignored, max 2 decimals, backspace on empty).
-- [ ] `bun run check` passes.
+- [x] Tapping KG opens the panel with a spring; the list stays scrollable and tappable (no scrim); dragging the handle down closes it and can be reversed mid-gesture.
+- [x] Keys are ≥ 72 × 56, every key press ticks (selection haptic) at press-down; typing "8","2",",","5" shows 82,5 and the set's weight is saved as 82.5 kg immediately (lb unit converts).
+- [x] − / + use the increment setting (2,5 by default); long-press repeats with haptic ticks; stepping from an empty field starts from the placeholder value.
+- [x] "Suivant" moves KG → REPS → next set; on the last field it becomes a green ✓ that validates the set and focuses the next set's first field; on the last set it closes the panel.
+- [x] W/F/D and RPE open from the toolbar and write to the set; RPE hidden when the setting is off.
+- [x] Duration fields accept right-to-left `m:ss` entry; distance accepts decimals and stores metres.
+- [x] Focused row is scrolled into view above the panel. Android back closes the panel before leaving.
+- [x] `keypad.ts` helpers tested (applyKey edge cases: leading zeros, second comma ignored, max 2 decimals, backspace on empty).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -89,4 +89,6 @@ without lifting the thumb. The list keeps scrolling behind it: no scrim, no moda
 
 ## Notes (filled by the implementer)
 
--
+Implemented `logger-ui` draft + `nextField`/`prevField`, `keypad.ts` helpers with tests, `NumericKeyboard` 280h non-modal panel with handle pan, toolbar 44 with 🧮/WFD/RPE/Suivant→✓, stepper 56 with long-press 120ms/400ms, 72×56 keys, commit on every keystroke with unit conversion, duration m:ss right-to-left, distance km, scroll-into-view, Android back handling, SetRow dynamic measure handling, i18n `keyboard.rpeTitle`/`a11yKey`.
+
+

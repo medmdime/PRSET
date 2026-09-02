@@ -1,16 +1,17 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FlatList, StyleSheet, View, BackHandler } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useKeepAwake } from 'expo-keep-awake';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
-import { Text } from '@/components/ui/Text';
 import { ExerciseBlock } from '@/components/logger/ExerciseBlock';
 import { ExerciseMenu } from '@/components/logger/ExerciseMenu';
 import { LoggerHeader } from '@/components/logger/LoggerHeader';
 import { WorkoutMenu } from '@/components/logger/WorkoutMenu';
+import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
 import { resolveExercise } from '@/catalog/index';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { db } from '@/db/client';
@@ -18,6 +19,7 @@ import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
 import { useActiveWorkout, useChrono } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
+import { useLoggerUi } from '@/store/logger-ui';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 
 export default function LoggerScreen() {
@@ -31,36 +33,62 @@ export default function LoggerScreen() {
   useKeepAwake(keepAwake ? 'logger' : undefined);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const bottomInset = useBottomInset();
+  const insets = useSafeAreaInsets();
+  const focusedField = useLoggerUi((s) => s.focusedField);
+  const blur = useLoggerUi((s) => s.blur);
   const menuRef = useRef<SheetHandle>(null);
   const exMenuRef = useRef<SheetHandle>(null);
+  const listRef = useRef<FlatList>(null);
   const [activeExId, setActiveExId] = useState<string | null>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!workout) router.back();
   }, [workout, router]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (focusedField) {
+        blur();
+        return true;
+      }
       router.back();
       return true;
     });
     return () => sub.remove();
-  }, [router]);
+  }, [router, focusedField, blur]);
+
+  useEffect(() => {
+    if (!focusedField || !workout) return;
+    const idx = workout.exercises.findIndex((we) => we.sets.some((s) => s.id === focusedField.setId));
+    if (idx === -1) return;
+    const timer = setTimeout(() => {
+      try {
+        listRef.current?.scrollToIndex({ index: idx, animated: true, viewPosition: 0.2 });
+      } catch {}
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [focusedField, workout]);
 
   if (!workout) return null;
 
   const onFinish = () => router.push('/logger/summary' as never);
+  const keyboardVisible = focusedField != null;
+  const panelHeight = 280 + insets.bottom;
 
   return (
     <View style={styles.container}>
       <LoggerHeader title={workout.title} onTitleChange={setTitle} chrono={chrono} onClose={() => router.back()} onFinish={onFinish} onMenu={() => menuRef.current?.present()} />
       <View style={styles.timerSlot} />
       <FlatList
+        ref={listRef}
         data={workout.exercises}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 280 }]}
+        contentContainerStyle={[styles.list, { paddingBottom: keyboardVisible ? bottomInset + panelHeight + 16 : bottomInset + 16 }]}
         keyboardShouldPersistTaps="always"
-        renderItem={({ item, index }) => {
+        onScrollBeginDrag={() => {
+          // do not blur automatically; only after large scroll could blur but keep parallel panel behavior
+        }}
+        renderItem={({ item }) => {
           const view = resolveExercise(item.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr');
           return (
             <ExerciseBlock
@@ -94,6 +122,7 @@ export default function LoggerScreen() {
           }}
         />
       </View>
+      <NumericKeyboard />
       <Sheet ref={menuRef} snapPoints={['50%']}>
         <WorkoutMenu onClose={() => menuRef.current?.dismiss()} />
       </Sheet>

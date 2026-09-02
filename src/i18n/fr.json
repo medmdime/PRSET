@@ -270,7 +270,10 @@
       "decrement": "Diminuer",
       "increment": "Augmenter",
       "decimal": "virgule",
-      "backspace": "effacer"
+      "backspace": "effacer",
+      "rpeTitle": "RPE de la série",
+      "a11yKey": "Touche {{key}}",
+      "next": "Suivant"
     },
     "banner": {
       "a11y": "Séance en cours {{title}}, {{time}}, toucher pour reprendre"

@@ -270,7 +270,10 @@
       "decrement": "Decrease",
       "increment": "Increase",
       "decimal": "decimal point",
-      "backspace": "delete"
+      "backspace": "delete",
+      "rpeTitle": "Set RPE",
+      "a11yKey": "Key {{key}}",
+      "next": "Next"
     },
     "banner": {
       "a11y": "Workout in progress {{title}}, {{time}}, tap to resume"

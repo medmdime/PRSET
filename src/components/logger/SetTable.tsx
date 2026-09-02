@@ -32,6 +32,7 @@ export function SetTable({
   const showRpe = useSettings((s) => s.showRpe);
   const focused = useLoggerUi((s) => s.focusedField);
   const setFocus = useLoggerUi((s) => s.setFocus);
+  const blur = useLoggerUi((s) => s.blur);
   const previous = usePreviousPerformance(exerciseId);
   const { indices } = useLiveRecords(workoutExerciseId, exerciseId, view?.measureType ?? 'weight_reps', sets);
   const display = displayNumbers(sets);
@@ -61,7 +62,10 @@ export function SetTable({
             isRecord={indices.has(idx)}
             showRpe={showRpe}
             focused={focused}
-            onFocus={(field) => setFocus({ setId: s.id, field })}
+            onFocus={(field) => {
+              if (focused?.setId === s.id && focused?.field === field) blur();
+              else setFocus({ setId: s.id, field });
+            }}
           />
         );
       })}
