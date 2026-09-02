@@ -9,18 +9,19 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
+import { PermissionHost } from '@/components/permissions/PermissionExplainer';
 import { DialogHost } from '@/components/ui/ConfirmDialog';
 import { Text } from '@/components/ui/Text';
 import { ToastHost } from '@/components/ui/Toast';
 import { useDbMigrations } from '@/db/client';
 import { initI18n } from '@/i18n';
+import { configureHandler } from '@/lib/notifications';
 import { useSettings } from '@/store/settings';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { useAppFonts } from '@/theme/fonts';
 
 SplashScreen.preventAutoHideAsync();
 
-/** Blocks the tree until fonts and SQLite migrations are ready. Shows the error instead of a white screen. */
 function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsReady: boolean }) {
   const { success, error } = useDbMigrations();
   const { c } = useTheme();
@@ -46,6 +47,9 @@ function Root() {
   useEffect(() => {
     if (fontsError) console.warn('[fonts] failed to load, falling back to system font', fontsError);
   }, [fontsError]);
+  useEffect(() => {
+    configureHandler();
+  }, []);
   const { c, scheme } = useTheme();
   return (
     <BootGate fontsReady={fontsReady}>
@@ -53,10 +57,10 @@ function Root() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="dev/kit" options={{ headerShown: false }} />
-        {/* Onboarding, logger, sheets and detail screens register here as tickets land (docs/ROUTES.md). */}
       </Stack>
       <ToastHost />
       <DialogHost />
+      <PermissionHost />
     </BootGate>
   );
 }
@@ -70,7 +74,6 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <ThemeProvider>
             <Root />
-            {/* rn-primitives portal target (popovers, dialogs, menus) — docs/STACK.md §3 */}
             <PortalHost />
           </ThemeProvider>
         </SafeAreaProvider>

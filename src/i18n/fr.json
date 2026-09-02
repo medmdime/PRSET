@@ -1299,7 +1299,8 @@
     "notifications": {
       "title": "Reste dans le rythme",
       "body": "PRSET t'envoie une notification à la fin du timer de repos et pour tes rappels d'entraînement. Rien d'autre.",
-      "cta": "Activer les notifications"
+      "cta": "Activer les notifications",
+      "allow": "Activer"
     },
     "photos": {
       "title": "Tes photos, ton téléphone",
@@ -1315,6 +1316,12 @@
     "workoutReminderPreview": "C'est jour de séance 💪",
     "weighInPreview": "C'est l'heure de la pesée 📏",
     "streakPreview": "Plus qu'une séance cette semaine pour garder ton streak 🔥"
+  },
+  "notifications": {
+    "timerDone": "Repos terminé — {{exercise}}, série {{set}}",
+    "workoutReminder": "C'est jour de {{routine}} 💪",
+    "weighIn": "C'est l'heure de la pesée 📏",
+    "streak": "Plus qu'une séance pour garder ton streak 🔥"
   },
   "errors": {
     "required": "Champ obligatoire",

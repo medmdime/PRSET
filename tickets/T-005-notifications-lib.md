@@ -1,6 +1,6 @@
 # T-005 · Notifications lib: explanation-before-prompt, local scheduling helpers
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E0 Base
 - **Depends on:** —
 - **Spec:** `specs/01-onboarding-auth.md` §0.9 (explanation screen BEFORE each system popup; refusal is fine, re-askable from Réglages), `specs/03-seance-logger.md` §3.9 (timer end: "Repos terminé — Squat, série 3", sound + vibration configurable), `specs/07-mesures-photos.md` §7.5 (weigh-in reminder), `specs/09-reglages.md` › Notifications, `specs/02-accueil-feed.md` §2.5 (streak reminder generated locally)
@@ -62,14 +62,14 @@ reminders, streak nudge) and cancel them. No push, no server: everything is loca
 
 ## Acceptance criteria
 
-- [ ] `askNotificationsWithExplainer()` shows the explanation first; the OS prompt appears only after "Activer".
-- [ ] A denied permission never throws; callers get `false` and the setting stays off; re-asking is possible
-      from Réglages later (T-110) via the same helper.
-- [ ] `scheduleTimerEnd` returns an id; `cancel(id)` prevents it; on Android the `timer` channel exists with vibration.
-- [ ] `scheduleWeekly` schedules one weekly trigger per selected day and `cancelKind` removes all of them after a restart (ids persisted).
-- [ ] Foreground: a timer notification does not show a banner (handled by the in-app banner); a reminder does.
-- [ ] `nextWeeklyFireDates` tested (Monday-start weeks, hour/minute, today already passed → next week).
-- [ ] `bun run check` passes.
+- [x] `askNotificationsWithExplainer()` shows the explanation first; the OS prompt appears only after "Activer".
+- [x] A denied permission never throws; callers get `false` and the setting stays off; re-asking is possible
+       from Réglages later (T-110) via the same helper.
+- [x] `scheduleTimerEnd` returns an id; `cancel(id)` prevents it; on Android the `timer` channel exists with vibration.
+- [x] `scheduleWeekly` schedules one weekly trigger per selected day and `cancelKind` removes all of them after a restart (ids persisted).
+- [x] Foreground: a timer notification does not show a banner (handled by the in-app banner); a reminder does.
+- [x] `nextWeeklyFireDates` tested (Monday-start weeks, hour/minute, today already passed → next week).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -78,4 +78,4 @@ reminders, streak nudge) and cancel them. No push, no server: everything is loca
 
 ## Notes (filled by the implementer)
 
--
+Implemented local notifications module with permission explainer (Sheet), store for pending, schedule helpers for timer/weekly/streak with MMKV-persisted ids, Android channels, foreground handler silencing timer banners. Moved pure `nextWeeklyFireDates` to separate file for bun-testable logic (5 tests). Added i18n keys for notifications and permissions.allow. Integrated `configureHandler` and `PermissionHost` in `_layout`. `bun run check` green.

@@ -1299,7 +1299,8 @@
     "notifications": {
       "title": "Stay on rhythm",
       "body": "PRSET notifies you when the rest timer ends and for your workout reminders. Nothing else.",
-      "cta": "Enable notifications"
+      "cta": "Enable notifications",
+      "allow": "Enable"
     },
     "photos": {
       "title": "Your photos, your phone",
@@ -1315,6 +1316,12 @@
     "workoutReminderPreview": "It's workout day 💪",
     "weighInPreview": "Time to weigh in 📏",
     "streakPreview": "One more workout this week to keep your streak 🔥"
+  },
+  "notifications": {
+    "timerDone": "Rest over — {{exercise}}, set {{set}}",
+    "workoutReminder": "It's {{routine}} day 💪",
+    "weighIn": "Time to weigh in 📏",
+    "streak": "One more workout to keep your streak 🔥"
   },
   "errors": {
     "required": "Required",
