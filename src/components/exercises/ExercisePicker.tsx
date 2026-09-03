@@ -75,7 +75,9 @@ export function ExercisePicker({
       await addExercises(selected, { superset });
     } else if (mode === 'routine') {
       const { useRoutineEditor } = await import('@/store/routine-editor');
-      await useRoutineEditor.getState().addExercises(selected);
+      const editor = useRoutineEditor.getState();
+      if (editor.pendingReplace && selected[0]) editor.replaceExercise(editor.pendingReplace, selected[0]);
+      else await editor.addExercises(selected);
     } else if (mode === 'replace' && workoutExerciseId && selected[0]) {
       await replaceExercise(workoutExerciseId, selected[0]!);
     } else if (mode === 'return' && request?.onDone) {

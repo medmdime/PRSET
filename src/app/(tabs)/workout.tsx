@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -10,9 +10,13 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { FolderRow } from '@/components/routines/FolderRow';
+import { FolderSheet, type FolderSheetHandle } from '@/components/routines/FolderSheet';
+import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
 import { RoutineCard } from '@/components/routines/RoutineCard';
+import { RoutineMenuSheet, type RoutineMenuSheetHandle } from '@/components/routines/RoutineMenuSheet';
 import { InProgressCard } from '@/components/logger/InProgressCard';
 import { db } from '@/db/client';
+import { deleteFolder } from '@/db/repo/routines';
 import { workouts } from '@/db/schema';
 import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -28,6 +32,15 @@ export default function WorkoutHubScreen() {
   const { data: lastRows } = useLiveQuery(db.select().from(workouts).where(eq(workouts.status, 'completed')));
   const hasHistory = ((lastRows as unknown as typeof workouts.$inferSelect[]) ?? []).filter((w) => w.deletedAt == null).length > 0;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(kvGetJSON<string[]>('hub.folders.expanded', [])));
+  const folderRef = useRef<FolderSheetHandle>(null);
+  const menuRef = useRef<RoutineMenuSheetHandle>(null);
+  const moveRef = useRef<MoveRoutineSheetHandle>(null);
+
+  const askDeleteFolder = (folder: { id: string; name: string }) => {
+    confirm({ title: t('routines.folders.deleteTitle', { name: folder.name }), body: t('routines.folders.deleteBody'), confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), destructive: true }).then((ok) => {
+      if (ok) deleteFolder(db, folder.id);
+    });
+  };
 
   const toggleFolder = (id: string) => {
     const next = new Set(expanded);
@@ -124,15 +137,15 @@ export default function WorkoutHubScreen() {
         {folders.map((f) => {
           const list = byFolder.get(f.id) ?? [];
           return (
-            <FolderRow key={f.id} folder={f} count={list.length} expanded={expanded.has(f.id)} onToggle={() => toggleFolder(f.id)}>
+            <FolderRow key={f.id} folder={f} count={list.length} expanded={expanded.has(f.id)} onToggle={() => toggleFolder(f.id)} onRename={() => folderRef.current?.presentRename(f)} onDelete={() => askDeleteFolder(f)}>
               {list.map((r) => (
-                <RoutineCard key={r.id} routine={r} onStart={() => handleStartRoutine(r.id)} />
+                <RoutineCard key={r.id} routine={r} onStart={() => handleStartRoutine(r.id)} onMenu={() => menuRef.current?.present(r.id)} />
               ))}
             </FolderRow>
           );
         })}
         {rootRoutines.map((r) => (
-          <RoutineCard key={r.id} routine={r} onStart={() => handleStartRoutine(r.id)} />
+          <RoutineCard key={r.id} routine={r} onStart={() => handleStartRoutine(r.id)} onMenu={() => menuRef.current?.present(r.id)} />
         ))}
       </View>
     );
@@ -146,6 +159,9 @@ export default function WorkoutHubScreen() {
           {t('workout.myRoutines')}
         </Text>
         {routinesContent}
+        <FolderSheet ref={folderRef} />
+        <RoutineMenuSheet ref={menuRef} onMove={(id) => moveRef.current?.present(id)} />
+        <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
       </Screen>
     );
   }
@@ -158,6 +174,9 @@ export default function WorkoutHubScreen() {
         {t('workout.myRoutines')}
       </Text>
       {routinesContent}
+      <FolderSheet ref={folderRef} />
+      <RoutineMenuSheet ref={menuRef} onMove={(id) => moveRef.current?.present(id)} />
+      <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
     </Screen>
   );
 }

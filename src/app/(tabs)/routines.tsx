@@ -1,3 +1,6 @@
+// Routines tab (spec 04.2): explorer row, folders with counts and menus,
+// cards with ⋯ everywhere, move chooser, DragList resync.
+
 import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -5,20 +8,19 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Field } from '@/components/ui/Field';
 import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
-import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { DragList } from '@/components/ui/DragList';
 import { FolderRow } from '@/components/routines/FolderRow';
+import { FolderSheet, type FolderSheetHandle } from '@/components/routines/FolderSheet';
+import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
 import { RoutineCard } from '@/components/routines/RoutineCard';
+import { RoutineMenuSheet, type RoutineMenuSheetHandle } from '@/components/routines/RoutineMenuSheet';
 import { db } from '@/db/client';
-import { folders } from '@/db/schema';
+import { deleteFolder, reorderFolders, reorderRoutines } from '@/db/repo/routines';
 import { useRoutines } from '@/store/routines-query';
-import { archiveRoutine, createFolder, deleteRoutine, duplicateRoutine, moveRoutine, reorderFolders } from '@/db/repo/routines';
 import { useActiveWorkout } from '@/store/active-workout';
-import { showToast } from '@/store/toast';
 import { confirm } from '@/store/dialog';
 import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 
@@ -26,42 +28,38 @@ export default function RoutinesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { routines: trees, folders: folderRows } = useRoutines();
-  const [openFolders, setOpenFolders] = useState<Record<string, boolean>>(() => kvGetJSON<Record<string, boolean>>('routines.openFolders', {}));
-  const folderSheetRef = useRef<SheetHandle>(null);
-  const [folderName, setFolderName] = useState('');
-  const menuRef = useRef<SheetHandle>(null);
-  const [menuRoutineId, setMenuRoutineId] = useState<string | null>(null);
+  const [open, setOpen] = useState<Record<string, boolean>>(() => kvGetJSON<Record<string, boolean>>('routines.expandedFolders', {}));
+  const folderRef = useRef<FolderSheetHandle>(null);
+  const menuRef = useRef<RoutineMenuSheetHandle>(null);
+  const moveRef = useRef<MoveRoutineSheetHandle>(null);
 
-  const loose = trees.filter((r) => !r.folderId);
   const byFolder = new Map<string, typeof trees>();
   for (const r of trees) {
     if (r.folderId) {
-      if (!byFolder.has(r.folderId)) byFolder.set(r.folderId, []);
-      byFolder.get(r.folderId)!.push(r);
+      const list = byFolder.get(r.folderId) ?? [];
+      list.push(r);
+      byFolder.set(r.folderId, list);
     }
   }
-
-  const toggleFolder = (id: string) => {
-    const next = { ...openFolders, [id]: !openFolders[id] };
-    setOpenFolders(next);
-    kvSetJSON('routines.openFolders', next);
+  const loose = trees.filter((r) => !r.folderId);
+  const toggle = (id: string) => {
+    const next = { ...open, [id]: !open[id] };
+    setOpen(next);
+    kvSetJSON('routines.expandedFolders', next);
   };
-
-  const handleCreateFolder = () => {
-    if (!folderName.trim()) return;
-    createFolder(db, folderName.trim());
-    setFolderName('');
-    folderSheetRef.current?.dismiss();
-    showToast({ message: t('routines.toast.folderCreated') });
-  };
-
-  const handleStart = async (routineId: string) => {
-    try {
-      await useActiveWorkout.getState().startFromRoutine(routineId);
-      router.push('/logger' as never);
-    } catch {
-      showToast({ message: t('workout.alreadyActiveTitle') });
+  const start = async (routineId: string) => {
+    if (useActiveWorkout.getState().workout) {
+      const ok = await confirm({ title: t('workout.alreadyActiveTitle'), body: t('workout.alreadyActiveTitle'), confirmLabel: t('workout.alreadyActiveReplace'), cancelLabel: t('workout.alreadyActiveResume') });
+      if (!ok) return;
+      await useActiveWorkout.getState().abandon();
     }
+    await useActiveWorkout.getState().startFromRoutine(routineId);
+    router.push('/logger' as never);
+  };
+  const askDeleteFolder = (folder: { id: string; name: string }) => {
+    confirm({ title: t('routines.folders.deleteTitle', { name: folder.name }), body: t('routines.folders.deleteBody'), confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), destructive: true }).then((ok) => {
+      if (ok) deleteFolder(db, folder.id);
+    });
   };
 
   if (trees.length === 0 && folderRows.length === 0) {
@@ -72,109 +70,34 @@ export default function RoutinesScreen() {
       </Screen>
     );
   }
-
   return (
     <Screen title={t('routines.title')}>
       <View style={styles.header}>
-        <IconButton icon="plus" label={t('routines.newFolder')} onPress={() => folderSheetRef.current?.present()} size={36} />
+        <IconButton icon="folder" label={t('routines.newFolder')} size={44} onPress={() => folderRef.current?.presentCreate()} />
         <Button title={t('routines.new')} variant="primary" size="sm" onPress={() => router.push('/routine/edit' as never)} />
       </View>
       <Pressable onPress={() => router.push('/routine/programs' as never)} style={styles.explorerRow}>
         <Text variant="headline">{t('routines.explore')}</Text>
       </Pressable>
       <ScrollView contentContainerStyle={styles.list}>
-        <DragList
-          data={folderRows as unknown as typeof folders.$inferSelect[]}
-          keyExtractor={(f) => f.id}
-          onReorder={(ids) => reorderFolders(db, ids)}
-          renderItem={({ item: folder }) => {
-            const count = byFolder.get(folder.id)?.length ?? 0;
-            const expanded = !!openFolders[folder.id];
-            return (
-              <FolderRow folder={folder} count={count} expanded={expanded} onToggle={() => toggleFolder(folder.id)}>
-                {(byFolder.get(folder.id) ?? []).map((r) => (
-                  <RoutineCard key={r.id} routine={r} onStart={() => handleStart(r.id)} />
-                ))}
-              </FolderRow>
-            );
-          }}
+        <Text variant="micro" tone="t3">{t('workout.myRoutines')}</Text>
+        <DragList data={folderRows} keyExtractor={(f) => f.id} onReorder={(ids) => reorderFolders(db, ids)}
+          renderItem={({ item: folder }) => (
+            <FolderRow folder={folder} count={byFolder.get(folder.id)?.length ?? 0} expanded={!!open[folder.id]} onToggle={() => toggle(folder.id)}
+              onRename={() => folderRef.current?.presentRename(folder)} onDelete={() => askDeleteFolder(folder)}>
+              {(byFolder.get(folder.id) ?? []).map((r) => (
+                <RoutineCard key={r.id} routine={r} onStart={() => start(r.id)} onMenu={() => menuRef.current?.present(r.id)} />
+              ))}
+            </FolderRow>
+          )}
         />
-        {loose.map((r) => (
-          <View key={r.id} style={styles.cardWrap}>
-            <RoutineCard routine={r} onStart={() => handleStart(r.id)} />
-            <IconButton
-              icon="more-horizontal"
-              label={t('common.moreActions')}
-              size={36}
-              onPress={() => {
-                setMenuRoutineId(r.id);
-                menuRef.current?.present();
-              }}
-            />
-          </View>
-        ))}
+        <DragList data={loose} keyExtractor={(r) => r.id} onReorder={(ids) => reorderRoutines(db, null, ids)}
+          renderItem={({ item: r }) => <RoutineCard routine={r} onStart={() => start(r.id)} onMenu={() => menuRef.current?.present(r.id)} />}
+        />
       </ScrollView>
-      <Sheet ref={folderSheetRef} snapPoints={['30%']}>
-        <Field label={t('routines.folders.namePlaceholder')} value={folderName} onChangeText={setFolderName} placeholder={t('routines.folders.namePlaceholder')} />
-        <Button title={t('routines.folders.create')} variant="primary" size="md" onPress={handleCreateFolder} />
-      </Sheet>
-      <Sheet ref={menuRef} snapPoints={['50%']}>
-        {menuRoutineId ? (
-          <View style={styles.menu}>
-            <Button
-              title={t('routines.menu.edit')}
-              variant="ghost"
-              onPress={() => {
-                menuRef.current?.dismiss();
-                router.push(`/routine/edit?id=${menuRoutineId}` as never);
-              }}
-            />
-            <Button
-              title={t('routines.menu.duplicate')}
-              variant="ghost"
-              onPress={() => {
-                duplicateRoutine(db, menuRoutineId);
-                showToast({ message: t('routines.toast.duplicated') });
-                menuRef.current?.dismiss();
-              }}
-            />
-            <Button
-              title={t('routines.menu.move')}
-              variant="ghost"
-              onPress={async () => {
-                const foldersList = folderRows as unknown as typeof folders.$inferSelect[];
-                if (foldersList.length === 0) {
-                  showToast({ message: t('routines.folders.none') });
-                  return;
-                }
-                const target = foldersList[0]!;
-                moveRoutine(db, menuRoutineId, target.id);
-                menuRef.current?.dismiss();
-              }}
-            />
-            <Button
-              title={t('routines.menu.archive')}
-              variant="ghost"
-              onPress={() => {
-                archiveRoutine(db, menuRoutineId);
-                showToast({ message: t('routines.toast.archived') });
-                menuRef.current?.dismiss();
-              }}
-            />
-            <Button
-              title={t('routines.confirmDelete.title')}
-              variant="ghost"
-              onPress={async () => {
-                const ok = await confirm({ title: t('routines.confirmDelete.title', { title: '' }), confirmLabel: t('common.delete'), destructive: true });
-                if (ok) {
-                  deleteRoutine(db, menuRoutineId);
-                  menuRef.current?.dismiss();
-                }
-              }}
-            />
-          </View>
-        ) : null}
-      </Sheet>
+      <FolderSheet ref={folderRef} />
+      <RoutineMenuSheet ref={menuRef} onMove={(id) => moveRef.current?.present(id)} />
+      <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
     </Screen>
   );
 }
@@ -182,7 +105,5 @@ export default function RoutinesScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
   explorerRow: { padding: 16, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, marginHorizontal: 16 },
-  list: { gap: 12, padding: 16 },
-  cardWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  menu: { gap: 8, padding: 16 },
+  list: { gap: 12, padding: 16, paddingBottom: 120 },
 });

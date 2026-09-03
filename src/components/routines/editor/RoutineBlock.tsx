@@ -1,0 +1,189 @@
+// One exercise block of the routine editor (spec 04.2): thumbnail,
+// resolved name, ⋯ menu, target rows, add-set row, rest row, superset bar.
+
+import React, { useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { isNull } from 'drizzle-orm';
+
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Field } from '@/components/ui/Field';
+import { IconButton } from '@/components/ui/IconButton';
+import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
+import { Stepper } from '@/components/ui/Stepper';
+import { Text } from '@/components/ui/Text';
+import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
+import { TargetRow } from './TargetRow';
+import { getCatalogExercise, resolveExercise } from '@/catalog/index';
+import { db } from '@/db/client';
+import { exercises } from '@/db/schema';
+import { formatChrono } from '@/domain/calc';
+import { formatTarget } from '@/domain/targets';
+import { useLocale } from '@/lib/locale';
+import { showToast } from '@/store/toast';
+import { useRoutineEditor } from '@/store/routine-editor';
+import { useSettings } from '@/store/settings';
+import { SUPERSET } from '@/theme/tokens';
+
+export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpenTarget: (localId: string, setId: string) => void }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const locale = useLocale();
+  const weightUnit = useSettings((s) => s.weightUnit);
+  const restDefaultS = useSettings((s) => s.restDefaultS);
+  const block = useRoutineEditor((s) => s.draft?.exercises.find((e) => e.localId === localId));
+  const others = useRoutineEditor((s) => s.draft?.exercises.filter((e) => e.localId !== localId) ?? []);
+  const addSet = useRoutineEditor((s) => s.addSet);
+  const removeExercise = useRoutineEditor((s) => s.removeExercise);
+  const restoreLastRemovedExercise = useRoutineEditor((s) => s.restoreLastRemovedExercise);
+  const setBlockRest = useRoutineEditor((s) => s.setBlockRest);
+  const setBlockNote = useRoutineEditor((s) => s.setBlockNote);
+  const setSuperset = useRoutineEditor((s) => s.setSuperset);
+  const setPendingReplace = useRoutineEditor((s) => s.setPendingReplace);
+  const menuRef = useRef<SheetHandle>(null);
+  const restRef = useRef<SheetHandle>(null);
+  const supersetRef = useRef<SheetHandle>(null);
+  const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [restDraft, setRestDraft] = useState<number | null>(null);
+  const [useDefault, setUseDefault] = useState(false);
+
+  if (!block) return null;
+  const view = resolveExercise(block.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
+  const measure = (getCatalogExercise(block.exerciseId)?.t ?? view?.measureType ?? 'weight_reps') as never;
+  const group = block.supersetGroup;
+  const bar = group != null ? SUPERSET[group % SUPERSET.length] : null;
+
+  const openRest = () => {
+    setRestDraft(block.restSeconds ?? restDefaultS);
+    setUseDefault(block.restSeconds == null);
+    menuRef.current?.dismiss();
+    setTimeout(() => restRef.current?.present(), 250);
+  };
+
+  return (
+    <View style={styles.wrap}>
+      {bar ? <View style={[styles.bar, { backgroundColor: bar }]} /> : null}
+      <Card style={styles.card}>
+        <View style={styles.header}>
+          <ExerciseThumb name={view?.name ?? block.exerciseId} mediaKey={view?.media ?? null} size={40} />
+          <Pressable style={styles.name} onPress={() => router.push(`/exercise/${block.exerciseId}` as never)}>
+            <Text variant="headline" numberOfLines={1}>
+              {view?.name ?? block.exerciseId}
+            </Text>
+          </Pressable>
+          <IconButton icon="more-horizontal" label={t('common.options')} size={44} onPress={() => menuRef.current?.present()} />
+        </View>
+        <View style={styles.columns}>
+          <Text variant="micro" tone="t3">
+            {t('workout.columns.set')}
+          </Text>
+          <Text variant="micro" tone="t3">
+            {t('routines.editor.colType')}
+          </Text>
+          <Text variant="micro" tone="t3">
+            {t('routines.editor.colTarget')}
+          </Text>
+        </View>
+        {block.sets.map((s, idx) => (
+          <TargetRow
+            key={s.id}
+            n={idx + 1}
+            setType={s.setType}
+            text={formatTarget(s, measure, weightUnit)}
+            a11y={t('routines.targets.a11y', { n: idx + 1, type: t(`workout.setTypes.${s.setType}`), target: formatTarget(s, measure, weightUnit) })}
+            onPress={() => onOpenTarget(localId, s.id)}
+          />
+        ))}
+        <Button title={t('routines.editor.addSet')} variant="ghost" size="sm" onPress={() => addSet(localId)} />
+        <Pressable accessibilityRole="button" onPress={openRest}>
+          <Text variant="caption" tone="t3">
+            {block.restSeconds != null ? t('routines.editor.restValue', { time: formatChrono(block.restSeconds) }) : t('routines.editor.restDefault')}
+          </Text>
+        </Pressable>
+        {noteOpen || block.note ? (
+          <Field label={t('routines.editor.exerciseNote')} value={block.note ?? ''} onChangeText={(v) => setBlockNote(localId, v || null)} placeholder={t('routines.editor.exerciseNote')} onBlur={() => setNoteOpen(false)} />
+        ) : null}
+      </Card>
+      <Sheet ref={menuRef} snapPoints={['50%']}>
+        <View style={styles.menu}>
+          <Button
+            title={t('workout.menu.replace')}
+            variant="ghost"
+            onPress={() => {
+              setPendingReplace(localId);
+              menuRef.current?.dismiss();
+              router.push('/exercise/pick?mode=routine' as never);
+            }}
+          />
+          <Button
+            title={t('common.delete')}
+            variant="ghost"
+            onPress={() => {
+              menuRef.current?.dismiss();
+              removeExercise(localId);
+              showToast({ message: t('workout.block.removedToast'), action: { label: t('common.undo'), onPress: () => restoreLastRemovedExercise() } });
+            }}
+          />
+          {group != null ? (
+            <Button title={t('routines.editor.breakSuperset')} variant="ghost" onPress={() => { setSuperset([localId], null); menuRef.current?.dismiss(); }} />
+          ) : (
+            <Button
+              title={t('routines.editor.superset')}
+              variant="ghost"
+              onPress={() => {
+                menuRef.current?.dismiss();
+                setTimeout(() => supersetRef.current?.present(), 250);
+              }}
+            />
+          )}
+          <Button title={t('routines.editor.exerciseNote')} variant="ghost" onPress={() => { setNoteOpen(true); menuRef.current?.dismiss(); }} />
+          <Button title={t('routines.editor.rest')} variant="ghost" onPress={openRest} />
+        </View>
+      </Sheet>
+      <Sheet ref={restRef} snapPoints={['40%']} title={t('routines.editor.rest')}>
+        <Stepper value={restDraft ?? restDefaultS} onChange={(n) => { setRestDraft(n); setUseDefault(false); }} step={15} min={30} max={300} format={(n) => formatChrono(n)} />
+        <Button title={t('routines.editor.restDefault')} variant={useDefault ? 'primary' : 'secondary'} size="md" onPress={() => setUseDefault(!useDefault)} />
+        <Button
+          title={t('common.save')}
+          variant="primary"
+          size="md"
+          onPress={() => {
+            setBlockRest(localId, useDefault ? null : restDraft);
+            restRef.current?.dismiss();
+          }}
+        />
+      </Sheet>
+      <Sheet ref={supersetRef} snapPoints={['50%']} title={t('workout.superset.pickTitle')}>
+        {others.map((o) => {
+          const name = resolveExercise(o.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale)?.name ?? o.exerciseId;
+          return (
+            <Button
+              key={o.localId}
+              title={name}
+              variant="ghost"
+              onPress={() => {
+                const next = Math.max(0, ...others.map((e) => e.supersetGroup ?? 0)) + 1;
+                setSuperset([localId, o.localId], next);
+                supersetRef.current?.dismiss();
+              }}
+            />
+          );
+        })}
+      </Sheet>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flexDirection: 'row', gap: 0 },
+  bar: { width: 4, borderRadius: 2, marginRight: 8 },
+  card: { flex: 1, gap: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  name: { flex: 1 },
+  columns: { flexDirection: 'row', gap: 12 },
+  menu: { gap: 8 },
+});

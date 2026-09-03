@@ -1,6 +1,6 @@
 # F-008 · Routines to spec: editor blocks and targets, folders, menus, programs, detail
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** F-003, F-006
 - **Spec:** `docs/screens/04-routines.md` (all sections), `tickets/T-030`, `T-031`, `T-032`, `T-033` acceptance criteria

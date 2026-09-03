@@ -1,21 +1,25 @@
+// Routine card (spec 04.2): title, preview, last-used caption, Démarrer,
+// ⋯ menu trigger. Used in the tab (root and inside folders) and the hub.
+
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { isNull } from 'drizzle-orm';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { resolveExercise } from '@/catalog/index';
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
-import { isNull } from 'drizzle-orm';
 import type { RoutineTree } from '@/db/repo/routines';
 import { useLocale } from '@/lib/locale';
 import { relativeDays } from '@/lib/relative-time';
 
-export function RoutineCard({ routine, onStart }: { routine: RoutineTree; onStart: () => void }) {
+export function RoutineCard({ routine, onStart, onMenu }: { routine: RoutineTree; onStart: () => void; onMenu: () => void }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const router = useRouter();
@@ -25,22 +29,24 @@ export function RoutineCard({ routine, onStart }: { routine: RoutineTree; onStar
     const view = resolveExercise(re.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
     return view?.name ?? re.exerciseId;
   });
-  const more = routine.exercises.length > 3 ? ' · …' : '';
-  const last = routine.lastUsedAt ? relativeDays(routine.lastUsedAt, now, locale) : t('routines.card.neverUsed');
+  const preview = names.length > 0 ? `${names.join(' · ')}${routine.exercises.length > 3 ? ' · …' : ''}` : t('routines.card.noExercises');
+  const last = routine.lastUsedAt ? t('routines.card.lastUsed', { time: relativeDays(routine.lastUsedAt, now, locale) }) : t('routines.card.neverUsed');
   return (
     <Card>
-      <Pressable onPress={() => router.push(`/routine/${routine.id}` as never)}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('routines.card.a11y', { title: routine.title, count: routine.exercises.length })} onPress={() => router.push(`/routine/${routine.id}` as never)}>
         <Text variant="hSm">{routine.title}</Text>
-        <Text variant="caption" tone="t3" numberOfLines={1}>
-          {names.join(' · ')}
-          {more}
+        <Text variant="caption" tone="t3" numberOfLines={2}>
+          {preview}
         </Text>
       </Pressable>
       <View style={styles.footer}>
         <Text variant="caption" tone="t3">
           {last}
         </Text>
-        <Button title={t('routines.card.start') ?? 'Démarrer'} size="sm" variant="secondary" onPress={onStart} />
+        <View style={styles.actions}>
+          <Button title={t('workout.start')} size="sm" variant="secondary" onPress={onStart} />
+          <IconButton icon="more-horizontal" label={t('common.options')} size={44} onPress={onMenu} />
+        </View>
       </View>
     </Card>
   );
@@ -48,4 +54,5 @@ export function RoutineCard({ routine, onStart }: { routine: RoutineTree; onStar
 
 const styles = StyleSheet.create({
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

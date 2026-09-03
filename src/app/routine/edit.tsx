@@ -1,63 +1,59 @@
-import React, { useEffect } from 'react';
+// Routine editor route (spec 04.2). Thin: fields + DragList of
+// RoutineBlock (superset groups move as one) + footer. Sheets live in
+// src/components/routines/editor/.
+
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { DragList } from '@/components/ui/DragList';
+import { RoutineBlock } from '@/components/routines/editor/RoutineBlock';
+import { TargetSheet, type TargetSheetHandle } from '@/components/routines/editor/TargetSheet';
+import { db } from '@/db/client';
+import { confirm } from '@/store/dialog';
 import { useRoutineEditor } from '@/store/routine-editor';
 import { showToast } from '@/store/toast';
-import { confirm } from '@/store/dialog';
 
 export default function RoutineEditScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const navigation = useNavigation();
   const params = useLocalSearchParams<{ id?: string }>();
   const id = params.id as string | undefined;
   const draft = useRoutineEditor((s) => s.draft);
-  const load = useRoutineEditor((s) => s.load);
-  const setTitle = useRoutineEditor((s) => s.setTitle);
-  const setNote = useRoutineEditor((s) => s.setNote);
-  const removeExercise = useRoutineEditor((s) => s.removeExercise);
-  const addSet = useRoutineEditor((s) => s.addSet);
-  const save = useRoutineEditor((s) => s.save);
-  const reset = useRoutineEditor((s) => s.reset);
+  const targetRef = useRef<TargetSheetHandle>(null);
+  const [titleError, setTitleError] = useState(false);
 
   useEffect(() => {
-    load(id ?? null);
-    return () => reset();
-  }, [id, load, reset]);
+    useRoutineEditor.getState().load(db, id ?? null);
+    return () => useRoutineEditor.getState().reset();
+  }, [id]);
 
   useEffect(() => {
-    const sub = router as unknown as { addListener?: (ev: string, cb: () => boolean) => () => void };
-    if (!sub.addListener) return;
-    const unsub = sub.addListener('beforeRemove', () => {
-      if (draft?.dirty) {
-        confirm({ title: t('routines.editor.discardTitle'), body: t('routines.editor.discardBody'), confirmLabel: t('routines.editor.discard'), cancelLabel: t('common.cancel') }).then((ok) => {
-          if (ok) router.back();
-        });
-        return false;
-      }
-      return true;
+    const unsub = navigation.addListener('beforeRemove', (e) => {
+      if (!useRoutineEditor.getState().draft?.dirty) return;
+      e.preventDefault();
+      confirm({ title: t('routines.editor.discardTitle'), body: t('routines.editor.discardBody'), confirmLabel: t('routines.editor.discard'), cancelLabel: t('common.cancel') }).then((ok) => {
+        if (ok) navigation.dispatch(e.data.action);
+      });
     });
     return unsub;
-  }, [draft?.dirty, router, t]);
+  }, [navigation, t]);
 
   if (!draft) return null;
-
+  const canSave = draft.title.trim().length > 0 && draft.exercises.length > 0;
   const onSave = () => {
     if (!draft.title.trim()) {
-      showToast({ message: t('routines.editor.errorTitle') });
-      return;
-    }
-    if (draft.exercises.length === 0) {
-      showToast({ message: t('routines.editor.emptyExercises') });
+      setTitleError(true);
       return;
     }
     try {
-      const newId = save();
+      const newId = useRoutineEditor.getState().save(db);
       showToast({ message: t('routines.toast.saved') });
       router.replace(`/routine/${newId}` as never);
     } catch (e) {
@@ -68,36 +64,43 @@ export default function RoutineEditScreen() {
   return (
     <Screen title={id ? t('routines.editor.editTitle') : t('routines.editor.newTitle')}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Field label={t('routines.editor.titlePlaceholder')} value={draft.title} onChangeText={setTitle} placeholder={t('routines.editor.titlePlaceholder')} />
-        <Field label={t('routines.editor.notePlaceholder')} value={draft.note ?? ''} onChangeText={(v) => setNote(v || null)} placeholder={t('routines.editor.notePlaceholder')} />
-        {draft.exercises.map((ex) => (
-          <View key={ex.localId} style={styles.block}>
-            <Text variant="headline">{ex.exerciseId}</Text>
-            <Text variant="caption" tone="t3">
-              {ex.sets.length} sets
-            </Text>
-            <Button title={t('common.delete')} variant="ghost" size="sm" onPress={() => removeExercise(ex.localId)} />
-            <Button title={t('routines.editor.addSet')} variant="ghost" size="sm" onPress={() => addSet(ex.localId)} />
-          </View>
-        ))}
-        <Button title={t('routines.editor.emptyExercises')} variant="secondary" size="md" onPress={() => router.push('/exercise/pick?mode=routine' as never)} />
+        <Field label={t('routines.editor.titlePlaceholder')} value={draft.title} onChangeText={(v) => { setTitleError(false); useRoutineEditor.getState().setTitle(v); }} placeholder={t('routines.editor.titlePlaceholder')} maxLength={60} error={titleError ? t('routines.editor.errorTitle') : undefined} />
+        <Field label={t('routines.editor.notePlaceholder')} value={draft.note ?? ''} onChangeText={(v) => useRoutineEditor.getState().setNote(v || null)} placeholder={t('routines.editor.notePlaceholder')} multiline maxLength={500} />
+        {draft.exercises.length === 0 ? (
+          <Text variant="bodySm" tone="t3">
+            {t('routines.editor.emptyExercises')}
+          </Text>
+        ) : (
+          <DragList
+            data={draft.exercises}
+            keyExtractor={(e) => e.localId}
+            chunkOf={(e) => (e.supersetGroup != null ? `ss-${e.supersetGroup}` : e.localId)}
+            onReorder={(ids) => useRoutineEditor.getState().reorder(ids)}
+            renderItem={({ item }) => <RoutineBlock localId={item.localId} onOpenTarget={(lid, sid) => targetRef.current?.present(lid, sid)} />}
+          />
+        )}
+        <Button title={t('workout.addExercise')} variant="secondary" size="md" onPress={() => router.push('/exercise/pick?mode=routine' as never)} />
         <View style={styles.footer}>
-          <Button title={t('common.cancel')} variant="ghost" size="md" onPress={async () => {
-            if (draft.dirty) {
-              const ok = await confirm({ title: t('routines.editor.discardTitle'), body: t('routines.editor.discardBody'), confirmLabel: t('routines.editor.discard') });
-              if (!ok) return;
-            }
-            router.back();
-          }} />
-          <Button title={t('common.save')} variant="primary" size="md" onPress={onSave} />
+          <Button
+            title={t('common.cancel')}
+            variant="ghost"
+            size="md"
+            onPress={() => {
+              if (!draft.dirty) return router.back();
+              confirm({ title: t('routines.editor.discardTitle'), body: t('routines.editor.discardBody'), confirmLabel: t('routines.editor.discard'), cancelLabel: t('common.cancel') }).then((ok) => {
+                if (ok) router.back();
+              });
+            }}
+          />
+          <Button title={t('common.save')} variant="success" size="md" disabled={!canSave} onPress={onSave} />
         </View>
       </ScrollView>
+      <TargetSheet ref={targetRef} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 16 },
-  block: { gap: 8, padding: 12, borderWidth: 1, borderRadius: 12 },
-  footer: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 },
+  content: { gap: 12, padding: 16, paddingBottom: 40 },
+  footer: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
 });
