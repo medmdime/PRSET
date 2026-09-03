@@ -8,6 +8,20 @@ module.exports = defineConfig([
     ignores: ['dist/*', 'ios/*', 'android/*', 'design/*', 'src/db/migrations/*', '.expo/*', 'Better-OpenCodeMCP/*'],
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      // RevenueCat is quarantined to src/monetisation/support/** (T-091).
+      'no-restricted-imports': [
+        'warn',
+        { paths: [{ name: 'react-native-purchases', message: 'Import RevenueCat only from src/monetisation/support/** (T-091).' }] },
+      ],
+    },
+  },
+  {
+    files: ['src/monetisation/support/**'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  {
     rules: {
       // Tokens live in src/theme/tokens.ts. Hard-coded colours are a design-system violation.
       'no-restricted-syntax': [

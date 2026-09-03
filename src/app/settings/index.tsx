@@ -49,7 +49,7 @@ export default function SettingsIndex() {
         <Row label={t('settings.data')} chevron onPress={() => router.push('/settings/data')} />
       </Section>
       <Section title={t('settings.sections.prset')}>
-        <Row label={t('settings.support')} chevron onPress={soon} />
+        <Row label={t('settings.support')} chevron onPress={() => router.push('/settings/support')} />
         <Row label={t('settings.about')} chevron onPress={() => router.push('/settings/about')} />
       </Section>
       <Section>

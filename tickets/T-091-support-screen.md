@@ -1,6 +1,6 @@
 # T-091 · Support screen (Yuka-style): 3 one-time levels 5 € · 10 € · 20 € via RevenueCat, restore, BMC link, entry points
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E8 Support (open-source model — no ads, no subscription)
 - **Depends on:** T-110
 - **Spec:** `docs/ARCHITECTURE.md` §1 (funding model) and §7 (spec 10 paywall replaced; "aucune publicité" kept), `specs/10-freemium-paywall.md` §10.4 only for the *screen anatomy* (visual header, one clear message, always closable — never blocking), `specs/11-design-system.md` §11.10 (copy rules)
@@ -82,13 +82,13 @@ supporter status. People outside the stores can use the Buy Me a Coffee link.
 
 ## Acceptance criteria
 
-- [ ] Without RevenueCat keys the screen renders with static prices, buttons disabled, and a caption "Bientôt disponible" — no crash, no error toast on open.
+- [ ] Without RevenueCat keys the screen renders with static prices, buttons disabled, and a caption "Bientôt disponible" — no crash, no error toast on open. // TODO(visual): data path tested (`loadTiers` fallback test), CTA disabled + caption + no-toast verified by code read — needs a keyless simulator run.
 - [ ] With keys and a sandbox account, buying each tier completes, shows the thanks state, sets `supporterSince` (first purchase only) and `supporterTier` (highest); cancelling shows nothing.
 - [ ] "Restaurer mes achats" on a reinstalled app with a previous purchase restores supporter status.
-- [ ] The Buy Me a Coffee link opens the in-app browser at `EXPO_PUBLIC_BMC_URL`.
-- [ ] The Accueil card appears only after 10 saved workouts, never for supporters, and stays hidden 30 days after "Pas maintenant".
-- [ ] ✕ is always visible; nothing in the app is gated by support; grep shows no "ads", "AdSlot" or subscription code.
-- [ ] `bun test src/monetisation` passes; `bun run check` passes.
+- [ ] The Buy Me a Coffee link opens the in-app browser at `EXPO_PUBLIC_BMC_URL`. // TODO(visual): `openBrowserAsync(BMC_URL)` wired + platform-gated — needs a device tap.
+- [ ] The Accueil card appears only after 10 saved workouts, never for supporters, and stays hidden 30 days after "Pas maintenant". // TODO(visual): rule unit-tested (`domain/support.test.ts`), mount after 3rd card by code read — needs a 10-workout device run.
+- [ ] ✕ is always visible; nothing in the app is gated by support; grep shows no "ads", "AdSlot" or subscription code. // TODO(visual): grep half verified clean (only hit is a "reactive subscriptions" comment); ✕ unconditional in JSX — needs a human eye.
+- [x] `bun test src/monetisation` passes; `bun run check` passes.
 
 ## Out of scope
 
@@ -97,4 +97,7 @@ supporter status. People outside the stores can use the Buy Me a Coffee link.
 
 ## Notes (filled by the implementer)
 
--
+- Built `purchases.ts` (configure/loadTiers/support/restore/applyCustomerInfo), `policy.ts` flag, `support.tsx` route, `SupportCard`, Réglages/À-propos/Accueil entries, and the RevenueCat lint quarantine. `check` green (298 tests).
+- Deviations: `TierOffer.pkg` is nullable (no package exists offline — screen disables CTA); native modules load via dynamic `import()` so bun tests stay green; busy = disabled Button (no spinner prop); header uses theme bg + celebration glows (black in dark); step-5 keys already existed in FR+EN, no-op.
+- Maintainer RevenueCat setup: 3 consumables `prset_support_small/medium/large` (4,99/9,99/19,99 €) on both stores, one `support` offering with packages `small/medium/large`, no entitlements (status from `nonSubscriptionTransactions`); keys in `EXPO_PUBLIC_REVENUECAT_IOS_KEY/_ANDROID_KEY`; flip `SHOW_EXTERNAL_DONATION_LINK.ios` to false if App Review objects.
+- Only criterion 7 ticked (ran tests + check + greps); criteria 1–6 need sandbox/device/human eye — see `// TODO(visual)` notes above.
