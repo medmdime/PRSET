@@ -96,6 +96,13 @@ export default function HomeScreen() {
     saveRoutineRef.current?.open(id, title)
   }
 
+  const onShare = () => {
+    if (!menuFor) return
+    const id = menuFor.id
+    menuRef.current?.dismiss()
+    router.push(`/logger/share?workoutId=${id}` as never)
+  }
+
   const empty = isReady && list.length === 0 ? (
     <>
       <EmptyState title={t('home.emptyTitle')} body={t('home.emptyBody')} cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout' as never) }} />
@@ -139,6 +146,7 @@ export default function HomeScreen() {
         <View style={styles.menu}>
           <Button title={t('workout.actions.edit')} variant="ghost" onPress={onEdit} />
           <Button title={t('workout.actions.repeat')} variant="ghost" onPress={onRepeat} />
+          <Button title={t('home.menu.share')} variant="ghost" onPress={onShare} />
           <Button title={t('workout.actions.saveAsRoutine')} variant="ghost" onPress={onSaveRoutine} />
           <Button title={t('workout.actions.delete')} variant="ghost" onPress={() => void onDelete()} />
         </View>

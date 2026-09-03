@@ -317,8 +317,11 @@
       "pickTitle": "Link with…"
     },
     "share": {
+      "title": "Share workout",
       "formatStory": "Story 9:16",
       "formatPost": "Post 1:1",
+      "background": "Background",
+      "showSection": "Show",
       "bgBlack": "Black",
       "bgGradient": "Gradient",
       "bgPhoto": "Photo",
@@ -327,11 +330,14 @@
       "showVolume": "Volume",
       "showRecords": "Records",
       "showTopExercises": "Top 3 exercises",
+      "setsLine_one": "{{count}} set",
+      "setsLine_other": "{{count}} sets",
       "watermark": "via PRSET",
       "shareSheet": "Share…",
       "saveImage": "Save",
       "instagram": "Instagram Stories",
       "savedToast": "Image saved",
+      "permissionDenied": "Photo access denied — enable it in settings.",
       "error": "Could not generate the image"
     },
     "actions": {

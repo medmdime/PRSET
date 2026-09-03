@@ -1,6 +1,6 @@
 # T-023 · Share image 3.11: 9:16 & 1:1 templates, save / share sheet / Instagram
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E1 Logger
 - **Depends on:** T-021
 - **Spec:** `specs/03-seance-logger.md` §3.11, `specs/08-social-partage.md` §8.5 (templates Story 9:16 et Post 1:1, fonds au choix, données cochables, logo discret), `specs/16-integration-strava.md` §16.9 (« Publier aussi sur Strava ? » proposed once on this screen — placeholder only here), `docs/ARCHITECTURE.md` §7 (share = image/file only)
