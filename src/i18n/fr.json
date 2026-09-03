@@ -1215,14 +1215,23 @@
       "repsAtWeight": "Reps @ {{weight}}",
       "max_weight": "Poids max",
       "session_volume": "Volume séance",
-      "reps_at_weight": "Reps @ {{weight}}"
+      "reps_at_weight": "Reps @ {{weight}}",
+      "reps": "Reps"
     },
     "delta": "+{{value}}",
     "tier13Plus": "13+",
+    "title": "Mes records",
+    "filterExercise": "Exercice",
+    "filterKind": "Type",
+    "allExercises": "Tous les exercices",
+    "allKinds": "Tous les types",
+    "sortDate": "Plus récents",
+    "sortValue": "Plus lourds",
+    "first": "Premier record",
     "filterExerciseAll": "Exercice : tous",
-    "filterExercise": "Exercice : {{name}}",
+    "filterExerciseNamed": "Exercice : {{name}}",
     "filterKindAll": "Type : tous",
-    "empty": "Pas encore de record — chaque série validée peut en être un."
+    "empty": "Pas encore de record. Termine une séance !"
   },
   "muscles": {
     "pectoraux": "Pectoraux",

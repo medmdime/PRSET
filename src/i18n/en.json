@@ -1215,14 +1215,23 @@
       "repsAtWeight": "Reps @ {{weight}}",
       "max_weight": "Max weight",
       "session_volume": "Workout volume",
-      "reps_at_weight": "Reps @ {{weight}}"
+      "reps_at_weight": "Reps @ {{weight}}",
+      "reps": "Reps"
     },
     "delta": "+{{value}}",
     "tier13Plus": "13+",
+    "title": "My records",
+    "filterExercise": "Exercise",
+    "filterKind": "Type",
+    "allExercises": "All exercises",
+    "allKinds": "All types",
+    "sortDate": "Newest first",
+    "sortValue": "Heaviest first",
+    "first": "First record",
     "filterExerciseAll": "Exercise: all",
-    "filterExercise": "Exercise: {{name}}",
+    "filterExerciseNamed": "Exercise: {{name}}",
     "filterKindAll": "Type: all",
-    "empty": "No record yet — every completed set can be one."
+    "empty": "No records yet. Finish a workout!"
   },
   "muscles": {
     "pectoraux": "Chest",

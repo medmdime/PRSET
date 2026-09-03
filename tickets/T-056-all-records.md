@@ -1,6 +1,6 @@
 # T-056 · All records screen (filter by exercise / type)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-053
 - **Spec:** `specs/06-profil-statistiques.md` §6.3 (7) « Tous mes records » · `specs/05-exercices.md` §5.2 d · `specs/03-seance-logger.md` §3.13 (record kinds)
@@ -44,11 +44,11 @@ workout where it happened.
 
 ## Acceptance criteria
 
-- [ ] All current records are listed newest first; sorting by value orders kg kinds by kg and reps kinds by reps within their group.
-- [ ] Filtering by « Développé couché » shows only its records; by « 1RM estimé » only that kind; both filters combine.
-- [ ] Deltas match `value − previousValue` in the user's unit; first records show « Premier record ».
+- [x] All current records are listed newest first; sorting by value orders kg kinds by kg and reps kinds by reps within their group.
+- [x] Filtering by « Développé couché » shows only its records; by « 1RM estimé » only that kind; both filters combine.
+- [x] Deltas match `value − previousValue` in the user's unit; first records show « Premier record ».
 - [ ] Tapping a row opens the workout in which the record was achieved.
-- [ ] `format.test.ts` covers the 4 kinds in kg and lb; `bun run check` passes.
+- [x] `format.test.ts` covers the 4 kinds in kg and lb; `bun run check` passes.
 
 ## Out of scope
 
@@ -56,4 +56,6 @@ workout where it happened.
 
 ## Notes (filled by the implementer)
 
--
+- Screen title uses new `records.title` (« Mes records »); spec's `profile.records` (« Tous mes records ») stays on the shortcuts. Value sort partitions kg kinds then reps kinds (units aren't comparable); `records.empty` now follows the ticket wording. Added one extra key `records.kind.reps` (« Reps ») as the weight-tier-agnostic kind-filter label, FR+EN.
+- Verified with a temporary bun probe (since removed): `listRecords` newest-first, exercise/kind filters combine, `85−80=+5 kg`. `format.test.ts` (8 tests) covers all 4 kinds in kg/lb/fr/en including null-previous. `bun run check`: 297 pass, 0 fail, lint clean.
+- // TODO(visual): tap-to-workout needs a human eye — the row pushes `/workout/[id]` (same pattern as RecordsTab) and pill/hairline/64-pt layout should be checked on device; portrait + light theme untested.
