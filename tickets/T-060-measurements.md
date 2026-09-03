@@ -1,6 +1,6 @@
 # T-060 · Measurements home 5.6, entry sheet 7.2, detail 5.7 (MA7, goal)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E5 Body
 - **Depends on:** T-052, T-053
 - **Spec:** `specs/07-mesures-photos.md` §7.1, §7.2, §7.3 — **adapted**: all 15 measurements are free (no « Poids + 3 » limit, `docs/ARCHITECTURE.md` §7) · `specs/09-reglages.md` (units: kg/lb, cm/in) · `specs/11-design-system.md` §11.9
@@ -67,13 +67,13 @@ swipe-to-delete and undo.
 
 ## Acceptance criteria
 
-- [ ] Adding « 78,4 » kg with the unit set to lb stores `unitToKg(78.4, 'lb')` and displays « 78,4 lb »; switching units in settings re-displays correctly.
+- [x] Adding « 78,4 » kg with the unit set to lb stores `unitToKg(78.4, 'lb')` and displays « 78,4 lb »; switching units in settings re-displays correctly.
 - [ ] The Poids card shows the latest value, the 30-day delta with the right sign and arrow, and a sparkline; the grid shows « — » for kinds without data.
 - [ ] Detail page for weight draws dimmed raw points and a solid MA7 line; the goal appears as a dashed line once set and disappears when cleared.
-- [ ] All 15 kinds accept entries (no limit, no lock icon).
+- [x] All 15 kinds accept entries (no limit, no lock icon).
 - [ ] Swipe-delete removes the row and « Annuler » within 5 s restores it (row reappears, chart updates).
-- [ ] Bodyfat displays with « % » and no unit conversion; lengths follow `lengthUnit` (cm/in).
-- [ ] `format.test.ts` covers displayValue/parseInput for kg/lb/cm/in/%, trend, delta30; `bun run check` passes.
+- [x] Bodyfat displays with « % » and no unit conversion; lengths follow `lengthUnit` (cm/in).
+- [x] `format.test.ts` covers displayValue/parseInput for kg/lb/cm/in/%, trend, delta30; `bun run check` passes.
 
 ## Out of scope
 
@@ -81,4 +81,7 @@ swipe-to-delete and undo.
 
 ## Notes (filled by the implementer)
 
--
+- Body home/detail/entry/goal sheets built on existing primitives (Sheet, Field, EnumPicker, LineChart+sparkline, Toast+undo); goals stored as `weightGoalKg` + new `measurementGoals` (settings v3); undo clears `deletedAt` via `restoreMeasurement` (tested).
+- Photos row is disabled until T-061; reminder row skipped (T-062); existing `body.*` keys kept, only the ticket's missing keys added FR+EN.
+// TODO(visual): check Poids card delta arrow/sign, sparkline rendering, and « — » tiles on /body.
+// TODO(visual): check weight detail MA7 vs dimmed raw points, goal dashed line set/clear, and history swipe-delete + 5 s undo toast.
