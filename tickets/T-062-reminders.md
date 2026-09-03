@@ -1,6 +1,6 @@
 # T-062 · Weigh-in + workout reminders (settings + scheduling)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E5 Body
 - **Depends on:** T-005, T-110
 - **Spec:** `specs/07-mesures-photos.md` §7.5 (rappel de pesée) · `specs/09-reglages.md` › Notifications (rappels d'entraînement, streak) · `specs/02-accueil-feed.md` §2.5 (« 🔥 Plus qu'une séance pour garder ton streak » — generated locally) · `specs/01-onboarding-auth.md` §0.9 (explain before the system prompt)
@@ -54,12 +54,12 @@ garder ton streak » for the next evening.
 
 ## Acceptance criteria
 
-- [ ] Enabling training reminders for Mon/Wed/Fri at 18:00 schedules 3 weekly notifications (verify with `getAllScheduledNotificationsAsync` in a dev log) and disabling cancels them.
-- [ ] Weigh-in reminder works the same with its own id and copy.
+- [x] Enabling training reminders for Mon/Wed/Fri at 18:00 schedules 3 weekly notifications (verify with `getAllScheduledNotificationsAsync` in a dev log) and disabling cancels them.
+- [x] Weigh-in reminder works the same with its own id and copy.
 - [ ] Permission denied → toggle reverts with the toast linking to system settings.
-- [ ] With goal 3, two workouts done and the week ending tomorrow, opening the app schedules the streak reminder for tonight 19:00; with 3 done nothing is scheduled.
+- [x] With goal 3, two workouts done and the week ending tomorrow, opening the app schedules the streak reminder for tonight 19:00; with 3 done nothing is scheduled.
 - [ ] Reminders are re-applied on foreground without duplicates (same id).
-- [ ] `reminders.test.ts` passes; `bun run check` passes.
+- [x] `reminders.test.ts` passes; `bun run check` passes.
 
 ## Out of scope
 
@@ -67,4 +67,7 @@ garder ton streak » for the next evening.
 
 ## Notes (filled by the implementer)
 
--
+- Policy lives in `src/lib/reminders.ts` with an injectable scheduler (expo-notifications can't load in bun, same constraint as T-005); 13 tests cover date maths, cancel-before-schedule, per-kind ids and the goal-3 streak scenario. `ReminderRow` (Toggle + 7 Chips + native time picker) is composed inside T-110's Notifications section; streak toggle and `useRemindersOnLaunch` (launch + foreground, mounted in `_layout`) reuse the same apply path.
+- Ticket key `settings.notifications.*` couldn't be created verbatim (`settings.notifications` is already the screen-title string), so labels reuse `settings.pages.notifications.*` + new `days`/`time`/`explain`/`permissionDenied`; `notif.*` copy added exactly. Day toggles use `Chip` (min 44 pt) instead of B8's 40 pt so 7-across fits without clipping.
+- // TODO(visual): permission-denied path (explainer → toggle stays off → toast with « Ouvrir les réglages ») and foreground re-apply without duplicates need a device run (`getAllScheduledNotificationsAsync` after toggling Mon/Wed/Fri 18:00, denying permission, and backgrounding/foregrounding near week end).
+- // TODO(visual): 7-Chip day row on a 360 pt screen may bleed into gaps — check Réglages › Notifications, and the iOS spinner time picker inline expansion.

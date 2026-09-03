@@ -97,6 +97,9 @@ export interface Settings {
   // Dashboard 5.3 (spec 06.3, T-054): card order/visibility + period, persisted.
   dashboardLayout: { order: DashboardCardId[]; hidden: DashboardCardId[] };
   dashboardPeriod: DashboardPeriod;
+
+  // Progress photos comparator (spec 07.4, T-061): watermark on export.
+  photoWatermark: boolean;
 }
 
 export type DashboardCardId =
@@ -184,6 +187,8 @@ export const DEFAULT_SETTINGS: Settings = {
 
   dashboardLayout: { order: [...DEFAULT_DASHBOARD_ORDER], hidden: [] },
   dashboardPeriod: '8S',
+
+  photoWatermark: false,
 };
 
 interface SettingsStore extends Settings {
@@ -207,7 +212,7 @@ export const useSettings = create<SettingsStore>()(
     {
       name: 'settings',
       storage: createJSONStorage(() => mmkvStorage),
-      version: 5,
+      version: 6,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<Settings>;
         if (version < 2) {
@@ -221,9 +226,10 @@ export const useSettings = create<SettingsStore>()(
           state.dashboardLayout ??= { order: [...DEFAULT_DASHBOARD_ORDER], hidden: [] };
           state.dashboardPeriod ??= '8S';
         }
-        if (version < 5) {
+        if (version < 6) {
           state.googleAccountEmail ??= null;
           state.googleConnectedAt ??= null;
+          state.photoWatermark ??= false;
         }
         return state as Settings;
       },

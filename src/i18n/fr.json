@@ -817,7 +817,11 @@
         "streak": "Streak",
         "streakHint": "« Plus qu'une séance cette semaine »",
         "timer": "Fin du timer de repos",
-        "timerAlways": "Toujours actif"
+        "timerAlways": "Toujours actif",
+        "days": "Jours",
+        "time": "Heure",
+        "explain": "Pour tes rappels d'entraînement et la fin du timer de repos.",
+        "permissionDenied": "Notifications refusées — active-les dans les réglages."
       },
       "sharing": {
         "defaultVisibility": "Visibilité par défaut des séances",
@@ -1467,6 +1471,8 @@
     "changePose": "Changer la pose",
     "changeDate": "Changer la date",
     "deleteConfirm": "Supprimer cette photo ? Elle ne pourra pas être récupérée.",
+    "deleted": "Photo supprimée",
+    "exportError": "Impossible d'exporter l'image",
     "emptyTitle": "Ta première photo de progression",
     "emptyBody": "Même pose, même lumière, une fois par mois. Elles restent privées.",
     "privateNote": "Toujours privées : jamais dans le journal ni dans les partages.",
@@ -1527,6 +1533,20 @@
     "workoutReminder": "C'est jour de {{routine}} 💪",
     "weighIn": "C'est l'heure de la pesée 📏",
     "streak": "Plus qu'une séance pour garder ton streak 🔥"
+  },
+  "notif": {
+    "workout": {
+      "title": "C'est jour de séance 💪",
+      "body": "Ta prochaine routine t'attend."
+    },
+    "weighin": {
+      "title": "C'est l'heure de la pesée 📏",
+      "body": "10 secondes pour suivre ta progression."
+    },
+    "streak": {
+      "title": "🔥 Plus qu'une séance",
+      "body": "Il te reste {{count}} séance pour garder ta série cette semaine."
+    }
   },
   "relative": {
     "today": "aujourd'hui",
