@@ -71,6 +71,11 @@ export interface Settings {
   // Privacy / sharing
   defaultVisibility: Visibility;
 
+  // Google Drive backup (spec ARCHITECTURE §5, ticket T-080): Google is only
+  // the key to the user's Drive — no other Google data is ever read.
+  googleAccountEmail: string | null;
+  googleConnectedAt: number | null;
+
   // Integrations
   stravaAutoPublish: boolean;
   stravaConnected: boolean;
@@ -163,6 +168,9 @@ export const DEFAULT_SETTINGS: Settings = {
 
   defaultVisibility: 'private',
 
+  googleAccountEmail: null,
+  googleConnectedAt: null,
+
   stravaAutoPublish: false,
   stravaConnected: false,
   stravaAthleteName: null,
@@ -204,7 +212,7 @@ export const useSettings = create<SettingsStore>()(
     {
       name: 'settings',
       storage: createJSONStorage(() => mmkvStorage),
-      version: 5,
+      version: 6,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<Settings>;
         if (version < 2) {
@@ -218,7 +226,9 @@ export const useSettings = create<SettingsStore>()(
           state.dashboardLayout ??= { order: [...DEFAULT_DASHBOARD_ORDER], hidden: [] };
           state.dashboardPeriod ??= '8S';
         }
-        if (version < 5) {
+        if (version < 6) {
+          state.googleAccountEmail ??= null;
+          state.googleConnectedAt ??= null;
           state.photoWatermark ??= false;
         }
         return state as Settings;

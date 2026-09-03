@@ -1,0 +1,104 @@
+// PRSET Expo config (ticket T-080): replaces `app.json` (+ the old `app.config.js`
+// extender) so build-time values can come from the environment.
+//
+// - The Google Sign-In plugin needs the real iOS URL scheme at prebuild:
+//   `GOOGLE_IOS_URL_SCHEME` (derived from the iOS client id,
+//   `com.googleusercontent.apps.XXXX`). Falls back to the placeholder so the
+//   app still boots without env ids (the card then shows "Non configuré").
+// - `STRAVA_CLIENT_SECRET` is the only confidential value: read here at build
+//   time (locally from .env, on EAS from a secret env var) and embedded in the
+//   binary as `Constants.expoConfig.extra.stravaClientSecret` (ARCHITECTURE §6).
+//   Never commit .env; never log either value.
+
+import type { ExpoConfig } from 'expo/config';
+
+const config: ExpoConfig = {
+  name: 'PRSET',
+  slug: 'prset',
+  version: '0.1.0',
+  orientation: 'portrait',
+  icon: './assets/images/icon.png',
+  scheme: 'prset',
+  userInterfaceStyle: 'automatic',
+  // Shell blacks: always DARK.bg from src/theme/tokens.ts (kept literal here —
+  // app.config.ts is evaluated by the Expo CLI, which cannot resolve a TS
+  // import of the tokens module).
+  backgroundColor: '#000000',
+  ios: {
+    bundleIdentifier: 'app.prset.mobile',
+    supportsTablet: false,
+    icon: './assets/expo.icon',
+    infoPlist: {
+      ITSAppUsesNonExemptEncryption: false,
+      NSPhotoLibraryUsageDescription: 'Pour ajouter des photos à tes séances et tes photos de progression.',
+      NSCameraUsageDescription: 'Pour prendre une photo de séance ou de progression.',
+      LSApplicationQueriesSchemes: ['strava', 'instagram-stories'],
+    },
+  },
+    android: {
+    package: 'app.prset.mobile',
+    adaptiveIcon: {
+      backgroundColor: '#000000',
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      backgroundImage: './assets/images/android-icon-background.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+    permissions: ['android.permission.VIBRATE', 'android.permission.POST_NOTIFICATIONS'],
+  },
+  web: {
+    output: 'static',
+    favicon: './assets/images/favicon.png',
+  },
+  plugins: [
+    'expo-router',
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: '#000000',
+        image: './assets/images/splash-icon.png',
+        imageWidth: 120,
+      },
+    ],
+    'expo-sqlite',
+    'expo-secure-store',
+    'expo-localization',
+    'expo-font',
+    [
+      'expo-notifications',
+      {
+        color: '#000000',
+      },
+    ],
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'Pour ajouter des photos à tes séances et tes photos de progression.',
+        cameraPermission: 'Pour prendre une photo de séance ou de progression.',
+      },
+    ],
+    [
+      'expo-media-library',
+      {
+        savePhotosPermission: 'Pour enregistrer l\'image de partage de ta séance.',
+        isAccessMediaLocationEnabled: false,
+      },
+    ],
+    [
+      '@react-native-google-signin/google-signin',
+      {
+        iosUrlScheme: process.env.GOOGLE_IOS_URL_SCHEME ?? 'com.googleusercontent.apps.REPLACE_ME',
+      },
+    ],
+    '@react-native-community/datetimepicker',
+  ],
+  experiments: {
+    typedRoutes: true,
+    reactCompiler: true,
+  },
+  extra: {
+    stravaClientSecret: process.env.STRAVA_CLIENT_SECRET ?? '',
+  },
+};
+
+export default config;

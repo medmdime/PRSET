@@ -695,6 +695,18 @@
       "advanced": "Avancé"
     }
   },
+  "google": {
+    "connect": "Connecter Google",
+    "disconnect": "Déconnecter",
+    "notConfigured": "Non configuré",
+    "explain": "Ta sauvegarde est stockée dans un dossier privé de TON Google Drive. PRSET ne lit rien d'autre.",
+    "error": {
+      "cancelled": "Connexion annulée",
+      "playServices": "Services Google Play indisponibles",
+      "network": "Pas de connexion",
+      "unknown": "Connexion Google impossible"
+    }
+  },
   "settings": {
     "title": "Réglages",
     "account": "Compte",
@@ -710,6 +722,7 @@
     "sharing": "Partage",
     "danger": "Zone de danger",
     "version": "PRSET {{version}} ({{build}})",
+    "lastBackup": "Dernière sauvegarde : {{ago}}",
     "debugOn": "Mode debug activé",
     "debugOff": "Mode debug désactivé",
     "sections": {
