@@ -676,6 +676,19 @@ export function listStravaDue(db: AppDb, nowMs: number): (typeof workouts.$infer
   return rows.filter((r) => r.deviceId === me && (r.stravaNextAttemptAt ?? 0) <= nowMs);
 }
 
+/**
+ * Dedupe lookup for the Strava import (T-102): the workout already imported
+ * from this activity id, if any (unique index `workouts_strava_idx`).
+ */
+export function workoutByStravaActivityId(db: AppDb, activityId: number): (typeof workouts.$inferSelect) | null {
+  const row = db
+    .select()
+    .from(workouts)
+    .where(and(eq(workouts.stravaActivityId, activityId), isNull(workouts.deletedAt)))
+    .get() as (typeof workouts.$inferSelect) | undefined;
+  return row ?? null;
+}
+
 /** Abandoned rows after 5 attempts, newest first — the Réglages retry list. */
 export function listStravaFailed(db: AppDb): (typeof workouts.$inferSelect)[] {
   const rows = db
@@ -865,6 +878,8 @@ export function insertCompletedWorkout(
       setCount: 0,
       prCount: 0,
       importSource: (tree.workout as never)['importSource'] ?? null,
+      stravaActivityId: (tree.workout as never)['stravaActivityId'] ?? null,
+      stravaState: (tree.workout as never)['stravaState'] ?? 'none',
       ...stampCreate(),
       createdAt: nowMs,
       updatedAt: nowMs,

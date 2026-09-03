@@ -1145,6 +1145,11 @@
     "pending": "Pending",
     "sent": "Published",
     "rateLimited": "Strava quota reached, retrying tomorrow",
+    "importToggle": "Import my cardio activities",
+    "importNow": "Import now",
+    "imported": "{{count}} activities imported",
+    "lastImport": "Last import: {{date}}",
+    "needsReadScope": "PRSET needs to read your activities to import them.",
     "error": {
       "cancelled": "Connection cancelled",
       "network": "No connection",

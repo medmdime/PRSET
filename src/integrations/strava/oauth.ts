@@ -48,6 +48,8 @@ export interface StravaDeps {
   nowMs?: () => number;
   clientId?: string;
   clientSecret?: string;
+  /** Extra scopes for the import opt-in (T-102): `['activity:write', 'activity:read']`. */
+  scopes?: readonly string[];
   openAuthSession?: (authUrl: string, redirectUri: string) => Promise<AuthSessionResult>;
   writeSettings?: (patch: Partial<StravaSettingsPatch>) => void;
 }
@@ -125,8 +127,10 @@ export async function markRevoked(writeSettings: (patch: Partial<StravaSettingsP
  * Exchanges an authorization `code` directly with Strava, saves tokens and
  * flags the settings. Shared by `connectStrava` (warm) and the
  * `prset://localhost/strava` cold-start route (T-100 plan step 3).
+ * `scope` is the `scope=` param from the redirect URL (T-102): stored in the
+ * tokens JSON so the import guard can check `activity:read` without network.
  */
-export async function completeStravaConnect(code: string, deps: StravaDeps = {}): Promise<'connected'> {
+export async function completeStravaConnect(code: string, deps: StravaDeps = {}, scope: string | null = null): Promise<'connected'> {
   const { clientId, clientSecret } = await credentials(deps);
   const writeSettings = deps.writeSettings ?? writeStravaSettings;
   const nowMs = deps.nowMs ?? Date.now;
@@ -143,7 +147,7 @@ export async function completeStravaConnect(code: string, deps: StravaDeps = {})
   } catch {
     throw new StravaAuthError('strava');
   }
-  await saveTokens(tokens);
+  await saveTokens(scope != null ? { ...tokens, scope } : tokens);
   writeSettings({ stravaConnected: true, stravaAthleteName: tokens.athleteName, stravaConnectedAt: nowMs() });
   return 'connected';
 }
@@ -151,7 +155,9 @@ export async function completeStravaConnect(code: string, deps: StravaDeps = {})
 /**
  * Opens the Strava approve screen, exchanges the code directly with Strava,
  * saves tokens and flags the settings. Cancelling (or denying) resolves
- * `'cancelled'` with no error and no state change.
+ * `'cancelled'` with no error and no state change. Pass
+ * `scopes: ['activity:write', 'activity:read']` for the import opt-in (T-102,
+ * comma-separated in the URL); the granted `scope=` is stored with the tokens.
  */
 export async function connectStrava(deps: StravaDeps = {}): Promise<'connected' | 'cancelled'> {
   const { clientId } = await credentials(deps);
@@ -159,15 +165,15 @@ export async function connectStrava(deps: StravaDeps = {}): Promise<'connected' 
 
   let session: AuthSessionResult;
   try {
-    session = await openAuthSession(buildAuthorizeUrl(clientId), STRAVA_REDIRECT_URI);
+    session = await openAuthSession(buildAuthorizeUrl(clientId, deps.scopes), STRAVA_REDIRECT_URI);
   } catch {
     throw new StravaAuthError('network');
   }
   if (session.type !== 'success' || !session.url) return 'cancelled';
-  const { code } = parseAuthRedirect(session.url);
+  const { code, scope } = parseAuthRedirect(session.url);
   // Denying at Strava redirects without a `code` (or with `error=access_denied`).
   if (!code) return 'cancelled';
-  return completeStravaConnect(code, deps);
+  return completeStravaConnect(code, deps, scope);
 }
 
 /**
@@ -219,6 +225,7 @@ export async function getValidAccessToken(deps: StravaDeps = {}): Promise<string
   } catch {
     throw new StravaAuthError('strava');
   }
-  await saveTokens(next);
+  // A refresh carries no scope: keep the stored grant (T-102).
+  await saveTokens(tokens.scope != null ? { ...next, scope: tokens.scope } : next);
   return next.accessToken;
 }

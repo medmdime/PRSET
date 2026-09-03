@@ -106,7 +106,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 |---|---|---|---|---|
 | [T-100](T-100-strava-oauth.md) | Strava OAuth in-app (direct token exchange, build-time secret) + secure tokens + settings card | T-110 | M | done |
 | [T-101](T-101-strava-publish.md) | Publish queue: description builder, guards, backoff, retry UI, summary toggle, one-time prompt | T-100, T-021 | L | done |
-| [T-102](T-102-strava-import.md) | Import Strava cardio activities into the calendar (V1.1) | T-100, T-055 | M | todo |
+| [T-102](T-102-strava-import.md) | Import Strava cardio activities into the calendar (V1.1) | T-100, T-055 | M | done |
 
 ## E10 · Settings, polish, release
 

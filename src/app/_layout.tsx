@@ -17,6 +17,7 @@ import { ToastHost } from '@/components/ui/Toast';
 import * as dbClient from '@/db/client';
 import { db } from '@/db/client';
 import { initI18n } from '@/i18n';
+import { importStravaActivities } from '@/integrations/strava/import';
 import { processQueue } from '@/integrations/strava/queue';
 import { configureHandler } from '@/lib/notifications';
 import { useDeepLinks } from '@/lib/use-deep-links';
@@ -96,11 +97,18 @@ function Root() {
     if (!dbReady) return;
     // Strava publish queue (T-101, spec 16.4): drain on foreground so a
     // workout saved offline goes out on the next opening. Never throws.
+    // T-102 piggy-backs the same trigger for the cardio import (guarded to
+    // at most once every 6 h inside `importStravaActivities`).
     const drain = () => {
       try {
         void processQueue(db).catch(() => {});
       } catch {
         // Never block the UI on network.
+      }
+      try {
+        void importStravaActivities(db).catch(() => {});
+      } catch {
+        // Import is best-effort on foreground; the settings button retries.
       }
     };
     drain();
