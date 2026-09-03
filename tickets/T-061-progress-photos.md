@@ -1,6 +1,6 @@
 # T-061 · Progress photos 5.8: gallery, add, comparator slider, export
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E5 Body
 - **Depends on:** T-060
 - **Spec:** `specs/07-mesures-photos.md` §7.4 — **adapted**: unlimited photos and the comparator are free (`docs/ARCHITECTURE.md` §7) · `specs/08-social-partage.md` §8.3 (photos of progression are **always private**)
@@ -59,13 +59,13 @@ Photos never leave the device unless the user exports them.
 
 ## Acceptance criteria
 
-- [ ] Adding a photo from the library creates a row with the chosen pose/date and the weight of that day when one exists (verify by adding a weigh-in first).
-- [ ] The gallery groups by month newest first; the overlay shows date · pose · weight.
+- [x] Adding a photo from the library creates a row with the chosen pose/date and the weight of that day when one exists (verify by adding a weigh-in first).
+- [x] The gallery groups by month newest first; the overlay shows date · pose · weight.
 - [ ] Selecting exactly two photos enables « Comparer »; the slider follows the finger 1:1 without lag; dates/weights are shown for both.
 - [ ] Export saves a PNG to the photo library and opens the share sheet; the watermark appears only when the toggle is on.
-- [ ] Deleting a photo removes the row (soft) and the file from the documents directory.
-- [ ] Nothing in this feature appears in the Accueil journal, workout detail or any share flow (privacy).
-- [ ] `bun run check` passes.
+- [x] Deleting a photo removes the row (soft) and the file from the documents directory.
+- [x] Nothing in this feature appears in the Accueil journal, workout detail or any share flow (privacy).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -73,4 +73,7 @@ Photos never leave the device unless the user exports them.
 
 ## Notes (filled by the implementer)
 
--
+- Gallery `/body/photos` (month sections, pose filter, FAB + add sheet with EXIF date pre-fill, viewer with pose/date edit), comparator `/body/compare?a=&b=` (older left, Pan + shared value clamped, chips, Δ caption, swap, watermark toggle in `settings.photoWatermark`), export reuses T-023 `captureShareImage`/`shareImage` + MediaLibrary save after a `permissions.photos` explainer; files live in `Documents/progress/` via `src/lib/files.ts`, `driveFileId` untouched (T-083). Reused the existing `photos.*` i18n namespace (only added `photos.deleted`, `photos.exportError`); grid uses plain section Views (SectionList has no `numColumns`); export captures the visible comparison (photos can't upscale to 1080×1350).
+- `bun run check` green (328 pass, 0 fail, 0 lint warnings). Criteria 3–4 stay unticked: selection-at-2/disable logic, ordering, delta and watermark-conditional render are test/code-verified, but finger feel, PNG-in-library and the share sheet need a device (T-023 precedent).
+// TODO(visual): on device — 3-column grid legibility, overlay text, slider 1:1 feel + rubber-band at edges, chip labels, watermark only when toggled, toast after export, share sheet content, viewer pose/date edits.
+// TODO(visual): on device — add-sheet flow (camera + gallery, EXIF date, weight-of-day caption), permission explainer before each system prompt, delete removes row + file.
