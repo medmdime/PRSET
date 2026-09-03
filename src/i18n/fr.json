@@ -1454,6 +1454,8 @@
     "changePose": "Changer la pose",
     "changeDate": "Changer la date",
     "deleteConfirm": "Supprimer cette photo ? Elle ne pourra pas être récupérée.",
+    "deleted": "Photo supprimée",
+    "exportError": "Impossible d'exporter l'image",
     "emptyTitle": "Ta première photo de progression",
     "emptyBody": "Même pose, même lumière, une fois par mois. Elles restent privées.",
     "privateNote": "Toujours privées : jamais dans le journal ni dans les partages.",

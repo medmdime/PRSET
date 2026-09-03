@@ -1,6 +1,6 @@
 # T-061 · Progress photos 5.8: gallery, add, comparator slider, export
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E5 Body
 - **Depends on:** T-060
 - **Spec:** `specs/07-mesures-photos.md` §7.4 — **adapted**: unlimited photos and the comparator are free (`docs/ARCHITECTURE.md` §7) · `specs/08-social-partage.md` §8.3 (photos of progression are **always private**)

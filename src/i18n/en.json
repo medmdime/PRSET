@@ -1454,6 +1454,8 @@
     "changePose": "Change pose",
     "changeDate": "Change date",
     "deleteConfirm": "Delete this photo? It cannot be recovered.",
+    "deleted": "Photo deleted",
+    "exportError": "Could not export the image",
     "emptyTitle": "Your first progress photo",
     "emptyBody": "Same pose, same light, once a month. They stay private.",
     "privateNote": "Always private: never in the journal, never in shares.",
