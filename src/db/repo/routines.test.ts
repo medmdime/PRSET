@@ -43,6 +43,30 @@ describe('routines', () => {
     expect(tree.exercises[0]!.sets[0]!.targetWeightKg).toBe(82.5);
   });
 
+  test('setRoutineExercises persists a range target and a fixed 5 × 60 kg', () => {
+    const db = createTestDb();
+    const r = routinesRepo.createRoutine(db, { title: 'Push A' });
+    const ex = makeEx(db, 'Bench');
+    routinesRepo.setRoutineExercises(db, r.id, [
+      {
+        exerciseId: ex.id,
+        position: 0,
+        sets: [
+          { position: 0, setType: 'N', targetRepsMin: 8, targetRepsMax: 12, targetWeightKg: null },
+          { position: 1, setType: 'N', targetRepsMin: 5, targetRepsMax: 5, targetWeightKg: 60 },
+        ],
+      },
+    ]);
+    const tree = routinesRepo.getRoutine(db, r.id)!;
+    expect(tree.exercises.length).toBe(1);
+    expect(tree.exercises[0]!.sets[0]!.targetRepsMin).toBe(8);
+    expect(tree.exercises[0]!.sets[0]!.targetRepsMax).toBe(12);
+    expect(tree.exercises[0]!.sets[0]!.targetWeightKg).toBeNull();
+    expect(tree.exercises[0]!.sets[1]!.targetRepsMin).toBe(5);
+    expect(tree.exercises[0]!.sets[1]!.targetRepsMax).toBe(5);
+    expect(tree.exercises[0]!.sets[1]!.targetWeightKg).toBe(60);
+  });
+
   test('routineTargetsDiff + applyWorkoutToRoutine (80 → 82.5)', () => {
     const db = createTestDb();
     const ex = makeEx(db);

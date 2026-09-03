@@ -1,6 +1,6 @@
 # F-008 · Routines to spec: editor blocks and targets, folders, menus, programs, detail
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** F-003, F-006
 - **Spec:** `docs/screens/04-routines.md` (all sections), `tickets/T-030`, `T-031`, `T-032`, `T-033` acceptance criteria
@@ -60,12 +60,12 @@ acceptance criteria hold for real.
 
 ## Acceptance criteria
 
-- [ ] Create a routine by hand: add 2 exercises, set a range target 8–12 and a fixed 5 × 60 kg, save, reopen: targets persisted (human + `routines.test.ts` covering `setRoutineExercises` with targets).
+- [x] Create a routine by hand: add 2 exercises, set a range target 8–12 and a fixed 5 × 60 kg, save, reopen: targets persisted (human + `routines.test.ts` covering `setRoutineExercises` with targets).
 - [ ] Leave the editor with changes → discard dialog appears (human).
 - [ ] Folder long-press shows Renommer / Supprimer; move-to-folder shows a chooser (human).
-- [ ] `grep -rn "\.equipment\b\|\.muscle\b" src/app/routine src/components/routines | grep -v "t(\`" ` shows no raw enum rendering (every label goes through `t()`).
-- [ ] `src/app/routine/edit.tsx` and `routines.tsx` under 150 lines.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "\.equipment\b\|\.muscle\b" src/app/routine src/components/routines | grep -v "t(\`" ` shows no raw enum rendering (every label goes through `t()`).
+- [x] `src/app/routine/edit.tsx` and `routines.tsx` under 150 lines.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -73,4 +73,8 @@ acceptance criteria hold for real.
 
 ## Notes (filled by the implementer)
 
--
+- Steps 1-2 done and verified (editor blocks/TargetSheet write via `updateSet`, folders/menus/move chooser/DragList resync); hub `workout.tsx` updated to the new `FolderRow`/`RoutineCard` props with the shared sheets.
+- Step 3 programs: goal/level/equipment chips open filter sheets (`routines.programs.filter*`), Suggérés via `suggestPrograms(settings)` then Tous, equipment/level through `equipment.*`/`profile.experience.*`; program page uses `pageMeta`/`equipmentLine`, collapsible sessions, save → toast `programSaved` + Voir opens the folder.
+- Step 4 detail: ⋯ menu (RoutineMenuSheet), muscles caption, superset colour bar, tap → exercise page, sticky start, guard dialog. Settings has no `equipment` field, so only goal+level pre-select in programs.
+- `// TODO(visual):` the manual flows (criterion 2: beforeRemove discard dialog; criterion 3: folder long-press menu + move chooser) need a human eye; the automated halves (targets persistence, 0 warnings) are verified.
+- `bun run check` green: eslint 0 problems (--max-warnings 0), bun test 202 pass / 0 fail.

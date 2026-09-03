@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { getCatalogExercise } from './index';
 import programsJson from './programs.json';
-import { ProgramsFileSchema, programs, suggestPrograms } from './programs';
+import { ProgramsFileSchema, filterPrograms, programs, suggestPrograms } from './programs';
 
 describe('programs.json (spec 04.4)', () => {
   test('validates against the schema', () => {
@@ -69,5 +69,33 @@ describe('programs.json (spec 04.4)', () => {
     const ranked = suggestPrograms({ level: 'beginner', goals: ['strength'], daysPerWeek: 3 });
     expect(ranked.length).toBe(programs.length);
     expect(ranked[0]!.id).toBe('force-5x5');
+  });
+
+  test('filterPrograms narrows by level and goals', () => {
+    const byLevel = filterPrograms(programs, { level: 'beginner' });
+    expect(byLevel.length).toBeGreaterThan(0);
+    expect(byLevel.every((p) => p.level === 'beginner')).toBe(true);
+    const strength = filterPrograms(programs, { goals: ['strength'] });
+    expect(strength.length).toBeGreaterThan(0);
+    expect(strength.every((p) => p.goals.includes('strength'))).toBe(true);
+    const strict = filterPrograms(programs, { level: 'advanced', goals: ['strength'] });
+    expect(strict.every((p) => p.level === 'advanced' && p.goals.includes('strength'))).toBe(true);
+  });
+
+  test('filterPrograms with equipment keeps only programs covering all of it', () => {
+    const bodyweight = filterPrograms(programs, { equipment: ['poids_du_corps'] });
+    expect(bodyweight.map((p) => p.id)).toContain('sans-materiel');
+    expect(bodyweight.map((p) => p.id)).not.toContain('force-5x5');
+    const bar = filterPrograms(programs, { equipment: ['barre'] });
+    expect(bar.map((p) => p.id)).toContain('force-5x5');
+    const dumbbellsOnly = filterPrograms(programs, { equipment: ['halteres', 'poids_du_corps'] });
+    expect(dumbbellsOnly.map((p) => p.id)).toContain('halteres-maison');
+    expect(dumbbellsOnly.every((p) => p.equipment.includes('halteres') && p.equipment.includes('poids_du_corps'))).toBe(true);
+  });
+
+  test('filterPrograms combines level, goals and equipment', () => {
+    const combo = filterPrograms(programs, { level: 'beginner', goals: ['strength'], equipment: ['barre'] });
+    expect(combo.map((p) => p.id)).toContain('force-5x5');
+    expect(combo.every((p) => p.level === 'beginner' && p.goals.includes('strength') && p.equipment.includes('barre'))).toBe(true);
   });
 });

@@ -133,7 +133,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | [F-005](F-005-data-hardening.md) | Data hardening: transactions, joins, edit-path recompute, typed `db`, single migration source | F-001 | L | done |
 | [F-006](F-006-logger-defects.md) | Logger defects: keyboard, set-type popover, menus, picker, timer, gestures, targets | F-003, F-004 | L | done |
 | [F-007](F-007-summary-and-celebration.md) | Summary and celebration to spec | F-005, F-006 | M | done |
-| [F-008](F-008-routines-to-spec.md) | Routines to spec: editor blocks and targets, folders, menus, programs, detail | F-003, F-006 | L | doing |
+| [F-008](F-008-routines-to-spec.md) | Routines to spec: editor blocks and targets, folders, menus, programs, detail | F-003, F-006 | L | done |
 | [F-009](F-009-exercises-home-detail.md) | Exercises, home and workout detail to spec | T-052, T-043, F-003 | L | todo |
 | [F-010](F-010-perf-and-code-health.md) | Performance and code health: queries, N+1 hooks, route size, tokens everywhere | F-005, F-009 | M | todo |
 

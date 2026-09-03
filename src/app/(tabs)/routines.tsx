@@ -49,7 +49,7 @@ export default function RoutinesScreen() {
   };
   const start = async (routineId: string) => {
     if (useActiveWorkout.getState().workout) {
-      const ok = await confirm({ title: t('workout.alreadyActiveTitle'), body: t('workout.alreadyActiveTitle'), confirmLabel: t('workout.alreadyActiveReplace'), cancelLabel: t('workout.alreadyActiveResume') });
+      const ok = await confirm({ title: t('workout.alreadyActiveTitle'), body: t('workout.inProgressHint'), confirmLabel: t('workout.alreadyActiveReplace'), cancelLabel: t('workout.alreadyActiveResume') });
       if (!ok) return;
       await useActiveWorkout.getState().abandon();
     }
