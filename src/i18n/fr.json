@@ -1340,6 +1340,9 @@
     "emptyTitle": "Suis ton poids et tes mensurations",
     "emptyCta": "Ajouter ma première pesée",
     "emptyCtaKind": "Ajouter une mesure",
+    "noValue": "—",
+    "add": "Ajouter une mesure",
+    "photos": "Photos de progression",
     "healthSource": "Synchronisé avec Apple Santé",
     "saved": "Mesure enregistrée",
     "tileA11y": "{{kind}}, {{value}}, tendance {{trend}}",
@@ -1362,6 +1365,14 @@
       "calf_r": "Mollet droit"
     },
     "entry": {
+      "title": "Nouvelle mesure",
+      "kind": "Mesure",
+      "value": "Valeur",
+      "date": "Date",
+      "note": "Note",
+      "photo": "Photo",
+      "save": "Enregistrer",
+      "invalid": "Entre une valeur valide.",
       "today": "Aujourd'hui, {{date}}",
       "notePlaceholder": "Note (optionnel)",
       "addPhoto": "Ajouter une photo",
@@ -1369,11 +1380,15 @@
       "valueLabel": "Valeur en {{unit}}"
     },
     "detail": {
+      "goal": "Objectif",
+      "setGoal": "Définir un objectif",
+      "goalHint": "Ligne pointillée sur la courbe",
+      "history": "Historique",
+      "ma7": "moyenne 7 jours",
       "deltaPeriod": "{{delta}} sur la période",
       "emptyTitle": "Pas encore de tendance",
       "emptyBody": "Ajoute deux mesures pour voir la courbe.",
       "deleted": "Mesure supprimée",
-      "history": "Historique",
       "chartA11y": "{{count}} mesures, de {{min}} à {{max}}",
       "rowA11y": "{{date}}, {{value}}, {{delta}}"
     },

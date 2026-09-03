@@ -1340,6 +1340,9 @@
     "emptyTitle": "Track your weight and measurements",
     "emptyCta": "Add my first weigh-in",
     "emptyCtaKind": "Add a measurement",
+    "noValue": "—",
+    "add": "Add a measurement",
+    "photos": "Progress photos",
     "healthSource": "Synced with Apple Health",
     "saved": "Measurement saved",
     "tileA11y": "{{kind}}, {{value}}, trend {{trend}}",
@@ -1362,6 +1365,14 @@
       "calf_r": "Right calf"
     },
     "entry": {
+      "title": "New measurement",
+      "kind": "Measurement",
+      "value": "Value",
+      "date": "Date",
+      "note": "Note",
+      "photo": "Photo",
+      "save": "Save",
+      "invalid": "Enter a valid value.",
       "today": "Today, {{date}}",
       "notePlaceholder": "Note (optional)",
       "addPhoto": "Add a photo",
@@ -1369,11 +1380,15 @@
       "valueLabel": "Value in {{unit}}"
     },
     "detail": {
+      "goal": "Goal",
+      "setGoal": "Set a goal",
+      "goalHint": "Dashed line on the chart",
+      "history": "History",
+      "ma7": "7-day average",
       "deltaPeriod": "{{delta}} over the period",
       "emptyTitle": "No trend yet",
       "emptyBody": "Add two measurements to see the curve.",
       "deleted": "Measurement deleted",
-      "history": "History",
       "chartA11y": "{{count}} measurements, from {{min}} to {{max}}",
       "rowA11y": "{{date}}, {{value}}, {{delta}}"
     },

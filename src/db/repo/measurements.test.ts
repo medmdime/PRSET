@@ -17,6 +17,15 @@ describe('measurements', () => {
     expect(measurementsRepo.listMeasurements(db, 'weight').length).toBe(1);
   });
 
+  test('restoreMeasurement clears deletedAt (delete-undo toast)', () => {
+    const db = createTestDb();
+    const m = measurementsRepo.addMeasurement(db, { kind: 'waist', value: 82, measuredAt: 1000 });
+    measurementsRepo.deleteMeasurement(db, m.id);
+    expect(measurementsRepo.listMeasurements(db, 'waist').length).toBe(0);
+    measurementsRepo.restoreMeasurement(db, m.id);
+    expect(measurementsRepo.listMeasurements(db, 'waist').length).toBe(1);
+  });
+
   test('photo auto-links same-day weight', () => {
     const db = createTestDb();
     const t = new Date('2026-09-01T10:00:00').getTime();

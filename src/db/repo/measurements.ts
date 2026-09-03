@@ -29,14 +29,21 @@ export function addMeasurement(
   return db.select().from(bodyMeasurements).where(eq(bodyMeasurements.id, id)).get()! as typeof bodyMeasurements.$inferSelect;
 }
 
-export function updateMeasurement(db: AppDb, id: string, patch: Partial<{ kind: MeasurementKind; value: number; measuredAt: number; note: string | null; photoUri: string | null }>) {
+export function updateMeasurement(db: AppDb, id: string, patch: Partial<{ kind: MeasurementKind; value: number; measuredAt: number; note: string | null; photoUri: string | null; deletedAt: number | null }>) {
   const upd: Record<string, unknown> = { ...stampUpdate() };
   if (patch.kind !== undefined) upd['kind'] = patch.kind;
   if (patch.value !== undefined) upd['value'] = patch.value;
   if (patch.measuredAt !== undefined) upd['measuredAt'] = patch.measuredAt;
   if (patch.note !== undefined) upd['note'] = patch.note;
   if (patch.photoUri !== undefined) upd['photoUri'] = patch.photoUri;
+  // deletedAt is writable so the delete-undo toast can clear it (T-060).
+  if (patch.deletedAt !== undefined) upd['deletedAt'] = patch.deletedAt;
   db.update(bodyMeasurements).set(upd as never).where(eq(bodyMeasurements.id, id)).run();
+}
+
+/** Undo a swipe-delete: clears `deletedAt` so the row (and the chart) comes back. */
+export function restoreMeasurement(db: AppDb, id: string) {
+  updateMeasurement(db, id, { deletedAt: null });
 }
 
 export function deleteMeasurement(db: AppDb, id: string) {
