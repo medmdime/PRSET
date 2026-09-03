@@ -33,14 +33,16 @@ export function LoggerHeader({
   /** Edit mode (T-024): right « Terminer » becomes « Enregistrer ». */
   finishTitle?: string;
 }) {
-  const { c, scheme } = useTheme();
+  const { c, scheme, a11y } = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(title);
   return (
-    <View style={[styles.header, { paddingTop: insets.top + 4, backgroundColor: c.chrome }]}>
-      <BlurView tint={scheme === 'light' ? 'light' : 'dark'} intensity={20} style={StyleSheet.absoluteFill} />
+    <View style={[styles.header, { paddingTop: insets.top + 4, backgroundColor: a11y.reduceTransparency ? c.bg : c.chrome }]}>
+      {a11y.reduceTransparency ? null : (
+        <BlurView tint={scheme === 'light' ? 'light' : 'dark'} intensity={20} style={StyleSheet.absoluteFill} />
+      )}
       {cancelTitle ? (
         <Button title={cancelTitle} variant="ghost" size="sm" onPress={onClose} />
       ) : (

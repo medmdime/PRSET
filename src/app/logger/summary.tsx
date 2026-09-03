@@ -26,6 +26,7 @@ import { exercises } from '@/db/schema';
 import { getBests } from '@/db/repo/records';
 import * as routinesRepo from '@/db/repo/routines';
 import * as workoutsRepo from '@/db/repo/workouts';
+import { enqueueWorkout, processQueue, updateActivity } from '@/integrations/strava/queue';
 import { formatChrono, formatNumber, kgToUnit, workoutDurationS, workoutVolumeKg } from '@/domain/calc';
 import { detectRecords, musclesOf } from '@/domain/records';
 import type { Muscle, PrKind, Visibility } from '@/domain/enums';
@@ -96,6 +97,9 @@ export default function SummaryScreen() {
     if (mode === 'edit') {
       const updated = await saveEdit({ title: draft.title, description: draft.description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
       for (const uri of draft.photos) { try { workoutsRepo.addWorkoutPhoto(db, updated.id, uri); } catch { /* photo skipped */ } }
+      // Push title/description edits to Strava when published (spec 16.8).
+      // Fire-and-forget: an edit never fails because of Strava.
+      void updateActivity(db, updated.id).catch(() => {});
       setSaving(false);
       showToast({ message: t('workout.edit.saved') });
       router.dismissAll();
@@ -106,6 +110,12 @@ export default function SummaryScreen() {
     // Drive backup follows ~30 s later, off the critical path (T-082).
     notifyWorkoutSaved();
     for (const uri of draft.photos) { try { workoutsRepo.addWorkoutPhoto(db, res.workout.id, uri); } catch { /* photo skipped */ } }
+    // Strava publish queue (T-101): enqueue when the guards pass, then drain.
+    // Never blocks the save flow: processQueue swallows its own errors.
+    try {
+      await enqueueWorkout(db, res.workout.id, draft.publishToStrava);
+      void processQueue(db).catch(() => {});
+    } catch { /* offline now: the AppState trigger retries on foreground */ }
     const rid = workout.routineId;
     if (rid) {
       try {

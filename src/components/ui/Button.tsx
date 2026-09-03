@@ -24,6 +24,8 @@ export interface ButtonProps {
   accessibilityLabel?: string;
   testID?: string;
   leading?: React.ReactNode;
+  /** Raw text colour override (a token, e.g. for dark-ground surfaces). Defaults to the variant tone. */
+  textColor?: string;
 }
 
 const HEIGHTS: Record<ButtonSize, number> = { lg: 56, md: 48, sm: 36 };
@@ -35,7 +37,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  * with inset hairline. Ghost = hairline edge. Destructive = ghost with fail
  * tone. Success = the green "Terminer" of the logger.
  */
-export function Button({ title, onPress, variant = 'primary', size = 'md', disabled, haptic = 'light', style, accessibilityLabel, testID, leading }: ButtonProps) {
+export function Button({ title, onPress, variant = 'primary', size = 'md', disabled, haptic = 'light', style, accessibilityLabel, testID, leading, textColor }: ButtonProps) {
   const { c } = useTheme();
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -73,7 +75,7 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', disab
       ]}
     >
       {leading}
-      <Text variant={textVariant} tone={tone}>
+      <Text variant={textVariant} tone={tone} style={textColor ? { color: textColor } : null}>
         {title}
       </Text>
     </AnimatedPressable>

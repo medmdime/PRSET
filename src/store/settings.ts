@@ -62,6 +62,9 @@ export interface Settings {
 
   // Appearance
   theme: ThemeSetting;
+  /** Manual opt-ins (T-111): effective value = system || setting, so Android users can opt in. */
+  a11yHighContrast: boolean;
+  a11yReduceTransparency: boolean;
 
   // Notifications
   notifWorkoutReminders: { days: number[]; hour: number; minute: number } | null;
@@ -168,6 +171,8 @@ export const DEFAULT_SETTINGS: Settings = {
   supersetRestAfterLastOnly: true,
 
   theme: 'dark',
+  a11yHighContrast: false,
+  a11yReduceTransparency: false,
 
   notifWorkoutReminders: null,
   notifWeighIn: null,
@@ -225,7 +230,7 @@ export const useSettings = create<SettingsStore>()(
     {
       name: 'settings',
       storage: createJSONStorage(() => mmkvStorage),
-      version: 7,
+      version: 8,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<Settings>;
         if (version < 2) {
@@ -244,7 +249,9 @@ export const useSettings = create<SettingsStore>()(
           state.googleConnectedAt ??= null;
           state.photoWatermark ??= false;
         }
-        if (version < 7) {
+        if (version < 8) {
+          state.a11yHighContrast ??= false;
+          state.a11yReduceTransparency ??= false;
           state.lastSyncAt ??= null;
           state.lastSyncError ??= null;
           state.driveBackupFileId ??= null;

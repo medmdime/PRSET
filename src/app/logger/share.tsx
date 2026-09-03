@@ -23,6 +23,9 @@ import { captureShareImage, saveShareImage, shareImage } from '@/share/export';
 import { SHARE_W, layoutShare, type ShareBackground, type ShareFormat } from '@/share/template';
 import { useExerciseIndex } from '@/hooks/use-exercise-index';
 import { db } from '@/db/client';
+import { workouts } from '@/db/schema';
+import { and, eq, isNull } from 'drizzle-orm';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import type { MeasureType } from '@/domain/enums';
 import type { WeightUnit } from '@/domain/calc';
 import { useSettings } from '@/store/settings';
@@ -47,6 +50,13 @@ export default function ShareScreen() {
   const [background, setBackground] = useState<ShareBackground>('black');
   const [flags, setFlags] = useState({ title: true, duration: true, volume: true, records: true, exercises: true });
   const [capturing, setCapturing] = useState<CaptureAction | null>(null);
+
+  // One-time Strava prompt (spec 16.9, T-101 step 5): proposed once, after the
+  // first saved workout, never to connected users.
+  const { data: completed } = useLiveQuery(
+    db.select({ id: workouts.id }).from(workouts).where(and(eq(workouts.status, 'completed'), isNull(workouts.deletedAt))),
+  );
+  const showStravaPrompt = !stravaConnected && !stravaPromptShown && (completed?.length ?? 0) <= 1;
 
   const source = useMemo(() => {
     const u: WeightUnit = unit;
@@ -133,9 +143,16 @@ export default function ShareScreen() {
         <Button title={t('workout.share.saveImage')} variant="secondary" size="md" disabled={capturing != null} onPress={() => setCapturing('save')} />
         {/* TODO(native): Instagram Stories direct link needs a pasteboard native module; the system sheet lists Instagram. */}
       </View>
-      {!stravaConnected && !stravaPromptShown ? (
-        <StravaPrompt onConnect={() => router.push('/settings/integrations' as never)} onLater={() => setSettings({ stravaPromptShown: true })} />
-      ) : null}
+      {!showStravaPrompt ? null : (
+        <StravaPrompt
+          onConnect={() => {
+            // Proposed once, never again — even when leaving for the settings (spec 16.9).
+            setSettings({ stravaPromptShown: true });
+            router.push('/settings/integrations' as never);
+          }}
+          onLater={() => setSettings({ stravaPromptShown: true })}
+        />
+      )}
       {capturing ? (
         <View style={styles.exportShot}>
           <ShareCard ref={exportRef} layout={layout} data={source.data} photoUri={source.photoUri} width={SHARE_W} overflowLabel={(c) => t('routines.share.more', { count: c })} watermark={t('workout.share.watermark')} />

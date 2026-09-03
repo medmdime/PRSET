@@ -16,7 +16,7 @@ import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationP
 
 export function MinimisedWorkoutBanner() {
   const { t } = useTranslation();
-  const { c, scheme } = useTheme();
+  const { c, scheme, a11y } = useTheme();
   const workout = useActiveWorkout((s) => s.workout);
   const chrono = useChrono();
   const { expand } = useWorkoutPresentation();
@@ -56,8 +56,10 @@ export function MinimisedWorkoutBanner() {
 
   return (
     <GestureDetector gesture={composed}>
-      <Animated.View style={[styles.container, { height: 56, backgroundColor: c.chrome, borderTopColor: c.line }, animatedStyle]}>
-        <BlurView intensity={24} tint={scheme === 'light' ? 'light' : 'dark'} style={StyleSheet.absoluteFill} />
+      <Animated.View style={[styles.container, { height: 56, backgroundColor: a11y.reduceTransparency ? c.bg : c.chrome, borderTopColor: c.line }, animatedStyle]}>
+        {a11y.reduceTransparency ? null : (
+          <BlurView intensity={24} tint={scheme === 'light' ? 'light' : 'dark'} style={StyleSheet.absoluteFill} />
+        )}
         <Pressable accessibilityRole="button" accessibilityLabel={t('workout.banner.a11y', { title: workout.title, time: chrono })} style={styles.row} onPress={expand}>
           <View style={[styles.dot, { backgroundColor: c.success }]} />
           <Text variant="headline" numberOfLines={1} style={{ flex: 1 }}>

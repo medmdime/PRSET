@@ -18,6 +18,7 @@ import { stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
 import { selectCompletedExerciseSets } from '@/db/repo/_history';
 import type { ExportRow } from '@/export/csv';
 import { newId, now } from '@/lib/ids';
+import { deviceId } from '@/lib/device';
 import { getExercisePrefs, measureTypeOf } from '@/db/repo/exercises';
 import { getRoutine, touchRoutineUsed } from '@/db/repo/routines';
 import { recomputeRecords, getBests } from '@/db/repo/records';
@@ -612,6 +613,78 @@ export function restoreWorkout(db: AppDb, workoutId: string) {
     }
     if (exIds.length > 0) recomputeRecords(tx, [...new Set(exIds)]);
   });
+}
+
+// ── Strava publish queue (spec 16.4, ticket T-101) ──────────────────────
+
+/** Flag a workout for publication: attempts reset, due immediately. */
+export function markStravaPending(db: AppDb, id: string) {
+  db.update(workouts)
+    .set({ stravaState: 'pending', stravaAttempts: 0, stravaNextAttemptAt: now(), ...stampUpdate() } as never)
+    .where(eq(workouts.id, id))
+    .run();
+}
+
+/** The activity is on Strava: never touch it again (spec 16.1, guard 2). */
+export function markStravaSent(db: AppDb, id: string, activityId: number) {
+  db.update(workouts)
+    .set({ stravaState: 'sent', stravaActivityId: activityId, stravaNextAttemptAt: null, ...stampUpdate() } as never)
+    .where(eq(workouts.id, id))
+    .run();
+}
+
+/**
+ * Record a failed publish attempt: the counter increments by one; `failed`
+ * moves the row to `failed` (visible Retry in Réglages), otherwise it stays
+ * `pending` with its next backoff slot.
+ */
+export function markStravaAttempt(db: AppDb, id: string, opts: { nextAttemptAt: number | null; failed: boolean }) {
+  const row = db.select().from(workouts).where(eq(workouts.id, id)).get() as typeof workouts.$inferSelect | undefined;
+  if (!row) return;
+  db.update(workouts)
+    .set(
+      {
+        stravaState: opts.failed ? 'failed' : 'pending',
+        stravaAttempts: (row.stravaAttempts ?? 0) + 1,
+        stravaNextAttemptAt: opts.nextAttemptAt,
+        ...stampUpdate(),
+      } as never,
+    )
+    .where(eq(workouts.id, id))
+    .run();
+}
+
+/** HTTP 429 pushes the row to the next day WITHOUT counting as an attempt (spec 16.4). */
+export function markStravaRateLimited(db: AppDb, id: string, nextAttemptAt: number) {
+  db.update(workouts)
+    .set({ stravaState: 'pending', stravaNextAttemptAt: nextAttemptAt, ...stampUpdate() } as never)
+    .where(eq(workouts.id, id))
+    .run();
+}
+
+/**
+ * Rows this device may publish now: `pending`, slot reached, not deleted,
+ * created by this device (spec 16.1, guard 1).
+ */
+export function listStravaDue(db: AppDb, nowMs: number): (typeof workouts.$inferSelect)[] {
+  const me = deviceId();
+  const rows = db
+    .select()
+    .from(workouts)
+    .where(and(eq(workouts.stravaState, 'pending'), isNull(workouts.deletedAt)))
+    .all() as (typeof workouts.$inferSelect)[];
+  return rows.filter((r) => r.deviceId === me && (r.stravaNextAttemptAt ?? 0) <= nowMs);
+}
+
+/** Abandoned rows after 5 attempts, newest first — the Réglages retry list. */
+export function listStravaFailed(db: AppDb): (typeof workouts.$inferSelect)[] {
+  const rows = db
+    .select()
+    .from(workouts)
+    .where(and(eq(workouts.stravaState, 'failed'), isNull(workouts.deletedAt)))
+    .orderBy(desc(workouts.startedAt))
+    .all() as (typeof workouts.$inferSelect)[];
+  return rows;
 }
 
 // ── export (T-072) ───────────────────────────────────────────────────────
