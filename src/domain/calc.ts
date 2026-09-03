@@ -17,6 +17,7 @@ export const kgToUnit = (kg: number, unit: WeightUnit) => (unit === 'lb' ? kgToL
 export const unitToKg = (value: number, unit: WeightUnit) => (unit === 'lb' ? lbToKg(value) : value);
 export const mToUnit = (m: number, unit: DistanceUnit) => (unit === 'mi' ? m / 1000 / KM_PER_MILE : m / 1000);
 export const cmToUnit = (cm: number, unit: LengthUnit) => (unit === 'in' ? cm / CM_PER_INCH : cm);
+export const unitToCm = (value: number, unit: LengthUnit) => (unit === 'in' ? value * CM_PER_INCH : value);
 
 /** Round to the nearest `step` (e.g. 2.5 kg, 1.25 kg, 0.5 for RPE). */
 export const roundToStep = (value: number, step: number) => Math.round(value / step) * step;

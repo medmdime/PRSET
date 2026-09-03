@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
 import type { DistanceUnit, LengthUnit, WeightUnit } from '@/domain/calc';
-import type { Visibility } from '@/domain/enums';
+import type { MeasurementKind, Visibility } from '@/domain/enums';
 import { DEFAULT_BAR_KG, DEFAULT_INVENTORY, type PlateInventoryItem } from '@/domain/plates';
 import type { WeekStart } from '@/domain/streak';
 import { kv } from '@/lib/mmkv';
@@ -84,6 +84,8 @@ export interface Settings {
 
   // Body goals (spec 07.3)
   weightGoalKg: number | null;
+  /** Goals for the other kinds, in canonical units (kg / % / cm) — T-060. */
+  measurementGoals: Partial<Record<MeasurementKind, number>>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -139,6 +141,7 @@ export const DEFAULT_SETTINGS: Settings = {
   supportCardDismissedAt: null,
 
   weightGoalKg: null,
+  measurementGoals: {},
 };
 
 interface SettingsStore extends Settings {
@@ -162,12 +165,15 @@ export const useSettings = create<SettingsStore>()(
     {
       name: 'settings',
       storage: createJSONStorage(() => mmkvStorage),
-      version: 2,
+      version: 3,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<Settings>;
         if (version < 2) {
           state.onboardingStep ??= null;
           state.questionnaireStep ??= 1;
+        }
+        if (version < 3) {
+          state.measurementGoals ??= {};
         }
         return state as Settings;
       },

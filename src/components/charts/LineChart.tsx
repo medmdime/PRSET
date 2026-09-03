@@ -51,6 +51,8 @@ export interface LineChartProps<T extends LinePoint = LinePoint> {
   goal?: number;
   /** Second faint series for raw points, solid line = MA7 (spec 06.3 §8). */
   showMovingAverage?: boolean;
+  /** Mini sparkline: no axes, grid, cursor or tooltip (body home, T-060). */
+  sparkline?: boolean;
   /** Override the OS reduced-motion setting (dev preview toggle). */
   reducedMotion?: boolean;
 }
@@ -117,7 +119,7 @@ function ChartCursor({ state, bounds, color, guideColor }: { state: PressCursorS
 }
 
 /** 2.5-pt rounded line with a 12 % → 0 gradient, press cursor and tooltip (spec 11.9). */
-export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatValue, onSelect, height = 180, goal, showMovingAverage = false, reducedMotion }: LineChartProps<T>) {
+export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatValue, onSelect, height = 180, goal, showMovingAverage = false, sparkline = false, reducedMotion }: LineChartProps<T>) {
   const { c } = useTheme();
   const { t } = useTranslation();
   const reducedOS = useReducedMotion();
@@ -170,6 +172,27 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
     prevActiveRef.current = tooltip.active;
     if (!was && tooltip.active) onSelect?.(tooltip.active);
   }, [tooltip.active, onSelect]);
+
+  if (sparkline) {
+    return (
+      <View style={{ height }}>
+        <CartesianChart
+          data={rows}
+          xKey="t"
+          yKeys={yKeys}
+          domainPadding={{ left: 4, right: 4, top: 4, bottom: 4 }}
+          {...(domain ? { domain } : {})}
+        >
+          {({ points }) => (
+            <>
+              <ChartLine points={points.v} curveType="natural" strokeWidth={2} strokeCap="round" strokeJoin="round" color={c.t1} animate={animate} />
+              {showMovingAverage ? <ChartLine points={points.raw} curveType="natural" strokeWidth={2} strokeCap="round" color={withAlpha(c.t1, 0.35)} animate={animate} /> : null}
+            </>
+          )}
+        </CartesianChart>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.wrap}>

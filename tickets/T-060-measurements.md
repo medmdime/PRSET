@@ -1,6 +1,6 @@
 # T-060 · Measurements home 5.6, entry sheet 7.2, detail 5.7 (MA7, goal)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E5 Body
 - **Depends on:** T-052, T-053
 - **Spec:** `specs/07-mesures-photos.md` §7.1, §7.2, §7.3 — **adapted**: all 15 measurements are free (no « Poids + 3 » limit, `docs/ARCHITECTURE.md` §7) · `specs/09-reglages.md` (units: kg/lb, cm/in) · `specs/11-design-system.md` §11.9
