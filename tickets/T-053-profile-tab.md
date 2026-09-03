@@ -1,6 +1,6 @@
 # T-053 · Profile tab 5.1 + edit 5.2
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-002, T-003
 - **Spec:** `specs/06-profil-statistiques.md` §6.1, §6.2 — **adapted**: no Abonnés/Abonnements counters, no « Compte privé » toggle, no follow (`docs/ARCHITECTURE.md` §7) · `specs/01-onboarding-auth.md` §0.7 (username rules, initials avatar)

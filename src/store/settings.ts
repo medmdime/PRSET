@@ -23,6 +23,7 @@ export interface Settings {
   displayName: string;
   bio: string;
   avatarUri: string | null;
+  link: string;
   experience: Experience | null;
   goals: Goal[];
   weeklyGoal: number;
@@ -81,6 +82,7 @@ export const DEFAULT_SETTINGS: Settings = {
   displayName: '',
   bio: '',
   avatarUri: null,
+  link: '',
   experience: null,
   goals: [],
   weeklyGoal: 3,
