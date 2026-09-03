@@ -136,12 +136,13 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | [F-008](F-008-routines-to-spec.md) | Routines to spec: editor blocks and targets, folders, menus, programs, detail | F-003, F-006 | L | done |
 | [F-009](F-009-exercises-home-detail.md) | Exercises, home and workout detail to spec | T-052, T-043, F-003 | L | done |
 | [F-010](F-010-perf-and-code-health.md) | Performance and code health: queries, N+1 hooks, route size, tokens everywhere | F-005, F-009 | M | done |
+| [F-011](F-011-tester-fixups.md) | Tester fix-ups after the E11 pass: rollback test, chart labels, media placeholder, hidden menu items | F-010 | S | todo |
 
 ## Suggested night order (a single agent)
 
 Audit fixes first, then the rest of the original order:
 
-F-001 → F-002 → F-003 → F-004 → F-005 → F-006 → F-007 → F-008 → T-052 → T-043 → F-009 → F-010 →
+F-001 → F-002 → F-003 → F-004 → F-005 → F-006 → F-007 → F-008 → T-052 → T-043 → F-009 → F-010 → F-011 →
 T-024 → T-023 → T-053 → T-054 → T-055 → T-056 → T-060 → T-061 → T-110 → T-062 → T-070 → T-071 →
 T-072 → T-080 → T-081 → T-082 → T-083 → T-091 → T-100 → T-101 → T-112 → T-034 → T-111 → T-102 →
 T-113 → T-114 → T-115
