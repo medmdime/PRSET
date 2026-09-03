@@ -1,5 +1,6 @@
 import { PortalHost } from '@rn-primitives/portal';
 import { Stack } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
@@ -31,6 +32,7 @@ function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsRe
   // this the one call site under src/app).
   const { success, error } = dbClient.useDbMigrations();
   const { c } = useTheme();
+  const { t } = useTranslation();
   useEffect(() => {
     if (success) useUiStore.getState().setDbReady(true);
   }, [success]);
@@ -41,7 +43,7 @@ function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsRe
   if (error) {
     return (
       <View style={[styles.center, { backgroundColor: c.bg }]}>
-        <Text variant="headline">Base de données indisponible</Text>
+        <Text variant="headline">{t('db.unavailable')}</Text>
         <Text tone="t3" align="center">
           {error.message}
         </Text>

@@ -34,7 +34,7 @@ export function ExerciseRow({
           <Text variant="headline" numberOfLines={1} style={styles.name}>
             {view.name}
           </Text>
-          {view.isCustom ? <Chip label="Perso" size="sm" selected={false} /> : null}
+          {view.isCustom ? <Chip label={t('exercises.custom')} size="sm" selected={false} /> : null}
         </View>
         <Text variant="caption" tone="t3">
           {t(`muscles.${view.primaryMuscle}`)} · {t(`equipment.${view.equipment}`)}

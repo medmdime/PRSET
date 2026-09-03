@@ -1,88 +1,157 @@
-import React, { useMemo, useState } from 'react'
-import { FlatList, Pressable, StyleSheet, View } from 'react-native'
-import { useRouter } from 'expo-router'
-import { useTranslation } from 'react-i18next'
+import React, { useMemo, useRef, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
-import { EmptyState } from '@/components/ui/EmptyState'
-import { Field } from '@/components/ui/Field'
-import { IconButton } from '@/components/ui/IconButton'
-import { IconCheck } from '@/components/ui/icons'
-import { Screen } from '@/components/ui/Screen'
-import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
-import { Text } from '@/components/ui/Text'
-import { ExerciseRow } from '@/components/exercises/ExerciseRow'
-import { ExerciseFilters } from '@/components/exercises/ExerciseFilters'
-import { buildIndex, searchIndex } from '@/catalog/index'
-import type { ExerciseView } from '@/catalog/types'
-import { db } from '@/db/client'
-import { exercises } from '@/db/schema'
-import { isNull } from 'drizzle-orm'
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
-import { usageStats } from '@/db/repo/exercises'
-import type { Equipment, Muscle } from '@/domain/enums'
+import { ActiveFilterChips } from '@/components/exercises/ActiveFilterChips';
+import { ExerciseFilterSheet, type ExerciseFilterSheetHandle } from '@/components/exercises/ExerciseFilterSheet';
+import { ExerciseRow } from '@/components/exercises/ExerciseRow';
+import { applyFilters } from '@/catalog/filter';
+import { searchIndex } from '@/catalog/index';
+import type { ExerciseView } from '@/catalog/types';
+import { Chip } from '@/components/ui/Chip';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Field } from '@/components/ui/Field';
+import { IconButton } from '@/components/ui/IconButton';
+import { IconClose } from '@/components/ui/icons';
+import { Screen } from '@/components/ui/Screen';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Text } from '@/components/ui/Text';
+import type { Equipment, Muscle } from '@/domain/enums';
+import { useExerciseIndex, useUsageStats } from '@/hooks/use-exercise-index';
+import { useTheme } from '@/theme/ThemeProvider';
+import { screenMargin } from '@/theme/tokens';
 
-type Sort = 'az' | 'frequent' | 'recent'
+const ROW_H = 56;
+const HEADER_H = 24;
+type Sort = 'alpha' | 'frequent' | 'recent';
+type Item = { key: string; type: 'header' | 'row'; letter?: string; view?: ExerciseView };
 
 export default function ExercisesScreen() {
-  const { t, i18n } = useTranslation()
-  const router = useRouter()
-  const locale = i18n.language === 'en' ? 'en' : 'fr'
-  const [query, setQuery] = useState('')
-  const [muscles, setMuscles] = useState<Set<Muscle>>(new Set())
-  const [equipment, setEquipment] = useState<Set<Equipment>>(new Set())
-  const [sort, setSort] = useState<Sort>('az')
-  const sheetRef = React.useRef<SheetHandle>(null)
-  const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)))
-  const stats = useMemo(() => {
-    void custom; // usage stats mirror the library: recompute when it changes
-    try {
-      return usageStats(db)
-    } catch {
-      return { frequency: {} as Record<string, number>, recency: {} as Record<string, number> }
-    }
-  }, [custom])
-  const index = useMemo(() => buildIndex((custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale as never), [custom, locale])
+  const { t } = useTranslation();
+  const { c } = useTheme();
+  const router = useRouter();
+  const { index, isReady } = useExerciseIndex();
+  const { frequency, recency } = useUsageStats();
+  const [query, setQuery] = useState('');
+  const [muscles, setMuscles] = useState<Set<Muscle>>(new Set());
+  const [equipment, setEquipment] = useState<Set<Equipment>>(new Set());
+  const [sort, setSort] = useState<Sort>('alpha');
+  const muscleSheet = useRef<ExerciseFilterSheetHandle>(null);
+  const equipSheet = useRef<ExerciseFilterSheetHandle>(null);
+
   const filtered = useMemo(() => {
-    let list: ExerciseView[]
-    if (query.trim()) {
-      list = searchIndex(index, query, { frequency: stats.frequency, recency: stats.recency, limit: 200 })
-    } else {
-      list = [...index]
-      if (sort === 'az') list.sort((a, b) => a.name.localeCompare(b.name, locale))
-      else if (sort === 'frequent') list.sort((a, b) => (stats.frequency[b.id] ?? 0) - (stats.frequency[a.id] ?? 0) || a.name.localeCompare(b.name, locale))
-      else if (sort === 'recent') list.sort((a, b) => (stats.recency[b.id] ?? 0) - (stats.recency[a.id] ?? 0) || a.name.localeCompare(b.name, locale))
+    const ranked = query.trim() ? searchIndex(index, query, { frequency, recency, limit: 200 }) : [...index];
+    const list = applyFilters(ranked, muscles, equipment);
+    if (!query.trim()) {
+      if (sort === 'alpha') list.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      else if (sort === 'frequent') list.sort((a, b) => (frequency[b.id] ?? 0) - (frequency[a.id] ?? 0) || a.name.localeCompare(b.name, 'fr'));
+      else if (sort === 'recent') list.sort((a, b) => (recency[b.id] ?? 0) - (recency[a.id] ?? 0) || a.name.localeCompare(b.name, 'fr'));
     }
-    if (muscles.size > 0) {
-      list = list.filter((v) => muscles.has(v.primaryMuscle as Muscle) || v.secondaryMuscles.some((m) => muscles.has(m as Muscle)))
+    return list;
+  }, [index, query, muscles, equipment, sort, frequency, recency]);
+
+  const items = useMemo<Item[]>(() => {
+    if (query.trim() || sort !== 'alpha') return filtered.map((v) => ({ key: v.id, type: 'row' as const, view: v }));
+    const groups = new Map<string, ExerciseView[]>();
+    for (const v of filtered) {
+      const letter = (v.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')[0] ?? '?').toUpperCase();
+      const arr = groups.get(letter) ?? [];
+      arr.push(v);
+      groups.set(letter, arr);
     }
-    if (equipment.size > 0) {
-      list = list.filter((v) => equipment.has(v.equipment as Equipment))
+    const out: Item[] = [];
+    for (const [letter, data] of groups) {
+      out.push({ key: `h-${letter}`, type: 'header', letter });
+      for (const v of data) out.push({ key: v.id, type: 'row', view: v });
     }
-    if (query.trim() && sort === 'az') return list
-    if (query.trim()) return list
-    return list
-  }, [index, query, muscles, equipment, sort, stats, locale])
+    return out;
+  }, [filtered, query, sort]);
+
+  const layout = useMemo(() => {
+    const lengths = items.map((it) => (it.type === 'header' ? HEADER_H : ROW_H));
+    return lengths.map((length, i) => ({
+      length,
+      offset: lengths.slice(0, i).reduce((s, l) => s + l, 0),
+      index: 0,
+    }));
+  }, [items]);
+  const sticky = useMemo(() => items.map((it, i) => (it.type === 'header' ? i : -1)).filter((i) => i >= 0), [items]);
+
+  const muscleLabel = muscles.size > 0 ? t('exercises.filters.withCount', { label: t('exercises.filters.muscle'), count: muscles.size }) : t('exercises.filters.muscle');
+  const equipLabel = equipment.size > 0 ? t('exercises.filters.withCount', { label: t('exercises.filters.equipment'), count: equipment.size }) : t('exercises.filters.equipment');
 
   return (
-    <Screen title={t('exercises.title')}>
-      <View style={styles.header}>
-        <Field value={query} onChangeText={setQuery} placeholder={t('common.search')} style={styles.search} />
-        <IconButton icon="plus" label={t('exercises.create')} onPress={() => router.push('/exercise/edit' as never)} size={44} />
+    <Screen
+      title={t('exercises.title')}
+      accessory={<IconButton icon="plus" label={t('exercises.create')} size={44} onPress={() => router.push('/exercise/edit' as never)} />}
+      fixed
+    >
+      <View style={styles.top}>
+        <Field
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t('exercises.searchPlaceholder')}
+          autoCorrect={false}
+          returnKeyType="search"
+          accessibilityRole="search"
+          right={
+            query ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={t('common.clear')} hitSlop={8} onPress={() => setQuery('')}>
+                <IconClose size={16} />
+              </Pressable>
+            ) : null
+          }
+        />
+        <SegmentedControl
+          options={[
+            { key: 'alpha', label: t('exercises.sort.alpha') },
+            { key: 'frequent', label: t('exercises.sort.frequent') },
+            { key: 'recent', label: t('exercises.sort.recent') },
+          ]}
+          value={sort}
+          onChange={(k) => setSort(k as Sort)}
+        />
+        <View style={styles.filterRow}>
+          <Chip label={muscleLabel} selected={muscles.size > 0} onPress={() => muscleSheet.current?.present()} />
+          <Chip label={equipLabel} selected={equipment.size > 0} onPress={() => equipSheet.current?.present()} />
+        </View>
+        {muscles.size + equipment.size > 0 ? (
+          <ActiveFilterChips
+            muscles={[...muscles]}
+            equipment={[...equipment]}
+            onRemoveMuscle={(m) => {
+              const n = new Set(muscles);
+              n.delete(m as Muscle);
+              setMuscles(n);
+            }}
+            onRemoveEquipment={(e) => {
+              const n = new Set(equipment);
+              n.delete(e as Equipment);
+              setEquipment(n);
+            }}
+            onClearAll={() => {
+              setMuscles(new Set());
+              setEquipment(new Set());
+            }}
+          />
+        ) : null}
       </View>
-      <ExerciseFilters muscles={muscles} equipment={equipment} onChangeMuscles={setMuscles} onChangeEquipment={setEquipment} />
-      <Pressable onPress={() => sheetRef.current?.present()} style={styles.sortBtn}>
-        <Text variant="caption" tone="t3">
-          {t(`exercises.sort.${sort}`)}
-        </Text>
-      </Pressable>
-      {filtered.length === 0 ? (
+      {!isReady ? (
+        <View style={styles.skeletons}>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Skeleton key={i} height={ROW_H} radius={12} />
+          ))}
+        </View>
+      ) : filtered.length === 0 ? (
         <EmptyState
-          title={t('exercises.empty')}
-          body={query ? t('exercises.emptyCreate', { query }) : undefined}
+          title={query ? t('exercises.emptySearch.title', { query }) : t('exercises.empty')}
+          body={query ? t('exercises.emptySearch.body') : undefined}
           cta={
             query
               ? {
-                  title: t('exercises.emptyCreate', { query }),
+                  title: t('exercises.emptySearch.cta', { query }),
                   onPress: () => router.push({ pathname: '/exercise/edit', params: { name: query } } as never),
                 }
               : undefined
@@ -90,36 +159,36 @@ export default function ExercisesScreen() {
         />
       ) : (
         <FlatList
-          data={filtered}
-          keyExtractor={(item) => item.id}
-          getItemLayout={(_, index) => ({ length: 56, offset: 56 * index, index })}
+          data={items}
+          keyExtractor={(it) => it.key}
+          renderItem={({ item }) =>
+            item.type === 'header' ? (
+              <View style={[styles.stickyHeader, { backgroundColor: c.bg }]}>
+                <Text variant="micro" tone="t3">
+                  {item.letter}
+                </Text>
+              </View>
+            ) : (
+              <ExerciseRow view={item.view!} onPress={() => router.push(`/exercise/${item.view!.id}` as never)} />
+            )
+          }
+          getItemLayout={(_, i) => layout[i]!}
+          stickyHeaderIndices={sticky}
           initialNumToRender={20}
           keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => <ExerciseRow view={item} onPress={() => router.push(`/exercise/${item.id}` as never)} />}
           contentContainerStyle={styles.list}
         />
       )}
-      <Sheet ref={sheetRef} snapPoints={['30%']}>
-        <View style={styles.sheet}>
-          {(['az', 'frequent', 'recent'] as Sort[]).map((s) => (
-            <Pressable key={s} onPress={() => { setSort(s); sheetRef.current?.dismiss() }} style={styles.sortRow}>
-              <Text variant="bodySm" tone={sort === s ? 't1' : 't3'}>
-                {t(`exercises.sort.${s}`)}
-              </Text>
-              {sort === s ? <IconCheck size={16} /> : null}
-            </Pressable>
-          ))}
-        </View>
-      </Sheet>
+      <ExerciseFilterSheet ref={muscleSheet} kind="muscle" selected={[...muscles]} onChange={(next) => setMuscles(new Set(next as Muscle[]))} count={filtered.length} />
+      <ExerciseFilterSheet ref={equipSheet} kind="equipment" selected={[...equipment]} onChange={(next) => setEquipment(new Set(next as Equipment[]))} count={filtered.length} />
     </Screen>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', gap: 8, padding: 16, alignItems: 'center' },
-  search: { flex: 1 },
-  sortBtn: { paddingHorizontal: 16, paddingVertical: 8 },
-  list: { gap: 4, padding: 16 },
-  sheet: { gap: 12, padding: 16 },
-  sortRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 },
-})
+  top: { gap: 12, paddingHorizontal: screenMargin, paddingTop: 8 },
+  filterRow: { flexDirection: 'row', gap: 8 },
+  list: { gap: 4, paddingHorizontal: screenMargin, paddingBottom: 24 },
+  skeletons: { gap: 8, paddingHorizontal: screenMargin, paddingTop: 8 },
+  stickyHeader: { height: HEADER_H, justifyContent: 'flex-end', paddingBottom: 4 },
+});

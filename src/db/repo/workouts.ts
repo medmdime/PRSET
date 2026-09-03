@@ -1,7 +1,7 @@
 // Workouts repository — the heart of the logger.
 // Every function takes db first. No RN imports. See docs/REPOSITORIES.md.
 
-import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 
 import { isWorkingSet, setVolumeKg } from '@/domain/calc';
 import { detectRecords, finalRecords } from '@/domain/records';
@@ -581,6 +581,91 @@ export function deleteWorkout(db: AppDb, workoutId: string): string[] {
     }
     return [];
   });
+}
+
+/** Soft-delete undo for the home delete toast: resurrects the workout tree and recomputes records. */
+export function restoreWorkout(db: AppDb, workoutId: string) {
+  return db.transaction((tx) => {
+    const w = tx.select().from(workouts).where(eq(workouts.id, workoutId)).get() as typeof workouts.$inferSelect | undefined;
+    if (!w) return;
+    tx.update(workouts).set({ deletedAt: null, ...stampUpdate() } as never).where(eq(workouts.id, workoutId)).run();
+    const exs = tx.select().from(workoutExercises).where(eq(workoutExercises.workoutId, workoutId)).all() as (typeof workoutExercises.$inferSelect)[];
+    const exIds: string[] = [];
+    for (const we of exs) {
+      if (we.deletedAt != null) {
+        tx.update(workoutExercises).set({ deletedAt: null, ...stampUpdate() } as never).where(eq(workoutExercises.id, we.id)).run();
+      }
+      exIds.push(we.exerciseId);
+      const sets = tx.select().from(workoutSets).where(eq(workoutSets.workoutExerciseId, we.id)).all() as (typeof workoutSets.$inferSelect)[];
+      for (const s of sets) {
+        if (s.deletedAt != null) {
+          tx.update(workoutSets).set({ deletedAt: null, ...stampUpdate() } as never).where(eq(workoutSets.id, s.id)).run();
+        }
+      }
+    }
+    const photos = tx.select().from(workoutPhotos).where(eq(workoutPhotos.workoutId, workoutId)).all() as (typeof workoutPhotos.$inferSelect)[];
+    for (const p of photos) {
+      if (p.deletedAt != null) {
+        tx.update(workoutPhotos).set({ deletedAt: null, ...stampUpdate() } as never).where(eq(workoutPhotos.id, p.id)).run();
+      }
+    }
+    if (exIds.length > 0) recomputeRecords(tx, [...new Set(exIds)]);
+  });
+}
+
+// ── home cards preview ────────────────────────────────────────────────
+
+export interface WorkoutCardPreviewExercise {
+  exerciseId: string;
+  /** working set count (warm-ups excluded) */
+  setCount: number;
+}
+export interface WorkoutCardPreview {
+  workoutId: string;
+  exercises: WorkoutCardPreviewExercise[];
+  exerciseCount: number;
+  photoUri: string | null;
+}
+
+/** One query per table for the home feed: exercise lines + working-set counts + first photo. */
+export function workoutCardPreviews(db: AppDb, workoutIds: string[]): Record<string, WorkoutCardPreview> {
+  const out: Record<string, WorkoutCardPreview> = {};
+  if (workoutIds.length === 0) return out;
+  for (const wid of workoutIds) out[wid] = { workoutId: wid, exercises: [], exerciseCount: 0, photoUri: null };
+
+  const weRows = db
+    .select()
+    .from(workoutExercises)
+    .where(and(inArray(workoutExercises.workoutId, workoutIds), isNull(workoutExercises.deletedAt)))
+    .orderBy(asc(workoutExercises.position))
+    .all() as (typeof workoutExercises.$inferSelect)[];
+  const weIds = weRows.map((we) => we.id);
+  const setCount = new Map<string, number>();
+  if (weIds.length > 0) {
+    const setRows = db
+      .select()
+      .from(workoutSets)
+      .where(and(inArray(workoutSets.workoutExerciseId, weIds), isNull(workoutSets.deletedAt)))
+      .all() as (typeof workoutSets.$inferSelect)[];
+    for (const s of setRows) {
+      if (!s.completed || s.setType === 'W') continue;
+      setCount.set(s.workoutExerciseId, (setCount.get(s.workoutExerciseId) ?? 0) + 1);
+    }
+  }
+  for (const we of weRows) {
+    out[we.workoutId]!.exercises.push({ exerciseId: we.exerciseId, setCount: setCount.get(we.id) ?? 0 });
+  }
+  const photoRows = db
+    .select()
+    .from(workoutPhotos)
+    .where(and(inArray(workoutPhotos.workoutId, workoutIds), isNull(workoutPhotos.deletedAt)))
+    .orderBy(asc(workoutPhotos.position))
+    .all() as (typeof workoutPhotos.$inferSelect)[];
+  for (const p of photoRows) {
+    if (out[p.workoutId]!.photoUri == null) out[p.workoutId]!.photoUri = p.uri;
+  }
+  for (const wid of workoutIds) out[wid]!.exerciseCount = out[wid]!.exercises.length;
+  return out;
 }
 
 // ── photos ───────────────────────────────────────────────────────────────

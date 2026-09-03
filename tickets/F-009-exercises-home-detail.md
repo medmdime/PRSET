@@ -1,6 +1,6 @@
 # F-009 · Exercises, home and workout detail to spec
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** T-052, T-043, F-003
 - **Spec:** `docs/screens/05-exercises.md`, `docs/screens/02-home.md`, `tickets/T-040`, `T-041`, `T-042`, `T-050`, `T-051`

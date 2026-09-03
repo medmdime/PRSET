@@ -34,6 +34,8 @@ Types: `Workout`, `WorkoutExercise`, `WorkoutSet`, … from `src/db/schema.ts`.
 | `finishWorkout(db, workoutId, { endedAt, title?, description?, visibility?, startedAt?, dropUncompleted?, completeAll? })` → `{ workout, records: RecordHit[] }` | sets status completed, computes `volumeKg/setCount/prCount`, writes `pr_flags`, calls `recomputeRecords` |
 | `abandonWorkout(db, workoutId)` | soft delete of the active workout |
 | `deleteWorkout(db, workoutId)` → `string[]` touched exercise ids | soft delete + `recomputeRecords` |
+| `restoreWorkout(db, workoutId)` | undo of `deleteWorkout`: resurrects the tree + `recomputeRecords` |
+| `workoutCardPreviews(db, workoutIds)` → `Record<workoutId, { exercises: { exerciseId; setCount }[]; exerciseCount; photoUri }>` | home feed: exercise lines (working-set counts) + first photo in one query per table |
 | `addWorkoutPhoto(db, workoutId, uri)` / `removeWorkoutPhoto(db, photoId)` | |
 | `exerciseHistory(db, exerciseId, { limit, before? })` → `{ workout: Workout; sets: WorkoutSet[] }[]` | for the exercise page |
 
@@ -60,7 +62,8 @@ Types: `Workout`, `WorkoutExercise`, `WorkoutSet`, … from `src/db/schema.ts`.
 
 `recomputeRecords(db, exerciseIds)` (rebuilds `personal_records` and `pr_flags` for those exercises from history using
 `domain/records.ts`), `getBests(db, exerciseId, { excludeWorkoutId? })` → `ExerciseBests`, `listRecords(db, { exerciseId?,
-kind?, limit? })`, `recentRecords(db, limit)`, `repsByWeightTable(db, exerciseId)` → `{ reps: number; weightKg: number; workoutId; date }[]`
+kind?, limit? })`, `recentRecords(db, limit)`, `maxRepsOf(db, exerciseId)` → `{ reps; weightKg; workoutId; date } | null`,
+`repsByWeightTable(db, exerciseId)` → `{ reps: number; weightKg: number; workoutId; date }[]`
 (best weight for 1..12+ reps, spec 05.2 d).
 
 ## measurements.ts

@@ -39,12 +39,12 @@ export interface LinePoint {
   id?: string;
 }
 
-export interface LineChartProps {
-  data: LinePoint[];
+export interface LineChartProps<T extends LinePoint = LinePoint> {
+  data: T[];
   /** Unit appended to raw values when no `formatValue` is given. */
   unit?: string;
   formatValue?: (v: number) => string;
-  onSelect?: (point: LinePoint) => void;
+  onSelect?: (point: T) => void;
   height?: number;
   /** Dashed goal line at this y value. */
   goal?: number;
@@ -116,7 +116,7 @@ function ChartCursor({ state, bounds, color, guideColor }: { state: PressCursorS
 }
 
 /** 2.5-pt rounded line with a 12 % → 0 gradient, press cursor and tooltip (spec 11.9). */
-export function LineChart({ data, unit, formatValue, onSelect, height = 180, goal, showMovingAverage = false, reducedMotion }: LineChartProps) {
+export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatValue, onSelect, height = 180, goal, showMovingAverage = false, reducedMotion }: LineChartProps<T>) {
   const { c } = useTheme();
   const { t, i18n } = useTranslation();
   const reducedOS = useReducedMotion();
@@ -125,7 +125,7 @@ export function LineChart({ data, unit, formatValue, onSelect, height = 180, goa
   const { state, isActive } = useChartPressState({ x: 0, y: { v: 0, raw: 0 } });
   const animate = reduced ? undefined : ANIM;
   const locale = i18n.language === 'en' ? enUS : fr;
-  const tooltip = useChartTooltip<LinePoint>(state, data);
+  const tooltip = useChartTooltip<T>(state, data);
 
   const rows = useMemo(() => {
     if (!showMovingAverage) return data.map((p) => ({ t: p.t, v: p.v, raw: p.v }));

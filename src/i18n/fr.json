@@ -1148,6 +1148,7 @@
       "reps_at_weight": "Reps @ {{weight}}"
     },
     "delta": "+{{value}}",
+    "tier13Plus": "13+",
     "filterExerciseAll": "Exercice : tous",
     "filterExercise": "Exercice : {{name}}",
     "filterKindAll": "Type : tous",
@@ -1402,7 +1403,10 @@
     "today": "aujourd'hui",
     "yesterday": "hier",
     "daysAgo": "il y a {{count}} j",
-    "weeksAgo": "il y a {{count}} sem."
+    "weeksAgo": "il y a {{count}} sem.",
+    "justNow": "à l'instant",
+    "minutesAgo": "il y a {{count}} min",
+    "hoursAgo": "il y a {{count}} h"
   },
   "errors": {
     "required": "Champ obligatoire",

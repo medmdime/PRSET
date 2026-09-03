@@ -27,7 +27,7 @@ export function ExercisePicker({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const index = useExerciseIndex();
+  const { index } = useExerciseIndex();
   const { frequency, recency } = useUsageStats();
   const addExercises = useActiveWorkout((s) => s.addExercises);
   const replaceExercise = useActiveWorkout((s) => s.replaceExercise);

@@ -207,6 +207,23 @@ export function recentRecords(db: AppDb, limit = 10) {
   return db.select().from(personalRecords).orderBy(desc(personalRecords.achievedAt)).limit(limit).all() as (typeof personalRecords.$inferSelect)[];
 }
 
+/** Best single-set rep count of an exercise (tie → higher weight), with its workout. */
+export function maxRepsOf(db: AppDb, exerciseId: string): { reps: number; weightKg: number | null; workoutId: string; date: number } | null {
+  const rows = selectCompletedExerciseSets(db, [exerciseId]);
+  let best: { reps: number; weightKg: number | null; workoutId: string; date: number } | null = null;
+  for (const r of rows) {
+    const s = r.set;
+    if (!isWorkingSet({ setType: s.setType as import('@/domain/enums').SetType, completed: !!s.completed, weightKg: s.weightKg, reps: s.reps })) continue;
+    const reps = s.reps ?? 0;
+    if (reps <= 0) continue;
+    const weightKg = s.weightKg ?? null;
+    if (!best || reps > best.reps || (reps === best.reps && (weightKg ?? 0) > (best.weightKg ?? 0))) {
+      best = { reps, weightKg, workoutId: r.workout.id, date: r.workout.startedAt };
+    }
+  }
+  return best;
+}
+
 export function repsByWeightTable(
   db: AppDb,
   exerciseId: string,

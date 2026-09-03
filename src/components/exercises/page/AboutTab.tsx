@@ -1,0 +1,92 @@
+import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+
+import { Card } from '@/components/ui/Card';
+import { Text } from '@/components/ui/Text';
+import { Silhouette } from '@/components/silhouette/Silhouette';
+import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
+import { getCatalogExercise } from '@/catalog/index';
+import type { CatalogExercise, ExerciseView } from '@/catalog/types';
+import type { Muscle } from '@/domain/enums';
+
+/** Tab À propos (spec 05.2 a): silhouette, numbered steps, mistakes, alternative, custom hint. */
+export function AboutTab({ view, raw }: { view: ExerciseView; raw: CatalogExercise | undefined }) {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const locale = i18n.language === 'en' ? 'en' : 'fr';
+  const steps = raw?.steps ? (raw.steps[locale] ?? raw.steps.fr) : null;
+  const mistakes = raw?.mistakes ? (raw.mistakes[locale] ?? raw.mistakes.fr) : null;
+  const alt = raw?.alt ? getCatalogExercise(raw.alt) : undefined;
+
+  return (
+    <View style={styles.container}>
+      <Card>
+        <Silhouette primary={[view.primaryMuscle as Muscle]} secondary={view.secondaryMuscles as Muscle[]} width={200} />
+        <Text variant="caption" tone="t3" align="center">
+          {view.secondaryMuscles.length > 0
+            ? t('exercises.page.musclesLine', { primary: t(`muscles.${view.primaryMuscle}`), secondary: view.secondaryMuscles.map((m) => t(`muscles.${m}`)).join(', ') })
+            : t('exercises.page.musclesLinePrimaryOnly', { primary: t(`muscles.${view.primaryMuscle}`) })}
+        </Text>
+        {view.isCustom ? (
+          <Text variant="caption" tone="t3" align="center">
+            {t('exercises.page.customHint')}
+          </Text>
+        ) : null}
+      </Card>
+      {steps ? (
+        <Card>
+          <Text variant="headline">{t('exercises.page.stepsTitle')}</Text>
+          {steps.map((s, i) => (
+            <View key={i} style={styles.stepRow}>
+              <Text variant="num" tone="t3" style={styles.stepNum}>
+                {String(i + 1)}
+              </Text>
+              <Text variant="bodySm" style={styles.stepText}>
+                {s}
+              </Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
+      {mistakes ? (
+        <Card>
+          <Text variant="headline">{t('exercises.page.mistakesTitle')}</Text>
+          {mistakes.map((m, i) => (
+            <Text key={i} variant="bodySm" tone="t2">
+              • {m}
+            </Text>
+          ))}
+        </Card>
+      ) : null}
+      {alt ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push(`/exercise/${alt.id}` as never)}>
+          <Card style={styles.altRow}>
+            <ExerciseThumb name={locale === 'en' ? alt.en : alt.fr} mediaKey={alt.media} size={40} />
+            <View style={styles.altText}>
+              <Text variant="micro" tone="t3">
+                {t('exercises.page.alternativeTitle')}
+              </Text>
+              <Text variant="bodySm">{locale === 'en' ? alt.en : alt.fr}</Text>
+            </View>
+          </Card>
+        </Pressable>
+      ) : null}
+      {view.barKg != null ? (
+        <Text variant="caption" tone="t3">
+          {t('exercises.page.defaultBar', { kg: view.barKg })}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { gap: 12 },
+  stepRow: { flexDirection: 'row', gap: 8, paddingVertical: 4 },
+  stepNum: { width: 24 },
+  stepText: { flex: 1 },
+  altRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  altText: { gap: 2, flex: 1 },
+});
