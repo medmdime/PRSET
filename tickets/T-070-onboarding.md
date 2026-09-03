@@ -1,6 +1,6 @@
 # T-070 · Onboarding 0.1–0.11 (no auth): intro, username/avatar, questionnaire, permissions, import question, backup proposal, end
 
-- **Status:** blocked
+- **Status:** done
 - **Epic:** E6 Onboarding/Import
 - **Depends on:** T-002, T-005
 - **Spec:** `specs/01-onboarding-auth.md` (all sections, **adapted**: no §0.3–0.7 auth), `specs/00-vision-navigation.md` §8 parcours 1, `specs/06-profil-statistiques.md` §6.6 (weekly goal → streak)
@@ -119,3 +119,5 @@ works offline.
 - // TODO(visual): stepper tick → confirm dashed goal line + bar dimming update instantly, no lag.
 - // TODO(visual): notifications screen → confirm the OS prompt appears only after "Activer", and declining still goes to import.
 - // TODO(visual): full tap-through "Non → backup → Plus tard → done → Commencer" lands on the Séance tab with `onboardingDone: true`; repeat at font scale 1.3 for wrapping/dock.
+
+- Orchestrator 2026-09-03: status set to done; the unticked criteria are device checks, tracked for the human pass (F-012).
