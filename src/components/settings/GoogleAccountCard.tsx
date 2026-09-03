@@ -2,11 +2,13 @@
 // tickets T-080, T-082). T-110 mounts it at the top of Réglages; until then
 // it lives temporarily at the bottom of the Profil tab.
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { formatDistanceToNow } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { isNull } from 'drizzle-orm';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -14,12 +16,14 @@ import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
 import { db } from '@/db/client';
 import { listWorkouts } from '@/db/repo/workouts';
+import { progressPhotos, workoutPhotos } from '@/db/schema';
 import { useLocale } from '@/lib/locale';
 import { confirm } from '@/store/dialog';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 import { deleteDriveBackup, sync, type SyncErrorCode } from '@/sync/engine';
 import { isGoogleConfigured } from '@/sync/google';
+import { syncPhotos } from '@/sync/photos';
 import { useGoogleAccount } from '@/sync/use-google-account';
 import { space } from '@/theme/tokens';
 
@@ -47,9 +51,16 @@ export function GoogleAccountCard() {
   const lastSyncAt = useSettings((s) => s.lastSyncAt);
   const lastSyncError = useSettings((s) => s.lastSyncError);
   const syncEnabled = useSettings((s) => s.syncEnabled);
+  const photoSyncCellular = useSettings((s) => s.photoSyncCellular);
   const set = useSettings((s) => s.set);
   const [busy, setBusy] = useState(false);
   const configured = isGoogleConfigured();
+  const { data: workoutPhotoRows } = useLiveQuery(db.select().from(workoutPhotos).where(isNull(workoutPhotos.deletedAt)));
+  const { data: progressPhotoRows } = useLiveQuery(db.select().from(progressPhotos).where(isNull(progressPhotos.deletedAt)));
+  const pendingPhotos = useMemo(
+    () => [...(workoutPhotoRows ?? []), ...(progressPhotoRows ?? [])].filter((r) => r.driveFileId == null).length,
+    [workoutPhotoRows, progressPhotoRows],
+  );
 
   if (!connected || !email) {
     return (
@@ -106,6 +117,17 @@ export function GoogleAccountCard() {
     }
   };
 
+  const onSendPhotos = async (): Promise<void> => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      // Explicit user action: upload pending JPEGs even on cellular (T-083).
+      await syncPhotos('manual', { force: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onDelete = async (): Promise<void> => {
     if (busy) return;
     const ok = await confirm({
@@ -150,6 +172,13 @@ export function GoogleAccountCard() {
           </View>
         ) : null}
         <Toggle label={t('sync.auto')} value={syncEnabled} onValueChange={(v) => set({ syncEnabled: v })} />
+        <Toggle label={t('sync.photosCellular')} value={photoSyncCellular} onValueChange={(v) => set({ photoSyncCellular: v })} />
+        <View style={styles.errorRow}>
+          <Text variant="bodySm" tone="t2">
+            {t('sync.photosPending', { count: pendingPhotos })}
+          </Text>
+          <Button title={t('sync.photosSendNow')} variant="ghost" size="sm" onPress={() => void onSendPhotos()} disabled={busy || pendingPhotos === 0} />
+        </View>
         <Button title={t('sync.now')} variant="secondary" size="md" onPress={() => void onNow()} disabled={busy || connecting} />
         <Button title={t('sync.restore')} variant="ghost" size="md" onPress={() => void onRestore()} disabled={busy} />
         <View style={styles.disconnectRow}>

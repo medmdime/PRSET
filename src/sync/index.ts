@@ -7,3 +7,4 @@ export * from './drive';
 export * from './engine';
 export * from './format';
 export * from './merge';
+export * from './photos';

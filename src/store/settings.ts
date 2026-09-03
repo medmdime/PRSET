@@ -85,6 +85,10 @@ export interface Settings {
   driveBackupFileId: string | null;
   driveBackupEtag: string | null;
   syncEnabled: boolean;
+  /** Upload photo binaries on cellular data (default false: Wi-Fi only, T-083). */
+  photoSyncCellular: boolean;
+  /** User-paused photo binaries sync (uploads and deletes wait, T-083). */
+  photoSyncPaused: boolean;
 
   // Integrations
   stravaAutoPublish: boolean;
@@ -198,6 +202,8 @@ export const DEFAULT_SETTINGS: Settings = {
   driveBackupFileId: null,
   driveBackupEtag: null,
   syncEnabled: true,
+  photoSyncCellular: false,
+  photoSyncPaused: false,
 
   stravaAutoPublish: false,
   stravaConnected: false,
@@ -279,6 +285,10 @@ export const useSettings = create<SettingsStore>()(
           state.healthWriteWorkouts ??= true;
           state.healthPermissionDenied ??= false;
           state.healthLastWeightSyncAt ??= null;
+        }
+        if (version < 10) {
+          state.photoSyncCellular ??= false;
+          state.photoSyncPaused ??= false;
         }
         return state as Settings;
       },

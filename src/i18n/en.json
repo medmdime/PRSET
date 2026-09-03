@@ -729,6 +729,9 @@
     "never": "Never",
     "restored": "Backup restored: {{count}} workouts",
     "nothingFound": "No backup found on this account",
+    "photosCellular": "Photos over mobile data",
+    "photosPending": "Photos pending: {{count}}",
+    "photosSendNow": "Send now",
     "error": {
       "auth": "Google sign-in expired",
       "network": "offline",

@@ -1,7 +1,6 @@
 // Before/after comparator (spec 07.7, T-061): left photo full-size, right photo
 // clipped to the divider, 1:1 Pan gesture on a shared value (.get()/.set()).
 
-import { Image } from 'expo-image';
 import React, { forwardRef, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -9,6 +8,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import { useTranslation } from 'react-i18next';
 
 import { Card } from '@/components/ui/Card';
+import { SyncedImage } from '@/components/ui/SyncedImage';
 import { Text } from '@/components/ui/Text';
 import type { ProgressPhoto } from '@/db/schema';
 import { clampSlider } from '@/domain/photos';
@@ -80,9 +80,9 @@ export const CompareSlider = forwardRef<View, CompareSliderProps>(function Compa
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={(e) => adjust(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
         >
-          <Image source={{ uri: left.uri }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" />
+          <SyncedImage table="progress_photos" id={left.id} uri={left.uri} style={StyleSheet.absoluteFill} contentFit="cover" />
           <Animated.View style={[styles.rightClip, clipStyle]}>
-            <Image source={{ uri: right.uri }} style={{ position: 'absolute', right: 0, top: 0, width: W, height: H }} contentFit="cover" cachePolicy="disk" />
+            <SyncedImage table="progress_photos" id={right.id} uri={right.uri} style={{ position: 'absolute', right: 0, top: 0, width: W, height: H }} contentFit="cover" />
           </Animated.View>
           <Animated.View pointerEvents="none" style={[styles.handle, handleStyle]}>
             <View style={[styles.line, { backgroundColor: c.edge }]} />

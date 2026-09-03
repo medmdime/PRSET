@@ -1,7 +1,7 @@
 // Workouts repository — the heart of the logger.
 // Every function takes db first. No RN imports. See docs/REPOSITORIES.md.
 
-import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 
 import { isWorkingSet, setVolumeKg } from '@/domain/calc';
 import { detectRecords, finalRecords } from '@/domain/records';
@@ -817,6 +817,64 @@ export function addWorkoutPhoto(db: AppDb, workoutId: string, uri: string) {
 
 export function removeWorkoutPhoto(db: AppDb, photoId: string) {
   db.update(workoutPhotos).set(stampDelete() as never).where(eq(workoutPhotos.id, photoId)).run();
+}
+
+/** One live workout photo row (for the lazy photo-binary sync, T-083). */
+export function getWorkoutPhoto(db: AppDb, id: string): (typeof workoutPhotos.$inferSelect) | null {
+  const row = db.select().from(workoutPhotos).where(eq(workoutPhotos.id, id)).get() as typeof workoutPhotos.$inferSelect | undefined;
+  return row ?? null;
+}
+
+/**
+ * Live workout photos whose JPEG was never uploaded (`driveFileId IS NULL`):
+ * the upload queue of `syncPhotos` (T-083). At most the caller uploads 10
+ * per sync run.
+ */
+export function listPhotosMissingDriveId(db: AppDb): (typeof workoutPhotos.$inferSelect)[] {
+  return db
+    .select()
+    .from(workoutPhotos)
+    .where(and(isNull(workoutPhotos.deletedAt), isNull(workoutPhotos.driveFileId)))
+    .all() as (typeof workoutPhotos.$inferSelect)[];
+}
+
+/**
+ * Live workout photos already backed up (`driveFileId NOT NULL`): candidates
+ * for a lazy download. Whether the local file is actually missing is checked
+ * by the caller with `File.exists` (T-083) — SQLite cannot know it.
+ */
+export function listPhotosMissingLocalFile(db: AppDb): (typeof workoutPhotos.$inferSelect)[] {
+  return db
+    .select()
+    .from(workoutPhotos)
+    .where(and(isNull(workoutPhotos.deletedAt), isNotNull(workoutPhotos.driveFileId)))
+    .all() as (typeof workoutPhotos.$inferSelect)[];
+}
+
+/**
+ * Soft-deleted workout photos whose Drive binary still exists: `syncPhotos`
+ * deletes the Drive file, then clears `driveFileId` (T-083).
+ */
+export function listPhotosDeletedWithDriveId(db: AppDb): (typeof workoutPhotos.$inferSelect)[] {
+  return db
+    .select()
+    .from(workoutPhotos)
+    .where(and(isNotNull(workoutPhotos.deletedAt), isNotNull(workoutPhotos.driveFileId)))
+    .all() as (typeof workoutPhotos.$inferSelect)[];
+}
+
+/** Store (or clear with `null`) the Drive file id of a workout photo row. */
+export function setPhotoDriveId(
+  db: AppDb,
+  table: 'workout_photos' | 'progress_photos',
+  id: string,
+  driveFileId: string | null,
+) {
+  if (table !== 'workout_photos') return;
+  db.update(workoutPhotos)
+    .set({ driveFileId, ...stampUpdate() } as never)
+    .where(eq(workoutPhotos.id, id))
+    .run();
 }
 
 // ── history ──────────────────────────────────────────────────────────────
