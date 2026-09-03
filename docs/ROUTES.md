@@ -30,7 +30,7 @@ screen pushed over the tabs (modals/sheets are components, not routes, unless no
 | `/profile/records` | `profile/records.tsx` | T-056 |
 | `/body` measurements home, `/body/[kind]`, `/body/photos`, `/body/compare` | `body/…` | T-060, T-061 |
 | `/settings` + sections | `settings/index.tsx`, `settings/{backup,units,workout,appearance,notifications,privacy,integrations,data,about,support,danger}.tsx` | T-110, T-091 |
-| `/import` (`?source=hevy|strong`) | `import/index.tsx`, `import/mapping.tsx` | T-071 |
+| `/import` (`?source=hevy|strong`) | `import/index.tsx`, `import/mapping.tsx`, `import/progress.tsx` | T-071 |
 
 Deep links (T-112): `prset://workout/{id}` → `/workout/[id]`, `prset://routine/{id}` → `/routine/[id]`,
 `prset://routine/import` → import sheet, `prset://localhost/strava` → OAuth callback (T-100).

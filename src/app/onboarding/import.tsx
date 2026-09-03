@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { Text } from '@/components/ui/Text';
-import { showToast } from '@/store/toast';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -26,10 +25,8 @@ export default function ImportScreen() {
     router.push('/onboarding/backup');
   };
 
-  const onSource = () => {
-    // TODO(T-071): route to /import/csv?source=hevy|strong once the CSV import exists.
-    showToast({ message: t('common.soon') });
-    goBackup();
+  const onSource = (key: string) => {
+    router.push(`/import?source=${key}&from=${encodeURIComponent('/onboarding/backup')}` as never);
   };
 
   const options: { key: string; label: string }[] = [
@@ -55,7 +52,7 @@ export default function ImportScreen() {
             key={opt.key}
             accessibilityRole="button"
             accessibilityLabel={opt.label}
-            onPress={onSource}
+            onPress={() => onSource(opt.key)}
             style={[styles.card, { backgroundColor: c.s1, borderColor: c.line }]}
           >
             <Text variant="headline">{opt.label}</Text>
