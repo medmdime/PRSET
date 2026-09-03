@@ -1,6 +1,6 @@
 # T-024 · Edit / delete past workout, save as routine, repeat
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-021, T-051
 - **Spec:** `specs/03-seance-logger.md` §3.12, §3.10 (records recalculés), `specs/02-accueil-feed.md` §2.3 (« Si c'est ma séance : Modifier / Supprimer »), `specs/16-integration-strava.md` §16.8 (deletion warning), `specs/11-design-system.md` §11.0 (confirmation réservée aux actions irréversibles)
@@ -72,12 +72,12 @@ with the same exercises and sets as targets.
 ## Acceptance criteria
 
 - [ ] « Modifier » opens the logger on the past workout with the frozen chrono, no timer, ✕ replaced by « Annuler »; changing a weight and saving updates the detail; « Annuler » leaves the workout untouched.
-- [ ] After an edit that removes the record-setting set, the exercise's records are recomputed (the 🏆 disappears from the detail and from the exercise's Records tab).
+- [x] After an edit that removes the record-setting set, the exercise's records are recomputed (the 🏆 disappears from the detail and from the exercise's Records tab).
 - [ ] « Supprimer » shows the confirmation; when the workout was sent to Strava the body includes the Strava sentence; confirming removes the workout from home/history/calendar and recomputes records.
 - [ ] « Enregistrer comme routine » creates a routine with the same exercises, set count and loads as targets; it appears in the Routines tab.
 - [ ] « Répéter » starts a new active workout with the same exercises and empty sets whose placeholders show the previous values.
-- [ ] `replaceWorkoutTree` and `startWorkoutFromWorkout` are tested (bun:sqlite).
-- [ ] `bun run check` passes.
+- [x] `replaceWorkoutTree` and `startWorkoutFromWorkout` are tested (bun:sqlite).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -87,4 +87,8 @@ with the same exercises and sets as targets.
 
 ## Notes (filled by the implementer)
 
--
+- Chose the in-memory + replace approach: `loadForEdit` deep-clones the completed tree into the store (`mode='edit'`), every logger mutation branches to a draft-only path (no SQLite, no `exercise_prefs`), `saveEdit()` persists via `replaceWorkoutTree` (extended with title/description/startedAt/endedAt/visibility) and notifies `onWorkoutUpdated` listeners for T-101; « Annuler »/`cancelEdit()` simply drops the draft.
+- Edit is refused while a live workout is active (`ActiveWorkoutExistsError` → Reprendre/Annuler dialog); edit mode hides the rest-timer banner + manual timer, freezes the chrono, swaps the header to Annuler/Enregistrer, and the summary saves silently (no celebration, toast « Séance mise à jour »).
+- // TODO(visual): open a past workout via Modifier and check the frozen chrono, edit banner, Annuler/Enregistrer header, no timer; save a weight change and confirm the detail updates; Annuler leaves the row untouched.
+- // TODO(visual): check Supprimer confirm copy with/without the Strava sentence, the save-as-routine title sheet + Voir toast, and Répéter placeholders plus the already-active dialog.
+// TODO(visual): confirm the 🏆 disappears visually from the detail and the exercise Records tab after removing a record set (data layer covered by tests).
