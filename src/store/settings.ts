@@ -62,6 +62,7 @@ export interface Settings {
 
   // Integrations
   stravaAutoPublish: boolean;
+  stravaConnected: boolean;
   stravaPromptShown: boolean; // "Publier aussi sur Strava ?" asked once (spec 16.9)
   healthWeightSource: 'prset' | 'health' | null;
 
@@ -113,6 +114,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultVisibility: 'private',
 
   stravaAutoPublish: false,
+  stravaConnected: false,
   stravaPromptShown: false,
   healthWeightSource: null,
 

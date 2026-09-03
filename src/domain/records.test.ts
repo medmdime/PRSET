@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { SetLike } from './calc';
-import { buildBests, detectRecords, emptyBests, finalRecords, recordSetIndices } from './records';
+import { buildBests, detectRecords, emptyBests, finalRecords, formatRecordValue, musclesOf, recordSetIndices } from './records';
 
 const set = (weightKg: number, reps: number, setType: SetLike['setType'] = 'N', completed = true): SetLike => ({ weightKg, reps, setType, completed });
 
@@ -67,5 +67,29 @@ describe('detectRecords (spec 03.4 live detection)', () => {
 
   test('duration and cardio exercises produce no records in V1', () => {
     expect(detectRecords([{ setType: 'N', completed: true, weightKg: null, reps: null, durationS: 120 }], 'duration', emptyBests())).toEqual([]);
+  });
+});
+
+describe('formatRecordValue (spec 03 §3.10b)', () => {
+  test('weight kinds render in the user unit with fr decimals', () => {
+    expect(formatRecordValue('max_weight', 102.5, 'kg')).toBe('102,5 kg');
+    expect(formatRecordValue('e1rm', 100, 'kg')).toBe('100 kg');
+    expect(formatRecordValue('session_volume', 840, 'kg')).toBe('840 kg');
+  });
+
+  test('reps_at_weight renders a rep count', () => {
+    expect(formatRecordValue('reps_at_weight', 1, 'kg')).toBe('1 rep');
+    expect(formatRecordValue('reps_at_weight', 12, 'kg')).toBe('12 reps');
+  });
+});
+
+describe('musclesOf (spec 03 §3.10b)', () => {
+  test('dedupes primaries and demotes secondary already primary', () => {
+    const out = musclesOf([
+      { primaryMuscle: 'pectoraux', secondaryMuscles: ['triceps', 'epaules'] },
+      { primaryMuscle: 'triceps', secondaryMuscles: ['pectoraux'] },
+    ]);
+    expect(out.primary).toEqual(['pectoraux', 'triceps']);
+    expect(out.secondary).toEqual(['epaules']);
   });
 });

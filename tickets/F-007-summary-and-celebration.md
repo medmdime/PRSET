@@ -1,6 +1,6 @@
 # F-007 · Summary and celebration to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** F-005, F-006
 - **Spec:** `docs/screens/03-logger.md` §3.4 (summary), routine-update sheet, celebration; `specs/13-maquettes-logger.md` §13.6, §13.7; `docs/DESIGN.md` "Summary", "Celebration"
@@ -53,10 +53,10 @@ routine-update path still ends on the celebration when there are records.
 
 - [ ] Finish a workout with two exercises that both set a PR: the summary lists both records with names; the celebration lists both (human, after F-005's test guarantees the data).
 - [ ] Finish a workout started from a routine with changed weights: the routine sheet appears; "Mettre à jour" then lands on the celebration when there are records (human).
-- [ ] `formatRecordValue` and `musclesOf` have tests.
-- [ ] `grep -n "Strava\|strava" src/app/logger/summary.tsx` shows the toggle guarded by `stravaConnected`.
-- [ ] `src/app/logger/summary.tsx` under 150 lines.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `formatRecordValue` and `musclesOf` have tests.
+- [x] `grep -n "Strava\|strava" src/app/logger/summary.tsx` shows the toggle guarded by `stravaConnected`.
+- [x] `src/app/logger/summary.tsx` under 150 lines.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -64,4 +64,7 @@ routine-update path still ends on the celebration when there are records.
 
 ## Notes (filled by the implementer)
 
--
+- Summary route rewritten on `Screen` (142 lines) with extracted `SummaryStats/Records/Photos/Visibility`; records carry live `detectRecords` values + `records.kind.*` labels; `Silhouette` from `musclesOf` with chips only when no muscles; Strava toggle guarded by new `settings.stravaConnected` (default false).
+- Celebration: `useAnimatedReaction` fires `haptics.success()` as scale crosses 1.0; delta is a single `celebration.delta` render with the previous record's date (its template already holds the `+{{delta}}` shape, so nesting `recordDelta` would print `++`); confetti is 14 `withDelay`+`withSpring` pieces; share stays hidden for T-023.
+- // TODO(visual): human should finish a 2-PR workout and check summary + celebration list both records with names.
+- // TODO(visual): human should finish a routine-started workout with changed weights and check the update sheet lands on the celebration with one saved toast.

@@ -1,21 +1,26 @@
-import React, { useCallback, useEffect } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View , AccessibilityInfo } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AccessibilityInfo, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, runOnJS, useReducedMotion } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { isNull } from 'drizzle-orm';
 
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
+import { CelebrationConfetti } from '@/components/logger/CelebrationConfetti';
 import { GoldDisc } from '@/components/logger/GoldDisc';
-import { GLOW, GOLD } from '@/theme/tokens';
+import { GLOW } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spring } from '@/theme/motion';
 import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
 import { db } from '@/db/client';
+import { exercises } from '@/db/schema';
 import { listRecords } from '@/db/repo/records';
 import { resolveExercise } from '@/catalog/index';
-import { formatWeight } from '@/domain/calc';
+import { formatNumber, formatWeight } from '@/domain/calc';
+import { formatRecordValue } from '@/domain/records';
 import { useSettings } from '@/store/settings';
 
 export default function CelebrationScreen() {
@@ -24,12 +29,16 @@ export default function CelebrationScreen() {
   const params = useLocalSearchParams<{ workoutId: string }>();
   const workoutId = params.workoutId as string;
   const locale = useLocale();
-  const weightUnit = useSettings((s) => s.weightUnit);
+  const unit = useSettings((s) => s.weightUnit);
   const { c } = useTheme();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(reduceMotion ? 1 : 2.6);
   const opacity = useSharedValue(reduceMotion ? 1 : 0);
   const rotate = useSharedValue(reduceMotion ? 0 : -16);
+  const fired = useSharedValue(false);
+  const [expanded, setExpanded] = useState(false);
+  const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
+  const customs = (custom ?? []) as unknown as typeof exercises.$inferSelect[];
 
   const records = (() => {
     try {
@@ -38,14 +47,19 @@ export default function CelebrationScreen() {
       return [];
     }
   })();
-
   const first = records[0];
-  const rest = records.slice(1, 5);
-  const more = records.length > 5 ? records.length - 5 : 0;
+  const rest = expanded ? records.slice(1) : records.slice(1, 5);
+  const more = records.length > 5 && !expanded ? records.length - 5 : 0;
 
-  const onImpact = () => {
-    haptics.success();
-  };
+  useAnimatedReaction(
+    () => scale.get(),
+    (v, prev) => {
+      if (prev != null && prev > 1 && v <= 1 && !fired.get()) {
+        fired.set(true);
+        runOnJS(haptics.success)();
+      }
+    },
+  );
 
   useEffect(() => {
     if (reduceMotion) {
@@ -53,9 +67,7 @@ export default function CelebrationScreen() {
       return;
     }
     opacity.set(withSpring(1, spring('ui')));
-    scale.set(withSpring(1, spring('slam'), (finished) => {
-      if (finished) runOnJS(onImpact)();
-    }));
+    scale.set(withSpring(1, spring('slam')));
     rotate.set(withSpring(0, spring('slam')));
     AccessibilityInfo.announceForAccessibility(t('workout.celebration.title'));
   }, [opacity, scale, rotate, reduceMotion, t]);
@@ -85,21 +97,32 @@ export default function CelebrationScreen() {
     );
   }
 
-  const exerciseName = (() => {
+  const nameOf = (id: string) => {
     try {
-      return resolveExercise(first.exerciseId, [], locale)?.name ?? first.exerciseId;
+      return resolveExercise(id, customs, locale)?.name ?? id;
     } catch {
-      return first.exerciseId;
+      return id;
+    }
+  };
+  const kindLabel = t(`records.kind.${first.kind}`);
+  const valueText = first.kind === 'reps_at_weight' && first.weightKg != null
+    ? `${formatRecordValue(first.kind, first.value, unit)} @ ${formatWeight(first.weightKg, unit)}`
+    : formatRecordValue(first.kind as never, first.value, unit);
+  const deltaVal = first.previousValue != null ? first.value - first.previousValue : null;
+  const prevSame = (() => {
+    try {
+      const older = listRecords(db, { exerciseId: first.exerciseId, kind: first.kind as never }).filter((r) => r.achievedAt < first.achievedAt);
+      return older.length > 0 ? older[0] : null;
+    } catch {
+      return null;
     }
   })();
-  const valueText = (() => {
-    if (first.kind === 'reps_at_weight') return `${first.value} reps @ ${formatWeight(first.weightKg ?? 0, weightUnit)}`;
-    if (first.kind === 'session_volume') return formatWeight(first.value, weightUnit);
-    return formatWeight(first.value, weightUnit);
-  })();
-  const deltaVal = first.previousValue != null ? first.value - first.previousValue : null;
-  const deltaText = deltaVal != null ? `+${formatWeight(deltaVal, weightUnit)}` : '';
-  const kindLabel = t(`records.kind.${first.kind}`);
+  // celebration.delta already embeds the "+{{delta}}" pattern of workoutDetail.recordDelta:
+  // passing a signed value here would render "++". Raw (unsigned) delta, single render.
+  const rawDelta = deltaVal != null ? (first.kind === 'reps_at_weight' ? `${formatNumber(deltaVal, 'fr', 0)} rep${deltaVal > 1 ? 's' : ''}` : formatWeight(deltaVal, unit)) : null;
+  const deltaLine = rawDelta != null && prevSame
+    ? t('workout.celebration.delta', { kind: kindLabel, delta: rawDelta, date: new Date(prevSame.achievedAt).toLocaleDateString(locale) })
+    : t('workout.celebration.first', { kind: kindLabel });
 
   return (
     <View style={[styles.container, { backgroundColor: c.bg }]}>
@@ -109,37 +132,31 @@ export default function CelebrationScreen() {
         <Animated.View style={[styles.discWrap, animatedDisc]}>
           <GoldDisc size={160} />
         </Animated.View>
-        {!reduceMotion ? <View style={styles.confetti}>{Array.from({ length: 14 }).map((_, i) => <View key={i} style={[styles.confettiPiece, { backgroundColor: i % 3 === 0 ? GOLD : i % 3 === 1 ? c.t1 : GLOW.pink, left: `${(i * 7) % 100}%`, top: 20 + (i % 4) * 10 }]} />)}</View> : null}
+        {reduceMotion ? null : <CelebrationConfetti count={14} />}
         <Text variant="micro" tone="t3" style={styles.title}>
           {t('workout.celebration.title')}
         </Text>
         <Text variant="hLg" style={{ color: c.t1, textAlign: 'center' }}>
-          {exerciseName}
+          {nameOf(first.exerciseId)}
         </Text>
         <Text variant="numXl" style={{ color: c.t1, textAlign: 'center' }}>
           {valueText}
         </Text>
         <Text variant="caption" tone="t2" style={{ textAlign: 'center' }}>
-          {deltaText ? `${kindLabel} · ${deltaText}` : kindLabel} {first.previousValue != null && deltaText ? t('workout.celebration.delta', { kind: kindLabel, delta: deltaText, date: new Date(first.achievedAt).toLocaleDateString() }) : t('workout.celebration.first', { kind: kindLabel })}
+          {deltaLine}
         </Text>
         {rest.length > 0 ? (
           <View style={styles.list}>
-            {rest.map((r) => {
-              const nm = (() => {
-                try {
-                  return resolveExercise(r.exerciseId, [], locale)?.name ?? r.exerciseId;
-                } catch {
-                  return r.exerciseId;
-                }
-              })();
-              const kl = t(`records.kind.${r.kind}`);
-              return (
-                <Text key={r.id} variant="caption" tone="t2">
-                  🏆 {nm} — {kl} {formatWeight(r.value, weightUnit)}
-                </Text>
-              );
-            })}
-            {more > 0 ? <Text variant="caption" tone="t3">{t('workout.celebration.more_other', { count: more })}</Text> : null}
+            {rest.map((r) => (
+              <Text key={r.id} variant="caption" tone="t2">
+                {t('workoutDetail.recordLine', { exercise: nameOf(r.exerciseId), kind: t(`records.kind.${r.kind}`), value: formatRecordValue(r.kind as never, r.value, unit) })}
+              </Text>
+            ))}
+            {more > 0 ? (
+              <Text variant="caption" tone="t3" onPress={() => setExpanded(true)}>
+                {more === 1 ? t('workout.celebration.more_one', { count: more }) : t('workout.celebration.more_other', { count: more })}
+              </Text>
+            ) : null}
           </View>
         ) : null}
         <View style={styles.buttons}>
@@ -158,8 +175,6 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { alignItems: 'center', gap: 12, padding: 24, paddingTop: 60 },
   discWrap: { marginTop: 20 },
-  confetti: { position: 'absolute', top: 120, left: 0, right: 0, height: 200 },
-  confettiPiece: { position: 'absolute', width: 8, height: 12, borderRadius: 2 },
   title: { marginTop: 12 },
   list: { gap: 6, marginTop: 12, width: '100%' },
   buttons: { gap: 12, width: '100%', marginTop: 20 },

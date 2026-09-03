@@ -1,305 +1,142 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { isNull } from 'drizzle-orm';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
 import { Field } from '@/components/ui/Field';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { Toggle } from '@/components/ui/Toggle';
+import { Silhouette } from '@/components/silhouette/Silhouette';
 import { UpdateRoutineSheet } from '@/components/logger/UpdateRoutineSheet';
-import { IconClose } from '@/components/ui/icons';
-import { formatChrono, formatNumber, formatWeight, kgToUnit, workoutDurationS, workoutVolumeKg } from '@/domain/calc';
-import { detectRecords } from '@/domain/records';
-import { getBests } from '@/db/repo/records';
+import { SummaryPhotos } from '@/components/logger/summary/SummaryPhotos';
+import { SummaryRecords, type SummaryRecordItem } from '@/components/logger/summary/SummaryRecords';
+import { SummaryStats } from '@/components/logger/summary/SummaryStats';
+import { SummaryVisibility } from '@/components/logger/summary/SummaryVisibility';
+import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
-import { isNull } from 'drizzle-orm';
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { resolveExercise } from '@/catalog/index';
-import { useActiveWorkout } from '@/store/active-workout';
-import { useLocale } from '@/lib/locale';
-import { useSettings } from '@/store/settings';
+import { getBests } from '@/db/repo/records';
 import * as routinesRepo from '@/db/repo/routines';
 import * as workoutsRepo from '@/db/repo/workouts';
-import { useTheme } from '@/theme/ThemeProvider';
+import { formatChrono, formatNumber, kgToUnit, workoutDurationS, workoutVolumeKg } from '@/domain/calc';
+import { detectRecords, musclesOf } from '@/domain/records';
+import type { Muscle, PrKind, Visibility } from '@/domain/enums';
 import { haptics } from '@/lib/haptics';
 import { newId } from '@/lib/ids';
+import { useLocale } from '@/lib/locale';
+import { useActiveWorkout } from '@/store/active-workout';
+import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
+
+type SheetState = { name: string; diffs: { exerciseId: string; name: string; from: string; to: string }[]; routineId: string; workoutId: string };
 
 export default function SummaryScreen() {
   const { t } = useTranslation();
-  const locale = useLocale();
   const router = useRouter();
-  const { c } = useTheme();
+  const locale = useLocale();
   const workout = useActiveWorkout((s) => s.workout);
-  const summaryDraft = useActiveWorkout((s) => s.summaryDraft);
-  const setSummaryDraft = useActiveWorkout((s) => s.setSummaryDraft);
+  const draft = useActiveWorkout((s) => s.summaryDraft);
+  const setDraft = useActiveWorkout((s) => s.setSummaryDraft);
   const finish = useActiveWorkout((s) => s.finish);
-  const weightUnit = useSettings((s) => s.weightUnit);
-  const [showDate, setShowDate] = useState(false);
-  const [showRoutineSheet, setShowRoutineSheet] = useState<{ name: string; diffs: { exerciseId: string; name: string; from: string; to: string }[]; routineId: string; workoutId: string } | null>(null);
+  const unit = useSettings((s) => s.weightUnit);
+  const stravaConnected = useSettings((s) => s.stravaConnected);
+  const [picker, setPicker] = useState<'start' | 'end' | null>(null);
+  const [sheet, setSheet] = useState<SheetState | null>(null);
   const [saving, setSaving] = useState(false);
-  const [finishedWorkoutId, setFinishedWorkoutId] = useState<string | null>(null);
-  const [finishedRecords, setFinishedRecords] = useState<{ kind: string }[]>([]);
-  const [savedWorkout, setSavedWorkout] = useState<typeof workout>(null);
+  const [doneId, setDoneId] = useState<string | null>(null);
+  const [doneCount, setDoneCount] = useState(0);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
-
-  const records = useMemo(() => {
-    if (!workout) return [] as { exerciseId: string; kind: string; value: number }[];
-    const all: { exerciseId: string; kind: string; value: number }[] = [];
-    for (const we of workout.exercises) {
-      const mt = (() => {
-        try {
-          return resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale)?.measureType ?? 'weight_reps';
-        } catch {
-          return 'weight_reps';
-        }
-      })();
-      const likes = we.sets.map((s) => ({ setType: s.setType as import('@/domain/enums').SetType, completed: !!s.completed, weightKg: s.weightKg, reps: s.reps, durationS: s.durationS, distanceM: s.distanceM }));
-      try {
-        const bests = getBests(db, we.exerciseId, { excludeWorkoutId: workout.id });
-        const hits = detectRecords(likes, mt as import('@/domain/enums').MeasureType, bests);
-        for (const h of hits) all.push({ exerciseId: we.exerciseId, kind: h.kind, value: 0 });
-      } catch {}
-    }
-    return all;
-  }, [workout, custom, locale]);
-
+  const customs = useMemo(() => (custom ?? []) as unknown as typeof exercises.$inferSelect[], [custom]);
   useEffect(() => {
-    if (!workout && !saving && !showRoutineSheet && !finishedWorkoutId) router.back();
-    else if (workout && !summaryDraft) useActiveWorkout.getState().prepareSummary();
-  }, [workout, summaryDraft, router, saving, showRoutineSheet, finishedWorkoutId]);
-
-  if (!summaryDraft) return null;
-  const effectiveWorkout = workout ?? savedWorkout;
-  if (!effectiveWorkout && !finishedWorkoutId && !showRoutineSheet) return null;
-
-  const durationS = workoutDurationS(summaryDraft.startedAt, summaryDraft.endedAt);
-  const volumeSets = (effectiveWorkout?.exercises ?? []).flatMap((we) => {
-    const mt = (() => {
+    if (!workout && !saving && !sheet && !doneId) router.back();
+    else if (workout && !draft) useActiveWorkout.getState().prepareSummary();
+  }, [workout, draft, router, saving, sheet, doneId]);
+  const views = useMemo(() => (workout?.exercises ?? []).map((we) => resolveExercise(we.exerciseId, customs, locale)).filter((v) => v != null), [workout, customs, locale]);
+  const { primary, secondary } = useMemo(() => musclesOf(views.map((v) => ({ primaryMuscle: v.primaryMuscle as Muscle, secondaryMuscles: (v.secondaryMuscles ?? []) as Muscle[] }))), [views]);
+  const records: SummaryRecordItem[] = useMemo(() => {
+    if (!workout) return [];
+    const out: SummaryRecordItem[] = [];
+    for (const we of workout.exercises) {
+      const view = resolveExercise(we.exerciseId, customs, locale);
+      const likes = we.sets.map((s) => ({ setType: s.setType as 'N', completed: !!s.completed, weightKg: s.weightKg, reps: s.reps, durationS: s.durationS, distanceM: s.distanceM }));
       try {
-        return resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale)?.measureType ?? 'weight_reps';
-      } catch {
-        return 'weight_reps';
-      }
-    })();
-    return we.sets.map((s) => ({
-      set: { setType: s.setType as import('@/domain/enums').SetType, completed: !!s.completed, weightKg: s.weightKg, reps: s.reps },
-      measureType: mt as import('@/domain/enums').MeasureType,
-    }));
-  });
-  const volumeKg = workoutVolumeKg(volumeSets);
-
-  const onSave = async () => {
-    if (saving) return;
-    if (!effectiveWorkout) return;
-    setSaving(true);
-    haptics.medium();
-    const hasValidated = effectiveWorkout.exercises.some((we) => we.sets.some((s) => s.completed));
-    if (!hasValidated) {
-      const { confirm } = await import('@/store/dialog');
-      const ok = await confirm({ title: t('workout.summary.noSets.title'), body: t('workout.summary.noSets.body'), confirmLabel: t('common.save'), cancelLabel: t('common.cancel') });
-      if (!ok) {
-        setSaving(false);
-        return;
-      }
+        for (const h of detectRecords(likes, (view?.measureType ?? 'weight_reps') as never, getBests(db, we.exerciseId, { excludeWorkoutId: workout.id })))
+          out.push({ exerciseId: we.exerciseId, exerciseName: view?.name ?? we.exerciseId, kind: h.kind as PrKind, value: h.kind === 'reps_at_weight' ? h.value : h.kind === 'session_volume' ? h.value : h.value });
+      } catch { /* bests unavailable */ }
     }
-    const savingRoutineId = effectiveWorkout.routineId;
-    setSavedWorkout(effectiveWorkout);
-    const res = await finish({
-      title: summaryDraft.title,
-      description: summaryDraft.description,
-      visibility: summaryDraft.visibility,
-      startedAt: summaryDraft.startedAt,
-      endedAt: summaryDraft.endedAt,
-    });
-    if (savingRoutineId) {
-      try {
-        routinesRepo.touchRoutineUsed(db, savingRoutineId);
-      } catch {}
-    }
-    for (const uri of summaryDraft.photos) {
-      try {
-        workoutsRepo.addWorkoutPhoto(db, res.workout.id, uri);
-      } catch {}
-    }
-    if (savingRoutineId) {
-      try {
-        const diffs = routinesRepo.routineTargetsDiff(db, savingRoutineId, res.workout.id);
-        if (diffs.length > 0) {
-          const routine = routinesRepo.getRoutine(db, savingRoutineId);
-          const mapped = diffs.map((d) => {
-            const name = (() => {
-              try {
-                return resolveExercise(d.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale)?.name ?? d.exerciseId;
-              } catch {
-                return d.exerciseId;
-              }
-            })();
-            const from = d.from.weightKg != null ? formatNumber(kgToUnit(d.from.weightKg, weightUnit), 'fr', 2) + ` ${weightUnit}` : `${d.from.repsMin ?? '—'}`;
-            const to = d.to.weightKg != null ? formatNumber(kgToUnit(d.to.weightKg, weightUnit), 'fr', 2) + ` ${weightUnit}` : `${d.to.reps ?? '—'}`;
-            return { exerciseId: d.exerciseId, name, from, to };
-          });
-          setShowRoutineSheet({ name: routine?.title ?? 'Routine', diffs: mapped, routineId: savingRoutineId, workoutId: res.workout.id });
-          setFinishedWorkoutId(res.workout.id);
-          setFinishedRecords(res.records as unknown as { kind: string }[]);
-          setSaving(false);
-          return;
-        }
-      } catch {}
-    }
-    setFinishedWorkoutId(res.workout.id);
-    setFinishedRecords(res.records as unknown as { kind: string }[]);
-    setSaving(false);
-    completeNavigation(res.records as unknown as { kind: string }[], res.workout.id);
-  };
-
-  const completeNavigation = (recordsList: { kind: string }[], workoutId?: string) => {
-    const targetId = workoutId ?? finishedWorkoutId ?? showRoutineSheet?.workoutId;
-    if (recordsList.length > 0 && targetId) {
-      router.replace(`/logger/celebration?workoutId=${targetId}` as never);
-    } else {
-      router.dismissAll();
-      router.replace('/(tabs)/workout' as never);
-    }
+    return out;
+  }, [workout, customs, locale]);
+  const durationS = workoutDurationS(draft?.startedAt ?? 0, draft?.endedAt ?? 0);
+  const volumeKg = workoutVolumeKg((workout?.exercises ?? []).flatMap((we) => we.sets.map((s) => ({ set: { setType: s.setType as 'N', completed: !!s.completed, weightKg: s.weightKg, reps: s.reps }, measureType: 'weight_reps' as const }))));
+  if (!draft) return null;
+  const go = (list: number, wid?: string) => {
+    const id = wid ?? doneId ?? sheet?.workoutId;
+    if (list > 0 && id) router.replace(`/logger/celebration?workoutId=${id}` as never);
+    else { router.dismissAll(); router.replace('/(tabs)/workout' as never); }
     showToast({ message: t('workout.summary.savedToast') });
   };
-
-  const handleRoutineConfirm = () => {
-    if (!showRoutineSheet) return;
-    try {
-      routinesRepo.applyWorkoutToRoutine(db, showRoutineSheet.routineId, showRoutineSheet.workoutId);
-    } catch {}
-    const recs = finishedRecords;
-    const wid = showRoutineSheet.workoutId;
-    setShowRoutineSheet(null);
-    completeNavigation(recs, wid);
-  };
-  const handleRoutineCancel = () => {
-    const recs = finishedRecords;
-    const wid = finishedWorkoutId ?? showRoutineSheet?.workoutId;
-    setShowRoutineSheet(null);
-    completeNavigation(recs, wid ?? undefined);
-  };
-
-  const pickPhotos = async (fromCamera: boolean) => {
-    const picker = await import('expo-image-picker');
-    const res = fromCamera
-      ? await picker.launchCameraAsync({ quality: 0.8, allowsEditing: false })
-      : await picker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, allowsMultipleSelection: true, selectionLimit: 3 - summaryDraft.photos.length });
-    if (res.canceled) return;
-    const assets = res.assets ?? [];
-    for (const a of assets) {
-      if (summaryDraft.photos.length >= 3) break;
+  const onSave = async () => {
+    if (saving || !workout) return;
+    setSaving(true);
+    haptics.medium();
+    const res = await finish({ title: draft.title, description: draft.description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
+    for (const uri of draft.photos) { try { workoutsRepo.addWorkoutPhoto(db, res.workout.id, uri); } catch { /* photo skipped */ } }
+    const rid = workout.routineId;
+    if (rid) {
       try {
-        const { File, Directory, Paths } = await import('expo-file-system');
-        const dir = new Directory(Paths.document, 'photos');
-        if (!dir.exists) dir.create();
-        const dest = new File(dir, `${newId()}.jpg`);
-        new File(a.uri).copy(dest);
-        setSummaryDraft({ photos: [...summaryDraft.photos, dest.uri] });
-      } catch {
-        setSummaryDraft({ photos: [...summaryDraft.photos, a.uri] });
-      }
+        const diffs = routinesRepo.routineTargetsDiff(db, rid, res.workout.id);
+        if (diffs.length > 0) {
+          const routine = routinesRepo.getRoutine(db, rid);
+          setSheet({ name: routine?.title ?? 'Routine', diffs: diffs.map((d) => ({ exerciseId: d.exerciseId, name: resolveExercise(d.exerciseId, customs, locale)?.name ?? d.exerciseId, from: d.from.weightKg != null ? `${formatNumber(kgToUnit(d.from.weightKg, unit), 'fr', 2)} ${unit}` : '—', to: d.to.weightKg != null ? `${formatNumber(kgToUnit(d.to.weightKg, unit), 'fr', 2)} ${unit}` : '—' })), routineId: rid, workoutId: res.workout.id });
+          setDoneId(res.workout.id); setDoneCount((res.records as unknown[]).length); setSaving(false); return;
+        }
+      } catch { /* no diff */ }
     }
+    setDoneId(res.workout.id); setDoneCount((res.records as unknown[]).length); setSaving(false); go((res.records as unknown[]).length, res.workout.id);
   };
-
+  const pickPhotos = async (camera: boolean) => {
+    const p = await import('expo-image-picker');
+    const r = camera ? await p.launchCameraAsync({ quality: 0.8, allowsEditing: false }) : await p.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, allowsMultipleSelection: true, selectionLimit: 3 - draft.photos.length });
+    if (r.canceled) return;
+    const next = [...draft.photos];
+    for (const a of r.assets ?? []) {
+      if (next.length >= 3) break;
+      try { const { File, Directory, Paths } = await import('expo-file-system'); const dir = new Directory(Paths.document, 'photos'); if (!dir.exists) dir.create(); const dest = new File(dir, `${newId()}.jpg`); new File(a.uri).copy(dest); next.push(dest.uri); }
+      catch { next.push(a.uri); }
+    }
+    setDraft({ photos: next });
+  };
   return (
-    <ScrollView style={[styles.container, { backgroundColor: c.bg }]} contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <Button title={t('common.back')} variant="ghost" size="sm" onPress={() => router.back()} />
-        <Text variant="headline">{t('workout.summary.title')}</Text>
-        <Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} />
-      </View>
-      <Field value={summaryDraft.title} onChangeText={(v) => setSummaryDraft({ title: v })} placeholder={t('workout.summary.titlePlaceholder')} />
-      <Pressable onPress={() => setShowDate(true)} style={[styles.dateRow, { borderColor: c.line }]}>
-        <Text variant="caption">
-          {new Date(summaryDraft.startedAt).toLocaleDateString()} · {new Date(summaryDraft.startedAt).toLocaleTimeString()} → {new Date(summaryDraft.endedAt).toLocaleTimeString()}
-        </Text>
+    <Screen title={t('workout.summary.title')} accessory={<Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} />}>
+      <Field value={draft.title} onChangeText={(v) => setDraft({ title: v })} placeholder={t('workout.summary.titlePlaceholder')} />
+      <Pressable onPress={() => setPicker('start')} style={styles.dateRow}>
+        <Text variant="caption">{new Date(draft.startedAt).toLocaleDateString()} · {new Date(draft.startedAt).toLocaleTimeString()} → {new Date(draft.endedAt).toLocaleTimeString()}</Text>
       </Pressable>
-      {showDate ? <DateTimePicker value={new Date(summaryDraft.startedAt)} mode="datetime" onChange={(_, d) => d && setSummaryDraft({ startedAt: d.getTime() })} /> : null}
-      <Card style={styles.stats}>
-        <View style={styles.statCol}>
-          <Text variant="numLg" tabular>
-            {formatChrono(durationS)}
-          </Text>
-          <Text variant="micro" tone="t3">
-            {t('workout.summary.duration')}
-          </Text>
-        </View>
-        <View style={styles.statCol}>
-          <Text variant="numLg" tabular>
-            {formatWeight(volumeKg, weightUnit, { tonnes: true })}
-          </Text>
-          <Text variant="micro" tone="t3">
-            {t('workout.summary.volume')}
-          </Text>
-        </View>
-        <View style={styles.statCol}>
-          <Text variant="numLg" tabular>
-            🏆 {records.length}
-          </Text>
-          <Text variant="micro" tone="t3">
-            {t('workout.summary.records')}
-          </Text>
-        </View>
-      </Card>
-      {records.length > 0 ? (
-        <Card style={styles.card}>
-          {records.map((r, i) => (
-            <Text key={i} variant="caption">
-              🏆 {r.exerciseId} — {r.kind}
-            </Text>
-          ))}
-        </Card>
-      ) : null}
-      <Field value={summaryDraft.description ?? ''} onChangeText={(v) => setSummaryDraft({ description: v })} placeholder={t('workout.summary.description')} multiline maxLength={500} />
-      <Text variant="caption" tone="t3">
-        {t('workout.summary.counter', { n: String(summaryDraft.description?.length ?? 0) })}
-      </Text>
-      <View style={styles.photos}>
-        {summaryDraft.photos.map((uri, i) => (
-          <Pressable key={uri} onPress={() => setSummaryDraft({ photos: summaryDraft.photos.filter((_, idx) => idx !== i) })} style={[styles.thumb, { backgroundColor: c.s2 }]}>
-            <IconClose size={16} />
-          </Pressable>
-        ))}
-        {summaryDraft.photos.length < 3 ? <Button title="+ Photos" variant="ghost" size="sm" onPress={() => pickPhotos(false)} /> : null}
-        <Button title={t('workout.summary.photoCamera')} variant="ghost" size="sm" onPress={() => pickPhotos(true)} />
-      </View>
-      <SegmentedControl
-        options={[
-          { key: 'public', label: t('visibility.public') },
-          { key: 'followers', label: t('visibility.followers') },
-          { key: 'private', label: t('visibility.private') },
-        ]}
-        value={summaryDraft.visibility}
-        onChange={(k) => setSummaryDraft({ visibility: k as import('@/domain/enums').Visibility })}
-      />
-      <View style={styles.stravaRow}>
-        <Text variant="bodySm" style={{ flex: 1 }}>
-          {t('workout.summary.strava')}
-        </Text>
-        <Toggle value={summaryDraft.publishToStrava} onValueChange={(v) => setSummaryDraft({ publishToStrava: v })} />
-      </View>
+      <Pressable onPress={() => setPicker('end')}>
+        <Text variant="caption">{t('workout.summary.durationEdit', { time: formatChrono(durationS) })} ▾</Text>
+      </Pressable>
+      {picker ? <DateTimePicker value={new Date(picker === 'start' ? draft.startedAt : draft.endedAt)} mode="datetime" onChange={(_, d) => { if (d) setDraft(picker === 'start' ? { startedAt: d.getTime() } : { endedAt: d.getTime() }); setPicker(null); }} /> : null}
+      <SummaryStats durationS={durationS} volumeKg={volumeKg} recordCount={records.length} unit={unit} />
+      <SummaryRecords items={records} unit={unit} />
+      <Card><Text variant="micro" tone="t3">{t('workout.summary.muscles')}</Text>{primary.length > 0 ? <Silhouette primary={primary} secondary={secondary} width={200} /> : <View style={styles.chips}>{[...primary, ...secondary].map((m) => <Chip key={m} label={t(`muscles.${m}`)} />)}</View>}</Card>
+      <Field value={draft.description ?? ''} onChangeText={(v) => setDraft({ description: v })} placeholder={t('workout.summary.description')} multiline maxLength={500} />
+      <Text variant="caption" tone="t3">{t('workout.summary.counter', { n: String(draft.description?.length ?? 0) })}</Text>
+      <SummaryPhotos photos={draft.photos} onAddGallery={() => pickPhotos(false)} onAddCamera={() => pickPhotos(true)} onRemove={(i) => setDraft({ photos: draft.photos.filter((_, x) => x !== i) })} />
+      {/* Strava toggle is inside SummaryVisibility, rendered only when stravaConnected */}
+      <SummaryVisibility visibility={draft.visibility} onChange={(v: Visibility) => setDraft({ visibility: v })} publishToStrava={draft.publishToStrava} onPublishChange={(v) => setDraft({ publishToStrava: v })} stravaConnected={stravaConnected} />
       <Button title={t('workout.summary.save')} variant="primary" size="lg" onPress={onSave} />
-      {showRoutineSheet ? <UpdateRoutineSheet routineName={showRoutineSheet.name} diffs={showRoutineSheet.diffs} onConfirm={handleRoutineConfirm} onCancel={handleRoutineCancel} /> : null}
-    </ScrollView>
+      {sheet ? <UpdateRoutineSheet routineName={sheet.name} diffs={sheet.diffs} onConfirm={() => { try { routinesRepo.applyWorkoutToRoutine(db, sheet.routineId, sheet.workoutId); } catch { /* keep */ } const w = sheet.workoutId; setSheet(null); go(doneCount, w); }} onCancel={() => { const w = doneId ?? sheet.workoutId; setSheet(null); go(doneCount, w); }} /> : null}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { gap: 12, padding: 16, paddingBottom: 40 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  dateRow: { padding: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8 },
-  stats: { flexDirection: 'row', justifyContent: 'space-around', padding: 16 },
-  statCol: { alignItems: 'center', gap: 4 },
-  card: { gap: 4, padding: 12 },
-  photos: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
-  thumb: { width: 72, height: 72, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  stravaRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  dateRow: { padding: 12 },
+  chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
 });

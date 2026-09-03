@@ -5,8 +5,8 @@
 //   1. live in the logger (badge 🏆 on the row as soon as a set beats a PR),
 //   2. at save time to persist personal_records rows and pr_flags.
 
-import { epley1RM, isWorkingSet, setVolumeKg, type SetLike } from './calc';
-import type { MeasureType, PrKind } from './enums';
+import { epley1RM, formatNumber, formatWeight, isWorkingSet, setVolumeKg, type SetLike, type WeightUnit } from './calc';
+import type { MeasureType, Muscle, PrKind } from './enums';
 
 /** The best known values for one exercise BEFORE the current workout. */
 export interface ExerciseBests {
@@ -118,4 +118,34 @@ export function recordSetIndices(hits: RecordHit[]): Set<number> {
   const s = new Set<number>();
   for (const h of hits) if (h.setIndex != null) s.add(h.setIndex);
   return s;
+}
+
+/**
+ * Format a record value for display (spec 03 §3.10b/§3.11).
+ * Weight kinds render in the user's unit; reps_at_weight renders a rep count.
+ */
+export function formatRecordValue(kind: PrKind, value: number, unit: WeightUnit): string {
+  if (kind === 'reps_at_weight') {
+    const n = formatNumber(value, 'fr', 0);
+    return value === 1 ? `${n} rep` : `${n} reps`;
+  }
+  return formatWeight(value, unit);
+}
+
+/**
+ * Primary/secondary muscles worked by a list of exercises (spec 03 §3.10b).
+ * Dedupes; a muscle already primary never repeats as secondary.
+ */
+export function musclesOf(exercises: { primaryMuscle: Muscle; secondaryMuscles: Muscle[] }[]): { primary: Muscle[]; secondary: Muscle[] } {
+  const primary: Muscle[] = [];
+  for (const e of exercises) {
+    if (!primary.includes(e.primaryMuscle)) primary.push(e.primaryMuscle);
+  }
+  const secondary: Muscle[] = [];
+  for (const e of exercises) {
+    for (const m of e.secondaryMuscles ?? []) {
+      if (!primary.includes(m) && !secondary.includes(m)) secondary.push(m);
+    }
+  }
+  return { primary, secondary };
 }
