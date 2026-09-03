@@ -844,6 +844,25 @@
         "typeToConfirm": "To confirm, type {{word}}",
         "word": "DELETE",
         "confirm": "Erase permanently"
+      },
+      "faq": {
+        "title": "FAQ",
+        "q1": "Is my data on a server?",
+        "a1": "No. Everything stays on your phone. If you turn on Google Drive backup, a copy goes to your own Drive, invisible to us.",
+        "q2": "Is the app really free?",
+        "a2": "Yes: free, ad-free, no subscription. If you want to help, the Support PRSET page offers three one-time amounts.",
+        "q3": "How do I change units?",
+        "a3": "Settings › Units & format. Weights are always stored in kg and converted for display.",
+        "q4": "What is the plate inventory for?",
+        "a4": "The plate calculator only suggests the plates you actually own in your gym.",
+        "q5": "Can I bring my Hevy or Strong history?",
+        "a5": "Yes: Settings › Data › Import from Hevy or Strong.",
+        "q6": "How do I keep my data when changing phones?",
+        "a6": "Turn on Google Drive backup, then restore it on the new phone with the same Google account.",
+        "q7": "Is Strava connected yet?",
+        "a7": "Not in this version: the Integrations section will say so when it is ready.",
+        "q8": "Who do I contact if something breaks?",
+        "a8": "Settings › About › Report a bug: it opens the project's GitHub issues."
       }
     }
   },
@@ -1088,6 +1107,25 @@
     "notFoundTitle": "This workout no longer exists"
   },
   "dashboard": {
+    "title": "Statistics",
+    "perWeek": "per week",
+    "perSession": "per workout (average)",
+    "thisWeek": "this week",
+    "viewDonut": "Donut",
+    "viewSilhouette": "Silhouette",
+    "workingSets": "Working sets",
+    "allRecords": "All my records",
+    "addWeight": "Log my weight",
+    "cards": {
+      "sessions": "Workouts per week",
+      "duration": "Training time",
+      "volume": "Volume",
+      "reps": "Repetitions",
+      "muscles": "Muscle split",
+      "calendar": "Consistency",
+      "records": "🏆 Recent records",
+      "weight": "Body weight"
+    },
     "empty": {
       "title": "Start a workout to see your stats"
     },
@@ -1476,7 +1514,8 @@
     "cm": "cm",
     "in": "in",
     "percent": "%",
-    "kgValue": "{{value}} kg"
+    "kgValue": "{{value}} kg",
+    "lbValue": "{{value}} lb"
   },
   "weekdays": {
     "letter": {

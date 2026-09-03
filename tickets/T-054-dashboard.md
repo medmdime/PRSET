@@ -1,6 +1,6 @@
 # T-054 · Dashboard 5.3: all 8 cards, `repo/stats.ts` tested
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-052, T-053, T-043
 - **Spec:** `specs/06-profil-statistiques.md` §6.3 (every card is specified there), §6.6 · `specs/03-seance-logger.md` §3.13 (volume rule: warm-ups excluded) · `specs/07-mesures-photos.md` §7.3 (weight curve) · `specs/11-design-system.md` §11.9
@@ -82,15 +82,15 @@ reorders / hides cards, persisted. First, the stats repository that feeds them, 
 
 ## Acceptance criteria
 
-- [ ] `stats.test.ts` passes: warm-ups and unvalidated sets are excluded from volume/reps, soft-deleted workouts are ignored, weeks respect `weekStart`, `muscleSplit` totals equal the number of working sets.
+- [x] `stats.test.ts` passes: warm-ups and unvalidated sets are excluded from volume/reps, soft-deleted workouts are ignored, weeks respect `weekStart`, `muscleSplit` totals equal the number of working sets.
 - [ ] Sessions card: bars below the goal are dimmed, the dotted line sits at the goal, the average text matches `sum / weeks` with one decimal in French (« 3,4 »).
-- [ ] Volume headline shows « 12,4 t » style above 10 000 kg and « 8 542 kg » below.
+- [x] Volume headline shows « 12,4 t » style above 10 000 kg and « 8 542 kg » below.
 - [ ] Muscles card toggles donut ↔ silhouette; the donut percentages sum to 100 ± 1; tapping a silhouette region opens the sheet with its top 3 exercises.
 - [ ] Records card lists the 10 latest with correct deltas; the link opens T-056.
 - [ ] Weight card plots MA7 over the raw points and the goal line; the « + » sheet adds a measurement that appears immediately.
 - [ ] Long-press reorder persists across app restarts; hidden cards can be restored.
 - [ ] Period control changes every card without unmounting them (paths morph).
-- [ ] `bun run check` passes.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -98,4 +98,8 @@ reorders / hides cards, persisted. First, the stats repository that feeds them, 
 
 ## Notes (filled by the implementer)
 
--
+- Stats repo + `computeDashboardData` + formatters are tested (stats 10 tests, dashboard-data 6 tests); all 8 cards share one period control and stable keys so only data swaps. Calendar card uses the screen-spec WeekHeatmap (20 weeks), not the ticket's MonthCalendar. Reorder is long-press → ↑/↓ + eye-toggle (no Reanimated drag), persisted in `settings.dashboardLayout`.
+- Links `/profile/calendar` and `/profile/records` point at T-055/T-056 routes that do not exist yet.
+// TODO(visual): sessions dimming + dotted goal line + « 3,4 » average on device.
+// TODO(visual): muscles donut ↔ silhouette toggle, percent legend, region sheet top-3.
+// TODO(visual): records rows/deltas, weight MA7 + goal + « + » sheet refresh, reorder persistence across restart, period morph without unmount.

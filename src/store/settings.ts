@@ -15,11 +15,15 @@ export type Language = 'system' | 'fr' | 'en';
 export type Experience = 'beginner' | 'intermediate' | 'advanced';
 export type Goal = 'muscle' | 'strength' | 'fat_loss' | 'fitness';
 export type WeightIncrement = 1 | 1.25 | 2.5 | 5;
+export type TimerSoundName = 'bell' | 'beep' | 'clack';
 
 /** Onboarding resume point (ticket T-070): written at every step so a killed app resumes there. */
 export type OnboardingStep = 'intro' | 'profile' | 'questionnaire' | 'permissions' | 'import' | 'backup' | 'done';
 
 export interface Settings {
+  // Install metadata (T-110)
+  installedAt: number | null;
+
   // Onboarding / profile (spec 01, 06.2)
   onboardingDone: boolean;
   onboardingStep: OnboardingStep | null;
@@ -46,6 +50,7 @@ export interface Settings {
   restDefaultS: number; // 30..300 step 15
   restAutoStart: boolean;
   timerSound: boolean;
+  timerSoundName: TimerSoundName;
   timerVibration: boolean;
   weightIncrement: WeightIncrement;
   showRpe: boolean;
@@ -79,9 +84,37 @@ export interface Settings {
 
   // Body goals (spec 07.3)
   weightGoalKg: number | null;
+
+  // Dashboard 5.3 (spec 06.3, T-054): card order/visibility + period, persisted.
+  dashboardLayout: { order: DashboardCardId[]; hidden: DashboardCardId[] };
+  dashboardPeriod: DashboardPeriod;
 }
 
+export type DashboardCardId =
+  | 'sessions'
+  | 'duration'
+  | 'volume'
+  | 'reps'
+  | 'muscles'
+  | 'calendar'
+  | 'records'
+  | 'weight';
+
+export type DashboardPeriod = '8S' | '3M' | '6M' | '1A' | 'all';
+
+export const DEFAULT_DASHBOARD_ORDER: DashboardCardId[] = [
+  'sessions',
+  'duration',
+  'volume',
+  'reps',
+  'muscles',
+  'calendar',
+  'records',
+  'weight',
+];
+
 export const DEFAULT_SETTINGS: Settings = {
+  installedAt: null,
   onboardingDone: false,
   onboardingStep: null,
   questionnaireStep: 1,
@@ -105,6 +138,7 @@ export const DEFAULT_SETTINGS: Settings = {
   restDefaultS: 120,
   restAutoStart: true,
   timerSound: false,
+  timerSoundName: 'bell',
   timerVibration: true,
   weightIncrement: 2.5,
   showRpe: false,
@@ -132,6 +166,9 @@ export const DEFAULT_SETTINGS: Settings = {
   supportCardDismissedAt: null,
 
   weightGoalKg: null,
+
+  dashboardLayout: { order: [...DEFAULT_DASHBOARD_ORDER], hidden: [] },
+  dashboardPeriod: '8S',
 };
 
 interface SettingsStore extends Settings {

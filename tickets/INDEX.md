@@ -65,7 +65,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-051](T-051-workout-detail.md) | Workout detail: silhouette, set tables with 🏆, actions | T-050, T-043 | M | done |
 | [T-052](T-052-charts.md) | Chart components (victory-native): line + cursor, bars + goal, donut, heatmap, calendar, period control | T-002, F-002 | L | done |
 | [T-053](T-053-profile-tab.md) | Profile tab 5.1 + edit 5.2 | T-002, T-003 | M | done |
-| [T-054](T-054-dashboard.md) | Dashboard 5.3: all 8 cards, `repo/stats.ts` tested | T-052, T-053, T-043 | L | todo |
+| [T-054](T-054-dashboard.md) | Dashboard 5.3: all 8 cards, `repo/stats.ts` tested | T-052, T-053, T-043 | L | done |
 | [T-055](T-055-calendar-history.md) | Calendar 5.4 + History 5.5 + log a past workout | T-052, T-053 | M | done |
 | [T-056](T-056-all-records.md) | All records screen (filter by exercise / type) | T-053 | S | todo |
 
@@ -112,7 +112,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
-| [T-110](T-110-settings.md) | Settings (spec 09 adapted): every section bound to `useSettings`, plates inventory, danger zone | T-002 | L | todo |
+| [T-110](T-110-settings.md) | Settings (spec 09 adapted): every section bound to `useSettings`, plates inventory, danger zone | T-002 | L | done |
 | [T-111](T-111-theme-and-a11y.md) | Light theme polish, smooth theme transition, reduce-transparency / contrast, font scale audit | T-110 | S | todo |
 | [T-112](T-112-deep-links-and-branding.md) | Deep links, app icon, splash, wordmark | T-004 | S | todo |
 | [T-113](T-113-health.md) | Apple Health / Health Connect (V1.1) | T-060, T-110 | M | todo |
