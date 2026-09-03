@@ -1,6 +1,6 @@
 # T-100 · Strava OAuth in-app (direct token exchange, build-time secret) + secure tokens + settings card
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E9 Strava
 - **Depends on:** T-110
 - **Spec:** `specs/16-integration-strava.md` §16.1 (tokens on device, scope), §16.2 (scope `activity:write` only), §16.6 (opt-in in Réglages, deauthorize on unlink), §16.7 (brand compliance — official button, "Powered by Strava"), §16.9 (pitfalls: comma-separated scopes, callback domain); `docs/ARCHITECTURE.md` §6
