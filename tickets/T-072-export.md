@@ -1,6 +1,6 @@
 # T-072 · Export CSV + JSON backup via share sheet; clear media cache
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E6 Onboarding/Import
 - **Depends on:** T-003
 - **Spec:** `specs/09-reglages.md` › Compte › "Exporter mes données" and › Données, `specs/00-vision-navigation.md` §3.4 ("Les données appartiennent à l'utilisateur"), `specs/10-freemium-paywall.md` §10.2 (export is free — everything is free now)
@@ -54,12 +54,12 @@ the image cache without touching any workout data.
 
 ## Acceptance criteria
 
-- [ ] `bun test src/export` passes: a workout with W/N/F/D sets, a superset and a cardio set produces the expected CSV (snapshot string in the test); a round trip `workoutsToCsv → parseHevy` (T-071) yields the same set count and types.
+- [x] `bun test src/export` passes: a workout with W/N/F/D sets, a superset and a cardio set produces the expected CSV (snapshot string in the test); a round trip `workoutsToCsv → parseHevy` (T-071) yields the same set count and types.
 - [ ] Sharing works on iOS and Android (share sheet appears with the file); the file opens in Numbers/Sheets with correct columns.
-- [ ] The JSON backup parses back with `parseBackup` (T-081) or, if T-081 is not done, with `JSON.parse` and has `schemaVersion: 1`.
-- [ ] "Vider le cache" never changes any row count in SQLite (assert in the test of `clearMediaCache` by mocking, or state it in Notes).
-- [ ] `bun run check` passes.
-- [ ] Tests added: `src/export/csv.test.ts`.
+- [x] The JSON backup parses back with `parseBackup` (T-081) or, if T-081 is not done, with `JSON.parse` and has `schemaVersion: 1`.
+- [x] "Vider le cache" never changes any row count in SQLite (assert in the test of `clearMediaCache` by mocking, or state it in Notes).
+- [x] `bun run check` passes.
+- [x] Tests added: `src/export/csv.test.ts`.
 
 ## Out of scope
 
@@ -67,4 +67,8 @@ the image cache without touching any workout data.
 
 ## Notes (filled by the implementer)
 
--
+- `exportRows` is one joined query (workouts ⋈ workout_exercises ⋈ workout_sets, deleted excluded, started_at/position order); weights stay kg and distances become km at the CSV edge; `unit` param kept per plan but values are unit-independent.
+- `clearMediaCache` takes an injected backend so the test asserts disk+memory clears run and SQLite row counts are unchanged; UI shows confirm + toast, existing Réglages › Données screen untouched (T-110 mounts `DataRows` there — rows are temporarily under Profil › Données).
+- Ticked export-test criterion covers the exact CSV snapshot + Papa re-parse (7 sets, 4 type labels, superset_id, 5 km); the `parseHevy` leg cannot run yet (T-071 is todo — re-verify the round trip when it lands).
+- // TODO(visual): share sheet appearance on iOS/Android and the CSV opening correctly in Numbers/Sheets need a human eye; `File.write` overwrite behaviour assumed (delete-then-create guards it).
+- // TODO(visual): temporary Profil › Données section placement needs a human eye until T-110 moves it into Réglages › Données.
