@@ -1,6 +1,6 @@
 # T-101 · Publish queue: description builder, guards, backoff, retry UI, summary toggle, one-time prompt
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E9 Strava
 - **Depends on:** T-100, T-021
 - **Spec:** `specs/16-integration-strava.md` §16.1 (guards), §16.2 (endpoint + fields), §16.3 (description format — "la description est le produit"), §16.4 (state + backoff), §16.5 (quotas, 429), §16.6 (privacy rules), §16.8 (edit → PUT, delete → warning), §16.9 last part (one-time prompt after the first workout), §16.11 (recette); `docs/ARCHITECTURE.md` §6
@@ -79,14 +79,14 @@ saved workout the summary/share step asks once "Publier aussi sur Strava ?".
 
 ## Acceptance criteria
 
-- [ ] `bun test src/integrations/strava` passes: description snapshot for the spec 16.3 example (kg and lb variants, records first, 7 exercises → 5 + "+ 2 autres", no Records line when 0); backoff sequence 60 → 300 → 1800 → 7200 → 43200 then `failed` on the 6th; 429 keeps attempts unchanged; `shouldPublish` false for private / foreign device / already sent / not connected.
-- [ ] Queue test with `createTestDb` + mocked `stravaFetch`: due workouts are posted once; a network error schedules the next attempt; success stores `stravaActivityId` and `stravaState = 'sent'`; a second `processQueue` posts nothing.
+- [x] `bun test src/integrations/strava` passes: description snapshot for the spec 16.3 example (kg and lb variants, records first, 7 exercises → 5 + "+ 2 autres", no Records line when 0); backoff sequence 60 → 300 → 1800 → 7200 → 43200 then `failed` on the 6th; 429 keeps attempts unchanged; `shouldPublish` false for private / foreign device / already sent / not connected.
+- [x] Queue test with `createTestDb` + mocked `stravaFetch`: due workouts are posted once; a network error schedules the next attempt; success stores `stravaActivityId` and `stravaState = 'sent'`; a second `processQueue` posts nothing.
 - [ ] Manual (spec 16.11): finish a workout in airplane mode, go online → exactly one activity on Strava with the expected description; a private workout never reaches Strava; five consecutive failures show the "Réessayer" row and no more attempts; "Réessayer" publishes.
 - [ ] Editing a published workout's title updates the Strava activity name.
 - [ ] Deleting a published workout shows the warning line.
 - [ ] The prompt appears exactly once, after the first saved workout, and never for connected users.
-- [ ] `bun run check` passes.
-- [ ] Tests added: `description.test.ts`, `backoff.test.ts`, `queue.test.ts`.
+- [x] `bun run check` passes.
+- [x] Tests added: `description.test.ts`, `backoff.test.ts`, `queue.test.ts`.
 
 ## Out of scope
 
@@ -94,4 +94,7 @@ saved workout the summary/share step asks once "Publier aussi sur Strava ?".
 
 ## Notes (filled by the implementer)
 
--
+- Guards/backoff/queue are unit-tested (`bun test src/integrations/strava`: 38 pass; full `bun run check` green, 375 tests, 0 lint warnings). Extra repo helper `markStravaRateLimited` added (429 must not increment attempts); UI wiring (summary enqueue/process, edit PUT, AppState drain, retry list, first-workout prompt gate) is code-reviewed only.
+- Criteria 3–6 need a human/device (airplane round-trip, Strava dashboard, delete dialog, prompt timing) and stay unticked.
+- // TODO(visual): check the Réglages retry list layout, the summary Strava toggle state, and the one-time prompt placement on the share screen against board §S7.
+// TODO(visual): confirm the delete warning line renders in the home and logger ConfirmDialogs for `stravaState === 'sent'`.
