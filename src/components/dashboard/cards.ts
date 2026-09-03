@@ -27,3 +27,14 @@ export function periodWeeksFor(period: '8S' | '3M' | '6M' | '1A' | 'all'): numbe
       return null;
   }
 }
+
+/** Move `id` one step in `order` (reorder mode). Returns a new array. */
+export function moveInList(order: DashboardCardId[], id: DashboardCardId, dir: -1 | 1): DashboardCardId[] {
+  const i = order.indexOf(id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= order.length) return order;
+  const next = [...order];
+  const [removed] = next.splice(i, 1);
+  next.splice(j, 0, removed!);
+  return next;
+}

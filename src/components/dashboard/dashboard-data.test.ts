@@ -6,7 +6,7 @@ import * as measurementsRepo from '@/db/repo/measurements';
 import * as workoutsRepo from '@/db/repo/workouts';
 
 import { computeDashboardData, formatSessionsAverage, groupPercents } from './dashboard-data';
-import { periodWeeksFor } from './cards';
+import { moveInList, periodWeeksFor } from './cards';
 
 function seed() {
   const db = createTestDb();
@@ -82,5 +82,13 @@ describe('groupPercents', () => {
     const pcts = groupPercents({ dos: 26, jambes: 22, pectoraux: 18, bras: 12, epaules: 10, abdos: 8, autre: 4 });
     expect(pcts.reduce((s, p) => s + p.pct, 0)).toBe(100);
     expect(groupPercents({})).toEqual([]);
+  });
+});
+
+describe('moveInList', () => {
+  test('moves one step and clamps at the edges', () => {
+    expect(moveInList(['sessions', 'volume', 'reps'], 'volume', 1)).toEqual(['sessions', 'reps', 'volume']);
+    expect(moveInList(['sessions', 'volume', 'reps'], 'sessions', -1)).toEqual(['sessions', 'volume', 'reps']);
+    expect(moveInList(['sessions', 'volume', 'reps'], 'reps', 1)).toEqual(['sessions', 'volume', 'reps']);
   });
 });
