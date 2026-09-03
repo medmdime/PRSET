@@ -67,7 +67,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-053](T-053-profile-tab.md) | Profile tab 5.1 + edit 5.2 | T-002, T-003 | M | done |
 | [T-054](T-054-dashboard.md) | Dashboard 5.3: all 8 cards, `repo/stats.ts` tested | T-052, T-053, T-043 | L | done |
 | [T-055](T-055-calendar-history.md) | Calendar 5.4 + History 5.5 + log a past workout | T-052, T-053 | M | todo |
-| [T-056](T-056-all-records.md) | All records screen (filter by exercise / type) | T-053 | S | doing |
+| [T-056](T-056-all-records.md) | All records screen (filter by exercise / type) | T-053 | S | done |
 
 ## E5 · Body (spec 07)
 
