@@ -76,5 +76,5 @@ const styles = StyleSheet.create({
   handle: { width: 36, height: 4, borderRadius: radius.pill },
   content: { flex: 1, padding: space.lg },
   title: { marginTop: space.lg, marginBottom: space.sm },
-  detached: { marginHorizontal: 8 },
+  detached: { marginHorizontal: space.sm },
 });

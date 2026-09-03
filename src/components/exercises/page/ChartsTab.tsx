@@ -18,6 +18,7 @@ import type { MeasureType } from '@/domain/enums';
 import { useLocale } from '@/lib/locale';
 
 import { distancePoints, durationPoints, e1rmPoints, maxRepsPoints, maxWeightPoints, volumePoints, withinPeriod, type HistoryEntry, type LinePoint } from './charts-data';
+import { space } from '@/theme/tokens';
 
 type Kind = 'weight' | 'reps' | 'duration' | 'distance' | 'volume';
 
@@ -167,7 +168,7 @@ export function ChartsTab({ exerciseId, measureType, unit }: { exerciseId: strin
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12 },
-  headlineRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  container: { gap: space.md },
+  headlineRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
   emptyChart: { height: 80, justifyContent: 'center' },
 });

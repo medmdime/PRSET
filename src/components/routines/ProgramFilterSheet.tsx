@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
+import { space } from '@/theme/tokens';
 
 export const ProgramFilterSheet = React.forwardRef<SheetHandle, { kind: 'goal' | 'level' | 'equipment' | null; options: { value: string; label: string }[]; active: string | null; onSelect: (value: string | null) => void }>(
   function ProgramFilterSheet({ kind, options, active, onSelect }, ref) {
@@ -26,6 +27,6 @@ export const ProgramFilterSheet = React.forwardRef<SheetHandle, { kind: 'goal' |
 );
 
 const styles = StyleSheet.create({
-  sheet: { gap: 12 },
-  optionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  sheet: { gap: space.md },
+  optionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

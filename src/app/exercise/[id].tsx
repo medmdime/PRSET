@@ -23,6 +23,7 @@ import { useActiveWorkout } from '@/store/active-workout'
 import { confirm } from '@/store/dialog'
 import { useSettings } from '@/store/settings'
 import { showToast } from '@/store/toast'
+import { space } from '@/theme/tokens';
 
 type Tab = 'about' | 'history' | 'charts' | 'records'
 
@@ -110,10 +111,10 @@ export default function ExercisePage() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 16, paddingBottom: 40 },
-  header: { gap: 8 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  content: { gap: space.md, padding: space.lg, paddingBottom: space.xxl },
+  header: { gap: space.sm },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   title: { flexShrink: 1 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  menu: { gap: 8 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  menu: { gap: space.sm },
 })

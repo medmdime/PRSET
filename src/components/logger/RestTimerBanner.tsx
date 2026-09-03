@@ -145,7 +145,7 @@ export function RestTimerBanner() {
 
 const styles = StyleSheet.create({
   card: {
-    marginHorizontal: 12,
+    marginHorizontal: space.md,
     marginTop: 0,
     borderRadius: radius.control,
     borderWidth: StyleSheet.hairlineWidth,

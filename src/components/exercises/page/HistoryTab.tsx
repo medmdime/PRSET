@@ -15,6 +15,7 @@ import type { Workout, WorkoutSet } from '@/db/schema';
 import { formatChrono, formatNumber, kgToUnit, type WeightUnit } from '@/domain/calc';
 import type { MeasureType } from '@/domain/enums';
 import { useLocale } from '@/lib/locale';
+import { space } from '@/theme/tokens';
 
 const PAGE = 20;
 
@@ -129,7 +130,7 @@ export function HistoryTab({ exerciseId, measureType, unit }: { exerciseId: stri
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12 },
+  container: { gap: space.md },
   card: { gap: 6 },
   row: { flexDirection: 'row', alignItems: 'center' },
   col: { flex: 1, textAlign: 'left' },

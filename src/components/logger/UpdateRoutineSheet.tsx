@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
+import { space } from '@/theme/tokens';
 
 export interface DiffRow {
   exerciseId: string;
@@ -52,6 +53,6 @@ export function UpdateRoutineSheet({
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 16 },
+  content: { gap: space.md, padding: space.lg },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

@@ -23,6 +23,7 @@ import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { useRoutines } from '@/store/routines-query';
 import { useGuardedWorkoutStart } from '@/hooks/use-guarded-workout-start';
+import { space } from '@/theme/tokens';
 
 export default function WorkoutHubScreen() {
   const { t } = useTranslation();
@@ -64,7 +65,7 @@ export default function WorkoutHubScreen() {
     routines.length === 0 ? (
       <EmptyState title={t('workout.hub.emptyRoutinesTitle')} body={t('workout.hub.emptyRoutinesBody')} cta={{ title: t('workout.hub.goToRoutines'), onPress: () => router.navigate('/(tabs)/routines' as never) }} />
     ) : (
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: space.md }}>
         {folders.map((f) => {
           const list = byFolder.get(f.id) ?? [];
           return (

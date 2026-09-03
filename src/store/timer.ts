@@ -7,6 +7,7 @@ import { resolveExercise } from '@/catalog/index';
 import { resolveRestDuration } from '@/domain/rest-duration';
 import i18n from '@/i18n';
 import { kv, kvGetJSON, kvSetJSON } from '@/lib/mmkv';
+import { getLocale } from '@/lib/locale';
 import { cancel, scheduleTimerEnd } from '@/lib/notifications';
 import { getSettings } from '@/store/settings';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -66,7 +67,7 @@ function resolveTotalFor(exerciseId: string, workoutExerciseId: string): number 
 function resolveTimerExerciseName(exerciseId: string): string {
   try {
     const customs = listCustomExercises(db);
-    const locale = i18n.language === 'en' ? 'en' : 'fr';
+    const locale = getLocale();
     return resolveExercise(exerciseId, customs, locale)?.name ?? '';
   } catch {
     return '';

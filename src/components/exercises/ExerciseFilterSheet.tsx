@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { EQUIPMENT, MUSCLES } from '@/domain/enums';
+import { space } from '@/theme/tokens';
 
 export interface ExerciseFilterSheetHandle {
   present(): void;
@@ -48,6 +49,6 @@ export const ExerciseFilterSheet = forwardRef<ExerciseFilterSheetHandle, Props>(
 });
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 8 },
-  footer: { flexDirection: 'row', gap: 12, paddingTop: 16 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingTop: space.sm },
+  footer: { flexDirection: 'row', gap: space.md, paddingTop: space.lg },
 });

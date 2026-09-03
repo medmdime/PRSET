@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
 import { useRouter } from 'expo-router';
+import { space } from '@/theme/tokens';
 
 export const StaleWorkoutSheet = React.forwardRef<SheetHandle, { startedAt: number }>((props, ref) => {
   const { t } = useTranslation();
@@ -52,5 +53,5 @@ export const StaleWorkoutSheet = React.forwardRef<SheetHandle, { startedAt: numb
 StaleWorkoutSheet.displayName = 'StaleWorkoutSheet';
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 16 },
+  content: { gap: space.md, padding: space.lg },
 });

@@ -7,6 +7,7 @@ import { Text } from '@/components/ui/Text';
 import { formatRecordValue } from '@/domain/records';
 import type { PrKind } from '@/domain/enums';
 import type { WeightUnit } from '@/domain/calc';
+import { space } from '@/theme/tokens';
 
 export interface SummaryRecordItem {
   exerciseId: string;
@@ -30,5 +31,5 @@ export function SummaryRecords({ items, unit }: { items: SummaryRecordItem[]; un
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 4, padding: 12 },
+  card: { gap: space.xs, padding: space.md },
 });

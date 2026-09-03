@@ -280,7 +280,7 @@ export function SetRow({
 const styles = StyleSheet.create({
   wrapper: { height: 48, overflow: 'hidden' },
   deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: space.lg },
-  row: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, gap: space.xs },
+  row: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.xs },
   pressHighlight: { ...StyleSheet.absoluteFill },
   pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },
@@ -288,5 +288,5 @@ const styles = StyleSheet.create({
   typeDot: { width: 10, height: 10, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   typeTexts: { flex: 1, gap: 2 },
   check: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  badge: { width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
+  badge: { width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginLeft: space.xs },
 });

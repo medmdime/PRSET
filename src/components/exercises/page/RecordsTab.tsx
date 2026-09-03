@@ -11,6 +11,7 @@ import { db } from '@/db/client';
 import { getBests, maxRepsOf, repsByWeightTable } from '@/db/repo/records';
 import { formatWeight, type WeightUnit } from '@/domain/calc';
 import { useLocale } from '@/lib/locale';
+import { space } from '@/theme/tokens';
 
 /** Tab Records (spec 05.2 d): best cards + reps-per-weight-tier table with dates. */
 export function RecordsTab({ exerciseId, unit }: { exerciseId: string; unit: WeightUnit }) {
@@ -81,9 +82,9 @@ export function RecordsTab({ exerciseId, unit }: { exerciseId: string; unit: Wei
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  card: { flexBasis: '47%', flexGrow: 1, gap: 4 },
-  row: { flexDirection: 'row', paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  container: { gap: space.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  card: { flexBasis: '47%', flexGrow: 1, gap: space.xs },
+  row: { flexDirection: 'row', paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
   col: { flex: 1, textAlign: 'left' },
 });

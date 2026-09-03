@@ -2,12 +2,12 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
-import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
 import { dayKey, type WeekStart } from '@/domain/streak';
+import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
-import { withAlpha } from '@/theme/tokens';
+import {withAlpha, space} from '@/theme/tokens';
 
 export interface MonthCalendarProps {
   month: Date;
@@ -21,8 +21,7 @@ const START_INDEX: Record<WeekStart, number> = { sunday: 0, monday: 1, saturday:
 /** One month grid: day number + a 4/6/8/10-pt dot by intensity, respecting `weekStart` (spec 06.4). */
 export function MonthCalendar({ month, days, onPressDay, weekStart = 'monday' }: MonthCalendarProps) {
   const { c } = useTheme();
-  const { i18n } = useTranslation();
-  const locale = i18n.language === 'en' ? enUS : fr;
+  const locale = useLocale() === 'en' ? enUS : fr;
 
   const header = format(month, 'MMMM yyyy', { locale });
   const startIndex = START_INDEX[weekStart];
@@ -85,8 +84,8 @@ export function MonthCalendar({ month, days, onPressDay, weekStart = 'monday' }:
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8 },
-  grid: { gap: 4 },
+  container: { gap: space.sm },
+  grid: { gap: space.xs },
   row: { flexDirection: 'row', gap: 2 },
   col: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 44, gap: 2 },
   dot: { marginTop: 1 },

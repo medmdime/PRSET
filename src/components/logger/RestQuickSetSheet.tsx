@@ -14,6 +14,7 @@ import { getExercisePrefs, setExercisePrefs } from '@/db/repo/exercises';
 import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import { useTheme } from '@/theme/ThemeProvider';
+import { space } from '@/theme/tokens';
 
 export interface RestQuickSetHandle {
   present: () => void;
@@ -96,6 +97,6 @@ export const RestQuickSetSheet = forwardRef<RestQuickSetHandle, { workoutExercis
 RestQuickSetSheet.displayName = 'RestQuickSetSheet';
 
 const styles = StyleSheet.create({
-  content: { gap: 16, padding: 16 },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, marginTop: 8 },
+  content: { gap: space.lg, padding: space.lg },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, marginTop: space.sm },
 });

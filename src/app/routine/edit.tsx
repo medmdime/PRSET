@@ -18,6 +18,7 @@ import { db } from '@/db/client';
 import { confirm } from '@/store/dialog';
 import { useRoutineEditor } from '@/store/routine-editor';
 import { showToast } from '@/store/toast';
+import { space } from '@/theme/tokens';
 
 export default function RoutineEditScreen() {
   const { t } = useTranslation();
@@ -101,6 +102,6 @@ export default function RoutineEditScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 16, paddingBottom: 40 },
-  footer: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
+  content: { gap: space.md, padding: space.lg, paddingBottom: space.xxl },
+  footer: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.sm },
 });

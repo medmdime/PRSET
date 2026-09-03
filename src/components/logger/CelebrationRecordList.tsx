@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui/Text';
 import { formatRecordValue } from '@/domain/records';
 import type { WeightUnit } from '@/domain/calc';
+import { space } from '@/theme/tokens';
 
 export function CelebrationRecordList({
   records,
@@ -39,5 +40,5 @@ export function CelebrationRecordList({
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 6, marginTop: 12, width: '100%' },
+  list: { gap: 6, marginTop: space.md, width: '100%' },
 });

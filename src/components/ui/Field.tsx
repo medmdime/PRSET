@@ -106,9 +106,9 @@ const styles = StyleSheet.create({
   container: { gap: 6 },
   label: { marginLeft: 2 },
   inputWrap: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg },
-  input: { flex: 1, fontSize: 16, paddingVertical: 12 },
+  input: { flex: 1, fontSize: 16, paddingVertical: space.md },
   right: { marginLeft: space.sm },
-  multiline: { minHeight: 96, alignItems: 'flex-start', paddingTop: 8 },
+  multiline: { minHeight: 96, alignItems: 'flex-start', paddingTop: space.sm },
   error: { marginLeft: 2 },
   numberWrap: {},
 });

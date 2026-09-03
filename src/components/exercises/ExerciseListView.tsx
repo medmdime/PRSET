@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';
-import { screenMargin } from '@/theme/tokens';
+import {screenMargin, space} from '@/theme/tokens';
 
 export const ROW_H = 56;
 export const HEADER_H = 24;
@@ -91,7 +91,7 @@ export function ExerciseListView({ isReady, query, items, layout, sticky, onPres
 }
 
 const styles = StyleSheet.create({
-  skeletons: { gap: 8, paddingHorizontal: screenMargin, paddingTop: 8 },
-  list: { gap: 4, paddingHorizontal: screenMargin, paddingBottom: 24 },
-  stickyHeader: { height: HEADER_H, justifyContent: 'flex-end', paddingBottom: 4 },
+  skeletons: { gap: space.sm, paddingHorizontal: screenMargin, paddingTop: space.sm },
+  list: { gap: space.xs, paddingHorizontal: screenMargin, paddingBottom: space.xl },
+  stickyHeader: { height: HEADER_H, justifyContent: 'flex-end', paddingBottom: space.xs },
 });

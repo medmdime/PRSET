@@ -18,6 +18,7 @@ import { exercises } from '@/db/schema';
 import type { RoutineTree } from '@/db/repo/routines';
 import { useLocale } from '@/lib/locale';
 import { relativeDays } from '@/lib/relative-time';
+import { space } from '@/theme/tokens';
 
 export function RoutineCard({ routine, onStart, onMenu }: { routine: RoutineTree; onStart: () => void; onMenu: () => void }) {
   const { t } = useTranslation();
@@ -53,6 +54,6 @@ export function RoutineCard({ routine, onStart, onMenu }: { routine: RoutineTree
 }
 
 const styles = StyleSheet.create({
-  footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.md },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
 });

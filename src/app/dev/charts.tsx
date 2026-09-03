@@ -17,6 +17,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { dayKey } from '@/domain/streak';
 import { useSettings } from '@/store/settings';
+import { space } from '@/theme/tokens';
 
 const DAY = 86_400_000;
 
@@ -104,6 +105,6 @@ export default function Charts() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 16 },
-  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' },
+  content: { gap: space.md, padding: space.lg },
+  row: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', alignItems: 'center' },
 });

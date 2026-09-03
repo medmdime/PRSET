@@ -11,7 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { CelebrationConfetti } from '@/components/logger/CelebrationConfetti';
 import { CelebrationRecordList } from '@/components/logger/CelebrationRecordList';
 import { GoldDisc } from '@/components/logger/GoldDisc';
-import { GLOW, radius } from '@/theme/tokens';
+import {GLOW, radius, space} from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spring } from '@/theme/motion';
 import { haptics } from '@/lib/haptics';
@@ -131,8 +131,8 @@ const styles = StyleSheet.create({
   glow: { position: 'absolute', top: 0, left: 0, right: 0, height: '60%', borderBottomLeftRadius: 999, borderBottomRightRadius: 999 },
   glow2: { position: 'absolute', top: 40, left: 40, right: 40, height: 200, borderRadius: radius.pill, opacity: 0.3 },
   scroll: { flex: 1 },
-  content: { alignItems: 'center', gap: 12, padding: 24, paddingTop: 60 },
+  content: { alignItems: 'center', gap: space.md, padding: space.xl, paddingTop: 60 },
   discWrap: { marginTop: 20 },
-  title: { marginTop: 12 },
-  buttons: { gap: 12, width: '100%', marginTop: 20 },
+  title: { marginTop: space.md },
+  buttons: { gap: space.md, width: '100%', marginTop: 20 },
 });

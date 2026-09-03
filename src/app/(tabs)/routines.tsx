@@ -104,7 +104,7 @@ export default function RoutinesScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.lg },
   explorerRow: { padding: space.lg, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, marginHorizontal: space.lg },
-  list: { gap: 12, padding: 16, paddingBottom: 120 },
+  list: { gap: space.md, padding: space.lg, paddingBottom: 120 },
 });

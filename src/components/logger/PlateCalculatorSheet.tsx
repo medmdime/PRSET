@@ -21,6 +21,7 @@ import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
 import { usePlateBridge } from '@/store/plate-bridge';
 import { useSettings } from '@/store/settings';
+import { space } from '@/theme/tokens';
 
 export function PlateCalculatorSheet() {
   const { t } = useTranslation();
@@ -188,7 +189,7 @@ export function PlateCalculatorSheet() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 16 },
-  barRow: { gap: 8 },
-  targetRow: { gap: 8, alignItems: 'center' },
+  content: { gap: space.md, padding: space.lg },
+  barRow: { gap: space.sm },
+  targetRow: { gap: space.sm, alignItems: 'center' },
 });

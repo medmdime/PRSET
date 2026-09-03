@@ -9,6 +9,7 @@ import { useActiveWorkout } from '@/store/active-workout';
 import { StartTimeSheet } from '@/components/logger/StartTimeSheet';
 import { WorkoutSettingsSheet } from '@/components/logger/WorkoutSettingsSheet';
 import type { SheetHandle } from '@/components/ui/Sheet';
+import { space } from '@/theme/tokens';
 
 export function WorkoutMenu({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
@@ -40,5 +41,5 @@ export function WorkoutMenu({ onClose }: { onClose: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8, padding: 16 },
+  container: { gap: space.sm, padding: space.lg },
 });

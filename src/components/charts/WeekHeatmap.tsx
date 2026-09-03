@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, withAlpha } from '@/theme/tokens';
+import {radius, withAlpha, space} from '@/theme/tokens';
 
 export interface HeatmapWeek {
   key: string;
@@ -50,7 +50,7 @@ export function WeekHeatmap({ weeks, onPress, columns = 20 }: WeekHeatmapProps) 
 }
 
 const styles = StyleSheet.create({
-  grid: { gap: 4 },
-  row: { flexDirection: 'row', gap: 4 },
+  grid: { gap: space.xs },
+  row: { flexDirection: 'row', gap: space.xs },
   cell: { width: 12, height: 12 },
 });

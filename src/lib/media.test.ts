@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { initials, mediaUrl } from './media'
+import { ensureCacheBudget, initials, mediaUrl } from './media'
 
 describe('mediaUrl', () => {
   test('null key', () => {
@@ -24,5 +24,38 @@ describe('initials', () => {
   })
   test('empty', () => {
     expect(initials('')).toBe('?')
+  })
+})
+
+describe('ensureCacheBudget', () => {
+  const MB = 1024 * 1024
+  test('keeps everything under budget', () => {
+    const entries = [
+      { name: 'a', size: 100 * MB, mtime: 1 },
+      { name: 'b', size: 50 * MB, mtime: 2 },
+    ]
+    expect(ensureCacheBudget(entries, 200 * MB)).toEqual(entries)
+  })
+  test('evicts oldest first while over budget', () => {
+    const entries = [
+      { name: 'a', size: 120 * MB, mtime: 1 },
+      { name: 'b', size: 80 * MB, mtime: 2 },
+      { name: 'c', size: 60 * MB, mtime: 3 },
+    ]
+    const kept = ensureCacheBudget(entries, 150 * MB)
+    expect(kept.map((e) => e.name)).toEqual(['b', 'c'])
+    expect(kept.reduce((s, e) => s + e.size, 0)).toBeLessThanOrEqual(150 * MB)
+  })
+  test('evicts a single oversized entry', () => {
+    const entries = [{ name: 'a', size: 300 * MB, mtime: 1 }]
+    expect(ensureCacheBudget(entries, 200 * MB)).toEqual([])
+  })
+  test('does not mutate input', () => {
+    const entries = [
+      { name: 'a', size: 120 * MB, mtime: 1 },
+      { name: 'b', size: 80 * MB, mtime: 2 },
+    ]
+    ensureCacheBudget(entries, 150 * MB)
+    expect(entries).toHaveLength(2)
   })
 })

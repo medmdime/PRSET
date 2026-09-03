@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/Button'
+import { space } from '@/theme/tokens';
 
 interface Props {
   onRepeat: () => void;
@@ -19,5 +20,5 @@ export function DetailActions({ onRepeat }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { marginTop: 4 },
+  row: { marginTop: space.xs },
 })

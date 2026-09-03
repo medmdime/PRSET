@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import type { Program } from '@/catalog/programs';
 import type { AppLocale } from '@/lib/locale';
+import { space } from '@/theme/tokens';
 
 export function ProgramCard({ program, onPress, locale }: { program: Program; onPress: () => void; locale: AppLocale }) {
   const { t } = useTranslation();
@@ -27,5 +28,5 @@ export function ProgramCard({ program, onPress, locale }: { program: Program; on
 
 const styles = StyleSheet.create({
   cardWrap: { flex: 1, minWidth: 140 },
-  card: { gap: 4, padding: 12, minHeight: 120 },
+  card: { gap: space.xs, padding: space.md, minHeight: 120 },
 });

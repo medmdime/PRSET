@@ -18,6 +18,7 @@ import { useBottomInset } from '@/components/navigation/BannerSlot'
 import { deleteWorkout, listWorkouts, restoreWorkout, workoutCardPreviews } from '@/db/repo/workouts'
 import { confirm } from '@/store/dialog'
 import { showToast } from '@/store/toast'
+import { space } from '@/theme/tokens';
 
 const PAGE = 20
 const CARD_H = 96
@@ -121,7 +122,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 12, paddingHorizontal: 16 },
-  skeletons: { gap: 12, paddingHorizontal: 16 },
-  menu: { gap: 8 },
+  list: { gap: space.md, paddingHorizontal: space.lg },
+  skeletons: { gap: space.md, paddingHorizontal: space.lg },
+  menu: { gap: space.sm },
 })

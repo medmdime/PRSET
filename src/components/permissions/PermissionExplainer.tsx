@@ -7,6 +7,7 @@ import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { requestPermission } from '@/lib/notifications';
 import { usePermissionsStore } from '@/store/permissions';
+import { space } from '@/theme/tokens';
 
 export function PermissionHost() {
   const pending = usePermissionsStore((s) => s.pending);
@@ -44,6 +45,6 @@ export function PermissionHost() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 4 },
-  buttons: { gap: 8, marginTop: 8 },
+  content: { gap: space.md, padding: space.xs },
+  buttons: { gap: space.sm, marginTop: space.sm },
 });

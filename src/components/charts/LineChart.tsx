@@ -26,6 +26,7 @@ import {
 
 import InterRegular from '@/assets/fonts/Inter-Regular.ttf';
 import { Text } from '@/components/ui/Text';
+import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
 import { withAlpha } from '@/theme/tokens';
 
@@ -118,13 +119,13 @@ function ChartCursor({ state, bounds, color, guideColor }: { state: PressCursorS
 /** 2.5-pt rounded line with a 12 % → 0 gradient, press cursor and tooltip (spec 11.9). */
 export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatValue, onSelect, height = 180, goal, showMovingAverage = false, reducedMotion }: LineChartProps<T>) {
   const { c } = useTheme();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const reducedOS = useReducedMotion();
   const reduced = reducedMotion ?? reducedOS;
   const axisFont = useFont(InterRegular, 11);
   const { state, isActive } = useChartPressState({ x: 0, y: { v: 0, raw: 0 } });
   const animate = reduced ? undefined : ANIM;
-  const locale = i18n.language === 'en' ? enUS : fr;
+  const locale = useLocale() === 'en' ? enUS : fr;
   const tooltip = useChartTooltip<T>(state, data);
 
   const rows = useMemo(() => {

@@ -18,6 +18,7 @@ import { filterPrograms, PROGRAM_GOALS, PROGRAM_LEVELS, programs, suggestProgram
 import { useSettings } from '@/store/settings';
 import { useLocale } from '@/lib/locale';
 import { EQUIPMENT } from '@/domain/enums';
+import { space } from '@/theme/tokens';
 
 type FilterKind = 'goal' | 'level' | 'equipment';
 
@@ -112,6 +113,6 @@ export default function ProgramsScreen() {
 }
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: 'row', gap: 8, padding: 16, paddingBottom: 4, flexWrap: 'wrap' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: 16 },
+  chips: { flexDirection: 'row', gap: space.sm, padding: space.lg, paddingBottom: space.xs, flexWrap: 'wrap' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, paddingHorizontal: space.lg },
 });

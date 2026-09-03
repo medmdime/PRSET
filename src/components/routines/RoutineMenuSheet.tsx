@@ -12,6 +12,7 @@ import { db } from '@/db/client';
 import { archiveRoutine, deleteRoutine, duplicateRoutine, getRoutine, unarchiveRoutine } from '@/db/repo/routines';
 import { confirm } from '@/store/dialog';
 import { showToast } from '@/store/toast';
+import { space } from '@/theme/tokens';
 
 export interface RoutineMenuSheetHandle {
   present: (routineId: string) => void;
@@ -92,5 +93,5 @@ export const RoutineMenuSheet = forwardRef<RoutineMenuSheetHandle, { onMove: (ro
 });
 
 const styles = StyleSheet.create({
-  content: { gap: 8 },
+  content: { gap: space.sm },
 });

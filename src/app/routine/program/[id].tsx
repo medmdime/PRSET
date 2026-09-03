@@ -22,16 +22,18 @@ import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 import { haptics } from '@/lib/haptics';
 import { kvSetJSON } from '@/lib/mmkv';
+import { useLocale } from '@/lib/locale';
+import { space } from '@/theme/tokens';
 
 export default function ProgramDetailScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
   const id = params.id as string;
   const program = getProgram(id);
   const weightUnit = useSettings((s) => s.weightUnit);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
-  const locale = (i18n.language === 'en' ? 'en' : 'fr') as 'fr' | 'en';
+  const locale = useLocale();
   const [open, setOpen] = useState<string | null>(null);
 
   if (!program) {
@@ -126,9 +128,9 @@ export default function ProgramDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { gap: 12, padding: 16, paddingBottom: 24 },
-  sessionCard: { gap: 8, padding: 12 },
-  sessionHeader: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  exerciseRow: { gap: 4, paddingVertical: 4 },
-  footer: { paddingHorizontal: 16, paddingTop: 8 },
+  content: { gap: space.md, padding: space.lg, paddingBottom: space.xl },
+  sessionCard: { gap: space.sm, padding: space.md },
+  sessionHeader: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  exerciseRow: { gap: space.xs, paddingVertical: space.xs },
+  footer: { paddingHorizontal: space.lg, paddingTop: space.sm },
 });

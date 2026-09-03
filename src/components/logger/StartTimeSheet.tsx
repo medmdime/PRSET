@@ -7,6 +7,7 @@ import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { useActiveWorkout } from '@/store/active-workout';
+import { space } from '@/theme/tokens';
 
 export const StartTimeSheet = React.forwardRef<SheetHandle, object>((_props, ref) => {
   const { t } = useTranslation();
@@ -41,5 +42,5 @@ export const StartTimeSheet = React.forwardRef<SheetHandle, object>((_props, ref
 StartTimeSheet.displayName = 'StartTimeSheet';
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 16 },
+  content: { gap: space.md, padding: space.lg },
 });

@@ -6,6 +6,7 @@ import { haptics } from '@/lib/haptics';
 import { IconButton } from './IconButton';
 import { Text } from './Text';
 import { nextValue } from './stepper-math';
+import { space } from '@/theme/tokens';
 
 export { nextValue };
 
@@ -94,6 +95,6 @@ export function Stepper({ value, onChange, step, min, max, format }: StepperProp
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   value: { minWidth: 48, textAlign: 'center' },
 });

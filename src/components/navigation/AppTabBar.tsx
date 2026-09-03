@@ -11,6 +11,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import type { TabIconName } from './tab-icons';
 import { TabCenterButton } from './TabCenterButton';
 import { TabItem } from './TabItem';
+import { space } from '@/theme/tokens';
 
 type TabBarState = { routes: { key: string; name: string }[]; index: number };
 type TabBarDescriptors = Record<string, { options: { title?: string } }>;
@@ -76,6 +77,6 @@ export function AppTabBar(props: Record<string, unknown>) {
 const styles = StyleSheet.create({
   container: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   hairline: { position: 'absolute', top: 0, left: 0, right: 0, height: 1 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around', flex: 1, paddingTop: 8 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around', flex: 1, paddingTop: space.sm },
   centerWrap: { flex: 1, alignItems: 'center', justifyContent: 'flex-start' },
 });

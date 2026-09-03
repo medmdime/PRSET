@@ -12,6 +12,24 @@ export function initials(name: string): string {
   return (parts[0]![0]! + parts[1]![0]!).toUpperCase()
 }
 
+export const MEDIA_CACHE_BUDGET = 200 * 1024 * 1024
+
+export type MediaCacheEntry = { name: string; size: number; mtime: number }
+
+export function ensureCacheBudget(entries: MediaCacheEntry[], budget: number = MEDIA_CACHE_BUDGET): MediaCacheEntry[] {
+  const sorted = [...entries].sort((a, b) => a.mtime - b.mtime)
+  let total = entries.reduce((sum, e) => sum + e.size, 0)
+  const kept: MediaCacheEntry[] = []
+  for (const e of sorted) {
+    if (total > budget) {
+      total -= e.size
+      continue
+    }
+    kept.push(e)
+  }
+  return kept
+}
+
 export async function clearMediaCache(): Promise<void> {
   try {
     const { Image } = await import('expo-image')

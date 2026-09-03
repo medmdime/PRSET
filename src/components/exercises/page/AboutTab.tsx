@@ -10,12 +10,14 @@ import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import { getCatalogExercise } from '@/catalog/index';
 import type { CatalogExercise, ExerciseView } from '@/catalog/types';
 import type { Muscle } from '@/domain/enums';
+import { useLocale } from '@/lib/locale';
+import { space } from '@/theme/tokens';
 
 /** Tab À propos (spec 05.2 a): silhouette, numbered steps, mistakes, alternative, custom hint. */
 export function AboutTab({ view, raw }: { view: ExerciseView; raw: CatalogExercise | undefined }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
-  const locale = i18n.language === 'en' ? 'en' : 'fr';
+  const locale = useLocale();
   const steps = raw?.steps ? (raw.steps[locale] ?? raw.steps.fr) : null;
   const mistakes = raw?.mistakes ? (raw.mistakes[locale] ?? raw.mistakes.fr) : null;
   const alt = raw?.alt ? getCatalogExercise(raw.alt) : undefined;
@@ -83,10 +85,10 @@ export function AboutTab({ view, raw }: { view: ExerciseView; raw: CatalogExerci
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12 },
-  stepRow: { flexDirection: 'row', gap: 8, paddingVertical: 4 },
+  container: { gap: space.md },
+  stepRow: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs },
   stepNum: { width: 24 },
   stepText: { flex: 1 },
-  altRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  altRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   altText: { gap: 2, flex: 1 },
 });

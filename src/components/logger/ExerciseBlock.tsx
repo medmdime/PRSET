@@ -104,5 +104,5 @@ const styles = StyleSheet.create({
   thumb: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   headerTexts: { flex: 1, gap: 2 },
   supersetPill: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.xs },
-  addSet: { marginTop: 4 },
+  addSet: { marginTop: space.xs },
 });

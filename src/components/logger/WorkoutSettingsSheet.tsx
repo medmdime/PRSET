@@ -9,6 +9,7 @@ import { Stepper } from '@/components/ui/Stepper';
 import { formatChrono, formatWeight } from '@/domain/calc';
 import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
+import { space } from '@/theme/tokens';
 
 export const WorkoutSettingsSheet = React.forwardRef<SheetHandle, object>((_props, ref) => {
   const { t } = useTranslation();
@@ -63,6 +64,6 @@ export const WorkoutSettingsSheet = React.forwardRef<SheetHandle, object>((_prop
 WorkoutSettingsSheet.displayName = 'WorkoutSettingsSheet';
 
 const styles = StyleSheet.create({
-  content: { gap: 16, padding: 16 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  content: { gap: space.lg, padding: space.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

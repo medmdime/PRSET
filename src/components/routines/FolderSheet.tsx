@@ -11,6 +11,7 @@ import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { db } from '@/db/client';
 import { createFolder, renameFolder } from '@/db/repo/routines';
 import { showToast } from '@/store/toast';
+import { space } from '@/theme/tokens';
 
 export interface FolderSheetHandle {
   presentCreate: (onCreated?: (id: string) => void) => void;
@@ -76,5 +77,5 @@ export const FolderSheet = forwardRef<FolderSheetHandle>(function FolderSheet(_,
 });
 
 const styles = StyleSheet.create({
-  content: { gap: 12 },
+  content: { gap: space.md },
 });

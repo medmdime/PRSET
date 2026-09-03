@@ -13,6 +13,7 @@ import type { WorkoutSet } from '@/db/schema';
 import type { ExerciseView } from '@/catalog/types';
 
 import { SetRow } from './SetRow';
+import { space } from '@/theme/tokens';
 
 export function SetTable({
   workoutExerciseId,
@@ -76,6 +77,6 @@ export function SetTable({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 4 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
+  container: { gap: space.xs },
+  header: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.xs },
 });

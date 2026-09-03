@@ -88,15 +88,6 @@ export function IconSearch({ size = 24, color }: IconProps) {
     </Svg>
   );
 }
-export function IconLock({ size = 24, color }: IconProps) {
-  const stroke = useIconColor(color);
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={stroke} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <Rect x="5" y="11" width="14" height="10" rx="2" />
-      <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </Svg>
-  );
-}
 export function IconCircle({ size = 24, color }: IconProps) {
   const stroke = useIconColor(color);
   return (

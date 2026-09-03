@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui/Text';
 import { IconClose } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
+import {radius, space} from '@/theme/tokens';
 
 interface Props {
   muscles: string[];
@@ -48,7 +48,7 @@ export function ActiveFilterChips({ muscles, equipment, onRemoveMuscle, onRemove
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 8, paddingRight: 16, alignItems: 'center' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 32, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
-  clearAll: { paddingHorizontal: 4, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
+  row: { gap: space.sm, paddingRight: space.lg, alignItems: 'center' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 32, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
+  clearAll: { paddingHorizontal: space.xs, paddingVertical: space.sm, minHeight: 44, justifyContent: 'center' },
 });

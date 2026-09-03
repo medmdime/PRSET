@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { useTranslation } from 'react-i18next';
+import { space } from '@/theme/tokens';
 
 export default function SilhouettePreview() {
   const { t } = useTranslation();
@@ -59,5 +60,5 @@ export default function SilhouettePreview() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' },
+  row: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', alignItems: 'center' },
 });

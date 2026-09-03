@@ -17,6 +17,7 @@ import { useExerciseIndex, useUsageStats } from '@/hooks/use-exercise-index';
 import { ExerciseRow } from './ExerciseRow';
 import { ExerciseFilters } from './ExerciseFilters';
 import type { Equipment, Muscle } from '@/domain/enums';
+import { space } from '@/theme/tokens';
 
 export function ExercisePicker({
   mode = 'add',
@@ -164,9 +165,9 @@ export function ExercisePicker({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, gap: 12, padding: 16 },
+  container: { flex: 1, gap: space.md, padding: space.lg },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   clearBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  list: { gap: 8, paddingBottom: 16 },
-  footer: { gap: 8, paddingTop: 8 },
+  list: { gap: space.sm, paddingBottom: space.lg },
+  footer: { gap: space.sm, paddingTop: space.sm },
 });

@@ -30,6 +30,7 @@ import { useActiveWorkout } from '@/store/active-workout';
 import { showToast } from '@/store/toast';
 import { confirm } from '@/store/dialog';
 import { exercises } from '@/db/schema';
+import { space } from '@/theme/tokens';
 
 export default function RoutineDetailScreen() {
   const { t } = useTranslation();
@@ -134,8 +135,8 @@ export default function RoutineDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { gap: 12, padding: 16, paddingBottom: 24 },
-  silhouetteCard: { gap: 8, alignItems: 'center', padding: 12 },
-  exerciseCard: { flex: 1, gap: 6, padding: 12 },
-  footer: { paddingHorizontal: 16, paddingTop: 8 },
+  content: { gap: space.md, padding: space.lg, paddingBottom: space.xl },
+  silhouetteCard: { gap: space.sm, alignItems: 'center', padding: space.md },
+  exerciseCard: { flex: 1, gap: 6, padding: space.md },
+  footer: { paddingHorizontal: space.lg, paddingTop: space.sm },
 });

@@ -35,6 +35,7 @@ import { useLocale } from '@/lib/locale';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
+import { space } from '@/theme/tokens';
 
 type SheetState = { name: string; diffs: { exerciseId: string; name: string; from: string; to: string }[]; routineId: string; workoutId: string };
 
@@ -139,6 +140,6 @@ export default function SummaryScreen() {
 }
 
 const styles = StyleSheet.create({
-  dateRow: { padding: 12 },
-  chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  dateRow: { padding: space.md },
+  chips: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
 });

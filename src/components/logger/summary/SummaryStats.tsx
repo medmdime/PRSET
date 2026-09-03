@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { formatChrono, formatWeight, type WeightUnit } from '@/domain/calc';
+import { space } from '@/theme/tokens';
 
 export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durationS: number; volumeKg: number; recordCount: number; unit: WeightUnit }) {
   const { t } = useTranslation();
@@ -39,6 +40,6 @@ export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durat
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', justifyContent: 'space-around', padding: 16 },
-  col: { alignItems: 'center', gap: 4 },
+  stats: { flexDirection: 'row', justifyContent: 'space-around', padding: space.lg },
+  col: { alignItems: 'center', gap: space.xs },
 });

@@ -18,6 +18,7 @@ import { useSettings } from '@/store/settings'
 import { useActiveWorkout } from '@/store/active-workout'
 import { confirm } from '@/store/dialog'
 import { showToast } from '@/store/toast'
+import { space } from '@/theme/tokens';
 
 export default function WorkoutDetailScreen() {
   const { t } = useTranslation()
@@ -92,5 +93,5 @@ export default function WorkoutDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 16, paddingBottom: 40 },
+  content: { gap: space.md, padding: space.lg, paddingBottom: space.xxl },
 })

@@ -10,6 +10,7 @@ import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
 import type { WorkoutTree } from '@/db/repo/workouts'
 import type { AppLocale } from '@/lib/locale'
+import { space } from '@/theme/tokens';
 
 interface Props {
   workout: WorkoutTree;
@@ -45,5 +46,5 @@ export function DetailHeader({ workout, locale, onSaveRoutine, onDelete }: Props
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  menu: { gap: 8 },
+  menu: { gap: space.sm },
 })

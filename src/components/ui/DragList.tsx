@@ -8,6 +8,7 @@ import { haptics } from '@/lib/haptics';
 import { IconButton } from '@/components/ui/IconButton';
 import { moveChunk } from '@/domain/reorder';
 import { spring } from '@/theme/motion';
+import { space } from '@/theme/tokens';
 
 export interface DragListProps<T> {
   data: T[];
@@ -239,9 +240,9 @@ function DragRow<T>({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  container: { gap: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   content: { flex: 1, minWidth: 0 },
-  actions: { flexDirection: 'row', gap: 4 },
+  actions: { flexDirection: 'row', gap: space.xs },
   lifted: { opacity: 0.92 },
 });

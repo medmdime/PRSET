@@ -5,6 +5,7 @@ import { Chip } from '@/components/ui/Chip';
 import type { Equipment, Muscle } from '@/domain/enums';
 import { EQUIPMENT, MUSCLES } from '@/domain/enums';
 import { useTranslation } from 'react-i18next';
+import { space } from '@/theme/tokens';
 
 export function ExerciseFilters({
   muscles,
@@ -59,6 +60,6 @@ export function ExerciseFilters({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8 },
-  row: { gap: 8, paddingRight: 16 },
+  container: { gap: space.sm },
+  row: { gap: space.sm, paddingRight: space.lg },
 });

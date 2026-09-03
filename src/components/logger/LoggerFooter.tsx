@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { useActiveWorkout } from '@/store/active-workout';
-import { loggerMargin } from '@/theme/tokens';
+import {loggerMargin, space} from '@/theme/tokens';
 
 export function LoggerFooter({ onAddExercise }: { onAddExercise: () => void }) {
   const { t } = useTranslation();
@@ -29,5 +29,5 @@ export function LoggerFooter({ onAddExercise }: { onAddExercise: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  footer: { gap: 8, padding: loggerMargin },
+  footer: { gap: space.sm, padding: loggerMargin },
 });

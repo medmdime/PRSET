@@ -12,7 +12,7 @@ import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
 import { showToast } from '@/store/toast';
 import type { AppLocale } from '@/lib/locale';
-import { loggerMargin } from '@/theme/tokens';
+import {loggerMargin, space} from '@/theme/tokens';
 
 export function LoggerExerciseList({
   workout,
@@ -94,5 +94,5 @@ export function LoggerExerciseList({
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 16, padding: loggerMargin },
+  list: { gap: space.lg, padding: loggerMargin },
 });

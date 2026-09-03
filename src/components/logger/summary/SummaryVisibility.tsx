@@ -6,6 +6,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
 import type { Visibility } from '@/domain/enums';
+import { space } from '@/theme/tokens';
 
 export function SummaryVisibility({
   visibility,
@@ -53,7 +54,7 @@ export function SummaryVisibility({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8 },
-  stravaRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  wrap: { gap: space.sm },
+  stravaRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   stravaLabel: { flex: 1 },
 });

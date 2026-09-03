@@ -17,6 +17,7 @@ import { Toggle } from '@/components/ui/Toggle';
 import { confirm } from '@/store/dialog';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
+import { space } from '@/theme/tokens';
 
 export default function Kit() {
   const [seg, setSeg] = useState('a');
@@ -104,6 +105,6 @@ export default function Kit() {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 12, marginBottom: 24 },
-  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' },
+  section: { gap: space.md, marginBottom: space.xl },
+  row: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', alignItems: 'center' },
 });

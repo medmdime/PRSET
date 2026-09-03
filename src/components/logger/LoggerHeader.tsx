@@ -95,10 +95,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 16,
-    paddingBottom: 12,
+    paddingHorizontal: space.lg,
+    paddingBottom: space.md,
   },
   centre: { flex: 1, gap: 2, minWidth: 0 },
-  input: { fontSize: 17, borderWidth: 1, borderRadius: radius.sm, paddingVertical: 4, paddingHorizontal: space.sm },
+  input: { fontSize: 17, borderWidth: 1, borderRadius: radius.sm, paddingVertical: space.xs, paddingHorizontal: space.sm },
   edge: { height: 24, marginBottom: -24, zIndex: 5 },
 });

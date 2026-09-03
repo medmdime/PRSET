@@ -8,7 +8,7 @@ import { Field } from '@/components/ui/Field';
 import { IconClose } from '@/components/ui/icons';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import type { Equipment, Muscle } from '@/domain/enums';
-import { screenMargin } from '@/theme/tokens';
+import {screenMargin, space} from '@/theme/tokens';
 
 type Sort = 'alpha' | 'frequent' | 'recent';
 
@@ -76,6 +76,6 @@ export function ExerciseListControls({ query, onQueryChange, sort, onSortChange,
 }
 
 const styles = StyleSheet.create({
-  top: { gap: 12, paddingHorizontal: screenMargin, paddingTop: 8 },
-  filterRow: { flexDirection: 'row', gap: 8 },
+  top: { gap: space.md, paddingHorizontal: screenMargin, paddingTop: space.sm },
+  filterRow: { flexDirection: 'row', gap: space.sm },
 });

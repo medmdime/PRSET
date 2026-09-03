@@ -50,7 +50,7 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.track, { backgroundColor: c.s1, borderRadius: radius.pill, padding: 4, height: 36 }]}
+      style={[styles.track, { backgroundColor: c.s1, borderRadius: radius.pill, padding: space.xs, height: 36 }]}
     >
       {selectedWidth > 0 ? (
         <Animated.View
@@ -85,7 +85,7 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', alignItems: 'center', gap: 4, position: 'relative' },
+  track: { flexDirection: 'row', alignItems: 'center', gap: space.xs, position: 'relative' },
   thumb: { position: 'absolute', top: 4, bottom: 4, left: 4 },
   option: { flex: 1, alignItems: 'center', justifyContent: 'center', minWidth: 44, height: 28, borderRadius: radius.pill, zIndex: 1 },
   label: { textAlign: 'center' },

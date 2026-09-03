@@ -18,6 +18,7 @@ import type { MeasureType, SetType } from '@/domain/enums';
 import { formatChrono, formatNumber } from '@/domain/calc';
 import { useRoutineEditor } from '@/store/routine-editor';
 import { useSettings } from '@/store/settings';
+import { space } from '@/theme/tokens';
 
 export interface TargetSheetHandle {
   present: (localId: string, setId: string) => void;
@@ -154,7 +155,7 @@ export const TargetSheet = forwardRef<TargetSheetHandle>(function TargetSheet(_,
 });
 
 const styles = StyleSheet.create({
-  content: { gap: 12, paddingVertical: 8 },
-  range: { gap: 8 },
-  rpe: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  content: { gap: space.md, paddingVertical: space.sm },
+  range: { gap: space.sm },
+  rpe: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
 });
