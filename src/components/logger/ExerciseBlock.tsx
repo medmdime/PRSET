@@ -17,7 +17,7 @@ import { resolveRestDuration } from '@/domain/rest-duration';
 import { getExercisePrefs } from '@/db/repo/exercises';
 import { db } from '@/db/client';
 import { getSettings, useSettings } from '@/store/settings';
-import { groupLabel } from '@/domain/supersets';
+import { groupColourIndex, groupLabel } from '@/domain/supersets';
 
 export function ExerciseBlock({
   view,
@@ -42,14 +42,14 @@ export function ExerciseBlock({
   const { c } = useTheme();
   const targets = useActiveWorkout((s) => s.targets);
   const restAutoStart = useSettings((s) => s.restAutoStart);
-  const barColor = supersetGroup != null ? SUPERSET[supersetGroup % SUPERSET.length] : undefined;
+  const barColor = supersetGroup != null ? SUPERSET[groupColourIndex(supersetGroup) % SUPERSET.length] : undefined;
   const handleManualTimer = () => {
     const totalS = resolveRestDuration(
       useActiveWorkout.getState().restOverrides[workoutExerciseId] ?? null,
       null,
       (() => {
         try {
-          return getExercisePrefs(db as unknown as import('@/db/types').AppDb, view?.id ?? '')?.restSeconds ?? null;
+          return getExercisePrefs(db, view?.id ?? '')?.restSeconds ?? null;
         } catch {
           return null;
         }

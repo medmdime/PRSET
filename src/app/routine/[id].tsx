@@ -32,7 +32,7 @@ export default function RoutineDetailScreen() {
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const routine = (() => {
     try {
-      return getRoutine(db as unknown as import('@/db/types').AppDb, id);
+      return getRoutine(db, id);
     } catch {
       return null;
     }

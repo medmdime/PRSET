@@ -82,7 +82,7 @@ export function ExerciseMenu({
         <Button
           title={t('common.save')}
           onPress={() => {
-            setExercisePrefs(db as unknown as import('@/db/types').AppDb, exerciseId, { barKg });
+            setExercisePrefs(db, exerciseId, { barKg });
             barRef.current?.dismiss();
           }}
         />

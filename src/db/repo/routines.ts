@@ -109,28 +109,30 @@ export function listRoutines(db: AppDb, opts: { includeArchived?: boolean } = {}
 }
 
 export function duplicateRoutine(db: AppDb, id: string): typeof routines.$inferSelect {
-  const src = getRoutineTree(db, id);
-  if (!src) throw new Error('Routine not found');
-  const newR = createRoutine(db, { title: `${src.title} (copie)`, note: src.note, folderId: src.folderId });
-  const inputs: RoutineExerciseInput[] = src.exercises.map((ex) => ({
-    exerciseId: ex.exerciseId,
-    position: ex.position,
-    supersetGroup: ex.supersetGroup,
-    restSeconds: ex.restSeconds,
-    note: ex.note,
-    sets: ex.sets.map((s) => ({
-      position: s.position,
-      setType: s.setType as import('@/domain/enums').SetType,
-      targetRepsMin: s.targetRepsMin,
-      targetRepsMax: s.targetRepsMax,
-      targetWeightKg: s.targetWeightKg,
-      targetRpe: s.targetRpe,
-      targetDurationS: s.targetDurationS,
-      targetDistanceM: s.targetDistanceM,
-    })),
-  }));
-  setRoutineExercises(db, newR.id, inputs);
-  return db.select().from(routines).where(eq(routines.id, newR.id)).get()! as typeof routines.$inferSelect;
+  return db.transaction((tx) => {
+    const src = getRoutineTree(tx, id);
+    if (!src) throw new Error('Routine not found');
+    const newR = createRoutine(tx, { title: `${src.title} (copie)`, note: src.note, folderId: src.folderId });
+    const inputs: RoutineExerciseInput[] = src.exercises.map((ex) => ({
+      exerciseId: ex.exerciseId,
+      position: ex.position,
+      supersetGroup: ex.supersetGroup,
+      restSeconds: ex.restSeconds,
+      note: ex.note,
+      sets: ex.sets.map((s) => ({
+        position: s.position,
+        setType: s.setType as import('@/domain/enums').SetType,
+        targetRepsMin: s.targetRepsMin,
+        targetRepsMax: s.targetRepsMax,
+        targetWeightKg: s.targetWeightKg,
+        targetRpe: s.targetRpe,
+        targetDurationS: s.targetDurationS,
+        targetDistanceM: s.targetDistanceM,
+      })),
+    }));
+    setRoutineExercises(tx, newR.id, inputs);
+    return tx.select().from(routines).where(eq(routines.id, newR.id)).get()! as typeof routines.$inferSelect;
+  });
 }
 
 export function archiveRoutine(db: AppDb, id: string) {
@@ -164,72 +166,93 @@ export function touchRoutineUsed(db: AppDb, id: string) {
 // ── routine exercises ──────────────────────────────────────────────────
 
 export function setRoutineExercises(db: AppDb, routineId: string, inputs: RoutineExerciseInput[]) {
-  const existingEx = db
-    .select()
-    .from(routineExercises)
-    .where(eq(routineExercises.routineId, routineId))
-    .all() as (typeof routineExercises.$inferSelect)[];
-  const inputIds = new Set(inputs.filter((i) => i.id).map((i) => i.id!));
-  // Soft-delete rows whose id is absent
-  for (const ex of existingEx) {
-    if (!inputIds.has(ex.id) && ex.deletedAt == null) {
-      db.update(routineExercises).set(stampDelete() as never).where(eq(routineExercises.id, ex.id)).run();
-      const sets = db.select().from(routineSets).where(eq(routineSets.routineExerciseId, ex.id)).all() as (typeof routineSets.$inferSelect)[];
-      for (const s of sets) if (s.deletedAt == null) db.update(routineSets).set(stampDelete() as never).where(eq(routineSets.id, s.id)).run();
+  return db.transaction((tx) => {
+    const existingEx = tx
+      .select()
+      .from(routineExercises)
+      .where(eq(routineExercises.routineId, routineId))
+      .all() as (typeof routineExercises.$inferSelect)[];
+    const inputIds = new Set(inputs.filter((i) => i.id).map((i) => i.id!));
+    // Soft-delete rows whose id is absent
+    for (const ex of existingEx) {
+      if (!inputIds.has(ex.id) && ex.deletedAt == null) {
+        tx.update(routineExercises).set(stampDelete() as never).where(eq(routineExercises.id, ex.id)).run();
+        const sets = tx.select().from(routineSets).where(eq(routineSets.routineExerciseId, ex.id)).all() as (typeof routineSets.$inferSelect)[];
+        for (const s of sets) if (s.deletedAt == null) tx.update(routineSets).set(stampDelete() as never).where(eq(routineSets.id, s.id)).run();
+      }
     }
-  }
-  for (const input of inputs) {
-    let exId = input.id;
-    const exists = exId ? existingEx.find((e) => e.id === exId) : undefined;
-    if (exists) {
-      db.update(routineExercises)
-        .set(
-          {
+    for (const input of inputs) {
+      let exId = input.id;
+      const exists = exId ? existingEx.find((e) => e.id === exId) : undefined;
+      if (exists) {
+        tx.update(routineExercises)
+          .set(
+            {
+              exerciseId: input.exerciseId,
+              position: input.position,
+              supersetGroup: input.supersetGroup ?? null,
+              restSeconds: input.restSeconds ?? null,
+              note: input.note ?? null,
+              deletedAt: null,
+              ...stampUpdate(),
+            } as never,
+          )
+          .where(eq(routineExercises.id, exId!))
+          .run();
+      } else {
+        exId = input.id ?? newId();
+        tx.insert(routineExercises)
+          .values({
+            id: exId,
+            routineId,
             exerciseId: input.exerciseId,
             position: input.position,
             supersetGroup: input.supersetGroup ?? null,
             restSeconds: input.restSeconds ?? null,
             note: input.note ?? null,
-            deletedAt: null,
-            ...stampUpdate(),
-          } as never,
-        )
-        .where(eq(routineExercises.id, exId!))
-        .run();
-    } else {
-      exId = input.id ?? newId();
-      db.insert(routineExercises)
-        .values({
-          id: exId,
-          routineId,
-          exerciseId: input.exerciseId,
-          position: input.position,
-          supersetGroup: input.supersetGroup ?? null,
-          restSeconds: input.restSeconds ?? null,
-          note: input.note ?? null,
-          ...stampCreate(),
-        } as never)
-        .run();
-    }
-    // Handle sets for this exercise
-    const existingSets = db
-      .select()
-      .from(routineSets)
-      .where(eq(routineSets.routineExerciseId, exId!))
-      .all() as (typeof routineSets.$inferSelect)[];
-    const inputSetIds = new Set(input.sets.filter((s) => s.id).map((s) => s.id!));
-    for (const s of existingSets) {
-      if (!inputSetIds.has(s.id) && s.deletedAt == null) {
-        db.update(routineSets).set(stampDelete() as never).where(eq(routineSets.id, s.id)).run();
+            ...stampCreate(),
+          } as never)
+          .run();
       }
-    }
-    for (const s of input.sets) {
-      let setId = s.id;
-      const existsSet = setId ? existingSets.find((es) => es.id === setId) : undefined;
-      if (existsSet) {
-        db.update(routineSets)
-          .set(
-            {
+      // Handle sets for this exercise
+      const existingSets = tx
+        .select()
+        .from(routineSets)
+        .where(eq(routineSets.routineExerciseId, exId!))
+        .all() as (typeof routineSets.$inferSelect)[];
+      const inputSetIds = new Set(input.sets.filter((s) => s.id).map((s) => s.id!));
+      for (const s of existingSets) {
+        if (!inputSetIds.has(s.id) && s.deletedAt == null) {
+          tx.update(routineSets).set(stampDelete() as never).where(eq(routineSets.id, s.id)).run();
+        }
+      }
+      for (const s of input.sets) {
+        let setId = s.id;
+        const existsSet = setId ? existingSets.find((es) => es.id === setId) : undefined;
+        if (existsSet) {
+          tx.update(routineSets)
+            .set(
+              {
+                position: s.position,
+                setType: s.setType,
+                targetRepsMin: s.targetRepsMin ?? null,
+                targetRepsMax: s.targetRepsMax ?? null,
+                targetWeightKg: s.targetWeightKg ?? null,
+                targetRpe: s.targetRpe ?? null,
+                targetDurationS: s.targetDurationS ?? null,
+                targetDistanceM: s.targetDistanceM ?? null,
+                deletedAt: null,
+                ...stampUpdate(),
+              } as never,
+            )
+            .where(eq(routineSets.id, setId!))
+            .run();
+        } else {
+          setId = s.id ?? newId();
+          tx.insert(routineSets)
+            .values({
+              id: setId,
+              routineExerciseId: exId!,
               position: s.position,
               setType: s.setType,
               targetRepsMin: s.targetRepsMin ?? null,
@@ -238,32 +261,13 @@ export function setRoutineExercises(db: AppDb, routineId: string, inputs: Routin
               targetRpe: s.targetRpe ?? null,
               targetDurationS: s.targetDurationS ?? null,
               targetDistanceM: s.targetDistanceM ?? null,
-              deletedAt: null,
-              ...stampUpdate(),
-            } as never,
-          )
-          .where(eq(routineSets.id, setId!))
-          .run();
-      } else {
-        setId = s.id ?? newId();
-        db.insert(routineSets)
-          .values({
-            id: setId,
-            routineExerciseId: exId!,
-            position: s.position,
-            setType: s.setType,
-            targetRepsMin: s.targetRepsMin ?? null,
-            targetRepsMax: s.targetRepsMax ?? null,
-            targetWeightKg: s.targetWeightKg ?? null,
-            targetRpe: s.targetRpe ?? null,
-            targetDurationS: s.targetDurationS ?? null,
-            targetDistanceM: s.targetDistanceM ?? null,
-            ...stampCreate(),
-          } as never)
-          .run();
+              ...stampCreate(),
+            } as never)
+            .run();
+        }
       }
     }
-  }
+  });
 }
 
 // ── folders ────────────────────────────────────────────────────────────
@@ -296,44 +300,46 @@ export function reorderFolders(db: AppDb, orderedIds: string[]) {
 // ── routineFromWorkout etc ─────────────────────────────────────────────
 
 export function routineFromWorkout(db: AppDb, workoutId: string, title?: string): typeof routines.$inferSelect {
-  // Fetch workout tree-like
-  const w = db.select().from(workouts).where(eq(workouts.id, workoutId)).get() as typeof workouts.$inferSelect | undefined;
-  if (!w) throw new Error('Workout not found');
-  const routineTitle = title ?? w.title;
-  const routine = createRoutine(db, { title: routineTitle });
-  const wExs = db
-    .select()
-    .from(workoutExercises)
-    .where(and(eq(workoutExercises.workoutId, workoutId), isNull(workoutExercises.deletedAt)))
-    .orderBy(asc(workoutExercises.position))
-    .all() as (typeof workoutExercises.$inferSelect)[];
-  const inputs: RoutineExerciseInput[] = wExs.map((we) => {
-    const sets = db
+  return db.transaction((tx) => {
+    // Fetch workout tree-like
+    const w = tx.select().from(workouts).where(eq(workouts.id, workoutId)).get() as typeof workouts.$inferSelect | undefined;
+    if (!w) throw new Error('Workout not found');
+    const routineTitle = title ?? w.title;
+    const routine = createRoutine(tx, { title: routineTitle });
+    const wExs = tx
       .select()
-      .from(workoutSets)
-      .where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt)))
-      .orderBy(asc(workoutSets.position))
-      .all() as (typeof workoutSets.$inferSelect)[];
-    return {
-      exerciseId: we.exerciseId,
-      position: we.position,
-      supersetGroup: we.supersetGroup,
-      note: we.note,
-      restSeconds: we.restSeconds,
-      sets: sets.map((s) => ({
-        position: s.position,
-        setType: s.setType as import('@/domain/enums').SetType,
-        targetRepsMin: s.reps,
-        targetRepsMax: s.reps,
-        targetWeightKg: s.weightKg,
-        targetRpe: s.rpe,
-        targetDurationS: s.durationS,
-        targetDistanceM: s.distanceM,
-      })),
-    };
+      .from(workoutExercises)
+      .where(and(eq(workoutExercises.workoutId, workoutId), isNull(workoutExercises.deletedAt)))
+      .orderBy(asc(workoutExercises.position))
+      .all() as (typeof workoutExercises.$inferSelect)[];
+    const inputs: RoutineExerciseInput[] = wExs.map((we) => {
+      const sets = tx
+        .select()
+        .from(workoutSets)
+        .where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt)))
+        .orderBy(asc(workoutSets.position))
+        .all() as (typeof workoutSets.$inferSelect)[];
+      return {
+        exerciseId: we.exerciseId,
+        position: we.position,
+        supersetGroup: we.supersetGroup,
+        note: we.note,
+        restSeconds: we.restSeconds,
+        sets: sets.map((s) => ({
+          position: s.position,
+          setType: s.setType as import('@/domain/enums').SetType,
+          targetRepsMin: s.reps,
+          targetRepsMax: s.reps,
+          targetWeightKg: s.weightKg,
+          targetRpe: s.rpe,
+          targetDurationS: s.durationS,
+          targetDistanceM: s.distanceM,
+        })),
+      };
+    });
+    setRoutineExercises(tx, routine.id, inputs);
+    return tx.select().from(routines).where(eq(routines.id, routine.id)).get()! as typeof routines.$inferSelect;
   });
-  setRoutineExercises(db, routine.id, inputs);
-  return db.select().from(routines).where(eq(routines.id, routine.id)).get()! as typeof routines.$inferSelect;
 }
 
 export function routineTargetsDiff(
@@ -396,26 +402,66 @@ export function routineTargetsDiff(
 }
 
 export function applyWorkoutToRoutine(db: AppDb, routineId: string, workoutId: string) {
-  const diffs = routineTargetsDiff(db, routineId, workoutId);
-  if (diffs.length === 0) return;
-  const routine = getRoutineTree(db, routineId);
-  if (!routine) return;
-  for (const d of diffs) {
-    const re = routine.exercises.find((e) => e.exerciseId === d.exerciseId);
-    if (!re) continue;
-    const rs = re.sets[d.setIndex];
-    if (!rs) continue;
-    const patch: Record<string, unknown> = { ...stampUpdate() };
-    if (d.to.weightKg != null) patch['targetWeightKg'] = d.to.weightKg;
-    if (d.to.reps != null) {
-      const isFixed = rs.targetRepsMin != null && rs.targetRepsMax != null && rs.targetRepsMin === rs.targetRepsMax;
-      if (isFixed) {
-        patch['targetRepsMin'] = d.to.reps;
-        patch['targetRepsMax'] = d.to.reps;
+  return db.transaction((tx) => {
+    const diffs = routineTargetsDiff(tx, routineId, workoutId);
+    if (diffs.length === 0) return;
+    const routine = getRoutineTree(tx, routineId);
+    if (!routine) return;
+    for (const d of diffs) {
+      const re = routine.exercises.find((e) => e.exerciseId === d.exerciseId);
+      if (!re) continue;
+      const rs = re.sets[d.setIndex];
+      if (!rs) continue;
+      const patch: Record<string, unknown> = { ...stampUpdate() };
+      if (d.to.weightKg != null) patch['targetWeightKg'] = d.to.weightKg;
+      if (d.to.reps != null) {
+        const isFixed = rs.targetRepsMin != null && rs.targetRepsMax != null && rs.targetRepsMin === rs.targetRepsMax;
+        if (isFixed) {
+          patch['targetRepsMin'] = d.to.reps;
+          patch['targetRepsMax'] = d.to.reps;
+        }
+      }
+      if (Object.keys(patch).length > 2) {
+        tx.update(routineSets).set(patch as never).where(eq(routineSets.id, rs.id)).run();
       }
     }
-    if (Object.keys(patch).length > 2) {
-      db.update(routineSets).set(patch as never).where(eq(routineSets.id, rs.id)).run();
+  });
+}
+
+/**
+ * Copy a bundled program into the user's routines: one folder plus one
+ * routine per program entry, in a single transaction (F-005 §3).
+ */
+export function createRoutinesFromProgram(
+  db: AppDb,
+  program: import('@/catalog/programs').Program,
+  folderName: string,
+): { folder: typeof folders.$inferSelect; routineIds: string[] } {
+  return db.transaction((tx) => {
+    const folder = createFolder(tx, folderName);
+    const routineIds: string[] = [];
+    for (const routine of program.routines) {
+      const r = createRoutine(tx, { title: routine.title, note: routine.note ?? null, folderId: folder.id });
+      const inputs: RoutineExerciseInput[] = routine.exercises.map((ex, idx) => ({
+        exerciseId: ex.exerciseId,
+        position: idx,
+        supersetGroup: ex.supersetGroup ?? null,
+        restSeconds: ex.restSeconds ?? null,
+        note: ex.note ?? null,
+        sets: ex.sets.map((s, sIdx) => ({
+          position: sIdx,
+          setType: s.setType as import('@/domain/enums').SetType,
+          targetRepsMin: s.targetRepsMin ?? null,
+          targetRepsMax: s.targetRepsMax ?? null,
+          targetWeightKg: s.targetWeightKg ?? null,
+          targetRpe: s.targetRpe ?? null,
+          targetDurationS: s.targetDurationS ?? null,
+          targetDistanceM: s.targetDistanceM ?? null,
+        })),
+      }));
+      setRoutineExercises(tx, r.id, inputs);
+      routineIds.push(r.id);
     }
-  }
+    return { folder, routineIds };
+  });
 }

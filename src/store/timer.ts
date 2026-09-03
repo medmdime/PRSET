@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 
 import { db } from '@/db/client';
-import { getExercisePrefs } from '@/db/repo/exercises';
+import { getExercisePrefs, listCustomExercises } from '@/db/repo/exercises';
 import { resolveExercise } from '@/catalog/index';
 import { resolveRestDuration } from '@/domain/rest-duration';
+import i18n from '@/i18n';
 import { kv, kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 import { cancel, scheduleTimerEnd } from '@/lib/notifications';
 import { getSettings } from '@/store/settings';
@@ -56,9 +57,24 @@ function resolveTotalFor(exerciseId: string, workoutExerciseId: string): number 
   const workoutRest = we?.restSeconds ?? null;
   let pref: number | null = null;
   try {
-    pref = getExercisePrefs(db as unknown as import('@/db/types').AppDb, exerciseId)?.restSeconds ?? null;
+    pref = getExercisePrefs(db, exerciseId)?.restSeconds ?? null;
   } catch {}
   return resolveRestDuration(oneOff, workoutRest, pref, settings.restDefaultS);
+}
+
+/** Exercise display name, resolving custom exercises from the repo (F-005 §9). */
+function resolveTimerExerciseName(exerciseId: string): string {
+  try {
+    const customs = listCustomExercises(db);
+    const locale = i18n.language === 'en' ? 'en' : 'fr';
+    return resolveExercise(exerciseId, customs, locale)?.name ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function notificationBody(exerciseName: string, setNumber: number): string {
+  return i18n.t('workout.timer.notificationBody', { exercise: exerciseName, n: setNumber });
 }
 
 export const useTimer = create<TimerState>((set, get) => ({
@@ -83,12 +99,11 @@ export const useTimer = create<TimerState>((set, get) => ({
     const now = Date.now();
     const endsAt = now + totalS * 1000;
     const settings = getSettings();
-    const title = 'Repos terminé';
-    const body = exerciseName ? `${exerciseName}, série ${setNumber} — c'est reparti.` : `Série ${setNumber} — c'est reparti.`;
+    const name = exerciseName ?? resolveTimerExerciseName(exerciseId);
     const notifId = await scheduleTimerEnd({
       fireAt: endsAt,
-      title,
-      body,
+      title: i18n.t('workout.timer.notificationTitle'),
+      body: notificationBody(name, setNumber),
       sound: settings.timerSound,
       vibrate: settings.timerVibration,
     });
@@ -101,23 +116,18 @@ export const useTimer = create<TimerState>((set, get) => ({
     if (!active) return;
     const now = Date.now();
     const remaining = (active.endsAt - now) / 1000;
-    const newRemaining = Math.max(5, Math.min(600, remaining + deltaS));
+    // Spec 13.5: never below 15 s.
+    const newRemaining = Math.max(15, Math.min(600, remaining + deltaS));
     const elapsed = active.totalS - remaining;
-    const newTotal = Math.max(5, Math.min(600, elapsed + newRemaining));
+    const newTotal = Math.max(15, Math.min(600, elapsed + newRemaining));
     const endsAt = now + newRemaining * 1000;
     if (active.notifId) await cancel(active.notifId);
     const settings = getSettings();
-    let exerciseName = '';
-    try {
-      const view = resolveExercise(active.exerciseId, [], 'fr');
-      exerciseName = view?.name ?? '';
-    } catch {}
-    const title = 'Repos terminé';
-    const body = exerciseName ? `${exerciseName}, série ${active.setNumber} — c'est reparti.` : `Série ${active.setNumber} — c'est reparti.`;
+    const exerciseName = resolveTimerExerciseName(active.exerciseId);
     const notifId = await scheduleTimerEnd({
       fireAt: endsAt,
-      title,
-      body,
+      title: i18n.t('workout.timer.notificationTitle'),
+      body: notificationBody(exerciseName, active.setNumber),
       sound: settings.timerSound,
       vibrate: settings.timerVibration,
     });
@@ -150,21 +160,11 @@ export const useTimer = create<TimerState>((set, get) => ({
         if (maxRest == null || r > maxRest) maxRest = r;
       }
       const totalS = maxRest ?? resolveTotalFor(we.exerciseId, workoutExerciseId);
-      let exerciseName = '';
-      try {
-        const view = resolveExercise(we.exerciseId, [], 'fr');
-        exerciseName = view?.name ?? '';
-      } catch {}
-      await get().start({ workoutExerciseId, exerciseId: we.exerciseId, setNumber, totalS, exerciseName });
+      await get().start({ workoutExerciseId, exerciseId: we.exerciseId, setNumber, totalS, exerciseName: resolveTimerExerciseName(we.exerciseId) });
       return;
     }
     const totalS = resolveTotalFor(we.exerciseId, workoutExerciseId);
-    let exerciseName = '';
-    try {
-      const view = resolveExercise(we.exerciseId, [], 'fr');
-      exerciseName = view?.name ?? '';
-    } catch {}
-    await get().start({ workoutExerciseId, exerciseId: we.exerciseId, setNumber, totalS, exerciseName });
+    await get().start({ workoutExerciseId, exerciseId: we.exerciseId, setNumber, totalS, exerciseName: resolveTimerExerciseName(we.exerciseId) });
   },
   onEnded: async () => {
     const { active } = get();

@@ -26,7 +26,7 @@ export default function NewExercise() {
         title={t('common.save')}
         onPress={() => {
           if (!name.trim()) return;
-          createCustomExercise(db as unknown as import('@/db/types').AppDb, {
+          createCustomExercise(db, {
             name: name.trim(),
             measureType: 'weight_reps',
             primaryMuscle: 'pectoraux',

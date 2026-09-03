@@ -52,6 +52,7 @@ export function SetRow({
   const { t } = useTranslation();
   const { c } = useTheme();
   const weightUnit = useSettings((s) => s.weightUnit);
+  const previousAsPlaceholder = useSettings((s) => s.previousAsPlaceholder);
   const updateSet = useActiveWorkout((s) => s.updateSet);
   const toggleSet = useActiveWorkout((s) => s.toggleSet);
   const deleteSet = useActiveWorkout((s) => s.deleteSet);
@@ -89,11 +90,11 @@ export function SetRow({
   const animatedRow = useAnimatedStyle(() => ({ transform: [{ translateX: translateX.get() }] }));
   const animatedHighlight = useAnimatedStyle(() => ({ opacity: rowBg.get() }));
 
-  const weightPlaceholder = placeholderFor('weight', target as unknown as { weightKg?: number | null }, previous);
-  const repsPlaceholder = placeholderFor('reps', target as unknown as { repsMin?: number | null; repsMax?: number | null }, previous);
-  const durationPlaceholder = placeholderFor('duration', target as unknown as { durationS?: number | null }, previous);
-  const distancePlaceholder = placeholderFor('distance', target as unknown as { distanceM?: number | null }, previous);
-  const rpePlaceholder = placeholderFor('rpe', target as unknown as { rpe?: number | null }, previous);
+  const weightPlaceholder = placeholderFor('weight', target as unknown as { weightKg?: number | null }, previous, previousAsPlaceholder);
+  const repsPlaceholder = placeholderFor('reps', target as unknown as { repsMin?: number | null; repsMax?: number | null }, previous, previousAsPlaceholder);
+  const durationPlaceholder = placeholderFor('duration', target as unknown as { durationS?: number | null }, previous, previousAsPlaceholder);
+  const distancePlaceholder = placeholderFor('distance', target as unknown as { distanceM?: number | null }, previous, previousAsPlaceholder);
+  const rpePlaceholder = placeholderFor('rpe', target as unknown as { rpe?: number | null }, previous, previousAsPlaceholder);
 
   const weightVal = set.weightKg != null ? formatNumber(kgToUnit(set.weightKg, weightUnit), 'fr', 2) : null;
   const repsVal = set.reps != null ? String(set.reps) : null;

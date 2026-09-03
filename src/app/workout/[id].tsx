@@ -32,7 +32,7 @@ export default function WorkoutDetailScreen() {
   const { c } = useTheme()
   const workout = (() => {
     try {
-      return getWorkout(db as unknown as import('@/db/types').AppDb, id)
+      return getWorkout(db, id)
     } catch {
       return null
     }
@@ -66,15 +66,12 @@ export default function WorkoutDetailScreen() {
       if (!ok) return
       await useActiveWorkout.getState().abandon()
     }
-    const { startWorkoutFromWorkout } = await import('@/db/repo/workouts')
-    const { db: dbClient } = await import('@/db/client')
-    startWorkoutFromWorkout(dbClient as unknown as import('@/db/types').AppDb, id)
-    await useActiveWorkout.getState().hydrate()
+    await useActiveWorkout.getState().repeatWorkout(id)
     router.push('/logger' as never)
   }
 
   const onSaveRoutine = () => {
-    const r = routineFromWorkout(db as unknown as import('@/db/types').AppDb, id)
+    const r = routineFromWorkout(db, id)
     showToast({ message: t('workout.routineSaved', { title: r.title }) })
     router.push(`/routine/${r.id}` as never)
   }
@@ -82,7 +79,7 @@ export default function WorkoutDetailScreen() {
   const onDelete = async () => {
     const ok = await confirm({ title: t('home.delete.title'), body: t('home.delete.body'), confirmLabel: t('common.delete'), destructive: true })
     if (ok) {
-      deleteWorkout(db as unknown as import('@/db/types').AppDb, id)
+      deleteWorkout(db, id)
       showToast({ message: t('home.deleted') })
       router.back()
     }

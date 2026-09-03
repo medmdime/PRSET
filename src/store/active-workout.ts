@@ -3,9 +3,8 @@ import { useEffect, useState } from 'react';
 
 import { db } from '@/db/client';
 import * as workoutsRepo from '@/db/repo/workouts';
-import * as routinesRepo from '@/db/repo/routines';
-import { getExercisePrefs, setExercisePrefs } from '@/db/repo/exercises';
-import type { WorkoutTree } from '@/db/repo/workouts';
+import { setExercisePrefs } from '@/db/repo/exercises';
+import type { WorkoutTargetSet, WorkoutTree } from '@/db/repo/workouts';
 import { formatChrono } from '@/domain/calc';
 import { defaultTitleKey } from '@/domain/workout-title';
 import { countSets, nextSupersetGroup } from '@/domain/active-workout-helpers';
@@ -20,15 +19,7 @@ export class SetLimitError extends Error {
   }
 }
 
-type TargetSet = {
-  setId: string;
-  repsMin?: number | null;
-  repsMax?: number | null;
-  weightKg?: number | null;
-  rpe?: number | null;
-  durationS?: number | null;
-  distanceM?: number | null;
-};
+type TargetSet = WorkoutTargetSet;
 
 export interface SummaryDraft {
   title: string;
@@ -55,6 +46,7 @@ interface ActiveWorkoutState {
   startEmpty: () => Promise<WorkoutTree>;
   startFromRoutine: (routineId: string) => Promise<WorkoutTree>;
   repeatLast: () => Promise<WorkoutTree | null>;
+  repeatWorkout: (sourceId: string) => Promise<WorkoutTree>;
   addExercises: (exerciseIds: string[], opts?: { superset?: boolean }) => Promise<void>;
   replaceExercise: (workoutExerciseId: string, exerciseId: string) => Promise<void>;
   removeExercise: (workoutExerciseId: string) => Promise<void>;
@@ -191,47 +183,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   startFromRoutine: async (routineId) => {
     const existing = workoutsRepo.getActiveWorkout(db);
     if (existing) throw new workoutsRepo.ActiveWorkoutExistsError();
-    const routine = routinesRepo.getRoutine(db, routineId);
-    if (!routine) throw new Error('Routine not found');
-    const w = workoutsRepo.startWorkout(db, { title: routine.title, routineId });
-    const targets: Record<string, TargetSet[]> = {};
-    const restOverrides: Record<string, number> = {};
-    for (const re of routine.exercises) {
-      const prefs = getExercisePrefs(db, re.exerciseId);
-      const note = re.note ?? prefs?.note ?? null;
-      const restSeconds = re.restSeconds ?? prefs?.restSeconds ?? null;
-      const we = workoutsRepo.addWorkoutExercise(db, w.id, re.exerciseId, {
-        supersetGroup: re.supersetGroup,
-        note,
-        restSeconds,
-      });
-      if (re.restSeconds != null) restOverrides[we.id] = re.restSeconds;
-      const list: TargetSet[] = [];
-      for (const rs of re.sets) {
-        const s = workoutsRepo.addSet(db, we.id, {
-          setType: rs.setType,
-          weightKg: null,
-          reps: null,
-          durationS: null,
-          distanceM: null,
-          rpe: null,
-          completed: false,
-        } as unknown as Partial<import('@/db/schema').WorkoutSet>);
-        list.push({
-          setId: s.id,
-          repsMin: rs.targetRepsMin,
-          repsMax: rs.targetRepsMax,
-          weightKg: rs.targetWeightKg,
-          rpe: rs.targetRpe,
-          durationS: rs.targetDurationS,
-          distanceM: rs.targetDistanceM,
-        });
-      }
-      targets[we.id] = list;
-    }
-    routinesRepo.touchRoutineUsed(db, routineId);
-    const tree = workoutsRepo.getActiveWorkout(db);
-    if (!tree) throw new Error('Failed to start from routine');
+    const { tree, targets, restOverrides } = workoutsRepo.startWorkoutFromRoutine(db, routineId);
     saveTargets(tree.id, targets);
     saveRest(tree.id, restOverrides);
     set({ workout: tree, targets, restOverrides });
@@ -275,6 +227,38 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     }
     const tree = workoutsRepo.getActiveWorkout(db);
     if (!tree) throw new Error('Failed to repeat');
+    saveTargets(tree.id, targets);
+    saveRest(tree.id, {});
+    set({ workout: tree, targets, restOverrides: {} });
+    return tree;
+  },
+  repeatWorkout: async (sourceId) => {
+    const existing = workoutsRepo.getActiveWorkout(db);
+    if (existing) throw new workoutsRepo.ActiveWorkoutExistsError();
+    const src = workoutsRepo.getWorkout(db, sourceId);
+    if (!src) throw new Error('Source workout not found');
+    // Previous values travel as TARGETS (like repeatLast), not as real values:
+    // the repo creates empty uncompleted sets; the source values land here.
+    const tree = workoutsRepo.startWorkoutFromWorkout(db, sourceId);
+    const srcEx = [...src.exercises].sort((a, b) => a.position - b.position);
+    const newEx = [...tree.exercises].sort((a, b) => a.position - b.position);
+    const targets: Record<string, TargetSet[]> = {};
+    for (let i = 0; i < newEx.length; i++) {
+      const sSets = [...(srcEx[i]?.sets ?? [])].sort((a, b) => a.position - b.position);
+      const nSets = [...(newEx[i]?.sets ?? [])].sort((a, b) => a.position - b.position);
+      targets[newEx[i]!.id] = nSets.map((ns, j) => {
+        const s = sSets[j];
+        return {
+          setId: ns.id,
+          weightKg: s?.weightKg ?? null,
+          repsMin: s?.reps ?? null,
+          repsMax: s?.reps ?? null,
+          durationS: s?.durationS ?? null,
+          distanceM: s?.distanceM ?? null,
+          rpe: s?.rpe ?? null,
+        };
+      });
+    }
     saveTargets(tree.id, targets);
     saveRest(tree.id, {});
     set({ workout: tree, targets, restOverrides: {} });

@@ -57,7 +57,7 @@ export function PlateCalculatorSheet() {
   const barKg = useMemo(() => {
     let prefsBar: number | null = null;
     try {
-      prefsBar = getExercisePrefs(db as unknown as import('@/db/types').AppDb, exerciseId)?.barKg ?? null;
+      prefsBar = getExercisePrefs(db, exerciseId)?.barKg ?? null;
     } catch {}
     const catBar = (view as unknown as { bar?: number } | null)?.bar ?? null;
     return resolveBarKg(prefsBar, catBar, settings.barKg);
@@ -75,7 +75,7 @@ export function PlateCalculatorSheet() {
     const n = parseFloat(key);
     if (!Number.isNaN(n)) {
       try {
-        setExercisePrefs(db as unknown as import('@/db/types').AppDb, exerciseId, { barKg: n });
+        setExercisePrefs(db, exerciseId, { barKg: n });
       } catch {}
     }
   };
@@ -91,16 +91,16 @@ export function PlateCalculatorSheet() {
         const tar = tarList[idx] ?? null;
         let prev: unknown = null;
         try {
-          const list = previousPerformance(db as unknown as import('@/db/types').AppDb, exerciseId, { excludeWorkoutId: workout?.id });
+          const list = previousPerformance(db, exerciseId, { excludeWorkoutId: workout?.id });
           prev = (list as unknown as unknown[])[idx] ?? null;
         } catch {}
-        const phVal = placeholderFor('weight', tar as never, prev as never);
+        const phVal = placeholderFor('weight', tar as never, prev as never, settings.previousAsPlaceholder);
         if (phVal != null) return phVal as number;
       } catch {}
       return 60;
     })();
     return ph as number;
-  }, [focused, exerciseId, workout?.id]);
+  }, [focused, exerciseId, workout?.id, settings.previousAsPlaceholder]);
 
   const [targetKg, setTargetKg] = useState(initialTarget);
 

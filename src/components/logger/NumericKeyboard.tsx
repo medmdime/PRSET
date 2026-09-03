@@ -43,6 +43,7 @@ export function NumericKeyboard() {
   const updateSet = useActiveWorkout((s) => s.updateSet);
   const toggleSet = useActiveWorkout((s) => s.toggleSet);
   const weightUnit = useSettings((s) => s.weightUnit);
+  const previousAsPlaceholder = useSettings((s) => s.previousAsPlaceholder);
   const weightIncrement = useSettings((s) => s.weightIncrement);
   const showRpe = useSettings((s) => s.showRpe);
   const openPlate = usePlateBridge((s) => s.openPlateCalculator);
@@ -106,11 +107,11 @@ export function NumericKeyboard() {
     const tar = tarList[idx] ?? null;
     let prev: import('@/db/schema').WorkoutSet | null = null;
     try {
-      const list = previousPerformance(db as unknown as import('@/db/types').AppDb, focusedSet.we.exerciseId, { excludeWorkoutId: workout.id });
+      const list = previousPerformance(db, focusedSet.we.exerciseId, { excludeWorkoutId: workout.id });
       prev = (list[idx] as unknown as import('@/db/schema').WorkoutSet) ?? null;
     } catch {}
-    return placeholderFor(focusedField.field as unknown as 'weight' | 'reps' | 'duration' | 'distance' | 'rpe', tar as never, prev);
-  }, [focusedField, focusedSet, workout, targets]);
+    return placeholderFor(focusedField.field as unknown as 'weight' | 'reps' | 'duration' | 'distance' | 'rpe', tar as never, prev, previousAsPlaceholder);
+  }, [focusedField, focusedSet, workout, targets, previousAsPlaceholder]);
 
   const isLastField = useMemo(() => {
     if (!focusedField) return false;
@@ -240,14 +241,14 @@ export function NumericKeyboard() {
     const tar = tarList[idx] ?? null;
     let prev: import('@/db/schema').WorkoutSet | null = null;
     try {
-      const list = previousPerformance(db as unknown as import('@/db/types').AppDb, focusedSet.we.exerciseId, { excludeWorkoutId: workout.id });
+      const list = previousPerformance(db, focusedSet.we.exerciseId, { excludeWorkoutId: workout.id });
       prev = (list[idx] as unknown as import('@/db/schema').WorkoutSet) ?? null;
     } catch {}
     const patch: Record<string, number | null> = {};
-    const wPh = placeholderFor('weight', tar as never, prev);
-    const rPh = placeholderFor('reps', tar as never, prev);
-    const dPh = placeholderFor('distance', tar as never, prev);
-    const duPh = placeholderFor('duration', tar as never, prev);
+    const wPh = placeholderFor('weight', tar as never, prev, previousAsPlaceholder);
+    const rPh = placeholderFor('reps', tar as never, prev, previousAsPlaceholder);
+    const dPh = placeholderFor('distance', tar as never, prev, previousAsPlaceholder);
+    const duPh = placeholderFor('duration', tar as never, prev, previousAsPlaceholder);
     if (focusedSet.set.weightKg == null && wPh != null) patch.weightKg = wPh as number;
     if (focusedSet.set.reps == null && rPh != null) patch.reps = rPh as number;
     if (focusedSet.set.distanceM == null && dPh != null) patch.distanceM = dPh as number;

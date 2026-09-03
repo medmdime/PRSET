@@ -36,7 +36,7 @@ export default function ExercisesScreen() {
   const stats = useMemo(() => {
     void custom; // usage stats mirror the library: recompute when it changes
     try {
-      return usageStats(db as unknown as import('@/db/types').AppDb)
+      return usageStats(db)
     } catch {
       return { frequency: {} as Record<string, number>, recency: {} as Record<string, number> }
     }

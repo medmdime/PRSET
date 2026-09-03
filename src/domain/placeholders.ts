@@ -1,5 +1,4 @@
 import type { WorkoutSet } from '@/db/schema';
-import { getSettings } from '@/store/settings';
 
 type Target = { weightKg?: number | null; repsMin?: number | null; repsMax?: number | null; durationS?: number | null; distanceM?: number | null; rpe?: number | null } | null;
 
@@ -7,8 +6,9 @@ export function placeholderFor(
   field: 'weight' | 'reps' | 'duration' | 'distance' | 'rpe',
   target: Target,
   previous: WorkoutSet | null,
+  previousAsPlaceholder: boolean,
 ): number | null {
-  const usePrevious = getSettings().previousAsPlaceholder ? previous : null;
+  const usePrevious = previousAsPlaceholder ? previous : null;
   if (field === 'weight') {
     if (usePrevious?.weightKg != null) return usePrevious.weightKg;
     if (target?.weightKg != null) return target.weightKg;

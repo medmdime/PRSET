@@ -1,6 +1,6 @@
 # F-005 · Data hardening: transactions, joins, edit-path recompute, typed `db`, single migration source
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** F-001
 - **Spec:** `docs/REPOSITORIES.md`, `docs/CONVENTIONS.md` §Data rules, `docs/audits/2026-09-03-mid-session-audit.md` §3
@@ -67,12 +67,12 @@ without `as unknown as AppDb`.
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "db.transaction" src/db/repo | wc -l` ≥ 8.
-- [ ] `grep -rn "as unknown as" src/app src/components | grep -ic appdb` → 0.
-- [ ] `grep -rn "useDbMigrations" src/app | wc -l` → 1.
-- [ ] `grep -rn "@/store\|@/theme" src/domain | wc -l` → 0.
-- [ ] The four new tests exist and pass; `bun test` total > 177.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "db.transaction" src/db/repo | wc -l` ≥ 8.
+- [x] `grep -rn "as unknown as" src/app src/components | grep -ic appdb` → 0.
+- [x] `grep -rn "useDbMigrations" src/app | wc -l` → 1.
+- [x] `grep -rn "@/store\|@/theme" src/domain | wc -l` → 0.
+- [x] The four new tests exist and pass; `bun test` total > 177.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -80,4 +80,7 @@ without `as unknown as AppDb`.
 
 ## Notes (filled by the implementer)
 
--
+- One join loader (`src/db/repo/_history.ts`) backs recomputeRecords/getBests/previousPerformance/exerciseHistory/repsByWeightTable/usageStats; nested `db.transaction` calls are safe (drizzle 0.45.2 uses savepoints on expo-sqlite and bun:sqlite).
+- `recomputeRecords` also refreshes `workouts.prCount` from the rebuilt rows, so `insertCompletedWorkout(…, { skipRecompute: true })` + one final recompute (T-071 flow) leaves aggregates right; `replaceWorkoutTree` recomputes volume/setCount, backfills set `completedAt` from `endedAt` on completed workouts, and recomputes the before∪after exercise union.
+- `startWorkoutFromRoutine` moved into the repo (transactional, returns targets/restOverrides for the store); detail "Répéter" goes through `store.repeatWorkout`, which stores source values as targets; `_layout.tsx` imports the db client as a namespace so the single BootGate migration call site counts once.
+- All six criteria verified by running their commands (13 transactions, 0 casts, 1 migration site, 0 domain imports, 183 tests, check green); nothing left unticked.

@@ -15,8 +15,10 @@ import {
 } from '@/db/schema';
 import type { AppDb } from '@/db/types';
 import { stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
+import { selectCompletedExerciseSets } from '@/db/repo/_history';
 import { newId, now } from '@/lib/ids';
-import { measureTypeOf } from '@/db/repo/exercises';
+import { getExercisePrefs, measureTypeOf } from '@/db/repo/exercises';
+import { getRoutine, touchRoutineUsed } from '@/db/repo/routines';
 import { recomputeRecords, getBests } from '@/db/repo/records';
 
 export class ActiveWorkoutExistsError extends Error {
@@ -30,6 +32,17 @@ export type WorkoutTree = typeof workouts.$inferSelect & {
   exercises: (typeof workoutExercises.$inferSelect & { sets: (typeof workoutSets.$inferSelect)[] })[];
   photos: (typeof workoutPhotos.$inferSelect)[];
 };
+
+/** Previous values carried as targets when repeating a workout (F-005 §6). */
+export interface WorkoutTargetSet {
+  setId: string;
+  repsMin?: number | null;
+  repsMax?: number | null;
+  weightKg?: number | null;
+  rpe?: number | null;
+  durationS?: number | null;
+  distanceM?: number | null;
+}
 
 // ── helpers ────────────────────────────────────────────────────────────
 
@@ -63,6 +76,23 @@ function assembleTree(
     .all() as (typeof workoutPhotos.$inferSelect)[];
 
   return { ...w, exercises, photos };
+}
+
+function nonDeletedExercises(db: AppDb, workoutId: string) {
+  return db
+    .select()
+    .from(workoutExercises)
+    .where(and(eq(workoutExercises.workoutId, workoutId), isNull(workoutExercises.deletedAt)))
+    .all() as (typeof workoutExercises.$inferSelect)[];
+}
+
+function nonDeletedSets(db: AppDb, workoutExerciseId: string) {
+  return db
+    .select()
+    .from(workoutSets)
+    .where(and(eq(workoutSets.workoutExerciseId, workoutExerciseId), isNull(workoutSets.deletedAt)))
+    .orderBy(asc(workoutSets.position))
+    .all() as (typeof workoutSets.$inferSelect)[];
 }
 
 // ── core ───────────────────────────────────────────────────────────────
@@ -149,6 +179,15 @@ export function updateWorkout(db: AppDb, id: string, patch: Partial<{ title: str
   // note field not in schema, ignore if provided
   if (Object.keys(upd).length > 2) {
     db.update(workouts).set(upd as never).where(eq(workouts.id, id)).run();
+  }
+  // Editing the date of a completed workout moves it in history ("previous"
+  // changes), so its exercises' records are recomputed (F-005 §5).
+  if (patch.startedAt !== undefined) {
+    const w = db.select().from(workouts).where(eq(workouts.id, id)).get() as typeof workouts.$inferSelect | undefined;
+    if (w && w.deletedAt == null && w.status === 'completed') {
+      const ids = [...new Set(nonDeletedExercises(db, id).map((e) => e.exerciseId))];
+      if (ids.length > 0) recomputeRecords(db, ids);
+    }
   }
 }
 
@@ -368,31 +407,17 @@ export function previousPerformance(
   exerciseId: string,
   opts: { excludeWorkoutId?: string } = {},
 ): (typeof workoutSets.$inferSelect)[] {
-  const workoutsOrdered = db
-    .select()
-    .from(workouts)
-    .where(and(eq(workouts.status, 'completed'), isNull(workouts.deletedAt)))
-    .orderBy(desc(workouts.startedAt))
-    .all() as (typeof workouts.$inferSelect)[];
-
-  for (const w of workoutsOrdered) {
-    if (opts.excludeWorkoutId && w.id === opts.excludeWorkoutId) continue;
-    const we = db
-      .select()
-      .from(workoutExercises)
-      .where(and(eq(workoutExercises.workoutId, w.id), eq(workoutExercises.exerciseId, exerciseId), isNull(workoutExercises.deletedAt)))
-      .get() as typeof workoutExercises.$inferSelect | undefined;
-    if (!we) continue;
-    const sets = db
-      .select()
-      .from(workoutSets)
-      .where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt)))
-      .orderBy(asc(workoutSets.position))
-      .all() as (typeof workoutSets.$inferSelect)[];
-    // Return sets ordered by position, all set types
-    return sets;
+  // One join for the whole history; the latest non-excluded workout wins.
+  const rows = selectCompletedExerciseSets(db, [exerciseId]);
+  let latestId: string | null = null;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const wid = rows[i]!.workout.id;
+    if (opts.excludeWorkoutId && wid === opts.excludeWorkoutId) continue;
+    latestId = wid;
+    break;
   }
-  return [];
+  if (latestId == null) return [];
+  return rows.filter((r) => r.workout.id === latestId).map((r) => r.set);
 }
 
 // ── finishWorkout ────────────────────────────────────────────────────────
@@ -402,159 +427,144 @@ export function finishWorkout(
   workoutId: string,
   opts: { endedAt: number; title?: string; description?: string | null; visibility?: import('@/domain/enums').Visibility; startedAt?: number; dropUncompleted?: boolean; completeAll?: boolean },
 ): { workout: typeof workouts.$inferSelect; records: (import('@/domain/records').RecordHit & { exerciseId: string })[] } {
-  const w = db.select().from(workouts).where(eq(workouts.id, workoutId)).get() as typeof workouts.$inferSelect | undefined;
-  if (!w) throw new Error('Workout not found');
-  if (w.deletedAt != null) throw new Error('Workout deleted');
+  return db.transaction((tx) => {
+    const w = tx.select().from(workouts).where(eq(workouts.id, workoutId)).get() as typeof workouts.$inferSelect | undefined;
+    if (!w) throw new Error('Workout not found');
+    if (w.deletedAt != null) throw new Error('Workout deleted');
+    if (w.status !== 'active') throw new Error('Cannot finish a workout that is not active');
+    const startedAt = opts.startedAt ?? w.startedAt;
+    if (opts.endedAt < startedAt) throw new Error('endedAt is before startedAt');
 
-  // Handle uncompleted sets
-  const exRows = db
-    .select()
-    .from(workoutExercises)
-    .where(and(eq(workoutExercises.workoutId, workoutId), isNull(workoutExercises.deletedAt)))
-    .all() as (typeof workoutExercises.$inferSelect)[];
+    // Handle uncompleted sets
+    const exRows = nonDeletedExercises(tx, workoutId);
+    const exerciseIds = exRows.map((e) => e.exerciseId);
 
-  const exerciseIds = exRows.map((e) => e.exerciseId);
-
-  for (const we of exRows) {
-    const sets = db
-      .select()
-      .from(workoutSets)
-      .where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt)))
-      .all() as (typeof workoutSets.$inferSelect)[];
-    for (const s of sets) {
-      if (!s.completed) {
-        if (opts.dropUncompleted) {
-          deleteSet(db, s.id);
-        } else if (opts.completeAll) {
-          completeSet(db, s.id);
+    for (const we of exRows) {
+      const sets = nonDeletedSets(tx, we.id);
+      for (const s of sets) {
+        if (!s.completed) {
+          if (opts.dropUncompleted) {
+            deleteSet(tx, s.id);
+          } else if (opts.completeAll) {
+            completeSet(tx, s.id);
+          }
         }
       }
     }
-  }
 
-  // Re-fetch after potential deletions/completions
-  const freshExRows = db
-    .select()
-    .from(workoutExercises)
-    .where(and(eq(workoutExercises.workoutId, workoutId), isNull(workoutExercises.deletedAt)))
-    .all() as (typeof workoutExercises.$inferSelect)[];
+    // Re-fetch after potential deletions/completions
+    const freshExRows = nonDeletedExercises(tx, workoutId);
 
-  const allHits: (import('@/domain/records').RecordHit & { exerciseId: string })[] = [];
+    const allHits: (import('@/domain/records').RecordHit & { exerciseId: string })[] = [];
 
-  // For each exercise compute detectRecords
-  for (const we of freshExRows) {
-    const sets = db
-      .select()
-      .from(workoutSets)
-      .where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt)))
-      .orderBy(asc(workoutSets.position))
-      .all() as (typeof workoutSets.$inferSelect)[];
+    // For each exercise compute detectRecords
+    for (const we of freshExRows) {
+      const sets = nonDeletedSets(tx, we.id);
 
-    const mt = measureTypeOf(db, we.exerciseId);
-    const setLikes = sets.map((s) => ({
-      setType: s.setType as import('@/domain/enums').SetType,
-      completed: !!s.completed,
-      weightKg: s.weightKg,
-      reps: s.reps,
-      durationS: s.durationS,
-      distanceM: s.distanceM,
-    }));
-
-    const bests = getBests(db, we.exerciseId, { excludeWorkoutId: workoutId });
-    const hits = detectRecords(setLikes, mt, bests);
-    // Write prFlags on sets
-    const flagsByIdx = new Map<number, Set<PrKind>>();
-    for (const h of hits) {
-      if (h.setIndex == null) continue;
-      if (!flagsByIdx.has(h.setIndex)) flagsByIdx.set(h.setIndex, new Set());
-      flagsByIdx.get(h.setIndex)!.add(h.kind);
-    }
-    for (let i = 0; i < sets.length; i++) {
-      const flags = flagsByIdx.get(i);
-      const prFlags = flags ? [...flags] : [];
-      // Only update if changed? just set
-      db.update(workoutSets)
-        .set({ prFlags } as never)
-        .where(eq(workoutSets.id, sets[i]!.id))
-        .run();
-    }
-
-    for (const h of hits) {
-      allHits.push({ ...h, exerciseId: we.exerciseId });
-    }
-  }
-
-  // Compute aggregates
-  let volumeKg = 0;
-  let setCount = 0;
-  for (const we of freshExRows) {
-    const mt = measureTypeOf(db, we.exerciseId);
-    const sets = db
-      .select()
-      .from(workoutSets)
-      .where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt)))
-      .all() as (typeof workoutSets.$inferSelect)[];
-    for (const s of sets) {
-      const like = {
+      const mt = measureTypeOf(tx, we.exerciseId);
+      const setLikes = sets.map((s) => ({
         setType: s.setType as import('@/domain/enums').SetType,
         completed: !!s.completed,
         weightKg: s.weightKg,
         reps: s.reps,
-      };
-      volumeKg += setVolumeKg(like as import('@/domain/calc').SetLike, mt);
-      if (isWorkingSet(like as import('@/domain/calc').SetLike)) setCount++;
+        durationS: s.durationS,
+        distanceM: s.distanceM,
+      }));
+
+      const bests = getBests(tx, we.exerciseId, { excludeWorkoutId: workoutId });
+      const hits = detectRecords(setLikes, mt, bests);
+      // Write prFlags on sets
+      const flagsByIdx = new Map<number, Set<PrKind>>();
+      for (const h of hits) {
+        if (h.setIndex == null) continue;
+        if (!flagsByIdx.has(h.setIndex)) flagsByIdx.set(h.setIndex, new Set());
+        flagsByIdx.get(h.setIndex)!.add(h.kind);
+      }
+      for (let i = 0; i < sets.length; i++) {
+        const flags = flagsByIdx.get(i);
+        const prFlags = flags ? [...flags] : [];
+        tx.update(workoutSets)
+          .set({ prFlags } as never)
+          .where(eq(workoutSets.id, sets[i]!.id))
+          .run();
+      }
+
+      for (const h of hits) {
+        allHits.push({ ...h, exerciseId: we.exerciseId });
+      }
     }
-  }
-  const finals = finalRecords(allHits);
-  const prCount = finals.length;
 
-  const patch: Record<string, unknown> = {
-    status: 'completed',
-    endedAt: opts.endedAt,
-    volumeKg,
-    setCount,
-    prCount,
-    ...stampUpdate(),
-  };
-  if (opts.title !== undefined) patch['title'] = opts.title;
-  if (opts.description !== undefined) patch['description'] = opts.description;
-  if (opts.visibility !== undefined) patch['visibility'] = opts.visibility;
-  if (opts.startedAt !== undefined) patch['startedAt'] = opts.startedAt;
+    // Compute aggregates
+    let volumeKg = 0;
+    let setCount = 0;
+    for (const we of freshExRows) {
+      const mt = measureTypeOf(tx, we.exerciseId);
+      const sets = nonDeletedSets(tx, we.id);
+      for (const s of sets) {
+        const like = {
+          setType: s.setType as import('@/domain/enums').SetType,
+          completed: !!s.completed,
+          weightKg: s.weightKg,
+          reps: s.reps,
+        };
+        volumeKg += setVolumeKg(like as import('@/domain/calc').SetLike, mt);
+        if (isWorkingSet(like as import('@/domain/calc').SetLike)) setCount++;
+      }
+    }
+    const finals = finalRecords(allHits);
+    const prCount = finals.length;
 
-  db.update(workouts).set(patch as never).where(eq(workouts.id, workoutId)).run();
+    const patch: Record<string, unknown> = {
+      status: 'completed',
+      endedAt: opts.endedAt,
+      volumeKg,
+      setCount,
+      prCount,
+      ...stampUpdate(),
+    };
+    if (opts.title !== undefined) patch['title'] = opts.title;
+    if (opts.description !== undefined) patch['description'] = opts.description;
+    if (opts.visibility !== undefined) patch['visibility'] = opts.visibility;
+    if (opts.startedAt !== undefined) patch['startedAt'] = opts.startedAt;
 
-  // Recompute records for all involved exercises (ensures derived table consistent)
-  const uniqExIds = [...new Set(exerciseIds)];
-  if (uniqExIds.length > 0) recomputeRecords(db, uniqExIds);
+    tx.update(workouts).set(patch as never).where(eq(workouts.id, workoutId)).run();
 
-  const updated = db.select().from(workouts).where(eq(workouts.id, workoutId)).get()! as typeof workouts.$inferSelect;
-  return { workout: updated, records: finals as (import('@/domain/records').RecordHit & { exerciseId: string })[] };
+    // Recompute records for all involved exercises (ensures derived table consistent)
+    const uniqExIds = [...new Set(exerciseIds)];
+    if (uniqExIds.length > 0) recomputeRecords(tx, uniqExIds);
+
+    const updated = tx.select().from(workouts).where(eq(workouts.id, workoutId)).get()! as typeof workouts.$inferSelect;
+    return { workout: updated, records: finals as (import('@/domain/records').RecordHit & { exerciseId: string })[] };
+  });
 }
 
 export function abandonWorkout(db: AppDb, workoutId: string) {
-  const del = stampDelete();
-  db.update(workouts).set(del as never).where(eq(workouts.id, workoutId)).run();
-  const exs = db.select().from(workoutExercises).where(eq(workoutExercises.workoutId, workoutId)).all() as (typeof workoutExercises.$inferSelect)[];
-  for (const we of exs) {
-    if (we.deletedAt == null) db.update(workoutExercises).set(del as never).where(eq(workoutExercises.id, we.id)).run();
-    const sets = db.select().from(workoutSets).where(eq(workoutSets.workoutExerciseId, we.id)).all() as (typeof workoutSets.$inferSelect)[];
-    for (const s of sets) if (s.deletedAt == null) db.update(workoutSets).set(del as never).where(eq(workoutSets.id, s.id)).run();
-  }
-  const photos = db.select().from(workoutPhotos).where(eq(workoutPhotos.workoutId, workoutId)).all() as (typeof workoutPhotos.$inferSelect)[];
-  for (const p of photos) if (p.deletedAt == null) db.update(workoutPhotos).set(del as never).where(eq(workoutPhotos.id, p.id)).run();
+  return db.transaction((tx) => {
+    const del = stampDelete();
+    tx.update(workouts).set(del as never).where(eq(workouts.id, workoutId)).run();
+    const exs = tx.select().from(workoutExercises).where(eq(workoutExercises.workoutId, workoutId)).all() as (typeof workoutExercises.$inferSelect)[];
+    for (const we of exs) {
+      if (we.deletedAt == null) tx.update(workoutExercises).set(del as never).where(eq(workoutExercises.id, we.id)).run();
+      const sets = tx.select().from(workoutSets).where(eq(workoutSets.workoutExerciseId, we.id)).all() as (typeof workoutSets.$inferSelect)[];
+      for (const s of sets) if (s.deletedAt == null) tx.update(workoutSets).set(del as never).where(eq(workoutSets.id, s.id)).run();
+    }
+    const photos = tx.select().from(workoutPhotos).where(eq(workoutPhotos.workoutId, workoutId)).all() as (typeof workoutPhotos.$inferSelect)[];
+    for (const p of photos) if (p.deletedAt == null) tx.update(workoutPhotos).set(del as never).where(eq(workoutPhotos.id, p.id)).run();
+  });
 }
 
 export function deleteWorkout(db: AppDb, workoutId: string): string[] {
-  const tree = getWorkout(db, workoutId);
-  const exIds = tree ? tree.exercises.map((e) => e.exerciseId) : [];
-  abandonWorkout(db, workoutId);
-  // Soft delete already via abandon, but ensure workout also? abandon already does.
-  if (exIds.length > 0) {
-    const uniq = [...new Set(exIds)];
-    recomputeRecords(db, uniq);
-    return uniq;
-  }
-  return [];
+  return db.transaction((tx) => {
+    const tree = getWorkout(tx, workoutId);
+    const exIds = tree ? tree.exercises.map((e) => e.exerciseId) : [];
+    abandonWorkout(tx, workoutId);
+    if (exIds.length > 0) {
+      const uniq = [...new Set(exIds)];
+      recomputeRecords(tx, uniq);
+      return uniq;
+    }
+    return [];
+  });
 }
 
 // ── photos ───────────────────────────────────────────────────────────────
@@ -589,31 +599,23 @@ export function exerciseHistory(
   exerciseId: string,
   opts: { limit?: number; before?: number } = {},
 ): { workout: typeof workouts.$inferSelect; sets: (typeof workoutSets.$inferSelect)[] }[] {
-  let wRows = db
-    .select()
-    .from(workouts)
-    .where(and(eq(workouts.status, 'completed'), isNull(workouts.deletedAt)))
-    .orderBy(desc(workouts.startedAt))
-    .all() as (typeof workouts.$inferSelect)[];
-  if (opts.before != null) wRows = wRows.filter((w) => w.startedAt < opts.before!);
-  const result: { workout: typeof workouts.$inferSelect; sets: (typeof workoutSets.$inferSelect)[] }[] = [];
-  for (const w of wRows) {
-    const we = db
-      .select()
-      .from(workoutExercises)
-      .where(and(eq(workoutExercises.workoutId, w.id), eq(workoutExercises.exerciseId, exerciseId), isNull(workoutExercises.deletedAt)))
-      .get() as typeof workoutExercises.$inferSelect | undefined;
-    if (!we) continue;
-    const sets = db
-      .select()
-      .from(workoutSets)
-      .where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt)))
-      .orderBy(asc(workoutSets.position))
-      .all() as (typeof workoutSets.$inferSelect)[];
-    result.push({ workout: w, sets });
-    if (opts.limit != null && result.length >= opts.limit) break;
+  // One join for the whole history, grouped per workout in JS (newest first).
+  const rows = selectCompletedExerciseSets(db, [exerciseId]);
+  const groups: { workout: typeof workouts.$inferSelect; sets: (typeof workoutSets.$inferSelect)[] }[] = [];
+  const indexByWorkout = new Map<string, number>();
+  for (const r of rows) {
+    if (opts.before != null && r.workout.startedAt >= opts.before) continue;
+    let idx = indexByWorkout.get(r.workout.id);
+    if (idx == null) {
+      idx = groups.length;
+      indexByWorkout.set(r.workout.id, idx);
+      groups.push({ workout: r.workout, sets: [] });
+    }
+    groups[idx]!.sets.push(r.set);
   }
-  return result;
+  groups.reverse();
+  if (opts.limit != null) return groups.slice(0, opts.limit);
+  return groups;
 }
 
 // ── insertCompletedWorkout & helpers ───────────────────────────────────
@@ -630,127 +632,190 @@ export function insertCompletedWorkout(
       sets: Partial<typeof workoutSets.$inferSelect>[];
     }[];
   },
+  opts: { skipRecompute?: boolean } = {},
 ): typeof workouts.$inferSelect {
-  const workoutId = (tree.workout as unknown as { id?: string }).id ?? newId();
-  const nowMs = now();
-  const wRow = {
-    id: workoutId,
-    title: tree.workout.title,
-    description: (tree.workout as never)['description'] ?? null,
-    startedAt: tree.workout.startedAt,
-    endedAt: tree.workout.endedAt ?? nowMs,
-    status: 'completed' as const,
-    routineId: (tree.workout as never)['routineId'] ?? null,
-    visibility: (tree.workout as never)['visibility'] ?? 'private',
-    volumeKg: 0,
-    setCount: 0,
-    prCount: 0,
-    importSource: (tree.workout as never)['importSource'] ?? null,
-    ...stampCreate(),
-    createdAt: nowMs,
-    updatedAt: nowMs,
-  };
-  db.insert(workouts).values(wRow as never).run();
+  return db.transaction((tx) => {
+    const workoutId = (tree.workout as unknown as { id?: string }).id ?? newId();
+    const nowMs = now();
+    const endedAt = tree.workout.endedAt ?? nowMs;
+    const wRow = {
+      id: workoutId,
+      title: tree.workout.title,
+      description: (tree.workout as never)['description'] ?? null,
+      startedAt: tree.workout.startedAt,
+      endedAt,
+      status: 'completed' as const,
+      routineId: (tree.workout as never)['routineId'] ?? null,
+      visibility: (tree.workout as never)['visibility'] ?? 'private',
+      volumeKg: 0,
+      setCount: 0,
+      prCount: 0,
+      importSource: (tree.workout as never)['importSource'] ?? null,
+      ...stampCreate(),
+      createdAt: nowMs,
+      updatedAt: nowMs,
+    };
+    tx.insert(workouts).values(wRow as never).run();
 
-  const exerciseIds: string[] = [];
-  for (const ex of tree.exercises) {
-    const weId = newId();
-    db.insert(workoutExercises)
-      .values({
-        id: weId,
-        workoutId,
-        exerciseId: ex.exerciseId,
-        position: ex.position,
-        supersetGroup: ex.supersetGroup ?? null,
-        note: ex.note ?? null,
-        ...stampCreate(),
-      } as never)
-      .run();
-    exerciseIds.push(ex.exerciseId);
-    for (let i = 0; i < ex.sets.length; i++) {
-      const s = ex.sets[i]!;
-      const setId = (s as unknown as { id?: string }).id ?? newId();
-      db.insert(workoutSets)
+    const exerciseIds: string[] = [];
+    for (const ex of tree.exercises) {
+      const weId = newId();
+      tx.insert(workoutExercises)
         .values({
-          id: setId,
-          workoutExerciseId: weId,
-          position: (s as never)['position'] ?? i,
-          setType: (s as never)['setType'] ?? 'N',
-          weightKg: (s as never)['weightKg'] ?? null,
-          reps: (s as never)['reps'] ?? null,
-          durationS: (s as never)['durationS'] ?? null,
-          distanceM: (s as never)['distanceM'] ?? null,
-          rpe: (s as never)['rpe'] ?? null,
-          completed: (s as never)['completed'] ?? true,
-          completedAt: (s as never)['completedAt'] ?? nowMs,
-          prFlags: (s as never)['prFlags'] ?? [],
+          id: weId,
+          workoutId,
+          exerciseId: ex.exerciseId,
+          position: ex.position,
+          supersetGroup: ex.supersetGroup ?? null,
+          note: ex.note ?? null,
           ...stampCreate(),
         } as never)
         .run();
+      exerciseIds.push(ex.exerciseId);
+      for (let i = 0; i < ex.sets.length; i++) {
+        const s = ex.sets[i]!;
+        const setId = (s as unknown as { id?: string }).id ?? newId();
+        tx.insert(workoutSets)
+          .values({
+            id: setId,
+            workoutExerciseId: weId,
+            position: (s as never)['position'] ?? i,
+            setType: (s as never)['setType'] ?? 'N',
+            weightKg: (s as never)['weightKg'] ?? null,
+            reps: (s as never)['reps'] ?? null,
+            durationS: (s as never)['durationS'] ?? null,
+            distanceM: (s as never)['distanceM'] ?? null,
+            rpe: (s as never)['rpe'] ?? null,
+            completed: (s as never)['completed'] ?? true,
+            completedAt: (s as never)['completedAt'] ?? endedAt,
+            prFlags: (s as never)['prFlags'] ?? [],
+            ...stampCreate(),
+          } as never)
+          .run();
+      }
     }
-  }
 
-  // Compute aggregates similar to finishWorkout
-  let volumeKg = 0;
-  let setCount = 0;
-  const weRows = db
-    .select()
-    .from(workoutExercises)
-    .where(and(eq(workoutExercises.workoutId, workoutId), isNull(workoutExercises.deletedAt)))
-    .all() as (typeof workoutExercises.$inferSelect)[];
-  for (const we of weRows) {
-    const mt = measureTypeOf(db, we.exerciseId);
-    const sets = db
-      .select()
-      .from(workoutSets)
-      .where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt)))
-      .all() as (typeof workoutSets.$inferSelect)[];
-    for (const s of sets) {
-      const like = { setType: s.setType as import('@/domain/enums').SetType, completed: !!s.completed, weightKg: s.weightKg, reps: s.reps };
-      volumeKg += setVolumeKg(like as import('@/domain/calc').SetLike, mt);
-      if (isWorkingSet(like as import('@/domain/calc').SetLike)) setCount++;
+    // Compute aggregates similar to finishWorkout
+    let volumeKg = 0;
+    let setCount = 0;
+    const weRows = nonDeletedExercises(tx, workoutId);
+    for (const we of weRows) {
+      const mt = measureTypeOf(tx, we.exerciseId);
+      const sets = nonDeletedSets(tx, we.id);
+      for (const s of sets) {
+        const like = { setType: s.setType as import('@/domain/enums').SetType, completed: !!s.completed, weightKg: s.weightKg, reps: s.reps };
+        volumeKg += setVolumeKg(like as import('@/domain/calc').SetLike, mt);
+        if (isWorkingSet(like as import('@/domain/calc').SetLike)) setCount++;
+      }
     }
-  }
-  db.update(workouts).set({ volumeKg, setCount, ...stampUpdate() } as never).where(eq(workouts.id, workoutId)).run();
+    tx.update(workouts).set({ volumeKg, setCount, ...stampUpdate() } as never).where(eq(workouts.id, workoutId)).run();
 
-  if (exerciseIds.length > 0) recomputeRecords(db, [...new Set(exerciseIds)]);
-  // After recompute, update prCount from final records
-  const finalsCount = db
-    .select()
-    .from(personalRecords)
-    .where(eq(personalRecords.workoutId, workoutId))
-    .all().length;
-  db.update(workouts).set({ prCount: finalsCount, ...stampUpdate() } as never).where(eq(workouts.id, workoutId)).run();
+    if (!opts.skipRecompute && exerciseIds.length > 0) {
+      recomputeRecords(tx, [...new Set(exerciseIds)]);
+      // After recompute, update prCount from final records
+      const finalsCount = tx
+        .select()
+        .from(personalRecords)
+        .where(eq(personalRecords.workoutId, workoutId))
+        .all().length;
+      tx.update(workouts).set({ prCount: finalsCount, ...stampUpdate() } as never).where(eq(workouts.id, workoutId)).run();
+    }
 
-  return db.select().from(workouts).where(eq(workouts.id, workoutId)).get()! as typeof workouts.$inferSelect;
+    return tx.select().from(workouts).where(eq(workouts.id, workoutId)).get()! as typeof workouts.$inferSelect;
+  });
 }
 
 export function startWorkoutFromWorkout(db: AppDb, sourceWorkoutId: string): WorkoutTree {
-  const src = getWorkout(db, sourceWorkoutId);
-  if (!src) throw new Error('Source workout not found');
-  const newW = startWorkout(db, { title: src.title, routineId: src.routineId, startedAt: now() });
-  for (const ex of src.exercises) {
-    const newWe = addWorkoutExercise(db, newW.id, ex.exerciseId, {
-      supersetGroup: ex.supersetGroup,
-      note: ex.note,
-      restSeconds: ex.restSeconds,
-    });
-    // Copy sets as uncompleted values
-    const sortedSets = [...ex.sets].sort((a, b) => a.position - b.position);
-    for (const s of sortedSets) {
-      if (s.deletedAt != null) continue;
-      addSet(db, newWe.id, {
-        setType: s.setType as import('@/domain/enums').SetType,
-        weightKg: s.weightKg,
-        reps: s.reps,
-        durationS: s.durationS,
-        distanceM: s.distanceM,
-        rpe: s.rpe,
-        completed: false,
-      } as never);
+  // Like repeatLast in the store, previous values travel as TARGETS, not as
+  // real values: the new sets start empty (null) and uncompleted. The caller
+  // (detail "Répéter") stores the source values as targets.
+  return db.transaction((tx) => {
+    const src = getWorkout(tx, sourceWorkoutId);
+    if (!src) throw new Error('Source workout not found');
+    const newW = startWorkout(tx, { title: src.title, routineId: src.routineId, startedAt: now() });
+    for (const ex of src.exercises) {
+      const newWe = addWorkoutExercise(tx, newW.id, ex.exerciseId, {
+        supersetGroup: ex.supersetGroup,
+        note: ex.note,
+        restSeconds: ex.restSeconds,
+      });
+      // Copy sets as uncompleted placeholders (no values carried over)
+      const sortedSets = [...ex.sets].sort((a, b) => a.position - b.position);
+      for (const s of sortedSets) {
+        if (s.deletedAt != null) continue;
+        addSet(tx, newWe.id, {
+          setType: s.setType as import('@/domain/enums').SetType,
+          weightKg: null,
+          reps: null,
+          durationS: null,
+          distanceM: null,
+          rpe: null,
+          completed: false,
+        } as never);
+      }
     }
-  }
-  return getWorkout(db, newW.id)!;
+    return getWorkout(tx, newW.id)!;
+  });
+}
+
+/**
+ * Start a workout from a routine: targets stay as placeholders (null values),
+ * previous/rest context is returned for the store. One transaction (F-005 §3).
+ */
+export function startWorkoutFromRoutine(
+  db: AppDb,
+  routineId: string,
+): { tree: WorkoutTree; targets: Record<string, WorkoutTargetSet[]>; restOverrides: Record<string, number> } {
+  return db.transaction((tx) => {
+    const active = tx
+      .select()
+      .from(workouts)
+      .where(and(eq(workouts.status, 'active'), isNull(workouts.deletedAt)))
+      .get();
+    if (active) throw new ActiveWorkoutExistsError();
+    const routine = getRoutine(tx, routineId);
+    if (!routine) throw new Error('Routine not found');
+    const w = startWorkout(tx, { title: routine.title, routineId });
+    const targets: Record<string, WorkoutTargetSet[]> = {};
+    const restOverrides: Record<string, number> = {};
+    for (const re of routine.exercises) {
+      const prefs = getExercisePrefs(tx, re.exerciseId);
+      const note = re.note ?? prefs?.note ?? null;
+      const restSeconds = re.restSeconds ?? prefs?.restSeconds ?? null;
+      const we = addWorkoutExercise(tx, w.id, re.exerciseId, {
+        supersetGroup: re.supersetGroup,
+        note,
+        restSeconds,
+      });
+      if (re.restSeconds != null) restOverrides[we.id] = re.restSeconds;
+      const list: WorkoutTargetSet[] = [];
+      for (const rs of re.sets) {
+        const s = addSet(tx, we.id, {
+          setType: rs.setType,
+          weightKg: null,
+          reps: null,
+          durationS: null,
+          distanceM: null,
+          rpe: null,
+          completed: false,
+        } as unknown as Partial<import('@/db/schema').WorkoutSet>);
+        list.push({
+          setId: s.id,
+          repsMin: rs.targetRepsMin,
+          repsMax: rs.targetRepsMax,
+          weightKg: rs.targetWeightKg,
+          rpe: rs.targetRpe,
+          durationS: rs.targetDurationS,
+          distanceM: rs.targetDistanceM,
+        });
+      }
+      targets[we.id] = list;
+    }
+    touchRoutineUsed(tx, routineId);
+    const tree = getActiveWorkout(tx);
+    if (!tree) throw new Error('Failed to start from routine');
+    return { tree, targets, restOverrides };
+  });
 }
 
 export function replaceWorkoutTree(
@@ -778,72 +843,101 @@ export function replaceWorkoutTree(
     }[];
   },
 ) {
-  const existingWes = db
-    .select()
-    .from(workoutExercises)
-    .where(eq(workoutExercises.workoutId, workoutId))
-    .all() as (typeof workoutExercises.$inferSelect)[];
+  return db.transaction((tx) => {
+    const beforeIds = tx
+      .select()
+      .from(workoutExercises)
+      .where(eq(workoutExercises.workoutId, workoutId))
+      .all()
+      .map((we) => (we as typeof workoutExercises.$inferSelect))
+      .filter((we) => we.deletedAt == null)
+      .map((we) => we.exerciseId);
 
-  const inputWeIds = new Set(tree.exercises.filter((e) => e.id).map((e) => e.id!));
-  // Soft-delete removed exercises (and their sets)
-  for (const we of existingWes) {
-    if (!inputWeIds.has(we.id) && we.deletedAt == null) {
-      removeWorkoutExercise(db, we.id);
+    const existingWes = tx
+      .select()
+      .from(workoutExercises)
+      .where(eq(workoutExercises.workoutId, workoutId))
+      .all() as (typeof workoutExercises.$inferSelect)[];
+
+    const inputWeIds = new Set(tree.exercises.filter((e) => e.id).map((e) => e.id!));
+    // Soft-delete removed exercises (and their sets)
+    for (const we of existingWes) {
+      if (!inputWeIds.has(we.id) && we.deletedAt == null) {
+        removeWorkoutExercise(tx, we.id);
+      }
     }
-  }
 
-  for (const ex of tree.exercises) {
-    let weId = ex.id;
-    if (weId && existingWes.some((we) => we.id === weId)) {
-      // Update existing
-      db.update(workoutExercises)
-        .set(
-          {
+    for (const ex of tree.exercises) {
+      let weId = ex.id;
+      if (weId && existingWes.some((we) => we.id === weId)) {
+        // Update existing
+        tx.update(workoutExercises)
+          .set(
+            {
+              exerciseId: ex.exerciseId,
+              position: ex.position,
+              supersetGroup: ex.supersetGroup ?? null,
+              note: ex.note ?? null,
+              restSeconds: ex.restSeconds ?? null,
+              deletedAt: null,
+              ...stampUpdate(),
+            } as never,
+          )
+          .where(eq(workoutExercises.id, weId))
+          .run();
+      } else {
+        weId = ex.id ?? newId();
+        tx.insert(workoutExercises)
+          .values({
+            id: weId,
+            workoutId,
             exerciseId: ex.exerciseId,
             position: ex.position,
             supersetGroup: ex.supersetGroup ?? null,
             note: ex.note ?? null,
             restSeconds: ex.restSeconds ?? null,
-            deletedAt: null,
-            ...stampUpdate(),
-          } as never,
-        )
-        .where(eq(workoutExercises.id, weId))
-        .run();
-    } else {
-      weId = ex.id ?? newId();
-      db.insert(workoutExercises)
-        .values({
-          id: weId,
-          workoutId,
-          exerciseId: ex.exerciseId,
-          position: ex.position,
-          supersetGroup: ex.supersetGroup ?? null,
-          note: ex.note ?? null,
-          restSeconds: ex.restSeconds ?? null,
-          ...stampCreate(),
-        } as never)
-        .run();
-    }
-
-    const existingSets = db
-      .select()
-      .from(workoutSets)
-      .where(eq(workoutSets.workoutExerciseId, weId!))
-      .all() as (typeof workoutSets.$inferSelect)[];
-    const inputSetIds = new Set(ex.sets.filter((s) => s.id).map((s) => s.id!));
-    for (const s of existingSets) {
-      if (!inputSetIds.has(s.id) && s.deletedAt == null) {
-        db.update(workoutSets).set(stampDelete() as never).where(eq(workoutSets.id, s.id)).run();
+            ...stampCreate(),
+          } as never)
+          .run();
       }
-    }
-    for (const s of ex.sets) {
-      const setId = s.id ?? newId();
-      const existing = existingSets.find((es) => es.id === setId);
-      if (existing) {
-        db.update(workoutSets)
-          .set(
-            {
+
+      const existingSets = tx
+        .select()
+        .from(workoutSets)
+        .where(eq(workoutSets.workoutExerciseId, weId!))
+        .all() as (typeof workoutSets.$inferSelect)[];
+      const inputSetIds = new Set(ex.sets.filter((s) => s.id).map((s) => s.id!));
+      for (const s of existingSets) {
+        if (!inputSetIds.has(s.id) && s.deletedAt == null) {
+          tx.update(workoutSets).set(stampDelete() as never).where(eq(workoutSets.id, s.id)).run();
+        }
+      }
+      for (const s of ex.sets) {
+        const setId = s.id ?? newId();
+        const existing = existingSets.find((es) => es.id === setId);
+        if (existing) {
+          tx.update(workoutSets)
+            .set(
+              {
+                position: s.position,
+                setType: s.setType,
+                weightKg: s.weightKg ?? null,
+                reps: s.reps ?? null,
+                durationS: s.durationS ?? null,
+                distanceM: s.distanceM ?? null,
+                rpe: s.rpe ?? null,
+                completed: s.completed ?? false,
+                deletedAt: null,
+                ...stampUpdate(),
+              } as never,
+            )
+            .where(eq(workoutSets.id, setId))
+            .run();
+        } else {
+          tx.insert(workoutSets)
+            .values({
+              id: setId,
+              workoutExerciseId: weId!,
               position: s.position,
               setType: s.setType,
               weightKg: s.weightKg ?? null,
@@ -852,33 +946,50 @@ export function replaceWorkoutTree(
               distanceM: s.distanceM ?? null,
               rpe: s.rpe ?? null,
               completed: s.completed ?? false,
-              deletedAt: null,
-              ...stampUpdate(),
-            } as never,
-          )
-          .where(eq(workoutSets.id, setId))
-          .run();
-      } else {
-        db.insert(workoutSets)
-          .values({
-            id: setId,
-            workoutExerciseId: weId!,
-            position: s.position,
-            setType: s.setType,
-            weightKg: s.weightKg ?? null,
-            reps: s.reps ?? null,
-            durationS: s.durationS ?? null,
-            distanceM: s.distanceM ?? null,
-            rpe: s.rpe ?? null,
-            completed: s.completed ?? false,
-            prFlags: [],
-            ...stampCreate(),
-          } as never)
-          .run();
+              prFlags: [],
+              ...stampCreate(),
+            } as never)
+            .run();
+        }
       }
     }
-  }
 
-  // Update workout updatedAt
-  db.update(workouts).set(stampUpdate() as never).where(eq(workouts.id, workoutId)).run();
+    // Recompute cached aggregates (W sets excluded from volume, like finishWorkout).
+    const w = tx.select().from(workouts).where(eq(workouts.id, workoutId)).get() as typeof workouts.$inferSelect | undefined;
+    const afterWes = nonDeletedExercises(tx, workoutId);
+    let volumeKg = 0;
+    let setCount = 0;
+    for (const we of afterWes) {
+      const mt = measureTypeOf(tx, we.exerciseId);
+      const sets = nonDeletedSets(tx, we.id);
+      for (const s of sets) {
+        const like = {
+          setType: s.setType as import('@/domain/enums').SetType,
+          completed: !!s.completed,
+          weightKg: s.weightKg,
+          reps: s.reps,
+        };
+        volumeKg += setVolumeKg(like as import('@/domain/calc').SetLike, mt);
+        if (isWorkingSet(like as import('@/domain/calc').SetLike)) setCount++;
+      }
+      // Completed workouts stamp completedAt on completed sets missing it.
+      if (w?.status === 'completed') {
+        const stamp = w.endedAt ?? now();
+        for (const s of sets) {
+          if (s.completed && s.completedAt == null) {
+            tx.update(workoutSets)
+              .set({ completedAt: stamp, ...stampUpdate() } as never)
+              .where(eq(workoutSets.id, s.id))
+              .run();
+          }
+        }
+      }
+    }
+    tx.update(workouts).set({ volumeKg, setCount, ...stampUpdate() } as never).where(eq(workouts.id, workoutId)).run();
+
+    // Records for the union of exercises before and after the edit.
+    const afterIds = afterWes.map((we) => we.exerciseId);
+    const union = [...new Set([...beforeIds, ...afterIds])];
+    if (union.length > 0) recomputeRecords(tx, union);
+  });
 }

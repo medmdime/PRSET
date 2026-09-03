@@ -61,9 +61,9 @@ export default function ExerciseEditScreen() {
       return
     }
     if (params.id) {
-      updateCustomExercise(db as unknown as import('@/db/types').AppDb, params.id as string, { name: name.trim(), nameEn: nameEn || null, measureType, primaryMuscle, secondaryMuscles, equipment, barKg: equipment === 'barre' || equipment === 'smith' ? barKg : null, mediaUri: photoUri })
+      updateCustomExercise(db, params.id as string, { name: name.trim(), nameEn: nameEn || null, measureType, primaryMuscle, secondaryMuscles, equipment, barKg: equipment === 'barre' || equipment === 'smith' ? barKg : null, mediaUri: photoUri })
     } else {
-      createCustomExercise(db as unknown as import('@/db/types').AppDb, { id: newId(), name: name.trim(), nameEn: nameEn || null, measureType, primaryMuscle, secondaryMuscles, equipment, barKg: equipment === 'barre' || equipment === 'smith' ? barKg : null, mediaUri: photoUri })
+      createCustomExercise(db, { id: newId(), name: name.trim(), nameEn: nameEn || null, measureType, primaryMuscle, secondaryMuscles, equipment, barKg: equipment === 'barre' || equipment === 'smith' ? barKg : null, mediaUri: photoUri })
     }
     showToast({ message: t('exercises.form.toastSaved') })
     router.back()
@@ -73,7 +73,7 @@ export default function ExerciseEditScreen() {
     if (!params.id) return
     const ok = await confirm({ title: t('exercises.form.archiveTitle', { name }), body: t('exercises.form.archiveBody'), confirmLabel: t('common.delete'), destructive: true })
     if (ok) {
-      archiveCustomExercise(db as unknown as import('@/db/types').AppDb, params.id as string)
+      archiveCustomExercise(db, params.id as string)
       router.back()
     }
   }

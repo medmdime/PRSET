@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 
-import { contiguousChunks, groupColour, groupLabel, isLastInGroup, nextGroup, normaliseGroups } from './supersets';
+import { contiguousChunks, groupColourIndex, groupLabel, isLastInGroup, nextGroup, normaliseGroups } from './supersets';
 
 describe('supersets', () => {
   test('nextGroup', () => {
     expect(nextGroup([{ supersetGroup: null }, { supersetGroup: 2 }])).toBe(3);
     expect(nextGroup([])).toBe(1);
   });
-  test('groupColour cycles', () => {
-    expect(groupColour(1)).toBeDefined();
-    expect(groupColour(7)).toBe(groupColour(1));
+  test('groupColourIndex is a zero-based palette index', () => {
+    expect(groupColourIndex(1)).toBe(0);
+    expect(groupColourIndex(2)).toBe(1);
   });
   test('groupLabel', () => {
     expect(groupLabel(1)).toBe('A');

@@ -32,7 +32,7 @@ export default function CelebrationScreen() {
 
   const records = (() => {
     try {
-      return listRecords(db as unknown as import('@/db/types').AppDb, { workoutId });
+      return listRecords(db, { workoutId });
     } catch {
       return [];
     }

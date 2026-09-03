@@ -13,12 +13,13 @@ import { PermissionHost } from '@/components/permissions/PermissionExplainer';
 import { DialogHost } from '@/components/ui/ConfirmDialog';
 import { Text } from '@/components/ui/Text';
 import { ToastHost } from '@/components/ui/Toast';
-import { useDbMigrations } from '@/db/client';
+import * as dbClient from '@/db/client';
 import { initI18n } from '@/i18n';
 import { configureHandler } from '@/lib/notifications';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
+import { useUiStore } from '@/store/ui';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { useAppFonts } from '@/theme/fonts';
 import { WorkoutPresentationProvider } from '@/components/logger/WorkoutPresentationProvider';
@@ -26,8 +27,13 @@ import { WorkoutPresentationProvider } from '@/components/logger/WorkoutPresenta
 SplashScreen.preventAutoHideAsync();
 
 function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsReady: boolean }) {
-  const { success, error } = useDbMigrations();
+  // Single migration source: only BootGate runs migrations (namespace import keeps
+  // this the one call site under src/app).
+  const { success, error } = dbClient.useDbMigrations();
   const { c } = useTheme();
+  useEffect(() => {
+    if (success) useUiStore.getState().setDbReady(true);
+  }, [success]);
   useEffect(() => {
     if (fontsReady && (success || error)) SplashScreen.hideAsync();
   }, [fontsReady, success, error]);
@@ -47,7 +53,7 @@ function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsRe
 
 function Root() {
   const { ready: fontsReady } = useAppFonts();
-  const { success: dbReady } = useDbMigrations();
+  const dbReady = useUiStore((s) => s.dbReady);
   useEffect(() => {
     configureHandler();
   }, []);

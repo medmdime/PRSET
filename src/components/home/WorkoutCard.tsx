@@ -83,7 +83,7 @@ export function WorkoutCard({ workout }: { workout: Workout }) {
             onPress={async () => {
               const ok = await confirm({ title: t('home.delete.title'), body: t('home.delete.body'), confirmLabel: t('common.delete'), destructive: true })
               if (ok) {
-                deleteWorkout(db as unknown as import('@/db/types').AppDb, workout.id)
+                deleteWorkout(db, workout.id)
                 showToast({ message: t('home.deleted') })
                 menuRef.current?.dismiss()
               }

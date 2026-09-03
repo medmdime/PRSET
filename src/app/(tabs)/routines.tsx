@@ -49,7 +49,7 @@ export default function RoutinesScreen() {
 
   const handleCreateFolder = () => {
     if (!folderName.trim()) return;
-    createFolder(db as unknown as import('@/db/types').AppDb, folderName.trim());
+    createFolder(db, folderName.trim());
     setFolderName('');
     folderSheetRef.current?.dismiss();
     showToast({ message: t('routines.toast.folderCreated') });
@@ -86,7 +86,7 @@ export default function RoutinesScreen() {
         <DragList
           data={folderRows as unknown as typeof folders.$inferSelect[]}
           keyExtractor={(f) => f.id}
-          onReorder={(ids) => reorderFolders(db as unknown as import('@/db/types').AppDb, ids)}
+          onReorder={(ids) => reorderFolders(db, ids)}
           renderItem={({ item: folder }) => {
             const count = byFolder.get(folder.id)?.length ?? 0;
             const expanded = !!openFolders[folder.id];
@@ -133,7 +133,7 @@ export default function RoutinesScreen() {
               title={t('routines.menu.duplicate')}
               variant="ghost"
               onPress={() => {
-                duplicateRoutine(db as unknown as import('@/db/types').AppDb, menuRoutineId);
+                duplicateRoutine(db, menuRoutineId);
                 showToast({ message: t('routines.toast.duplicated') });
                 menuRef.current?.dismiss();
               }}
@@ -148,7 +148,7 @@ export default function RoutinesScreen() {
                   return;
                 }
                 const target = foldersList[0]!;
-                moveRoutine(db as unknown as import('@/db/types').AppDb, menuRoutineId, target.id);
+                moveRoutine(db, menuRoutineId, target.id);
                 menuRef.current?.dismiss();
               }}
             />
@@ -156,7 +156,7 @@ export default function RoutinesScreen() {
               title={t('routines.menu.archive')}
               variant="ghost"
               onPress={() => {
-                archiveRoutine(db as unknown as import('@/db/types').AppDb, menuRoutineId);
+                archiveRoutine(db, menuRoutineId);
                 showToast({ message: t('routines.toast.archived') });
                 menuRef.current?.dismiss();
               }}
@@ -167,7 +167,7 @@ export default function RoutinesScreen() {
               onPress={async () => {
                 const ok = await confirm({ title: t('routines.confirmDelete.title', { title: '' }), confirmLabel: t('common.delete'), destructive: true });
                 if (ok) {
-                  deleteRoutine(db as unknown as import('@/db/types').AppDb, menuRoutineId);
+                  deleteRoutine(db, menuRoutineId);
                   menuRef.current?.dismiss();
                 }
               }}

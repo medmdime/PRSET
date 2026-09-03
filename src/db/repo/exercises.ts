@@ -5,9 +5,10 @@ import { and, eq, isNull } from 'drizzle-orm';
 
 import { getCatalogExercise } from '@/catalog/index';
 import type { Equipment, MeasureType, Muscle } from '@/domain/enums';
-import { exercises, exercisePrefs, workoutExercises, workouts } from '@/db/schema';
+import { exercises, exercisePrefs } from '@/db/schema';
 import type { AppDb } from '@/db/types';
 import { stampCreate, stampUpdate } from '@/db/repo/_util';
+import { selectCompletedExerciseUsage } from '@/db/repo/_history';
 import { newId, now } from '@/lib/ids';
 
 export function measureTypeOf(db: AppDb, id: string): MeasureType {
@@ -143,42 +144,26 @@ export function usageStats(db: AppDb): { frequency: Record<string, number>; rece
   const recency: Record<string, number> = {};
   const cutoff = now() - 180 * 86_400_000;
 
-  // Completed workouts in last 180 days (and not deleted)
-  const completed = db
-    .select()
-    .from(workouts)
-    .where(and(eq(workouts.status, 'completed'), isNull(workouts.deletedAt)))
-    .all() as (typeof workouts.$inferSelect)[];
+  // One join for every (exercise, completed workout) pair, oldest first.
+  const rows = selectCompletedExerciseUsage(db);
 
-  const recentWorkouts = completed.filter((w) => w.startedAt >= cutoff);
-
-  for (const w of recentWorkouts) {
-    const exRows = db
-      .select()
-      .from(workoutExercises)
-      .where(and(eq(workoutExercises.workoutId, w.id), isNull(workoutExercises.deletedAt)))
-      .all() as (typeof workoutExercises.$inferSelect)[];
-    const seen = new Set<string>();
-    for (const ex of exRows) {
-      if (seen.has(ex.exerciseId)) continue;
-      seen.add(ex.exerciseId);
-      frequency[ex.exerciseId] = (frequency[ex.exerciseId] ?? 0) + 1;
-      recency[ex.exerciseId] = Math.max(recency[ex.exerciseId] ?? 0, w.startedAt);
+  // frequency = number of completed workouts containing the exercise (last 180 days)
+  const seenPerWorkout = new Map<string, Set<string>>();
+  for (const r of rows) {
+    if (r.startedAt < cutoff) continue;
+    let seen = seenPerWorkout.get(r.workoutId);
+    if (!seen) {
+      seen = new Set();
+      seenPerWorkout.set(r.workoutId, seen);
     }
+    if (seen.has(r.exerciseId)) continue;
+    seen.add(r.exerciseId);
+    frequency[r.exerciseId] = (frequency[r.exerciseId] ?? 0) + 1;
   }
 
-  // For recency, also consider older workouts beyond 180d (for "Récents" sort)
-  // If an exercise was only used older than 180d, it still has a recency but frequency 0.
-  // So compute recency over all completed workouts.
-  for (const w of completed) {
-    const exRows = db
-      .select()
-      .from(workoutExercises)
-      .where(and(eq(workoutExercises.workoutId, w.id), isNull(workoutExercises.deletedAt)))
-      .all() as (typeof workoutExercises.$inferSelect)[];
-    for (const ex of exRows) {
-      recency[ex.exerciseId] = Math.max(recency[ex.exerciseId] ?? 0, w.startedAt);
-    }
+  // recency = max startedAt over all completed workouts (even older than 180d).
+  for (const r of rows) {
+    recency[r.exerciseId] = Math.max(recency[r.exerciseId] ?? 0, r.startedAt);
   }
 
   return { frequency, recency };

@@ -128,7 +128,7 @@ export default function ExercisePage() {
             {(() => {
               const hist = (() => {
                 try {
-                  return exerciseHistory(db as unknown as import('@/db/types').AppDb, id, { limit: 20 })
+                  return exerciseHistory(db, id, { limit: 20 })
                 } catch {
                   return []
                 }
@@ -159,7 +159,7 @@ export default function ExercisePage() {
             {(() => {
               const hist = (() => {
                 try {
-                  return exerciseHistory(db as unknown as import('@/db/types').AppDb, id)
+                  return exerciseHistory(db, id)
                 } catch {
                   return []
                 }
@@ -207,8 +207,8 @@ export default function ExercisePage() {
           <View style={styles.tab}>
             {(() => {
               try {
-                const bests = getBests(db as unknown as import('@/db/types').AppDb, id)
-                const table = repsByWeightTable(db as unknown as import('@/db/types').AppDb, id)
+                const bests = getBests(db, id)
+                const table = repsByWeightTable(db, id)
                 return (
                   <View style={styles.records}>
                     <View style={styles.grid}>

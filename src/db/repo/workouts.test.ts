@@ -328,4 +328,96 @@ describe('workouts', () => {
     const fetched = workoutsRepo.getWorkout(db, w.id)!;
     expect(fetched.title).toBe('New');
   });
+
+  test('finishWorkout with two PR exercises keeps both records and prCount', () => {
+    const db = createTestDb();
+    const exA = makeExercise(db, 'Press A');
+    const exB = makeExercise(db, 'Press B');
+    const w = workoutsRepo.startWorkout(db, { title: 'T', startedAt: 1000 });
+    const weA = workoutsRepo.addWorkoutExercise(db, w.id, exA.id);
+    workoutsRepo.addSet(db, weA.id, { weightKg: 80, reps: 8, completed: true } as never);
+    const weB = workoutsRepo.addWorkoutExercise(db, w.id, exB.id);
+    workoutsRepo.addSet(db, weB.id, { weightKg: 60, reps: 10, completed: true } as never);
+    const res = workoutsRepo.finishWorkout(db, w.id, { endedAt: 2000 });
+    const maxHits = res.records.filter((r) => r.kind === 'max_weight');
+    expect(maxHits.map((r) => r.exerciseId).sort()).toEqual([exA.id, exB.id].sort());
+    const rows = recordsRepo.listRecords(db, { workoutId: w.id });
+    expect(rows.filter((r) => r.kind === 'max_weight').length).toBe(2);
+    expect(res.workout.prCount).toBe(rows.length);
+  });
+
+  test('replaceWorkoutTree on a completed workout refreshes aggregates, records and completedAt', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.startWorkout(db, { title: 'W', startedAt: 1000 });
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: true } as never);
+    const finished = workoutsRepo.finishWorkout(db, w.id, { endedAt: 2000 });
+    expect(finished.workout.volumeKg).toBe(640);
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    const weId = tree.exercises[0]!.id;
+    const setId = tree.exercises[0]!.sets[0]!.id;
+    workoutsRepo.replaceWorkoutTree(db, w.id, {
+      exercises: [
+        {
+          id: weId,
+          exerciseId: ex.id,
+          position: 0,
+          sets: [{ id: setId, position: 0, setType: 'N', weightKg: 90, reps: 6, completed: true }],
+        },
+      ],
+    });
+    const updated = workoutsRepo.getWorkout(db, w.id)!;
+    expect(updated.volumeKg).toBe(540);
+    expect(updated.setCount).toBe(1);
+    expect(updated.prCount).toBeGreaterThan(0);
+    expect(updated.exercises[0]!.sets[0]!.completedAt).toBe(2000);
+    expect(recordsRepo.getBests(db, ex.id).maxWeightKg).toBe(90);
+    const recs = recordsRepo.listRecords(db, { exerciseId: ex.id, kind: 'max_weight' });
+    expect(recs.some((r) => r.value === 90)).toBe(true);
+    expect(recs.some((r) => r.value === 80)).toBe(false);
+  });
+
+  test('a failing multi-row write rolls back everything (duplicate set id)', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    workoutsRepo.insertCompletedWorkout(db, {
+      workout: { id: 'w-first', title: 'First', startedAt: 1000, endedAt: 2000 },
+      exercises: [{ exerciseId: ex.id, position: 0, sets: [{ id: 'dup-set', weightKg: 80, reps: 8, completed: true } as never] }],
+    });
+    const countBefore = workoutsRepo.listWorkouts(db).length;
+    const recordsBefore = recordsRepo.listRecords(db).length;
+    expect(() =>
+      workoutsRepo.insertCompletedWorkout(db, {
+        workout: { id: 'w-second', title: 'Second', startedAt: 3000, endedAt: 4000 },
+        exercises: [{ exerciseId: ex.id, position: 0, sets: [{ id: 'dup-set', weightKg: 100, reps: 5, completed: true } as never] }],
+      }),
+    ).toThrow();
+    expect(workoutsRepo.getWorkout(db, 'w-second')).toBeNull();
+    expect(workoutsRepo.listWorkouts(db).length).toBe(countBefore);
+    expect(workoutsRepo.getWorkout(db, 'w-first')!.title).toBe('First');
+    expect(recordsRepo.listRecords(db).length).toBe(recordsBefore);
+    expect(recordsRepo.getBests(db, ex.id).maxWeightKg).toBe(80);
+  });
+
+  test('recomputeRecords over 300 completed workouts runs under 300 ms', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    for (let i = 0; i < 300; i++) {
+      workoutsRepo.insertCompletedWorkout(
+        db,
+        {
+          workout: { title: `W${i}`, startedAt: 1000 + i * 1000, endedAt: 1500 + i * 1000 },
+          exercises: [{ exerciseId: ex.id, position: 0, sets: [{ weightKg: 80 + (i % 5), reps: 8, completed: true } as never] }],
+        },
+        { skipRecompute: true },
+      );
+    }
+    const t0 = Date.now();
+    recordsRepo.recomputeRecords(db, [ex.id]);
+    const elapsed = Date.now() - t0;
+    expect(elapsed).toBeLessThan(300);
+    expect(recordsRepo.getBests(db, ex.id).maxWeightKg).toBe(84);
+    expect(workoutsRepo.exerciseHistory(db, ex.id).length).toBe(300);
+  });
 });

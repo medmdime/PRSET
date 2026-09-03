@@ -9,7 +9,7 @@ import { Screen } from '@/components/ui/Screen'
 import { Text } from '@/components/ui/Text'
 import { getProgram } from '@/catalog/programs'
 import { db } from '@/db/client'
-import { createFolder, setRoutineExercises , createRoutine } from '@/db/repo/routines'
+import { createRoutinesFromProgram } from '@/db/repo/routines'
 import { resolveExercise } from '@/catalog/index'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { exercises, folders } from '@/db/schema'
@@ -49,28 +49,7 @@ export default function ProgramDetailScreen() {
         suffix += 1
       }
     } catch {}
-    const folder = createFolder(db as unknown as import('@/db/types').AppDb, folderName)
-    for (const routine of program.routines) {
-      const title = (routine.title as unknown as string) ?? 'Routine'
-      const r = createRoutine(db as unknown as import('@/db/types').AppDb, { title, folderId: folder.id })
-      const inputs = routine.exercises.map((ex, idx) => ({
-        exerciseId: ex.exerciseId,
-        position: idx,
-        restSeconds: ex.restSeconds ?? null,
-        supersetGroup: ex.supersetGroup ?? null,
-        sets: ex.sets.map((s, sIdx) => ({
-          position: sIdx,
-          setType: s.setType as import('@/domain/enums').SetType,
-          targetRepsMin: s.targetRepsMin ?? null,
-          targetRepsMax: s.targetRepsMax ?? null,
-          targetWeightKg: s.targetWeightKg ?? null,
-          targetRpe: s.targetRpe ?? null,
-          targetDurationS: s.targetDurationS ?? null,
-          targetDistanceM: s.targetDistanceM ?? null,
-        })),
-      }))
-      setRoutineExercises(db as unknown as import('@/db/types').AppDb, r.id, inputs as never)
-    }
+    createRoutinesFromProgram(db, program, folderName)
     haptics.success()
     showToast({ message: t('programs.saved') })
     router.replace('/(tabs)/routines' as never)

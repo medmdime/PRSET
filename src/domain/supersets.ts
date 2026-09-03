@@ -1,12 +1,14 @@
-import { SUPERSET } from '@/theme/tokens';
-
 export function nextGroup(blocks: { supersetGroup: number | null }[]): number {
   const max = Math.max(0, ...blocks.map((b) => b.supersetGroup ?? 0));
   return max + 1;
 }
 
-export function groupColour(group: number): string {
-  return SUPERSET[(group - 1) % SUPERSET.length]!;
+/**
+ * Zero-based colour index for a superset group (F-005: domain stays pure, so
+ * it returns an index — the component maps it onto the SUPERSET palette).
+ */
+export function groupColourIndex(group: number): number {
+  return group - 1;
 }
 
 export function groupLabel(group: number): string {

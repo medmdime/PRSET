@@ -45,7 +45,7 @@ export const RestQuickSetSheet = forwardRef<RestQuickSetHandle, { workoutExercis
 
     const isDefault = (() => {
       try {
-        const prefs = getExercisePrefs(db as unknown as import('@/db/types').AppDb, exerciseId);
+        const prefs = getExercisePrefs(db, exerciseId);
         return prefs?.restSeconds === value;
       } catch {
         return false;
@@ -54,7 +54,7 @@ export const RestQuickSetSheet = forwardRef<RestQuickSetHandle, { workoutExercis
 
     const toggleDefault = (v: boolean) => {
       try {
-        setExercisePrefs(db as unknown as import('@/db/types').AppDb, exerciseId, { restSeconds: v ? value : null });
+        setExercisePrefs(db, exerciseId, { restSeconds: v ? value : null });
       } catch {}
     };
 

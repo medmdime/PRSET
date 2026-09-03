@@ -59,7 +59,7 @@ export default function SummaryScreen() {
       })();
       const likes = we.sets.map((s) => ({ setType: s.setType as import('@/domain/enums').SetType, completed: !!s.completed, weightKg: s.weightKg, reps: s.reps, durationS: s.durationS, distanceM: s.distanceM }));
       try {
-        const bests = getBests(db as unknown as import('@/db/types').AppDb, we.exerciseId, { excludeWorkoutId: workout.id });
+        const bests = getBests(db, we.exerciseId, { excludeWorkoutId: workout.id });
         const hits = detectRecords(likes, mt as import('@/domain/enums').MeasureType, bests);
         for (const h of hits) all.push({ exerciseId: we.exerciseId, kind: h.kind, value: 0 });
       } catch {}
@@ -115,16 +115,21 @@ export default function SummaryScreen() {
       startedAt: summaryDraft.startedAt,
       endedAt: summaryDraft.endedAt,
     });
+    if (savingRoutineId) {
+      try {
+        routinesRepo.touchRoutineUsed(db, savingRoutineId);
+      } catch {}
+    }
     for (const uri of summaryDraft.photos) {
       try {
-        workoutsRepo.addWorkoutPhoto(db as unknown as import('@/db/types').AppDb, res.workout.id, uri);
+        workoutsRepo.addWorkoutPhoto(db, res.workout.id, uri);
       } catch {}
     }
     if (savingRoutineId) {
       try {
-        const diffs = routinesRepo.routineTargetsDiff(db as unknown as import('@/db/types').AppDb, savingRoutineId, res.workout.id);
+        const diffs = routinesRepo.routineTargetsDiff(db, savingRoutineId, res.workout.id);
         if (diffs.length > 0) {
-          const routine = routinesRepo.getRoutine(db as unknown as import('@/db/types').AppDb, savingRoutineId);
+          const routine = routinesRepo.getRoutine(db, savingRoutineId);
           const mapped = diffs.map((d) => {
             const name = (() => {
               try {
@@ -165,7 +170,7 @@ export default function SummaryScreen() {
   const handleRoutineConfirm = () => {
     if (!showRoutineSheet) return;
     try {
-      routinesRepo.applyWorkoutToRoutine(db as unknown as import('@/db/types').AppDb, showRoutineSheet.routineId, showRoutineSheet.workoutId);
+      routinesRepo.applyWorkoutToRoutine(db, showRoutineSheet.routineId, showRoutineSheet.workoutId);
     } catch {}
     const recs = finishedRecords;
     const wid = showRoutineSheet.workoutId;
