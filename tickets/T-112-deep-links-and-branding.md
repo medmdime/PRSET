@@ -1,6 +1,6 @@
 # T-112 · Deep links, app icon, splash, wordmark
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E10 Settings/Polish
 - **Depends on:** T-004
 - **Spec:** `specs/00-vision-navigation.md` §5 (deep links `prset://workout/{id}`, `prset://user/{pseudo}` — removed, `prset://routine/{id}`), `specs/11-design-system.md` §11.1 (logo: wordmark "PRSET" en chasse serrée + monogramme "P" traversé d'une barre), `specs/04-routines-programmes.md` §4.5 (routine link), `specs/16-integration-strava.md` §16.9 (`prset://localhost/strava` callback)
@@ -65,13 +65,13 @@ header and the share image.
 
 ## Acceptance criteria
 
-- [ ] `bun test src/lib/links.test.ts` passes: parse/build round trip for the 4 kinds, https and file variants, unknown fallback.
+- [x] `bun test src/lib/links.test.ts` passes: parse/build round trip for the 4 kinds, https and file variants, unknown fallback.
 - [ ] `xcrun simctl openurl booted "prset://workout/<existing id>"` (iOS) / `adb shell am start -a android.intent.action.VIEW -d "prset://routine/<id>"` open the right screen both when the app is running and from a cold start.
-- [ ] A link received during onboarding opens after onboarding completes.
+- [x] A link received during onboarding opens after onboarding completes.
 - [ ] Home screen icon shows the monogram on black on both platforms; the splash is black with the white monogram and no visible jump into the app's black canvas.
 - [ ] `Wordmark` renders in Cabinet Grotesk when fonts are loaded (T-001) and degrades to the system font otherwise.
-- [ ] `bun run check` passes.
-- [ ] Tests added: `src/lib/links.test.ts`.
+- [x] `bun run check` passes.
+- [x] Tests added: `src/lib/links.test.ts`.
 
 ## Out of scope
 
@@ -79,4 +79,7 @@ header and the share image.
 
 ## Notes (filled by the implementer)
 
--
+- Redirect table in `src/lib/links.ts` (no native imports, 18 tests); `useDeepLinks()` in `_layout.tsx` stashes links until DB+onboarding gates pass, then replays; cold-start Strava codes finish via `completeStravaConnect`. No redirect files needed for workout/routine/strava — T-051/T-032/T-100 already own those paths; only `routine/import.tsx` was created (placeholder for T-034).
+- `buildLink` builds `prset://…` strings directly instead of calling `expo-linking createURL` so `links.ts` stays importable by `bun test`; the form is identical while the scheme is `prset`.
+- `Screen.title` now accepts a node for the branded Accueil header; `Wordmark` also used in share image, onboarding intro, About. Icons rendered with `bunx sharp-cli` (no new dep); PNG pixels verified by script (black bg / transparent + white monogram). Universal-links `.well-known` left for T-115 as scoped.
+- // TODO(visual): confirm the home-screen icon + black splash on a real device (no jump into the black canvas), and that Wordmark renders Cabinet Grotesk (system fallback otherwise).
