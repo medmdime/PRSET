@@ -90,7 +90,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
 | [T-080](T-080-google-signin.md) | Google Sign-In with `drive.appdata` scope, account card in Réglages | T-002 | M | todo |
-| [T-081](T-081-backup-format-and-merge.md) | Backup file format + row-LWW merge engine + apply (pure, tested) | T-003 | L | doing |
+| [T-081](T-081-backup-format-and-merge.md) | Backup file format + row-LWW merge engine + apply (pure, tested) | T-003 | L | done |
 | [T-082](T-082-drive-sync-engine.md) | Drive client (appDataFolder, etag) + triggers + status + restore on fresh install | T-080, T-081 | L | todo |
 | [T-083](T-083-photo-sync.md) | Photo binaries sync (lazy, wifi-first) | T-082, T-061 | M | todo |
 

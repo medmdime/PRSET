@@ -1,6 +1,6 @@
 # T-081 · Backup file format + row-LWW merge engine + apply (pure, tested)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E7 Sync
 - **Depends on:** T-003
 - **Spec:** `docs/ARCHITECTURE.md` §4 (sync quartet, soft delete, derived records) and §5 (file layout + algorithm), `specs/03-seance-logger.md` §3.14 (two devices: newest wins), `specs/14-architecture.md` §14.4 for the reasoning (but row-level LWW, not field-level)
@@ -76,13 +76,13 @@ writes the result into SQLite in one transaction and recomputes personal records
 
 ## Acceptance criteria
 
-- [ ] `bun test src/sync` passes with the cases above (≥ 12 tests).
-- [ ] `serializeBackup` includes soft-deleted rows and excludes `personal_records`.
-- [ ] `applyMerge` writes in a single transaction (a failing chunk leaves the DB unchanged — test by injecting a row with an invalid `set_type` and asserting the row count is unchanged).
-- [ ] Merging a backup into itself is a no-op (`changedIds` all empty).
-- [ ] No React Native import anywhere in `src/sync/{format,merge,apply}.ts`.
-- [ ] `bun run check` passes.
-- [ ] Tests added: `src/sync/format.test.ts`, `src/sync/merge.test.ts`, `src/sync/apply.test.ts`.
+- [x] `bun test src/sync` passes with the cases above (≥ 12 tests).
+- [x] `serializeBackup` includes soft-deleted rows and excludes `personal_records`.
+- [x] `applyMerge` writes in a single transaction (a failing chunk leaves the DB unchanged — test by injecting a row with an invalid `set_type` and asserting the row count is unchanged).
+- [x] Merging a backup into itself is a no-op (`changedIds` all empty).
+- [x] No React Native import anywhere in `src/sync/{format,merge,apply}.ts`.
+- [x] `bun run check` passes.
+- [x] Tests added: `src/sync/format.test.ts`, `src/sync/merge.test.ts`, `src/sync/apply.test.ts`.
 
 ## Out of scope
 
@@ -91,4 +91,6 @@ writes the result into SQLite in one transaction and recomputes personal records
 
 ## Notes (filled by the implementer)
 
--
+- Bulk upsert uses one `ON CONFLICT DO UPDATE SET col=excluded.col` statement per 200-row chunk; `set_type`/`status` vocabularies are validated up front so a bad row aborts the whole transaction (rollback tested).
+- Self-merge compares the winner against the local row reference, so identical snapshots yield empty `changedIds`; duplicate actives resolve by `startedAt` then `updatedAt`, older demoted to `completed` with `endedAt = startedAt + 1` and a " (brouillon)" title suffix.
+- `appVersion`/`deviceId` stay parameters (module RN-free); settings pass through as data. 17 sync tests, `bun run check` fully green.
