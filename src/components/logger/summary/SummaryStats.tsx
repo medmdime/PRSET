@@ -12,26 +12,27 @@ export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durat
   return (
     <Card style={styles.stats}>
       <View style={styles.col}>
-        <Text variant="numLg" tabular>
+        {/* T-111: values wrap to two lines at 130 % font scale, never truncate. */}
+        <Text variant="numLg" tabular numberOfLines={2} style={styles.value}>
           {formatChrono(durationS)}
         </Text>
-        <Text variant="micro" tone="t3">
+        <Text variant="micro" tone="t3" style={styles.label}>
           {t('workout.summary.duration')}
         </Text>
       </View>
       <View style={styles.col}>
-        <Text variant="numLg" tabular>
+        <Text variant="numLg" tabular numberOfLines={2} style={styles.value}>
           {formatWeight(volumeKg, unit, { tonnes: true })}
         </Text>
-        <Text variant="micro" tone="t3">
+        <Text variant="micro" tone="t3" style={styles.label}>
           {t('workout.summary.volume')}
         </Text>
       </View>
       <View style={styles.col}>
-        <Text variant="numLg" tabular>
+        <Text variant="numLg" tabular numberOfLines={2} style={styles.value}>
           🏆 {recordCount}
         </Text>
-        <Text variant="micro" tone="t3">
+        <Text variant="micro" tone="t3" style={styles.label}>
           {t('workout.summary.records')}
         </Text>
       </View>
@@ -40,6 +41,8 @@ export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durat
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', justifyContent: 'space-around', padding: space.lg },
-  col: { alignItems: 'center', gap: space.xs },
+  stats: { flexDirection: 'row', justifyContent: 'space-around', padding: space.lg, gap: space.sm },
+  col: { flex: 1, alignItems: 'center', gap: space.xs },
+  value: { textAlign: 'center' },
+  label: { textAlign: 'center' },
 });

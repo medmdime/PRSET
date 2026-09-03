@@ -62,6 +62,9 @@ export interface Settings {
 
   // Appearance
   theme: ThemeSetting;
+  /** Manual opt-ins (T-111): effective value = system || setting, so Android users can opt in. */
+  a11yHighContrast: boolean;
+  a11yReduceTransparency: boolean;
 
   // Notifications
   notifWorkoutReminders: { days: number[]; hour: number; minute: number } | null;
@@ -161,6 +164,8 @@ export const DEFAULT_SETTINGS: Settings = {
   supersetRestAfterLastOnly: true,
 
   theme: 'dark',
+  a11yHighContrast: false,
+  a11yReduceTransparency: false,
 
   notifWorkoutReminders: null,
   notifWeighIn: null,
@@ -230,6 +235,10 @@ export const useSettings = create<SettingsStore>()(
           state.googleAccountEmail ??= null;
           state.googleConnectedAt ??= null;
           state.photoWatermark ??= false;
+        }
+        if (version < 6) {
+          state.a11yHighContrast ??= false;
+          state.a11yReduceTransparency ??= false;
         }
         return state as Settings;
       },

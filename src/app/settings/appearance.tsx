@@ -9,6 +9,7 @@ import { SettingsBack } from '@/components/settings/SettingsBack';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { Toggle } from '@/components/ui/Toggle';
 import { useSettings, type ThemeSetting } from '@/store/settings';
 
 function useA11yFlag(get: () => Promise<boolean>): boolean {
@@ -36,9 +37,11 @@ export default function AppearanceScreen() {
   const { t } = useTranslation();
   const theme = useSettings((s) => s.theme);
   const set = useSettings((s) => s.set);
+  const reduceTransparency = useSettings((s) => s.a11yReduceTransparency);
+  const highContrast = useSettings((s) => s.a11yHighContrast);
   const reduceMotion = useA11yFlag(getReduceMotion);
-  const reduceTransparency = useA11yFlag(getReduceTransparency);
-  const highContrast = useA11yFlag(getHighContrast);
+  const systemTransparency = useA11yFlag(getReduceTransparency);
+  const systemContrast = useA11yFlag(getHighContrast);
   const on = t('common.on');
   const off = t('common.off');
 
@@ -59,8 +62,16 @@ export default function AppearanceScreen() {
       </Section>
       <Section title={t('settings.pages.appearance.accessibility')}>
         <Row label={t('settings.pages.appearance.reduceMotion')} value={t('settings.pages.appearance.system', { state: reduceMotion ? on : off })} />
-        <Row label={t('settings.pages.appearance.reduceTransparency')} value={t('settings.pages.appearance.system', { state: reduceTransparency ? on : off })} />
-        <Row label={t('settings.pages.appearance.increaseContrast')} value={t('settings.pages.appearance.system', { state: highContrast ? on : off })} />
+        <Row label={t('settings.pages.appearance.reduceTransparency')} value={t('settings.pages.appearance.system', { state: systemTransparency ? on : off })} />
+        <Row label={t('settings.pages.appearance.increaseContrast')} value={t('settings.pages.appearance.system', { state: systemContrast ? on : off })} />
+        {/* T-111 manual opt-ins for users whose OS has no such switch (effective = system || setting). */}
+        <Toggle
+          label={t('settings.reduceTransparency')}
+          description={t('settings.a11yCaption')}
+          value={reduceTransparency}
+          onValueChange={(v) => set({ a11yReduceTransparency: v })}
+        />
+        <Toggle label={t('settings.highContrast')} description={t('settings.a11yCaption')} value={highContrast} onValueChange={(v) => set({ a11yHighContrast: v })} />
       </Section>
       <Text variant="caption" tone="t3">
         {t('settings.pages.appearance.followsPhone')}

@@ -278,9 +278,11 @@ export function SetRow({
 }
 
 const styles = StyleSheet.create({
-  wrapper: { height: 48, overflow: 'hidden' },
+  // T-111 font-scale audit: rows are min-height, never fixed — at 130 % they
+  // grow in height instead of truncating (no numberOfLines anywhere in the row).
+  wrapper: { minHeight: 48, overflow: 'hidden' },
   deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: space.lg },
-  row: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.xs },
+  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.xs },
   pressHighlight: { ...StyleSheet.absoluteFill },
   pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },
