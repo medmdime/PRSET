@@ -24,6 +24,7 @@ import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import { useUiStore } from '@/store/ui';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+import { ThemeFade } from '@/theme/ThemeFade';
 import { useAppFonts } from '@/theme/fonts';
 import { WorkoutPresentationProvider } from '@/components/logger/WorkoutPresentationProvider';
 import { space } from '@/theme/tokens';
@@ -82,6 +83,7 @@ function Root() {
   return (
     <BootGate fontsReady={fontsReady}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <ThemeFade />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />

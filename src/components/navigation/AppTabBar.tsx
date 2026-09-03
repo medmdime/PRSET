@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptics } from '@/lib/haptics';
-import { useReduceTransparency } from '@/lib/a11y';
 import { TAB_BAR_HEIGHT } from '@/store/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -28,9 +27,9 @@ export function AppTabBar(props: Record<string, unknown>) {
     descriptors: TabBarDescriptors;
     navigation: TabBarNavigation;
   };
-  const { c, scheme } = useTheme();
+  const { c, scheme, a11y } = useTheme();
   const insets = useSafeAreaInsets();
-  const reduceTransparency = useReduceTransparency();
+  const reduceTransparency = a11y.reduceTransparency;
   const height = TAB_BAR_HEIGHT + insets.bottom;
 
   return (

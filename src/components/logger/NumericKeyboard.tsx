@@ -360,7 +360,8 @@ export function NumericKeyboard() {
           <Text variant="headline">−</Text>
         </Pressable>
         <View style={styles.stepValue}>
-          <Text variant="numLg" style={{ textAlign: 'center' }} tone={draft ? 't1' : 't3'}>
+          {/* T-111: shrinks to fit instead of truncating at 130 % font scale. */}
+          <Text variant="numLg" style={{ textAlign: 'center' }} tone={draft ? 't1' : 't3'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {displayValue}
           </Text>
           {placeholderDisplay && draft ? null : null}
@@ -396,7 +397,8 @@ export function NumericKeyboard() {
                   {k === 'back' ? (
                     <IconBackspace size={22} />
                   ) : (
-                    <Text variant="num" style={{ fontSize: 22 }}>
+                    // T-111: keys stay 72 × 56; the digit shrinks to fit at 130 % instead of clipping.
+                    <Text variant="num" style={{ fontSize: 22 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
                       {k}
                     </Text>
                   )}

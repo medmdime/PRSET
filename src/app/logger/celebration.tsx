@@ -11,8 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { CelebrationConfetti } from '@/components/logger/CelebrationConfetti';
 import { CelebrationRecordList } from '@/components/logger/CelebrationRecordList';
 import { GoldDisc } from '@/components/logger/GoldDisc';
-import {GLOW, radius, space} from '@/theme/tokens';
-import { useTheme } from '@/theme/ThemeProvider';
+import {GLOW, DARK, radius, space} from '@/theme/tokens';
 import { spring } from '@/theme/motion';
 import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
@@ -29,7 +28,6 @@ export default function CelebrationScreen() {
   const workoutId = params.workoutId as string;
   const locale = useLocale();
   const unit = useSettings((s) => s.weightUnit);
-  const { c } = useTheme();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(reduceMotion ? 1 : 2.6);
   const opacity = useSharedValue(reduceMotion ? 1 : 0);
@@ -88,15 +86,16 @@ export default function CelebrationScreen() {
   }, [handleLater]);
 
   if (!first) {
+    // Design decision (T-111): the celebration keeps the black ground in both registers.
     return (
-      <View style={[styles.container, { backgroundColor: c.bg }]}>
-        <Button title={t('common.later')} variant="ghost" size="md" onPress={handleLater} />
+      <View style={[styles.container, { backgroundColor: DARK.bg }]}>
+        <Button title={t('common.later')} variant="ghost" size="md" onPress={handleLater} style={{ borderColor: DARK.edge }} textColor={DARK.t1} />
       </View>
     );
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: c.bg }]}>
+    <View style={[styles.container, { backgroundColor: DARK.bg }]}>
       <View style={[styles.glow, { backgroundColor: GLOW.pink, opacity: 0.55 }]} />
       <View style={[styles.glow2, { backgroundColor: GLOW.mauve, opacity: 0.4 }]} />
       <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
@@ -104,22 +103,22 @@ export default function CelebrationScreen() {
           <GoldDisc size={160} />
         </Animated.View>
         {reduceMotion ? null : <CelebrationConfetti count={14} />}
-        <Text variant="micro" tone="t3" style={styles.title}>
+        <Text variant="micro" style={[styles.title, { color: DARK.t3 }]}>
           {t('workout.celebration.title')}
         </Text>
-        <Text variant="hLg" style={{ color: c.t1, textAlign: 'center' }}>
+        <Text variant="hLg" style={{ color: DARK.t1, textAlign: 'center' }}>
           {record.name}
         </Text>
-        <Text variant="numXl" style={{ color: c.t1, textAlign: 'center' }}>
+        <Text variant="numXl" style={{ color: DARK.t1, textAlign: 'center' }}>
           {record.valueText}
         </Text>
-        <Text variant="caption" tone="t2" style={{ textAlign: 'center' }}>
+        <Text variant="caption" style={{ color: DARK.t2, textAlign: 'center' }}>
           {record.deltaLine}
         </Text>
         <CelebrationRecordList records={records} nameOf={record.nameOf} unit={unit} expanded={expanded} onExpand={() => setExpanded(true)} />
         <View style={styles.buttons}>
-          <Button title={t('workout.celebration.share')} variant="primary" size="lg" onPress={() => router.push(`/logger/share?workoutId=${workoutId}` as never)} />
-          <Button title={t('common.later')} variant="ghost" size="md" onPress={handleLater} />
+          <Button title={t('workout.celebration.share')} variant="primary" size="lg" onPress={() => router.push(`/logger/share?workoutId=${workoutId}` as never)} style={{ backgroundColor: DARK.primary }} textColor={DARK.ink} />
+          <Button title={t('common.later')} variant="ghost" size="md" onPress={handleLater} style={{ borderColor: DARK.edge }} textColor={DARK.t1} />
         </View>
       </ScrollView>
     </View>

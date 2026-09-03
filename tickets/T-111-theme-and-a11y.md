@@ -1,6 +1,6 @@
 # T-111 · Light theme polish, smooth theme transition, reduce-transparency / contrast, font scale audit
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E10 Settings/Polish
 - **Depends on:** T-110
 - **Spec:** `specs/11-design-system.md` §11.2 last bullets ("Le passage sombre↔clair est adouci — fondu 250 ms"), §11.3 (Dynamic Type up to 130 %), §11.5 (materials), §11.10 (Réduire les animations / la transparence / Contraste augmenté, VoiceOver labels, never colour alone); `docs/DESIGN.md` "The register" (light = inverted roles + shadow back)

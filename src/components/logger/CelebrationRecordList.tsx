@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui/Text';
 import { formatRecordValue } from '@/domain/records';
 import type { WeightUnit } from '@/domain/calc';
-import { space } from '@/theme/tokens';
+import { DARK, space } from '@/theme/tokens';
 
 export function CelebrationRecordList({
   records,
@@ -26,12 +26,13 @@ export function CelebrationRecordList({
   return (
     <View style={styles.list}>
       {rest.map((r) => (
-        <Text key={r.id} variant="caption" tone="t2">
+        // Celebration ground stays black in both registers (T-111): raw dark tones, not theme tones.
+        <Text key={r.id} variant="caption" style={{ color: DARK.t2 }}>
           {t('workoutDetail.recordLine', { exercise: nameOf(r.exerciseId), kind: t(`records.kind.${r.kind}`), value: formatRecordValue(r.kind as never, r.value, unit) })}
         </Text>
       ))}
       {more > 0 ? (
-        <Text variant="caption" tone="t3" onPress={onExpand}>
+        <Text variant="caption" style={{ color: DARK.t3 }} onPress={onExpand}>
           {more === 1 ? t('workout.celebration.more_one', { count: more }) : t('workout.celebration.more_other', { count: more })}
         </Text>
       ) : null}
