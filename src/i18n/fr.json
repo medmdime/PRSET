@@ -1235,6 +1235,10 @@
     "today": "Aujourd'hui :",
     "legendRow": "{{pct}} % · {{count}} séries"
   },
+  "silhouette": {
+    "front": "Avant",
+    "back": "Arrière"
+  },
   "body": {
     "title": "Mesures",
     "addWeight": "Ajouter une pesée",

@@ -1,6 +1,6 @@
 # T-043 · Anatomical silhouette SVG (front/back, 16 regions, primary/secondary, heatmap)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E3 Exercises
 - **Depends on:** F-002
 - **Spec:** `specs/05-exercices.md` §5.2 a · `specs/06-profil-statistiques.md` §6.3 (5) · `specs/03-seance-logger.md` §3.10 · `specs/15-catalogue-exercices.md` §15.5 (exact muscle keys) · `specs/11-design-system.md` §11.9 (« Heatmap silhouette : 5 paliers »)

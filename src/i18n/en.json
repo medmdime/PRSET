@@ -1235,6 +1235,10 @@
     "today": "Today:",
     "legendRow": "{{pct}}% · {{count}} sets"
   },
+  "silhouette": {
+    "front": "Front",
+    "back": "Back"
+  },
   "body": {
     "title": "Measurements",
     "addWeight": "Add a weigh-in",
