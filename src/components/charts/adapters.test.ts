@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { bucketByWeek } from '@/domain/streak';
 
-import { movingAverage, toWeekBars } from './adapters';
+import { dedupeLabels, movingAverage, toWeekBars } from './adapters';
 
 const NOW = new Date(2026, 7, 10, 12, 0).getTime(); // Mon 2026-08-10
 
@@ -24,6 +24,17 @@ describe('toWeekBars', () => {
     const bars = toWeekBars(bucketByWeek([], () => 0, 4, NOW));
     expect(bars).toHaveLength(4);
     expect(bars.every((b) => b.v === 0)).toBe(true);
+  });
+});
+
+describe('dedupeLabels', () => {
+  test('keeps the first of a run, blanks the repeats (août août sept.)', () => {
+    const labels = dedupeLabels(['août', 'août', 'août', 'sept.', 'sept.'], (v) => v);
+    expect(labels).toEqual(['août', '', '', 'sept.', '']);
+  });
+
+  test('distinct labels pass through unchanged', () => {
+    expect(dedupeLabels(['juil.', 'août', 'sept.'], (v) => v)).toEqual(['juil.', 'août', 'sept.']);
   });
 });
 

@@ -400,6 +400,68 @@ describe('workouts', () => {
     expect(recordsRepo.getBests(db, ex.id).maxWeightKg).toBe(80);
   });
 
+  test('replaceWorkoutTree rolls back when a set references an unknown exercise after a valid write', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.startWorkout(db, { title: 'T', startedAt: 1000 });
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    const s = workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: true } as never);
+
+    // First exercise + set is a valid write; the second exercise references a
+    // non-existent exercise id and its set id collides → inner step throws.
+    expect(() =>
+      workoutsRepo.replaceWorkoutTree(db, w.id, {
+        exercises: [
+          { id: 'we-new-1', exerciseId: ex.id, position: 0, sets: [{ id: 'set-collide', position: 0, setType: 'N', weightKg: 100, reps: 5, completed: true }] },
+          { id: 'we-new-2', exerciseId: 'nonexistent-xyz', position: 1, sets: [{ id: 'set-collide', position: 0, setType: 'N', weightKg: 90, reps: 6, completed: true }] },
+        ],
+      }),
+    ).toThrow();
+
+    // Transaction rollback: the workout row and its sets are unchanged.
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    expect(tree.id).toBe(w.id);
+    expect(tree.exercises.length).toBe(1);
+    expect(tree.exercises[0]!.id).toBe(we.id);
+    expect(tree.exercises[0]!.sets.length).toBe(1);
+    expect(tree.exercises[0]!.sets[0]!.weightKg).toBe(80);
+    expect(tree.exercises[0]!.sets[0]!.reps).toBe(8);
+    expect(tree.exercises[0]!.sets[0]!.completed).toBe(true);
+    expect(workoutsRepo.getWorkout(db, w.id)!.exercises[0]!.sets[0]!.id).toBe(s.id);
+  });
+
+  test('replaceWorkoutTree rollback on a completed workout keeps aggregates and records', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.startWorkout(db, { title: 'W', startedAt: 1000 });
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w.id, { endedAt: 2000 });
+    expect(recordsRepo.getBests(db, ex.id).maxWeightKg).toBe(80);
+
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    const weId = tree.exercises[0]!.id;
+    const setId = tree.exercises[0]!.sets[0]!.id;
+    // The first exercise rewrites the set to 90 kg (valid write); the second
+    // reuses the same set id for a new exercise → inner insert throws.
+    expect(() =>
+      workoutsRepo.replaceWorkoutTree(db, w.id, {
+        exercises: [
+          { id: weId, exerciseId: ex.id, position: 0, sets: [{ id: setId, position: 0, setType: 'N', weightKg: 90, reps: 6, completed: true }] },
+          { id: 'we-bad', exerciseId: ex.id, position: 1, sets: [{ id: setId, position: 0, setType: 'N', weightKg: 95, reps: 4, completed: true }] },
+        ],
+      }),
+    ).toThrow();
+
+    const after = workoutsRepo.getWorkout(db, w.id)!;
+    expect(after.volumeKg).toBe(640);
+    expect(after.prCount).toBeGreaterThan(0);
+    expect(after.exercises.length).toBe(1);
+    expect(after.exercises[0]!.sets[0]!.weightKg).toBe(80);
+    expect(recordsRepo.getBests(db, ex.id).maxWeightKg).toBe(80);
+    expect(recordsRepo.listRecords(db).some((r) => r.value === 90)).toBe(false);
+  });
+
   test('recomputeRecords over 300 completed workouts runs under 300 ms', () => {
     const db = createTestDb();
     const ex = makeExercise(db);

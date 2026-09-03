@@ -112,8 +112,6 @@ export default function HomeScreen() {
       )}
       <Sheet ref={menuRef} snapPoints={['34%']}>
         <View style={styles.menu}>
-          <Button title={t('home.menu.share')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push(`/logger/share?workoutId=${menuFor?.id}` as never) }} />
-          <Button title={t('home.menu.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push({ pathname: '/logger', params: { edit: menuFor?.id } } as never) }} />
           <Button title={t('home.menu.delete')} variant="ghost" onPress={onDelete} />
         </View>
       </Sheet>

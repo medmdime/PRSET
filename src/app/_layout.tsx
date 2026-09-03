@@ -71,8 +71,13 @@ function Root() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="dev/kit" options={{ headerShown: false }} />
         <Stack.Screen name="logger" options={{ animation: 'none' }} />
+        {__DEV__ ? (
+          <>
+            <Stack.Screen name="dev/kit" options={{ headerShown: false }} />
+            <Stack.Screen name="dev/charts" options={{ headerShown: false }} />
+          </>
+        ) : null}
       </Stack>
       <ToastHost />
       <DialogHost />

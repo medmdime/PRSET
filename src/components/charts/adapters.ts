@@ -31,3 +31,15 @@ export function movingAverage<T extends { t: number; v: number }>(points: T[], w
     return { t: p.t, v: n === 0 ? 0 : sum / n };
   });
 }
+
+/** Blank out consecutive identical tick labels, keeping the first of each run (F-011 §3). */
+export function dedupeLabels<T>(values: readonly T[], label: (v: T) => string): string[] {
+  const out: string[] = [];
+  let last = '';
+  for (const v of values) {
+    const l = label(v);
+    out.push(l === last ? '' : l);
+    if (l !== '') last = l;
+  }
+  return out;
+}

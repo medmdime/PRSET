@@ -30,7 +30,7 @@ import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
 import { withAlpha } from '@/theme/tokens';
 
-import { movingAverage } from './adapters';
+import { dedupeLabels, movingAverage } from './adapters';
 import { xTicks } from './period';
 import { Tooltip, useChartTooltip, type PressCursorState } from './Tooltip';
 
@@ -140,7 +140,17 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
   const domain = goal != null ? ({ y: [0, Math.max(maxV, goal, 1)] as [number, number] } as const) : undefined;
 
   const tickValues = useMemo(() => xTicks(data).map((i) => data[i]?.t).filter((v): v is number => v !== undefined), [data]);
-  const formatTick = useCallback((value: number) => format(new Date(value), 'MMM', { locale }), [locale]);
+  // Consecutive identical month labels ("août août sept.") are de-duplicated:
+  // first of a run kept, repeats blanked (F-011 §3).
+  const tickLabels = useMemo(
+    () => dedupeLabels(tickValues, (v) => format(new Date(v), 'MMM', { locale })),
+    [tickValues, locale],
+  );
+  const tickLabelByValue = useMemo(
+    () => new Map<number, string>(tickValues.map((v, i) => [v, tickLabels[i] ?? ''])),
+    [tickValues, tickLabels],
+  );
+  const formatTick = useCallback((value: number) => tickLabelByValue.get(value) ?? '', [tickLabelByValue]);
 
   const valueLabel = useCallback(
     (v: number) => (formatValue ? formatValue(v) : unit ? `${v} ${unit}` : String(v)),

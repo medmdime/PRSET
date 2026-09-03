@@ -70,7 +70,7 @@ export default function ExercisePage() {
     <Screen title={view.name}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <ExerciseMedia mediaKey={view.media} primary={[view.primaryMuscle]} secondary={view.secondaryMuscles} />
+          <ExerciseMedia mediaKey={view.media} name={view.name} primary={[view.primaryMuscle]} secondary={view.secondaryMuscles} />
           <View style={styles.titleRow}>
             <Text variant="h" style={styles.title}>
               {view.name}

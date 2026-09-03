@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Circle, DashPathEffect, Path, Skia, Text as SkiaText, useFont } from '@shopify/react-native-skia';
+import { Circle, DashPathEffect, Path, RoundedRect, Skia, Text as SkiaText, useFont } from '@shopify/react-native-skia';
 import Animated, { useDerivedValue, useReducedMotion } from 'react-native-reanimated';
 import { Bar, CartesianChart, useChartPressState } from 'victory-native';
 
@@ -35,7 +35,7 @@ export interface BarChartProps {
 const ANIM = { type: 'spring', dampingRatio: 1, duration: 400 } as const;
 type Anim = typeof ANIM;
 
-function GoalLine({ y, left, right, color, font, label }: { y: number; left: number; right: number; color: string; font: ReturnType<typeof useFont>; label: string }) {
+function GoalLine({ y, left, right, color, bg, font, label }: { y: number; left: number; right: number; color: string; bg: string; font: ReturnType<typeof useFont>; label: string }) {
   const path = useMemo(() => {
     const p = Skia.Path.Make();
     p.moveTo(left, y);
@@ -43,12 +43,21 @@ function GoalLine({ y, left, right, color, font, label }: { y: number; left: num
     return p;
   }, [left, right, y]);
   const width = font ? font.measureText(label).width : 0;
+  // Right-aligned label above the dotted line on a `c.bg` rect (2-pt padding)
+  // so it stays legible over bars (F-011 §2).
+  const PAD = 2;
+  const textH = font ? font.getSize() + 4 : 0;
   return (
     <>
       <Path path={path} style="stroke" strokeWidth={1.5} strokeCap="round" color={color}>
         <DashPathEffect intervals={[4, 4]} />
       </Path>
-      {font ? <SkiaText x={right - width - 6} y={y - 8} text={label} font={font} color={color} /> : null}
+      {font ? (
+        <>
+          <RoundedRect x={right - width - 6 - PAD} y={y - 8 - textH - PAD} width={width + PAD * 2} height={textH + PAD * 2} r={4} color={bg} />
+          <SkiaText x={right - width - 6} y={y - 8} text={label} font={font} color={color} />
+        </>
+      ) : null}
     </>
   );
 }
@@ -100,7 +109,7 @@ export function BarChart({ data, goal, formatValue, height = 180, reducedMotion 
         >
           {({ points, chartBounds, yScale }) => (
             <>
-              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} color={c.t2} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
+              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} color={c.t2} bg={c.bg} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
               <Bar points={points.v} chartBounds={chartBounds} innerPadding={0.4} roundedCorners={{ topLeft: 6, topRight: 6 }} color={c.t1} animate={animate} />
               <Bar points={points.vdim} chartBounds={chartBounds} innerPadding={0.4} roundedCorners={{ topLeft: 6, topRight: 6 }} color={c.t1} opacity={0.35} animate={animate} />
               {data.map((d, i) => {
