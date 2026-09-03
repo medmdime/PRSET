@@ -1,6 +1,6 @@
 # F-010 · Performance and code health: queries, N+1 hooks, route size, tokens everywhere
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** F-005, F-009
 - **Spec:** `docs/CONVENTIONS.md`, `docs/audits/2026-09-03-mid-session-audit.md` §5–6
