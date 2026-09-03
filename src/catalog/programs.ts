@@ -80,7 +80,6 @@ export function suggestPrograms(opts: { level?: ProgramLevel | null; goals?: Pro
     let s = 0;
     if (opts.level && p.level === opts.level) s += 3;
     if (opts.goals?.length) {
-      // share of the program's goals the user actually has: a dedicated program beats a generic one
       const matching = p.goals.filter((g) => opts.goals!.includes(g)).length;
       s += (matching / p.goals.length) * 3;
     }
@@ -88,4 +87,24 @@ export function suggestPrograms(opts: { level?: ProgramLevel | null; goals?: Pro
     return s;
   };
   return [...programs].sort((a, b) => score(b) - score(a));
+}
+
+export function filterPrograms(all: Program[], f: { level?: ProgramLevel | null; goals?: ProgramGoal[]; equipment?: string[] }): Program[] {
+  return all.filter((p) => {
+    if (f.level && p.level !== f.level) return false;
+    if (f.goals?.length && !f.goals.some((g) => p.goals.includes(g as ProgramGoal))) return false;
+    if (f.equipment?.length && !f.equipment.every((e) => p.equipment.includes(e as never))) return false;
+    return true;
+  });
+}
+
+export function programCounts(p: Program): { routines: number; sets: number; exercises: number } {
+  const routines = p.routines.length;
+  let sets = 0;
+  let exercises = 0;
+  for (const r of p.routines) {
+    exercises += r.exercises.length;
+    for (const ex of r.exercises) sets += ex.sets.length;
+  }
+  return { routines, sets, exercises };
 }

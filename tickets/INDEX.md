@@ -42,7 +42,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-030](T-030-routines-tab.md) | Routines tab 2.1: folders, cards, menu, drag reorder | T-003, T-002 | M | done |
 | [T-031](T-031-routine-editor.md) | Routine editor 2.2: targets per set (fixed / range / duration / distance), rest, supersets, unsaved guard | T-013, T-030 | L | done |
 | [T-032](T-032-routine-detail.md) | Routine detail 2.3: targets, silhouette, estimated duration, Démarrer | T-031, T-043 | S | done |
-| [T-033](T-033-programs-library.md) | Programs 2.4/2.5: bundled `programs.json`, grid + filters, program page, copy to routines + folder | T-030, T-044 | M | todo |
+| [T-033](T-033-programs-library.md) | Programs 2.4/2.5: bundled `programs.json`, grid + filters, program page, copy to routines + folder | T-030, T-044 | M | done |
 | [T-034](T-034-routine-share-file.md) | Routine export/import as `.prset-routine.json` + deep link "Ajouter à mes routines" | T-031, T-112 | S | todo |
 | [T-035](T-035-start-from-routine.md) | Start from routine: targets as placeholders, previous beats target, update proposal | T-011, T-021, T-031 | S | todo |
 

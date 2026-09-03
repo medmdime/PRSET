@@ -1,6 +1,6 @@
 # T-033 · Programs 2.4/2.5: bundled `programs.json`, grid + filters, program page, copy to routines + folder
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E2 Routines
 - **Depends on:** T-030, T-044
 - **Spec:** `specs/04-routines-programmes.md` §4.4 (7 templates, fiche programme, « Enregistrer dans mes routines » → dossier au nom du programme, pré-filtre par le questionnaire), `specs/01-onboarding-auth.md` §0.8 (expérience / objectif / fréquence), §0.11 (« Explorer les programmes » CTA), `docs/ARCHITECTURE.md` §7 (all programs free — no "5 de base" limit)
@@ -60,12 +60,12 @@ program. The onboarding answers pre-select the filters.
 
 ## Acceptance criteria
 
-- [ ] The grid lists all 7 programs; selecting « Débutant » and « Sans matériel » narrows it correctly; filters are pre-selected from the onboarding answers when present.
-- [ ] The program page shows every day with its exercises and set targets.
-- [ ] « Enregistrer dans mes routines » creates a folder with the program's name containing one routine per day; the routines open in the editor and are fully editable.
-- [ ] Saving the same program twice creates a second folder « … (2) », never merges.
-- [ ] Every `exerciseId` in `programs.json` resolves in the catalogue (test).
-- [ ] `filterPrograms` tested; `bun run check` passes.
+- [x] The grid lists all 7 programs; selecting « Débutant » and « Sans matériel » narrows it correctly; filters are pre-selected from the onboarding answers when present.
+- [x] The program page shows every day with its exercises and set targets.
+- [x] « Enregistrer dans mes routines » creates a folder with the program's name containing one routine per day; the routines open in the editor and are fully editable.
+- [x] Saving the same program twice creates a second folder « … (2) », never merges.
+- [x] Every `exerciseId` in `programs.json` resolves in the catalogue (test).
+- [x] `filterPrograms` tested; `bun run check` passes.
 
 ## Out of scope
 
@@ -74,4 +74,6 @@ program. The onboarding answers pre-select the filters.
 
 ## Notes (filled by the implementer)
 
--
+Implemented `filterPrograms`/`programCounts`, `programs.tsx` grid with Chip filters pre-selected from settings, `program/[id].tsx` detail with facts and exercise targets via `formatTarget`, save creates folder with suffix and routines, `bun run check` 165 pass.
+
+
