@@ -1088,6 +1088,25 @@
     "notFoundTitle": "This workout no longer exists"
   },
   "dashboard": {
+    "title": "Statistics",
+    "perWeek": "per week",
+    "perSession": "per workout (average)",
+    "thisWeek": "this week",
+    "viewDonut": "Donut",
+    "viewSilhouette": "Silhouette",
+    "workingSets": "Working sets",
+    "allRecords": "All my records",
+    "addWeight": "Log my weight",
+    "cards": {
+      "sessions": "Workouts per week",
+      "duration": "Training time",
+      "volume": "Volume",
+      "reps": "Repetitions",
+      "muscles": "Muscle split",
+      "calendar": "Consistency",
+      "records": "🏆 Recent records",
+      "weight": "Body weight"
+    },
     "empty": {
       "title": "Start a workout to see your stats"
     },

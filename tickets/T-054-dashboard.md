@@ -1,6 +1,6 @@
 # T-054 · Dashboard 5.3: all 8 cards, `repo/stats.ts` tested
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-052, T-053, T-043
 - **Spec:** `specs/06-profil-statistiques.md` §6.3 (every card is specified there), §6.6 · `specs/03-seance-logger.md` §3.13 (volume rule: warm-ups excluded) · `specs/07-mesures-photos.md` §7.3 (weight curve) · `specs/11-design-system.md` §11.9

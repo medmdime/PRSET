@@ -74,7 +74,34 @@ export interface Settings {
 
   // Body goals (spec 07.3)
   weightGoalKg: number | null;
+
+  // Dashboard 5.3 (spec 06.3, T-054): card order/visibility + period, persisted.
+  dashboardLayout: { order: DashboardCardId[]; hidden: DashboardCardId[] };
+  dashboardPeriod: DashboardPeriod;
 }
+
+export type DashboardCardId =
+  | 'sessions'
+  | 'duration'
+  | 'volume'
+  | 'reps'
+  | 'muscles'
+  | 'calendar'
+  | 'records'
+  | 'weight';
+
+export type DashboardPeriod = '8S' | '3M' | '6M' | '1A' | 'all';
+
+export const DEFAULT_DASHBOARD_ORDER: DashboardCardId[] = [
+  'sessions',
+  'duration',
+  'volume',
+  'reps',
+  'muscles',
+  'calendar',
+  'records',
+  'weight',
+];
 
 export const DEFAULT_SETTINGS: Settings = {
   onboardingDone: false,
@@ -125,6 +152,9 @@ export const DEFAULT_SETTINGS: Settings = {
   supportCardDismissedAt: null,
 
   weightGoalKg: null,
+
+  dashboardLayout: { order: [...DEFAULT_DASHBOARD_ORDER], hidden: [] },
+  dashboardPeriod: '8S',
 };
 
 interface SettingsStore extends Settings {

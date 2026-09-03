@@ -1088,6 +1088,25 @@
     "notFoundTitle": "Cette séance n'existe plus"
   },
   "dashboard": {
+    "title": "Statistiques",
+    "perWeek": "par semaine",
+    "perSession": "par séance (moyenne)",
+    "thisWeek": "cette semaine",
+    "viewDonut": "Donut",
+    "viewSilhouette": "Silhouette",
+    "workingSets": "Séries de travail",
+    "allRecords": "Tous mes records",
+    "addWeight": "Saisir mon poids",
+    "cards": {
+      "sessions": "Séances par semaine",
+      "duration": "Durée d'entraînement",
+      "volume": "Volume",
+      "reps": "Répétitions",
+      "muscles": "Répartition",
+      "calendar": "Assiduité",
+      "records": "🏆 Records récents",
+      "weight": "Poids corporel"
+    },
     "empty": {
       "title": "Commence une séance pour voir tes stats"
     },
