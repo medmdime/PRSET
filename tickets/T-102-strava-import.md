@@ -1,6 +1,6 @@
 # T-102 · Import Strava cardio activities into the calendar (V1.1)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E9 Strava
 - **Depends on:** T-100, T-055
 - **Spec:** `docs/ARCHITECTURE.md` §6 last bullet (optional import, separate scope), `specs/16-integration-strava.md` §16.5 (quota discipline), §16.7 ("Powered by Strava" wherever Strava data is displayed), `specs/06-profil-statistiques.md` §6.4–6.5 (calendar/history), `specs/12-roadmap-v2.md` (Strava in the exploratory backlog)

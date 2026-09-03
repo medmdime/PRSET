@@ -85,6 +85,8 @@ export interface Settings {
   stravaAthleteName: string | null;
   stravaConnectedAt: number | null;
   stravaPromptShown: boolean; // "Publier aussi sur Strava ?" asked once (spec 16.9)
+  stravaImportEnabled: boolean; // "Importer mes activités cardio" (T-102)
+  stravaLastImportAt: number | null; // epoch ms of the last import (quota: 6 h)
   healthWeightSource: 'prset' | 'health' | null;
 
   // Support (open-source model, no ads: one-time support at 3 levels, like Yuka)
@@ -181,6 +183,8 @@ export const DEFAULT_SETTINGS: Settings = {
   stravaAthleteName: null,
   stravaConnectedAt: null,
   stravaPromptShown: false,
+  stravaImportEnabled: false,
+  stravaLastImportAt: null,
   healthWeightSource: null,
 
   supporterSince: null,
@@ -217,7 +221,7 @@ export const useSettings = create<SettingsStore>()(
     {
       name: 'settings',
       storage: createJSONStorage(() => mmkvStorage),
-      version: 6,
+      version: 7,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<Settings>;
         if (version < 2) {
@@ -239,6 +243,10 @@ export const useSettings = create<SettingsStore>()(
         if (version < 6) {
           state.a11yHighContrast ??= false;
           state.a11yReduceTransparency ??= false;
+        }
+        if (version < 7) {
+          state.stravaImportEnabled ??= false;
+          state.stravaLastImportAt ??= null;
         }
         return state as Settings;
       },

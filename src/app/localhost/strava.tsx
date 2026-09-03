@@ -16,17 +16,18 @@ import { showToast } from '@/store/toast';
 export default function StravaRedirect() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ code?: string; error?: string }>();
+  const params = useLocalSearchParams<{ code?: string; error?: string; scope?: string }>();
   const handledRef = useRef(false);
 
   useEffect(() => {
     if (handledRef.current) return;
     handledRef.current = true;
     const code = typeof params.code === 'string' ? params.code : undefined;
+    const scope = typeof params.scope === 'string' ? params.scope : null;
     (async () => {
       if (code) {
         try {
-          await completeStravaConnect(code);
+          await completeStravaConnect(code, {}, scope);
         } catch (e) {
           if (e instanceof StravaAuthError && e.code === 'network') showToast({ message: t('strava.error.network') });
           else showToast({ message: t('strava.error.strava') });
@@ -35,7 +36,7 @@ export default function StravaRedirect() {
       // Denied (error=access_denied, no code): silent, like the warm cancel.
       router.replace('/settings/integrations');
     })();
-  }, [params.code, router, t]);
+  }, [params.code, params.scope, router, t]);
 
   return (
     <Screen>

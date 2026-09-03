@@ -97,5 +97,5 @@ export type StravaState = (typeof STRAVA_STATES)[number];
 export const WORKOUT_STATUSES = ['active', 'completed'] as const;
 export type WorkoutStatus = (typeof WORKOUT_STATUSES)[number];
 
-export const IMPORT_SOURCES = ['hevy', 'strong', 'prset'] as const;
+export const IMPORT_SOURCES = ['hevy', 'strong', 'prset', 'strava'] as const;
 export type ImportSource = (typeof IMPORT_SOURCES)[number];

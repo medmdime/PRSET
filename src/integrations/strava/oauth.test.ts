@@ -216,8 +216,27 @@ describe('connectStrava', () => {
       expiresAt: NOW + 3600,
       athleteId: 9,
       athleteName: 'Thomas R.',
+      scope: 'activity:write',
     });
     expect(patches).toEqual([{ stravaConnected: true, stravaAthleteName: 'Thomas R.', stravaConnectedAt: 1_700_000_000_000 }]);
+  });
+
+  test('import opt-in requests both scopes comma-separated and stores the grant', async () => {
+    const seen: string[] = [];
+    const out = await connectStrava({
+      clientId: 'cid-1',
+      clientSecret: SECRET,
+      ...writes(),
+      scopes: ['activity:write', 'activity:read'],
+      openAuthSession: async (authUrl) => {
+        seen.push(authUrl);
+        return { type: 'success', url: 'prset://localhost/strava?code=abc&scope=activity%3Awrite%2Cactivity%3Aread' };
+      },
+      fetchFn: (async () => jsonResponse(200, freshTokens)) as unknown as typeof fetch,
+    });
+    expect(out).toBe('connected');
+    expect(seen[0]).toContain('scope=activity%3Awrite%2Cactivity%3Aread');
+    expect((await loadTokens())?.scope).toBe('activity:write,activity:read');
   });
 });
 

@@ -57,14 +57,18 @@ export function isStravaConfigured(clientId: string, clientSecret: string): bool
   return clientId.length > 0 && clientSecret.length > 0;
 }
 
-/** Authorize URL for `openAuthSessionAsync` (spec 16.9: comma-separated scopes). */
-export function buildAuthorizeUrl(clientId: string): string {
+/**
+ * Authorize URL for `openAuthSessionAsync` (spec 16.9: comma-separated
+ * scopes). T-102 passes `['activity:write', 'activity:read']` for the import
+ * opt-in; the default stays publish-only.
+ */
+export function buildAuthorizeUrl(clientId: string, scopes: readonly string[] = STRAVA_SCOPES): string {
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: STRAVA_REDIRECT_URI,
     response_type: 'code',
     approval_prompt: 'auto',
-    scope: [...STRAVA_SCOPES].join(','),
+    scope: [...scopes].join(','),
   });
   return `${STRAVA_AUTHORIZE_URL}?${params.toString()}`;
 }
