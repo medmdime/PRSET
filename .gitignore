@@ -48,3 +48,4 @@ example
 # local tooling config
 .claude/settings.local.json
 .mcp.json
+Better-OpenCodeMCP/

@@ -167,3 +167,40 @@ Deviations:
 4. **Mount overlay hosts inside `logger/_layout.tsx`** or drop `presentation: 'fullScreenModal'`; confirm on device.
 5. **Wrap multi-row writes in `db.transaction`** and rewrite the per-workout scans as joins before T-071.
 6. Decide whether the silhouette gets real anatomical paths (commissioned or traced) or stays a labelled placeholder.
+
+## 9. Board versus app (why it looks different)
+
+Values read from the board (`design/PRSET-Planche.dc.html`, inline styles of the 3.1 Hub, 3.2 Logger and tab bar, plus
+the design-system cards in `design/ds-*.mjs`) against the code. The board was declared the pixel reference in
+`docs/DESIGN.md`; the app followed `tokens.ts` where the two disagree.
+
+| Element | Board | App |
+|---|---|---|
+| Screen title | Cabinet Grotesk Medium 34, line 1.05, tracking −2 % | Inter Bold 22 (`Text variant="title"` in `Screen.tsx`); the display face is loaded and never used |
+| Screen margins | 20 | 16 (`screenMargin`) |
+| Primary CTA | h56, radius **8**, 17/700, tracking −4 % | h56, radius **16**, 17/600 |
+| Secondary "Répéter la dernière séance" | h48, veil 8 % with inset hairline 18 %, radius 8, ↺ glyph, 15/600 | h44 outline (white edge), radius 16, no glyph |
+| Ghost buttons | radius 4 ("the radius separates action levels, not colour") | radius 16 / 12 |
+| Routine card | chrome material, hairline 16 %, radius 12, padding 16; title 18/600; one-line exercise list 12 #999; "il y a 3 j" 11 + Démarrer h36 radius 12 veil | `Card` radius 16, flat veil; title 17; caption 13; Démarrer h36 radius 12 (matches) |
+| "Mes routines" row | micro-caps label + "Dossiers" link on the right | label only |
+| Tab bar | h84, rgba(18,18,20,.9) + blur 24, 1-px top rule 10 %, icons 24 #999, labels 10/600 sentence case; centre: 56 white disc raised 30 with a drop shadow, "Séance" label under it | h56 + inset, blur 40, labels 11 uppercase, centre raised 14 with a 2-pt Warm Sand ring when focused, no shadow |
+| Logger app bar | one row: ✕ 40 · title 17/600 stacked over chrono 18/600 tabular #999 · Terminer h36 radius 12 green · ⋯; bg rgba(28,28,30,.72) + blur 20 | two rows (56 + 32) with a hairline rule; title 18; chrono on its own row (and the overflow bug B7) |
+| Rest banner | inside the list, margin 12, radius 12, rgba(44,44,46,.9) + hairline 12 %; ring 40; label 10 caps; time 22/700; −15/+15/Passer h32 radius 9 veil | full-width 64-pt strip under the header with a hairline rule (as `docs/DESIGN.md` says: the doc and the board disagree here) |
+| Set table | inside the exercise card: header row in micro caps, rows radius 10, KG/REPS fields h40 radius 12 on veil 12 % + hairline, Number 18; pill 28; ✓ 32 with 1.5-pt ring | exercise `Card` radius 16; fields h48 radius 12; pill 28 and ✓ 32 (match); rows painted red (B5) |
+| Numeric keyboard | 358 wide, rgba(29,32,39,.94) + blur 30, keys h56 radius 12 on veil 7 %, toolbar 44 | matches the anatomy (280 / 44 / 72×56) |
+
+Two causes, in order of weight:
+1. **The base kit encoded spec 11.4 rather than the board.** `tokens.ts` has `title` = Inter Bold 22 and `radius.lg` = 16,
+   `Screen` renders titles with `title`, and `Button` uses `radius.lg` for every size. The board uses the display face at
+   34 for screen titles and radii of 8 (CTA), 4 (ghost), 12 (cards, controls). That is a base-commit mistake, not the
+   overnight model's.
+2. **The overnight model never opened the board.** Where the board and tokens agree (tab bar height and raise, header
+   structure, secondary button material, card padding, "Dossiers" link, shadow under the centre disc) it still built
+   something else.
+
+Fix in one pass, kit first, so every screen snaps to the board without touching each screen: add a `screenTitle`
+type token (display face, 34/36, −2 %), set `screenMargin` 20, replace the single `radius.lg` on buttons with
+cta 8 / ghost 4 / control 12, make `secondary` a veil with an inset hairline, set `Card` radius 12, rebuild `AppTabBar`
+to 84 with the centre disc raised 30 and shadowed, collapse `LoggerHeader` to the one-row layout, and move the rest
+banner into the list. Then paste this table into `docs/DESIGN.md` under "Anatomy references" so the numbers exist
+where the model reads them.

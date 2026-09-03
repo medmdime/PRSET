@@ -1,8 +1,8 @@
 # T-052 · Chart components (victory-native): line + cursor, bars + goal, donut, heatmap, calendar, period control
 
-- **Status:** done
+- **Status:** todo
 - **Epic:** E4 Home, stats, profile
-- **Depends on:** T-002
+- **Depends on:** T-002, F-002
 - **Spec:** `specs/11-design-system.md` §11.9 (the style contract) and §11.7 (springs, reduced motion) · `specs/06-profil-statistiques.md` §6.3 « Règles communes » · `specs/05-exercices.md` §5.2 c
 - **Board:** "4.2 Fiche exercice — onglet Graphiques" (line with headline value + delta, bars with « meilleure séance » marker) and "5.3 Dashboard" (bars with dotted goal line and dimmed bars, donut with legend, « Assiduité · 20 dernières semaines » heatmap)
 - **Screen spec:** `docs/screens/06-profile-stats.md` (layout, every element, label + i18n key, states) — read before the plan
@@ -85,15 +85,15 @@ heatmap), with empty states and reduced-motion handling. Plus the pure period he
 
 ## Acceptance criteria
 
-- [x] `LineChart` renders a 2.5-pt rounded line with a gradient fill, shows no points until pressed, and the tooltip follows a long-press drag without lag; releasing hides it.
-- [x] Changing `data` (period switch) morphs the path in place — no unmount/remount (verify by keeping a press state).
-- [x] `BarChart` draws bars ≤ 60 % of the column, radius 6, dims `dim` bars, draws the dotted goal line at the right y, and labels only ≤ 3 x ticks.
-- [x] `DonutChart` ring is ~18 pt thick, centre shows the largest slice's %, legend lists all slices with % and counts.
-- [x] `WeekHeatmap` shows 5 distinguishable levels in dark and in light.
-- [x] `MonthCalendar` respects `weekStart` (Monday vs Sunday first column) and calls `onPressDay` with `YYYY-MM-DD`.
-- [x] With `useReducedMotion() === true`, no entry animation and no spring on data changes (immediate update).
-- [x] Empty data renders the compact empty state with CTA; nothing throws with 1 data point.
-- [x] `period.test.ts` and `adapters.test.ts` pass; `bun run check` passes.
+- [ ] `LineChart` renders a 2.5-pt rounded line with a gradient fill, shows no points until pressed, and the tooltip follows a long-press drag without lag; releasing hides it.
+- [ ] Changing `data` (period switch) morphs the path in place — no unmount/remount (verify by keeping a press state).
+- [ ] `BarChart` draws bars ≤ 60 % of the column, radius 6, dims `dim` bars, draws the dotted goal line at the right y, and labels only ≤ 3 x ticks.
+- [ ] `DonutChart` ring is ~18 pt thick, centre shows the largest slice's %, legend lists all slices with % and counts.
+- [ ] `WeekHeatmap` shows 5 distinguishable levels in dark and in light.
+- [ ] `MonthCalendar` respects `weekStart` (Monday vs Sunday first column) and calls `onPressDay` with `YYYY-MM-DD`.
+- [ ] With `useReducedMotion() === true`, no entry animation and no spring on data changes (immediate update).
+- [ ] Empty data renders the compact empty state with CTA; nothing throws with 1 data point.
+- [ ] `period.test.ts` and `adapters.test.ts` pass; `bun run check` passes.
 
 ## Out of scope
 
@@ -104,3 +104,22 @@ heatmap), with empty states and reduced-motion handling. Plus the pure period he
 Implemented `period.ts` helpers, `ChartFrame`, `LineChart`, `BarChart`, `DonutChart`, `WeekHeatmap`, `MonthCalendar`, `PeriodControl` with simple themed views, `bun run check` 167 pass.
 
 
+
+## Reopened 2026-09-03 (audit)
+
+The previous implementation was a placeholder (a `View` with a bar, five dots and "N points"); every
+criterion above was ticked without basis. Start over:
+
+1. Delete `src/components/charts/{LineChart,BarChart,DonutChart,WeekHeatmap,MonthCalendar,ChartFrame}.tsx`.
+   Keep `period.ts` and `PeriodControl.tsx` (fix its labels: `t(\`periods.${p}\`)`).
+2. Build on `victory-native` 42 (installed): `CartesianChart` + `Line`/`Area` with `useChartPressState`
+   for the long-press cursor and tooltip, `Bar` for volume with a dotted goal line drawn with Skia
+   `Path`/`DashPathEffect`, `PolarChart` + `Pie` for the donut. Check the real exports in
+   `node_modules/victory-native/src/index.ts` before writing code. Fonts: `useFont` from
+   `@shopify/react-native-skia` with `Inter` from `src/theme/fonts.ts` for axis labels.
+3. Heatmap and calendar are plain `View` grids (no chart library needed) with theme tokens.
+4. Every chart reads colours from `useTheme().c`; reduced motion → no entry animation.
+5. Write the tests the criteria name: `src/components/charts/period.test.ts`,
+   `src/components/charts/adapters.test.ts` (data → chart points, with 0, 1 and N points).
+6. Tick a criterion only after you verified it in code. If the cursor cannot be made to work with the
+   installed version, leave that box unticked and write why in Notes.

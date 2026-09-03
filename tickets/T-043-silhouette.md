@@ -1,8 +1,8 @@
 # T-043 · Anatomical silhouette SVG (front/back, 16 regions, primary/secondary, heatmap)
 
-- **Status:** done
+- **Status:** todo
 - **Epic:** E3 Exercises
-- **Depends on:** —
+- **Depends on:** F-002
 - **Spec:** `specs/05-exercices.md` §5.2 a · `specs/06-profil-statistiques.md` §6.3 (5) · `specs/03-seance-logger.md` §3.10 · `specs/15-catalogue-exercices.md` §15.5 (exact muscle keys) · `specs/11-design-system.md` §11.9 (« Heatmap silhouette : 5 paliers »)
 - **Board:** "Résumé" section (« Muscles travaillés · Silhouette · avant ») and "5.3 Dashboard" (« Vue silhouette → »)
 - **Screen spec:** `docs/screens/05-exercises.md` (layout, every element, label + i18n key, states) — read before the plan
@@ -75,11 +75,11 @@ summary, the routine detail and the dashboard.
 
 ## Acceptance criteria
 
-- [x] `<Silhouette primary={['pectoraux']} secondary={['triceps','epaules']} />` shows solid chest on the front view and hatched triceps on the back view, hatched shoulders on both.
-- [x] `<Silhouette heat={{ dos: 4, quadriceps: 2 }} />` shows back lats at 0.9 opacity and quads at 0.4, everything else at 0.
-- [x] Tapping a region calls `onPressRegion` with the right `Muscle`.
-- [x] Colours come from the theme (works in dark and light); no hex literal outside `tokens.ts`.
-- [x] `regions.test.ts` passes; `bun run check` passes.
+- [ ] `<Silhouette primary={['pectoraux']} secondary={['triceps','epaules']} />` shows solid chest on the front view and hatched triceps on the back view, hatched shoulders on both.
+- [ ] `<Silhouette heat={{ dos: 4, quadriceps: 2 }} />` shows back lats at 0.9 opacity and quads at 0.4, everything else at 0.
+- [ ] Tapping a region calls `onPressRegion` with the right `Muscle`.
+- [ ] Colours come from the theme (works in dark and light); no hex literal outside `tokens.ts`.
+- [ ] `regions.test.ts` passes; `bun run check` passes.
 
 ## Out of scope
 
@@ -90,3 +90,23 @@ summary, the routine detail and the dashboard.
 Implemented `regions.ts` with 16 muscles front/back, `Silhouette.tsx` with outline, primary/secondary/heat, hatching, `heatLevel` and `HEAT_OPACITY`, tests 4 pass, `bun run check` 160 pass.
 
 
+
+## Reopened 2026-09-03 (audit)
+
+The previous implementation is a head circle, one polyline and axis-aligned rectangles per muscle,
+identical front and back. That is a placeholder, not an anatomical silhouette. Replace the geometry:
+
+1. Keep the public API of `src/components/silhouette/Silhouette.tsx` (primary / secondary / heat /
+   views / onPressRegion) and `regionsFor`/`heatLevel` (tested).
+2. Replace `OUTLINE` and every `REGIONS` path in `regions.ts` with real anatomical SVG paths. Allowed
+   source: the MIT-licensed body-map path data from the `react-native-body-highlighter` package
+   (copy the front and back `d` strings for the 16 muscles into `regions.ts`, keep the viewBox they
+   use, add the MIT attribution line at the top of `regions.ts` and in `LICENSES.md`). Do not add the
+   package as a dependency. If you cannot obtain those paths, draw proportional bezier outlines
+   (head, torso, arms, legs as `C` curves, at least 40 path commands per view) — rectangles are not acceptable.
+3. Front and back views must differ (pectorals/abs only on front; back/lumbar/glutes/hamstrings/
+   triceps only on back; shoulders, forearms, calves, traps on both).
+4. Captions "avant"/"arrière" via `silhouette.front`/`silhouette.back` (add FR+EN).
+5. `corps_entier` lights every region at 0.3 opacity, not 0.9.
+6. Extend `regions.test.ts`: every muscle except `cardio` has at least one region; front and back
+   region sets are not identical; each path string starts with `M` and has more than one command.

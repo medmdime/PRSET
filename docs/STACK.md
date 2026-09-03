@@ -108,3 +108,12 @@ tokens as TypeScript objects are what worklets and Skia need.
 - react-native-gifted-charts, react-native-chart-kit → SVG-based, cannot deliver spec 11.9.
 - Ads SDKs, analytics, crash reporting, tracking → never.
 - Subscriptions, paywalls, feature gates → never.
+
+## Amendments (2026-09-03 audit)
+
+- `sonner-native` was added overnight without an entry here; it is removed in F-003. Toast, Sheet and
+  ConfirmDialog are ours (T-002). `@rn-primitives/alert-dialog` may back ConfirmDialog.
+- `bun` skips postinstall scripts: `package.json` carries `trustedDependencies` for
+  `@shopify/react-native-skia` (F-001). Without it `pod install` fails.
+- Charts: `victory-native` 42 exports `CartesianChart`, `Line`, `Bar`, `Area`, `useChartPressState`,
+  `PolarChart`, `Pie` (see `node_modules/victory-native/src/index.ts`). Nothing else draws charts.

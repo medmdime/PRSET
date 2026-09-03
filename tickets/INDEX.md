@@ -53,7 +53,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-040](T-040-exercises-tab.md) | Exercises tab 4.1: unified index, search, filters, sort, Perso badge | T-003, T-002 | M | done |
 | [T-041](T-041-exercise-page.md) | Exercise page 4.2: À propos · Historique · Graphiques · Records | T-040, T-043, T-052 | L | done |
 | [T-042](T-042-custom-exercise-form.md) | Create/edit custom exercise 4.3 (closed dropdowns, photo, archive) | T-040 | M | done |
-| [T-043](T-043-silhouette.md) | Anatomical silhouette SVG (front/back, 16 regions, primary/secondary, heatmap) | — | M | done |
+| [T-043](T-043-silhouette.md) | Anatomical silhouette SVG (front/back, 16 regions, primary/secondary, heatmap) | F-002 | M | todo |
 | [T-044](T-044-catalog-data.md) | Catalogue data: ≥ 300 exercises, aliases, instructions for the 150 core, programs.json | — | L | done |
 | [T-045](T-045-exercise-media.md) | Exercise media loader (CDN key → URL, disk cache, placeholder) | T-040 | S | done |
 
@@ -63,7 +63,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 |---|---|---|---|---|
 | [T-050](T-050-home-journal.md) | Accueil = journal: streak header + sheet, own workout cards, empty states, ad slot | T-003, T-002, T-021 | M | done |
 | [T-051](T-051-workout-detail.md) | Workout detail: silhouette, set tables with 🏆, actions | T-050, T-043 | M | done |
-| [T-052](T-052-charts.md) | Chart components (victory-native): line + cursor, bars + goal, donut, heatmap, calendar, period control | T-002 | L | done |
+| [T-052](T-052-charts.md) | Chart components (victory-native): line + cursor, bars + goal, donut, heatmap, calendar, period control | T-002, F-002 | L | todo |
 | [T-053](T-053-profile-tab.md) | Profile tab 5.1 + edit 5.2 | T-002, T-003 | M | todo |
 | [T-054](T-054-dashboard.md) | Dashboard 5.3: all 8 cards, `repo/stats.ts` tested | T-052, T-053, T-043 | L | todo |
 | [T-055](T-055-calendar-history.md) | Calendar 5.4 + History 5.5 + log a past workout | T-052, T-053 | M | todo |
@@ -119,10 +119,29 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-114](T-114-live-activity.md) | Live Activity / Dynamic Island timer + Android persistent notification (V1.1) | T-016 | L | todo |
 | [T-115](T-115-release-prep.md) | Happy-path checklist, EAS profiles, privacy policy page, store metadata | all E1–E10 | M | todo |
 
+## E11 · Audit fixes (2026-09-03) — run these before any remaining E1–E10 ticket
+
+Source: `docs/audits/2026-09-03-mid-session-audit.md`. Commit `2e41e43` already closed blockers B1–B5,
+B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopened (their output was a placeholder).
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [F-001](F-001-guardrails-and-lint-zero.md) | Guardrails: lint to zero warnings, i18n key test, no `defaultValue`, trusted deps | — | M | todo |
+| [F-002](F-002-kit-to-board.md) | Kit realignment to the board: screen title, radii, buttons, cards, margins | F-001 | M | todo |
+| [F-003](F-003-kit-defects.md) | Kit defects: Stepper, Segmented, Sheet, Field, Toggle, own Toast, icons, hit slop, light theme | F-002 | L | todo |
+| [F-004](F-004-chrome-to-board.md) | Chrome to the board: tab bar, minimised banner (still clipped), logger header, rest banner | F-002 | M | todo |
+| [F-005](F-005-data-hardening.md) | Data hardening: transactions, joins, edit-path recompute, typed `db`, single migration source | F-001 | L | todo |
+| [F-006](F-006-logger-defects.md) | Logger defects: keyboard, set-type popover, menus, picker, timer, gestures, targets | F-003, F-004 | L | todo |
+| [F-007](F-007-summary-and-celebration.md) | Summary and celebration to spec | F-005, F-006 | M | todo |
+| [F-008](F-008-routines-to-spec.md) | Routines to spec: editor blocks and targets, folders, menus, programs, detail | F-003, F-006 | L | todo |
+| [F-009](F-009-exercises-home-detail.md) | Exercises, home and workout detail to spec | T-052, T-043, F-003 | L | todo |
+| [F-010](F-010-perf-and-code-health.md) | Performance and code health: queries, N+1 hooks, route size, tokens everywhere | F-005, F-009 | M | todo |
+
 ## Suggested night order (a single agent)
 
-T-003 → T-001 → T-002 → T-004 → T-005 → T-010 → T-013 → T-011 → T-012 → T-014 → T-015 → T-016 →
-T-017 → T-021 → T-022 → T-018 → T-020 → T-019 → T-025 → T-030 → T-031 → T-043 → T-032 → T-044 →
-T-033 → T-035 → T-040 → T-042 → T-052 → T-041 → T-045 → T-050 → T-051 → T-024 → T-023 → T-053 →
-T-054 → T-055 → T-056 → T-060 → T-061 → T-110 → T-062 → T-070 → T-071 → T-072 → T-080 → T-081 →
-T-082 → T-083 → T-091 → T-100 → T-101 → T-112 → T-034 → T-111 → T-102 → T-113 → T-114 → T-115
+Audit fixes first, then the rest of the original order:
+
+F-001 → F-002 → F-003 → F-004 → F-005 → F-006 → F-007 → F-008 → T-052 → T-043 → F-009 → F-010 →
+T-024 → T-023 → T-053 → T-054 → T-055 → T-056 → T-060 → T-061 → T-110 → T-062 → T-070 → T-071 →
+T-072 → T-080 → T-081 → T-082 → T-083 → T-091 → T-100 → T-101 → T-112 → T-034 → T-111 → T-102 →
+T-113 → T-114 → T-115

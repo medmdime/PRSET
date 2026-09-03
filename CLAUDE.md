@@ -9,7 +9,8 @@ Work **one ticket at a time** from `tickets/`, in the order of `tickets/INDEX.md
 2. Read `docs/STACK.md` (the libraries and how to use them), `docs/CONVENTIONS.md`, `docs/DESIGN.md` and
    `docs/SCREENS.md` (index of the zone-by-zone screen specs — every screen you build has one).
 3. Skim `src/theme/tokens.ts`, `src/db/schema.ts`, `src/domain/*.ts`, `src/components/ui/*`.
-4. Run `bun install && bun run catalog:build && bun run check` — it must be green before you start.
+4. Read `docs/DESIGN.md` §"Board values (2026-09-03)": when the board and a token disagree, the board wins.
+5. Run `bun install && bun run catalog:build && bun run check` — it must be green before you start.
 
 ## The loop (repeat until INDEX has no `todo` left)
 
@@ -40,6 +41,18 @@ Work **one ticket at a time** from `tickets/`, in the order of `tickets/INDEX.md
   Search for the key named in the screen spec before adding one; if you must add, add FR and EN
   together (`bun test src/i18n` enforces sync).
 - Never delete user data: soft delete only. Never block the UI on network.
+- **Never tick an acceptance criterion you have not verified in the code you wrote.** If a criterion
+  cannot be met (library limit, missing API, out of time), leave the box unticked, write why in Notes
+  and set the status to `blocked`. A `done` ticket with an unbuilt criterion is worse than a
+  `blocked` one. Never write "manually tested on device" unless a human did it.
+- **Never add a dependency** without adding it to `docs/STACK.md` in the same commit. Never replace a
+  kit component with a library.
+- **i18n:** use only keys that exist in `src/i18n/fr.json`; never pass `defaultValue`; never render an
+  enum value (muscle, equipment, set type, period) without its `t()` label. `bun test src/i18n` checks it.
+- **Lint warnings are errors** (`--max-warnings 0`). No hex literal outside `tokens.ts`, no unused
+  import, no `require()`.
+- **Placeholders are not implementations.** A chart is drawn by the chart library, a drag is a gesture,
+  an anatomical silhouette is a drawing. If you ship a stand-in, say so in Notes and leave the box unticked.
 - Keep screens thin. When a route grows past ~150 lines, extract components/hooks.
 - When a spec and `docs/ARCHITECTURE.md` §7 disagree, ARCHITECTURE wins. When a ticket and a
   spec disagree, the ticket wins (it is the adapted version).

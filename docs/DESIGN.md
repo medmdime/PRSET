@@ -70,3 +70,28 @@ periods are free. The profile header's Abonnés/Abonnements counters are **gone*
   photos (≤ 3), visibility segmented, "Enregistrer la séance".
 - **Celebration**: black, pink nappe, gold disc slam ≤ 1.5 s, exercise + value + delta since date,
   Partager / Plus tard.
+
+## Board values (2026-09-03) — the pixel contract
+
+Read from `design/PRSET-Planche.dc.html` (inline styles of 3.1 Hub, 3.2 Logger, tab bar) and the
+design-system cards (`design/ds-*.mjs`). **When a value here disagrees with `tokens.ts` or with an
+older paragraph of this file, this table wins; fix the token.**
+
+| Element | Value |
+|---|---|
+| Screen title | Cabinet Grotesk Medium 34 / 36, tracking −2 % (`type.screenTitle`), 8 pt under the status bar, 14 pt above content |
+| Screen margins | 20 (`screenMargin`); logger list 16 (`loggerMargin`) |
+| Primary CTA | h56, radius 8, 17 / 700, tracking −4 %; white on black (black on white in light) |
+| Default button | h48, radius 8; secondary = veil 8 % + inset hairline; ghost/destructive = radius 4, hairline edge |
+| Small button | h36, radius 12, 15 / 600 |
+| Card | veil, hairline, radius 12, padding 16; title 18 / 600 |
+| Section label | 11 caps, tracking 6 %, 700, `t3` |
+| Tab bar | h50 + bottom inset, `tabBar` colour over blur 24, 1-px top rule; icons 24 stroke 1.9; labels 10 / 600 sentence case, `t3` / `nav` active |
+| Centre tab | 56 white disc, plus 26 stroke 2.4, top edge 21 pt above the bar, shadow 0 8 24 rgba(0,0,0,.5); label "Séance" 10 / 600 under it |
+| Logger app bar | one row on blurred `chrome`: ✕ 40 · title 17 / 600 over chrono 18 / 600 tabular `t3` · Terminer h36 radius 12 `success` · ⋯ 44; no bottom rule, 24-pt gradient scroll edge |
+| Rest banner | card inside the list: margin 0 12 4, padding 10 12, radius 12, `s2` + hairline; ring 40; label 10 caps `t3`; time 22 / 700 tabular; −15 s / +15 s / Passer h32 radius 9 `s1` 12 / 700 |
+| Set table | inside the exercise card: header 11 caps `t2`; row h48 radius 10; grid 40 · 96 · 64 · 64 · 48 gap 8; KG/REPS fields h40 radius 12 `s2` + hairline, Number 18; pill 28; ✓ 32 ring 1.5 pt; completed row tint `success` 8 % |
+| Numeric keyboard | 358 wide (full width − 2×16), toolbar 44, stepper row 48, keys h56 radius 12 veil 7 %, gap 8 |
+| Minimised banner | h56 above the tab bar: ● `success` 8 · title 17 / 600 · chrono tabular `t3` · chevron-up |
+| Sheets | radius 24 top, `s2`, handle 36 × 4 `t4`, hairline |
+| Toast | `Card level={2}`, radius 14, bottom inset + 88 |
