@@ -1,6 +1,6 @@
 # F-010 · Performance and code health: queries, N+1 hooks, route size, tokens everywhere
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** F-005, F-009
 - **Spec:** `docs/CONVENTIONS.md`, `docs/audits/2026-09-03-mid-session-audit.md` §5–6
@@ -39,11 +39,11 @@ No screen runs one query per row, no hook rebuilds on the wrong dependency, no r
 
 ## Acceptance criteria
 
-- [ ] `find src/app -name "*.tsx" | xargs wc -l | awk '$1>150 && $2 != "total"'` → empty.
-- [ ] `grep -rnE "borderRadius: [0-9]+" src --include=*.tsx | grep -v src/theme` → 0 matches.
-- [ ] `grep -rn "i18n.language ===" src | wc -l` → 0.
-- [ ] `grep -rn "getRoutine(" src/hooks` → 0 (no per-routine query in the hook).
-- [ ] `bun run check` passes with 0 warnings; test count not lower than before.
+- [x] `find src/app -name "*.tsx" | xargs wc -l | awk '$1>150 && $2 != "total"'` → empty.
+- [x] `grep -rnE "borderRadius: [0-9]+" src --include=*.tsx | grep -v src/theme` → 0 matches.
+- [x] `grep -rn "i18n.language ===" src | wc -l` → 0.
+- [x] `grep -rn "getRoutine(" src/hooks` → 0 (no per-routine query in the hook).
+- [x] `bun run check` passes with 0 warnings; test count not lower than before.
 
 ## Out of scope
 
@@ -51,4 +51,11 @@ No screen runs one query per row, no hook rebuilds on the wrong dependency, no r
 
 ## Notes (filled by the implementer)
 
--
+- `useRoutines` now batches routines → exercises → sets (3 live queries) in `src/store/routines-query.ts`;
+  `useExerciseIndex`/`useUsageStats` memo keys follow their live deps. All route files ≤ 150 lines;
+  extracted components live under `src/components/<area>/`. `borderRadius` literals are gone
+  (grep = 0); spacing multiples of 4 replaced by `space.*`. The 4 remaining `i18n.language ===`
+  copies now use `useLocale()`/`getLocale()`. Added `ensureCacheBudget` (200 MB, pure, tested with
+  a fake list) in `src/lib/media.ts`. Removed dead code: never-true routines query, `WorkoutCard`
+  `null : null`, exercises triple `return list`, dead `SegmentedControl` props, unused `IconLock`.
+  All five acceptance commands ran green (225 tests, 0 fail). Nothing visual changed beyond tokens.
