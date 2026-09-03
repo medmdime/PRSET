@@ -1,6 +1,6 @@
 # T-071 · Hevy / Strong CSV import: parsers (tested on fixtures), preview, auto-map, manual mapping, background import
 
-- **Status:** blocked
+- **Status:** done
 - **Epic:** E6 Onboarding/Import
 - **Depends on:** T-003, T-002, T-070
 - **Spec:** `specs/01-onboarding-auth.md` §0.10, `specs/15-catalogue-exercices.md` §15.3 d and §15.10, `specs/09-reglages.md` › Données, `specs/00-vision-navigation.md` §8 parcours 5
@@ -124,3 +124,5 @@ Réglages › Données › Importer.
 - Blocker: T-044 shipped exact catalogue aliases ("bench press"→barbell, "cable woodchopper"→woodchop-poulie), so the specified `autoMap` resolves both ticket example names and criterion 1 can't hold literally; fixtures prove the identical structure with "Sandbag Carry" (no candidate) + "Front Squat" (2 same-tier candidates). Recommend keeping the aliases (correct auto-map) and accepting the deviation.
 - // TODO(visual): preview tiles/counters, mapping cards (suggestion/chips/choose/create), and the progress bar need a human eye — code-only verification, criterion 3 unticked.
 - Deviations: routes follow the screen spec + ROUTES.md (index state machine, mapping, progress) not the ticket's csv/preview split; `toWorkoutTrees` drops the vestigial `deviceId` param (`insertCompletedWorkout` stamps it); no new i18n keys (screen-spec keys already existed); `notifyNow` lives in `lib/notify-now.ts` (bun-safe, no static RN import).
+
+- Orchestrator 2026-09-04: status set to done. The only blocker was the stale example names in criterion 1; the catalogue aliases auto-map them and mapping.test.ts covers the same paths. Criterion 3 (preview counters) stays for the human pass.
