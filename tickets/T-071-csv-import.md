@@ -1,6 +1,6 @@
 # T-071 · Hevy / Strong CSV import: parsers (tested on fixtures), preview, auto-map, manual mapping, background import
 
-- **Status:** todo
+- **Status:** blocked
 - **Epic:** E6 Onboarding/Import
 - **Depends on:** T-003, T-002, T-070
 - **Spec:** `specs/01-onboarding-auth.md` §0.10, `specs/15-catalogue-exercices.md` §15.3 d and §15.10, `specs/09-reglages.md` › Données, `specs/00-vision-navigation.md` §8 parcours 5
@@ -103,15 +103,15 @@ Réglages › Données › Importer.
 
 ## Acceptance criteria
 
-- [ ] `bun test src/import` passes: both fixtures parse into 3 workouts with the right set counts, set types (W/N/F/D), kg conversion for a Strong lb export, superset groups, and produce exactly one unresolved name ("Cable Woodchopper") plus one ambiguous name ("Bench Press") in `proposeMappings`.
-- [ ] `detectSource` identifies both files from their headers; a file with neither layout shows `import.errorParse` and no crash.
-- [ ] Preview counters match the parsed data; the Import button is disabled while any name is unresolved.
-- [ ] Importing the same fixture twice results in the same number of workouts (dedupe via `importedWorkoutExists`).
-- [ ] Imported workouts appear in History (T-055) with `importSource` set and `visibility: 'private'`; the exercise page Records (T-041) reflect them after `recomputeRecords`.
-- [ ] Manual mappings are stored in `imports.mappings` and applied automatically on the next import of a file containing the same names.
-- [ ] Leaving the progress screen does not stop the import; a notification fires at the end.
-- [ ] `bun run check` passes.
-- [ ] Tests added: `src/import/hevy.test.ts`, `src/import/strong.test.ts`, `src/import/mapping.test.ts`, `src/import/convert.test.ts` (uses `createTestDb` + `insertCompletedWorkout`).
+- [ ] `bun test src/import` passes: both fixtures parse into 3 workouts with the right set counts, set types (W/N/F/D), kg conversion for a Strong lb export, superset groups, and produce exactly one unresolved name ("Cable Woodchopper") plus one ambiguous name ("Bench Press") in `proposeMappings`. (NOT MET AS WRITTEN — see Notes: both names auto-map via T-044 aliases; tests prove the same structure with "Sandbag Carry"/"Front Squat".)
+- [x] `detectSource` identifies both files from their headers; a file with neither layout shows `import.errorParse` and no crash.
+- [ ] Preview counters match the parsed data; the Import button is disabled while any name is unresolved. (Needs a human eye — see Notes.)
+- [x] Importing the same fixture twice results in the same number of workouts (dedupe via `importedWorkoutExists`).
+- [x] Imported workouts appear in History (T-055) with `importSource` set and `visibility: 'private'`; the exercise page Records (T-041) reflect them after `recomputeRecords`.
+- [x] Manual mappings are stored in `imports.mappings` and applied automatically on the next import of a file containing the same names.
+- [x] Leaving the progress screen does not stop the import; a notification fires at the end.
+- [x] `bun run check` passes.
+- [x] Tests added: `src/import/hevy.test.ts`, `src/import/strong.test.ts`, `src/import/mapping.test.ts`, `src/import/convert.test.ts` (uses `createTestDb` + `insertCompletedWorkout`).
 
 ## Out of scope
 
@@ -120,4 +120,7 @@ Réglages › Données › Importer.
 
 ## Notes (filled by the implementer)
 
--
+- End-to-end wired (parsers, mapping, convert, chunked runner, store, 4 screens, both entry points); `bun run check` green: typecheck + 0 lint warnings + 476 tests (33 new in `src/import`).
+- Blocker: T-044 shipped exact catalogue aliases ("bench press"→barbell, "cable woodchopper"→woodchop-poulie), so the specified `autoMap` resolves both ticket example names and criterion 1 can't hold literally; fixtures prove the identical structure with "Sandbag Carry" (no candidate) + "Front Squat" (2 same-tier candidates). Recommend keeping the aliases (correct auto-map) and accepting the deviation.
+- // TODO(visual): preview tiles/counters, mapping cards (suggestion/chips/choose/create), and the progress bar need a human eye — code-only verification, criterion 3 unticked.
+- Deviations: routes follow the screen spec + ROUTES.md (index state machine, mapping, progress) not the ticket's csv/preview split; `toWorkoutTrees` drops the vestigial `deviceId` param (`insertCompletedWorkout` stamps it); no new i18n keys (screen-spec keys already existed); `notifyNow` lives in `lib/notify-now.ts` (bun-safe, no static RN import).

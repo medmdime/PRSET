@@ -195,8 +195,7 @@ export async function scheduleStreakNudge(fireAt: number, text: { title: string;
   saveIds('streak', [id]);
 }
 
-export function configureHandler(): void {
-  void (async () => {
+export function configureHandler(): void {  void (async () => {
     const Notifications = await getNotifications();
     if (!Notifications) return;
     Notifications.setNotificationHandler({

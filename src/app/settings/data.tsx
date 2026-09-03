@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Row } from '@/components/settings/Row';
 import { Section } from '@/components/settings/Section';
 import { SettingsBack } from '@/components/settings/SettingsBack';
+import { ImportEntryRow } from '@/components/import/ImportEntryRow';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { confirm } from '@/store/dialog';
@@ -29,8 +30,7 @@ export default function DataScreen() {
   return (
     <Screen title={t('settings.data')} accessory={<SettingsBack />}>
       <Section title={t('settings.pages.data.importSection')}>
-        <Row label={t('settings.pages.data.importHevy')} chevron onPress={soon} />
-        <Row label={t('settings.pages.data.importStrong')} chevron onPress={soon} />
+        <ImportEntryRow />
       </Section>
       <Section title={t('settings.pages.data.exportSection')}>
         <Row label={t('settings.pages.data.exportCsv')} chevron onPress={soon} />

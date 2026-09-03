@@ -35,3 +35,20 @@ export function importedWorkoutExists(db: AppDb, source: ImportSource, startedAt
     .get();
   return !!row;
 }
+
+/**
+ * Every manual exercise mapping ever decided, oldest first so newer imports
+ * win: "chaque exercice résolu à la main est un alias candidat" (spec 15.3
+ * d, ticket T-071 §3). Feeds `proposeMappings` as its first lookup.
+ */
+export function listImportMappings(db: AppDb): Record<string, string> {
+  const rows = db.select().from(imports).where(isNull(imports.deletedAt)).all();
+  const out: Record<string, string> = {};
+  for (const row of rows) {
+    const mappings = (row.mappings ?? {}) as Record<string, string>;
+    for (const [name, id] of Object.entries(mappings)) {
+      if (typeof id === 'string' && id !== '') out[name] = id;
+    }
+  }
+  return out;
+}
