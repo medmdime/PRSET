@@ -1,6 +1,6 @@
 # T-081 · Backup file format + row-LWW merge engine + apply (pure, tested)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E7 Sync
 - **Depends on:** T-003
 - **Spec:** `docs/ARCHITECTURE.md` §4 (sync quartet, soft delete, derived records) and §5 (file layout + algorithm), `specs/03-seance-logger.md` §3.14 (two devices: newest wins), `specs/14-architecture.md` §14.4 for the reasoning (but row-level LWW, not field-level)
