@@ -1,6 +1,6 @@
 # F-012 · Visual fix-ups from the simulator pass (profile, dashboard, exercises, charts)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** T-054, T-056, T-061, T-111
 - **Spec:** `docs/DESIGN.md` §"Board values (2026-09-03)", `docs/screens/06-profile-stats.md`, `docs/screens/05-exercises.md`
@@ -35,11 +35,11 @@ independent; do them all.
 
 ## Acceptance criteria
 
-- [ ] `grep -nE "📅|🗂|📏|🏆" src/components/profile/Shortcuts.tsx` → 0 matches.
-- [ ] `grep -c "gear\|settings" src/app/\(tabs\)/profile.tsx` shows one settings entry point.
-- [ ] `grep -n "GoogleAccountCard\|DataRows" src/app/\(tabs\)/profile.tsx` → 0 matches; both render under `src/app/settings/`.
-- [ ] `grep -n "DragList" src/components/dashboard/*.tsx` ≥ 1 match.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -nE "📅|🗂|📏|🏆" src/components/profile/Shortcuts.tsx` → 0 matches.
+- [x] `grep -c "gear\|settings" src/app/\(tabs\)/profile.tsx` shows one settings entry point.
+- [x] `grep -n "GoogleAccountCard\|DataRows" src/app/\(tabs\)/profile.tsx` → 0 matches; both render under `src/app/settings/`.
+- [x] `grep -n "DragList" src/components/dashboard/*.tsx` ≥ 1 match.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -47,4 +47,5 @@ independent; do them all.
 
 ## Notes (filled by the implementer)
 
--
+- 2×2 shortcut grid with calendar/folder/ruler/trophy stroke icons; single ⚙️ via `Screen` accessory; picker-only selection squares (`selectable`) with chevron elsewhere; dashboard reorder via `DragList` persisting `dashboardLayout`; temp mounts moved to `settings/backup` + `settings/data` (T-072 TODO closed by code read; goal-line `c.bg` pill on SessionsCard verified by read, no change).
+- // TODO(visual): human eye still needed — dashboard drag feel + order persistence across restart, shortcuts/counters at font scale 1.3, records/weight/muscle card rendering, Google connect + export share sheets on device, theme-toggle fade (T-111).

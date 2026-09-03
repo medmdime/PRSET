@@ -37,7 +37,7 @@ export default function SettingsIndex() {
   return (
     <Screen title={t('settings.title')} accessory={<SettingsBack />}>
       <Section>
-        <Row label={t('settings.backup')} value={backupValue} chevron onPress={() => router.push('/(tabs)/profile')} />
+        <Row label={t('settings.backup')} value={backupValue} chevron onPress={() => router.push('/settings/backup')} />
       </Section>
       <Section title={t('settings.sections.preferences')}>
         <Row label={t('settings.units')} value={`${weightLabel} · ${lengthLabel}`} chevron onPress={() => router.push('/settings/units')} />

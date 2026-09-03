@@ -208,6 +208,40 @@ export function IconFolder({ size = 24, color }: IconProps) {
     </Svg>
   );
 }
+export function IconCalendar({ size = 24, color }: IconProps) {
+  const stroke = useIconColor(color);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={stroke} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <Rect x="3" y="5" width="18" height="16" rx="2" />
+      <Line x1="8" y1="3" x2="8" y2="7" />
+      <Line x1="16" y1="3" x2="16" y2="7" />
+      <Line x1="3" y1="10" x2="21" y2="10" />
+    </Svg>
+  );
+}
+export function IconRuler({ size = 24, color }: IconProps) {
+  const stroke = useIconColor(color);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={stroke} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M3 17 17 3l4 4L7 21z" />
+      <Line x1="8" y1="12" x2="10" y2="14" />
+      <Line x1="11" y1="9" x2="13" y2="11" />
+      <Line x1="14" y1="6" x2="16" y2="8" />
+    </Svg>
+  );
+}
+export function IconTrophy({ size = 24, color }: IconProps) {
+  const stroke = useIconColor(color);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={stroke} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M7 4h10v5a5 5 0 0 1-10 0z" />
+      <Path d="M7 5H4a1 1 0 0 0-1 1c0 2.5 2 4 4 4" />
+      <Path d="M17 5h3a1 1 0 0 1 1 1c0 2.5-2 4-4 4" />
+      <Line x1="12" y1="14" x2="12" y2="17" />
+      <Line x1="8" y1="20" x2="16" y2="20" />
+    </Svg>
+  );
+}
 export function IconDragHandle({ size = 24, color }: IconProps) {
   const stroke = useIconColor(color);
   return (

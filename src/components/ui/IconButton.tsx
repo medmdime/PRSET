@@ -10,6 +10,7 @@ import { radius } from '@/theme/tokens';
 import {
   IconBackspace,
   IconCalculator,
+  IconCalendar,
   IconCamera,
   IconChevronDown,
   IconChevronRight,
@@ -25,10 +26,12 @@ import {
   IconMoreHorizontal,
   IconPlus,
   IconRepeat,
+  IconRuler,
   IconSearch,
   IconShare,
   IconTimer,
   IconTrash,
+  IconTrophy,
 } from './icons';
 
 export type IconName =
@@ -52,6 +55,9 @@ export type IconName =
   | 'camera'
   | 'share'
   | 'folder'
+  | 'calendar'
+  | 'ruler'
+  | 'trophy'
   | 'drag-handle';
 
 const map: Record<IconName, React.ComponentType<{ size?: number; color?: string }>> = {
@@ -75,6 +81,9 @@ const map: Record<IconName, React.ComponentType<{ size?: number; color?: string 
   camera: IconCamera,
   share: IconShare,
   folder: IconFolder,
+  calendar: IconCalendar,
+  ruler: IconRuler,
+  trophy: IconTrophy,
   'drag-handle': IconDragHandle,
 };
 

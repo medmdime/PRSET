@@ -1,7 +1,5 @@
 // Export rows for Réglages › Données (spec 09 › Données, ticket T-072 §4):
 // workouts CSV, measurements CSV, full JSON backup, and media cache clear.
-// T-110 owns the settings screen and will mount these there; until then they
-// are mounted temporarily at the bottom of the Profil tab.
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';

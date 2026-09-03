@@ -137,7 +137,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | [F-009](F-009-exercises-home-detail.md) | Exercises, home and workout detail to spec | T-052, T-043, F-003 | L | done |
 | [F-010](F-010-perf-and-code-health.md) | Performance and code health: queries, N+1 hooks, route size, tokens everywhere | F-005, F-009 | M | done |
 | [F-011](F-011-tester-fixups.md) | Tester fix-ups after the E11 pass: rollback test, chart labels, media placeholder, hidden menu items | F-010 | S | done |
-| [F-012](F-012-visual-fixups.md) | Visual fix-ups from the simulator pass: profile tiles, duplicate gear, picker squares, dashboard drag, temporary mounts | T-054, T-056, T-061, T-111 | S | todo |
+| [F-012](F-012-visual-fixups.md) | Visual fix-ups from the simulator pass: profile tiles, duplicate gear, picker squares, dashboard drag, temporary mounts | T-054, T-056, T-061, T-111 | S | done |
 
 ## Suggested night order (a single agent)
 
