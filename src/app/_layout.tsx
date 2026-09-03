@@ -17,6 +17,7 @@ import { ToastHost } from '@/components/ui/Toast';
 import * as dbClient from '@/db/client';
 import { initI18n } from '@/i18n';
 import { configureHandler } from '@/lib/notifications';
+import { configurePurchases } from '@/monetisation/support/purchases';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
@@ -66,6 +67,12 @@ function Root() {
   }, []);
   useEffect(() => {
     if (!dbReady) return;
+    // RevenueCat warm-up after the DB gate (T-091). Silent when keys are missing.
+    try {
+      configurePurchases();
+    } catch {
+      // No keys in dev: the support screen falls back to static prices.
+    }
     // Hydration failures fall back to empty in-memory state; stores handle null.
     Promise.all([useActiveWorkout.getState().hydrate(), useTimer.getState().hydrate()]).catch(() => {});
   }, [dbReady]);

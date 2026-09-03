@@ -98,7 +98,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
-| [T-091](T-091-support-screen.md) | Support screen (Yuka-style): 3 one-time levels 5 € · 10 € · 20 € via RevenueCat, restore, BMC link, entry points | T-110 | M | todo |
+| [T-091](T-091-support-screen.md) | Support screen (Yuka-style): 3 one-time levels 5 € · 10 € · 20 € via RevenueCat, restore, BMC link, entry points | T-110 | M | doing |
 
 ## E9 · Strava (spec 16)
 

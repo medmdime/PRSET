@@ -1,6 +1,6 @@
 # T-091 · Support screen (Yuka-style): 3 one-time levels 5 € · 10 € · 20 € via RevenueCat, restore, BMC link, entry points
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E8 Support (open-source model — no ads, no subscription)
 - **Depends on:** T-110
 - **Spec:** `docs/ARCHITECTURE.md` §1 (funding model) and §7 (spec 10 paywall replaced; "aucune publicité" kept), `specs/10-freemium-paywall.md` §10.4 only for the *screen anatomy* (visual header, one clear message, always closable — never blocking), `specs/11-design-system.md` §11.10 (copy rules)

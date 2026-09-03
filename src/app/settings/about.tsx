@@ -55,7 +55,7 @@ export default function AboutScreen() {
       </Text>
       <VersionFooter />
       <Section>
-        <Row label={t('settings.support')} chevron onPress={soon} />
+        <Row label={t('settings.support')} chevron onPress={() => router.push('/settings/support')} />
         <Row label={t('settings.pages.about.suggest')} chevron onPress={() => open(ISSUES_URL)} />
         <Row label={t('settings.pages.about.reportBug')} chevron onPress={() => open(ISSUES_URL)} />
         <Row label={t('settings.pages.about.rate')} chevron onPress={onRate} />

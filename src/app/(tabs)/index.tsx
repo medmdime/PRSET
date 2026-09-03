@@ -9,6 +9,7 @@ import { Screen } from '@/components/ui/Screen'
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { StreakBadge } from '@/components/home/StreakBadge'
+import { SupportCard } from '@/components/home/SupportCard'
 import { WorkoutCard } from '@/components/home/WorkoutCard'
 import { SaveRoutineSheet, type SaveRoutineSheetHandle } from '@/components/workout/SaveRoutineSheet'
 import { db } from '@/db/client'
@@ -118,15 +119,18 @@ export default function HomeScreen() {
           data={list}
           keyExtractor={(item) => item.id}
           contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
-          renderItem={({ item }) => (
-            <WorkoutCard
-              workout={item}
-              preview={previews[item.id]}
-              onMenu={() => {
-                setMenuFor(item)
-                menuRef.current?.present()
-              }}
-            />
+          renderItem={({ item, index }) => (
+            <View style={styles.item}>
+              <WorkoutCard
+                workout={item}
+                preview={previews[item.id]}
+                onMenu={() => {
+                  setMenuFor(item)
+                  menuRef.current?.present()
+                }}
+              />
+              {index === 2 ? <SupportCard /> : null}
+            </View>
           )}
           refreshing={refreshing}
           onRefresh={onRefresh}
@@ -150,6 +154,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   list: { gap: space.md, paddingHorizontal: space.lg },
+  item: { gap: space.md },
   skeletons: { gap: space.md, paddingHorizontal: space.lg },
   menu: { gap: space.sm },
 })
