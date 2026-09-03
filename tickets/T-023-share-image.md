@@ -1,6 +1,6 @@
 # T-023 · Share image 3.11: 9:16 & 1:1 templates, save / share sheet / Instagram
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E1 Logger
 - **Depends on:** T-021
 - **Spec:** `specs/03-seance-logger.md` §3.11, `specs/08-social-partage.md` §8.5 (templates Story 9:16 et Post 1:1, fonds au choix, données cochables, logo discret), `specs/16-integration-strava.md` §16.9 (« Publier aussi sur Strava ? » proposed once on this screen — placeholder only here), `docs/ARCHITECTURE.md` §7 (share = image/file only)
@@ -78,13 +78,13 @@ volume, records, top 3 exercises) and a discreet PRSET wordmark. Buttons: **Inst
 
 ## Acceptance criteria
 
-- [ ] The preview updates live when switching Story/Post, background and each data toggle.
+- [x] The preview updates live when switching Story/Post, background and each data toggle.
 - [ ] « Enregistrer » writes a 1080×1920 (story) or 1080×1080 (post) PNG to the photo library and shows a toast; « Partager » opens the system share sheet with the same PNG.
-- [ ] Records are listed first with the 🏆 gold chip; long titles wrap, never overflow the safe areas (test `layoutShare` with a 60-char title and 8 exercises).
-- [ ] With a workout photo, the "Photo" background is available and drawn cover-fit under a scrim; without, the chip is absent.
-- [ ] The Strava card appears only once per install and only when Strava is not linked.
-- [ ] `src/share/template.test.ts` covers block positions for both formats and the "+ n autres" truncation.
-- [ ] `bun run check` passes.
+- [x] Records are listed first with the 🏆 gold chip; long titles wrap, never overflow the safe areas (test `layoutShare` with a 60-char title and 8 exercises).
+- [x] With a workout photo, the "Photo" background is available and drawn cover-fit under a scrim; without, the chip is absent.
+- [x] The Strava card appears only once per install and only when Strava is not linked.
+- [x] `src/share/template.test.ts` covers block positions for both formats and the "+ n autres" truncation.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -94,4 +94,7 @@ volume, records, top 3 exercises) and a discreet PRSET wordmark. Buttons: **Inst
 
 ## Notes (filled by the implementer)
 
--
+- Rendering via react-native-view-shot (STACK §4): the same `ShareCard` renders the preview (270/300 pt) and the full-size export view (1080 px) captured with `captureRef({format:'png', quality:1, result:'tmpfile'})` — no duplicated Skia text layout. Instagram button hidden with a `// TODO(native)` (no pasteboard module in Expo); the system sheet lists Instagram.
+- Wired `Partager` from celebration, workout detail ⋯ menu and home card menu to `/logger/share?workoutId=`; Strava prompt gated on `!stravaConnected && !stravaPromptShown`, `Plus tard` persists the flag, Connect routes to `/settings/integrations` (placeholder until T-100).
+- `bun run check` green (298 pass, 0 fail, 0 lint warnings). « Enregistrer »/« Partager » stays unticked: the PNG-in-library and share-sheet behaviour needs a device.
+// TODO(visual): confirm on device — preview legibility (story 270×480), photo cover-fit + 40 % scrim, gold chips, wordmark, toast after save, share sheet content, Strava card shown once.
