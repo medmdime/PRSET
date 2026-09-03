@@ -117,7 +117,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-112](T-112-deep-links-and-branding.md) | Deep links, app icon, splash, wordmark | T-004 | S | done |
 | [T-113](T-113-health.md) | Apple Health / Health Connect (V1.1) | T-060, T-110 | M | blocked |
 | [T-114](T-114-live-activity.md) | Live Activity / Dynamic Island timer + Android persistent notification (V1.1) | T-016 | L | blocked |
-| [T-115](T-115-release-prep.md) | Happy-path checklist, EAS profiles, privacy policy page, store metadata | all E1–E10 | M | todo |
+| [T-115](T-115-release-prep.md) | Happy-path checklist, EAS profiles, privacy policy page, store metadata | all E1–E10 | M | blocked |
 
 ## E11 · Audit fixes (2026-09-03) — run these before any remaining E1–E10 ticket
 

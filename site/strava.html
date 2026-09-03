@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PRSET — Ouvrir dans l'app</title>
+  <meta name="description" content="Ouvre ce lien partagé PRSET directement dans l'application.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main>
+  <a class="wordmark" href="/">PRSET</a>
+  <section class="hero">
+    <!-- Universal-link landing for T-112's future https links (T-115): deep-link
+         wiring + assetlinks/apple-app-site-association are a follow-up, see docs/RELEASE.md. -->
+    <h1>Ouvrir dans PRSET</h1>
+    <p class="lede" id="strava-msg">Ce lien s'ouvre dans l'application PRSET. Si rien ne se passe,
+    ouvre-le depuis ton téléphone avec PRSET installé.</p>
+    <div class="cta-row">
+      <a class="btn" id="open-app" href="prset://">Ouvrir dans PRSET</a>
+    </div>
+    <div class="card">
+      <p class="muted">Pas encore l'app&nbsp;? PRSET est un carnet de musculation gratuit, open source et
+      hors ligne. <a href="/">Découvrir</a></p>
+    </div>
+  </section>
+  <nav class="lang"><a href="#en">English version below</a></nav>
+  <section id="en">
+    <h2>Open in the app</h2>
+    <p>This link opens in the PRSET app. If nothing happens, open it from your phone with PRSET
+    installed.</p>
+  </section>
+  <footer>
+    <a href="/">Accueil</a>
+    <a href="/privacy.html">Confidentialité</a>
+    <a href="/terms.html">Conditions</a>
+  </footer>
+</main>
+<script>
+  // Preserve path + query when handing off to the app scheme (T-112 deep links).
+  (function () {
+    var target = 'prset://' + location.pathname.replace(/^\//, '') + location.search + location.hash;
+    var link = document.getElementById('open-app');
+    if (link) link.setAttribute('href', target);
+  })();
+</script>
+</body>
+</html>

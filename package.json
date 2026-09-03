@@ -116,6 +116,16 @@
   },
   "private": true,
   "trustedDependencies": ["@shopify/react-native-skia"],
+  "overrides": {
+    "@expo/fingerprint": "0.20.12"
+  },
+  "expo": {
+    "doctor": {
+      "reactNativeDirectoryCheck": {
+        "exclude": ["react-native-health"]
+      }
+    }
+  },
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",

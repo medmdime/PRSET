@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PRSET — Politique de confidentialité</title>
+  <meta name="description" content="Politique de confidentialité de PRSET : ce qui quitte ton téléphone, et vers qui.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main>
+  <a class="wordmark" href="/">PRSET</a>
+  <h1>Politique de confidentialité</h1>
+  <p class="updated">Dernière mise à jour&nbsp;: 4 septembre 2026. PRSET est gratuit, open source, sans pub et
+  sans suivi. Par défaut, <strong>rien ne quitte ton téléphone</strong>. Ce qui suit liste exactement
+  les seuls cas où des données sont transmises, et à qui.</p>
+
+  <h2>Données stockées sur l'appareil</h2>
+  <p>Tes séances, routines, exercices, mensurations, photos et réglages sont stockés localement sur ton
+  téléphone, dans sa base de données. Aucun compte n'est requis, aucune donnée n'est envoyée à un serveur
+  PRSET — il n'y en a pas.</p>
+
+  <h2>Sauvegarde Google Drive</h2>
+  <p>Si tu connectes ton compte Google (optionnel, révocable à tout moment), PRSET écrit un fichier de
+  sauvegarde JSON ainsi que tes photos dans le dossier app-data privé de ton propre Google&nbsp;Drive.
+  Seule ton application PRSET peut y accéder&nbsp;; personne d'autre, et certainement pas l'équipe PRSET.
+  Tu peux supprimer cette sauvegarde depuis les Réglages de l'app ou depuis ton Google&nbsp;Drive.</p>
+
+  <h2>Achats (soutien)</h2>
+  <p>PRSET est entièrement gratuit&nbsp;; le soutien est un choix ponctuel (5&nbsp;€ · 10&nbsp;€ · 20&nbsp;€)
+  via les achats intégrés. Lors d'un achat, RevenueCat reçoit le reçu du store (App&nbsp;Store /
+  Google&nbsp;Play) ainsi qu'un identifiant d'app anonyme généré localement. Aucun e-mail, nom ou donnée
+  d'entraînement n'est transmis.</p>
+
+  <h2>Strava</h2>
+  <p>Si tu lies ton compte Strava (optionnel), l'autorisation OAuth a lieu directement entre ton téléphone
+  et Strava, sans intermédiaire. Seules les séances que tu choisis de publier sont envoyées à ton compte
+  Strava, sous forme d'activités. Les séances privées ne sont jamais publiées. Supprimer une séance dans
+  PRSET ne la supprime pas sur Strava (l'API Strava ne le permet pas)&nbsp;: supprime-la depuis l'app Strava.</p>
+
+  <h2>Santé</h2>
+  <p>Si tu actives la synchronisation santé (optionnel), PRSET lit ton poids et écrit tes séances et ton
+  poids dans Apple&nbsp;Santé (iOS) ou Health&nbsp;Connect (Android), uniquement sur ton appareil. Ces
+  données ne transitent par aucun serveur PRSET.</p>
+
+  <h2>Absence de suivi</h2>
+  <p>PRSET n'intègre aucun SDK publicitaire, aucune mesure d'audience, aucun rapport de crash tiers.
+  Si un tel outil est ajouté un jour, cette page sera mise à jour avant sa mise en service.</p>
+
+  <h2>Vos droits (export / effacement)</h2>
+  <p>Tu as 16 ans ou plus pour utiliser PRSET. À tout moment, depuis les Réglages&nbsp;:</p>
+  <ul>
+    <li><strong>Export</strong>&nbsp;: récupère l'intégralité de tes données en CSV ou en sauvegarde JSON.</li>
+    <li><strong>Effacement</strong>&nbsp;: la zone de danger efface toutes tes données de l'appareil et
+    ramène l'app à l'onboarding.</li>
+    <li><strong>Sauvegarde Drive</strong>&nbsp;: supprime la copie conservée dans ton Google&nbsp;Drive.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Pour toute question sur tes données&nbsp;:
+  <a href="https://github.com/medmdime/PRSET/issues">ouvre un ticket sur GitHub</a>.</p>
+
+  <h2>Mises à jour</h2>
+  <p>Cette page évolue avec l'application&nbsp;; toute modification matérielle sera signalée dans les notes
+  de version avant sa prise d'effet.</p>
+
+  <nav class="lang"><a href="#en">English version below</a></nav>
+  <section id="en">
+    <h2>Privacy Policy (summary in English)</h2>
+    <p>By default, <strong>nothing leaves your phone</strong>: workouts, routines, measurements and photos
+    are stored locally, no account required, no PRSET server exists. With Google connected, a JSON backup
+    plus photos are written to your own Drive app-data folder. With a purchase, RevenueCat receives the
+    store receipt and an anonymous app user id. With Strava connected, OAuth happens directly between your
+    phone and Strava and only the sessions you choose are posted. No ads, no analytics, no third-party
+    crash reporting. You can export (CSV / JSON), erase everything on-device, and delete the Drive backup
+    at any time from Settings. Age 16+. Contact via
+    <a href="https://github.com/medmdime/PRSET/issues">GitHub issues</a>.</p>
+  </section>
+  <footer>
+    <a href="/">Accueil</a>
+    <a href="/terms.html">Conditions</a>
+    <a href="https://github.com/medmdime/PRSET">GitHub</a>
+  </footer>
+</main>
+</body>
+</html>
