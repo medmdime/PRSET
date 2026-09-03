@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 import { BarChart } from '@/components/charts/BarChart';
 import { ChartFrame } from '@/components/charts/ChartFrame';
@@ -34,7 +36,7 @@ export default function Charts() {
   const barVals = [4, 5, 3, 6, 2, 7, 4, 5];
   const barData = weekTimestamps(8).map((t, i) => ({
     key: String(t),
-    label: new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
+    label: format(new Date(t), 'dd/MM', { locale: fr }),
     v: barVals[i] ?? 4,
     dim: (barVals[i] ?? 4) < 4,
     best: i === 5,

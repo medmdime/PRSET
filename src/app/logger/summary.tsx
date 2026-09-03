@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { format } from 'date-fns';
+import { enUS, fr } from 'date-fns/locale';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
 
@@ -116,7 +118,7 @@ export default function SummaryScreen() {
     <Screen title={t('workout.summary.title')} accessory={<Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} />}>
       <Field value={draft.title} onChangeText={(v) => setDraft({ title: v })} placeholder={t('workout.summary.titlePlaceholder')} />
       <Pressable onPress={() => setPicker('start')} style={styles.dateRow}>
-        <Text variant="caption">{new Date(draft.startedAt).toLocaleDateString()} · {new Date(draft.startedAt).toLocaleTimeString()} → {new Date(draft.endedAt).toLocaleTimeString()}</Text>
+        <Text variant="caption">{format(new Date(draft.startedAt), 'd MMM yyyy', { locale: locale === 'en' ? enUS : fr })} · {format(new Date(draft.startedAt), 'HH:mm', { locale: locale === 'en' ? enUS : fr })} → {format(new Date(draft.endedAt), 'HH:mm', { locale: locale === 'en' ? enUS : fr })}</Text>
       </Pressable>
       <Pressable onPress={() => setPicker('end')}>
         <Text variant="caption">{t('workout.summary.durationEdit', { time: formatChrono(durationS) })} ▾</Text>

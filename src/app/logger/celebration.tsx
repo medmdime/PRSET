@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { format } from 'date-fns';
+import { enUS, fr } from 'date-fns/locale';
 import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
@@ -121,7 +123,7 @@ export default function CelebrationScreen() {
   // passing a signed value here would render "++". Raw (unsigned) delta, single render.
   const rawDelta = deltaVal != null ? (first.kind === 'reps_at_weight' ? `${formatNumber(deltaVal, 'fr', 0)} rep${deltaVal > 1 ? 's' : ''}` : formatWeight(deltaVal, unit)) : null;
   const deltaLine = rawDelta != null && prevSame
-    ? t('workout.celebration.delta', { kind: kindLabel, delta: rawDelta, date: new Date(prevSame.achievedAt).toLocaleDateString(locale) })
+    ? t('workout.celebration.delta', { kind: kindLabel, delta: rawDelta, date: format(new Date(prevSame.achievedAt), 'd MMM yyyy', { locale: locale === 'en' ? enUS : fr }) })
     : t('workout.celebration.first', { kind: kindLabel });
 
   return (
