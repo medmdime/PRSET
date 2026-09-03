@@ -4,7 +4,7 @@ export { Card } from './Card';
 export { Screen } from './Screen';
 export { Text } from './Text';
 export type { TextProps, TextVariant } from './Text';
-export { Sheet, SheetScrollView, useSheetPushBack } from './Sheet';
+export { Sheet, SheetScrollView } from './Sheet';
 export type { SheetHandle, SheetProps } from './Sheet';
 export { ToastHost } from './Toast';
 export { Chip } from './Chip';

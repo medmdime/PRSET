@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
+import { IconFlame } from '@/components/ui/icons'
 import { computeStreak, currentWeekProgress } from '@/domain/streak'
 import { useSettings } from '@/store/settings'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
@@ -30,7 +31,10 @@ export function StreakBadge() {
   return (
     <>
       <Pressable onPress={() => ref.current?.present()} style={[styles.pill, { backgroundColor: c.s2 }]}>
-        <Text variant="num">🔥 {streak}</Text>
+        <View style={styles.row}>
+          <IconFlame size={18} color={c.t1} />
+          <Text variant="num">{String(streak)}</Text>
+        </View>
       </Pressable>
       <Sheet ref={ref} snapPoints={['40%']}>
         <View style={styles.sheet}>
@@ -52,6 +56,7 @@ export function StreakBadge() {
 
 const styles = StyleSheet.create({
   pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   sheet: { gap: 12, padding: 16 },
   bar: { height: 8, borderRadius: 4, overflow: 'hidden' },
   fill: { height: 8 },

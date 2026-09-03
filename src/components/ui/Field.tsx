@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { fonts, radius, space } from '@/theme/tokens';
 
 import { Text } from './Text';
 
@@ -50,7 +50,7 @@ export function Field({ label, value, onChangeText, placeholder, error, right, m
           onBlur={() => setFocused(false)}
           multiline={multiline}
           maxLength={maxLength}
-          style={[styles.input, { color: c.t1 }]}
+          style={[styles.input, { color: c.t1, fontFamily: fonts.sans }]}
           {...rest}
         />
         {right ? <View style={styles.right}>{right}</View> : null}

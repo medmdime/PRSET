@@ -6,7 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
+import { IconChevronDown } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
+import { fonts } from '@/theme/tokens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function LoggerHeader({
@@ -42,6 +44,7 @@ export function LoggerHeader({
             onChangeText={setDraft}
             autoFocus
             selectTextOnFocus
+            placeholderTextColor={c.t3}
             onBlur={() => {
               setEditing(false);
               if (draft.trim()) onTitleChange(draft.trim());
@@ -50,12 +53,12 @@ export function LoggerHeader({
               setEditing(false);
               if (draft.trim()) onTitleChange(draft.trim());
             }}
-            style={[styles.input, { color: c.t1, borderColor: c.line }]}
+            style={[styles.input, { color: c.t1, borderColor: c.line, fontFamily: fonts.sans }]}
           />
         ) : (
-          <Pressable onPress={() => { setDraft(title); setEditing(true); }} style={styles.titleWrap}>
+          <Pressable onPress={() => { setDraft(title); setEditing(true); }} style={styles.titleWrap} hitSlop={8}>
             <Text variant="hSm">{title}</Text>
-            <Text tone="t3"> ▾</Text>
+            <IconChevronDown size={14} color={c.t3} />
           </Pressable>
         )}
         <Button title={t('workout.finish')} variant="success" size="sm" onPress={onFinish} />

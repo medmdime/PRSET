@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
@@ -19,9 +19,15 @@ export function DialogHost() {
   const { c } = useTheme();
   const scale = useSharedValue(0.96);
   const opacity = useSharedValue(0);
+  const [displayed, setDisplayed] = useState(current);
+  const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  if (current !== null && displayed !== current) {
+    setDisplayed(current);
+  }
 
   useEffect(() => {
     if (current) {
+      if (exitTimer.current) clearTimeout(exitTimer.current);
       scale.set(withSpring(1, spring('ui')));
       opacity.set(withSpring(1, spring('ui')));
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -29,26 +35,37 @@ export function DialogHost() {
         return true;
       });
       return () => sub.remove();
-    } else {
+    } else if (displayed) {
       scale.set(withSpring(0.96, spring('ui')));
       opacity.set(withSpring(0, spring('ui')));
+      exitTimer.current = setTimeout(() => setDisplayed(null), 220);
+      return () => {
+        if (exitTimer.current) clearTimeout(exitTimer.current);
+      };
     }
-  }, [current, dismiss, opacity, scale]);
+  }, [current, displayed, dismiss, opacity, scale]);
+
+  useEffect(
+    () => () => {
+      if (exitTimer.current) clearTimeout(exitTimer.current);
+    },
+    [],
+  );
 
   const animated = useAnimatedStyle(() => ({
     transform: [{ scale: scale.get() }],
     opacity: opacity.get(),
   }));
 
-  if (!current) return null;
+  if (!displayed) return null;
 
   const onConfirm = () => {
-    if (current.destructive) haptics.rigid();
+    if (displayed.destructive) haptics.rigid();
     resolve(true);
   };
   const onCancel = () => resolve(false);
   const onSecondary = () => {
-    current.secondary?.onPress();
+    displayed.secondary?.onPress();
     resolve('secondary');
   };
 
@@ -56,30 +73,30 @@ export function DialogHost() {
     <View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: 'rgba(0,0,0,0.6)' }]} accessibilityViewIsModal>
       <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} accessibilityLabel="Fermer" />
       <Animated.View style={[animated, styles.cardWrap]}>
-        <Card level={2} style={[styles.card, { borderColor: c.line, width: 320 }]}>
-          <Text variant="hSm">{current.title}</Text>
-          {current.body ? (
+        <Card level={2} style={[styles.card, { borderColor: c.line, width: 320 }]} accessibilityRole="alert">
+          <Text variant="hSm">{displayed.title}</Text>
+          {displayed.body ? (
             <Text variant="bodySm" tone="t2" style={styles.body}>
-              {current.body}
+              {displayed.body}
             </Text>
           ) : null}
           <View style={styles.buttons}>
             <Button
-              title={current.confirmLabel}
+              title={displayed.confirmLabel}
               onPress={onConfirm}
-              variant={current.destructive ? 'destructive' : 'primary'}
+              variant={displayed.destructive ? 'destructive' : 'primary'}
               size="md"
-              accessibilityLabel={current.confirmLabel}
+              accessibilityLabel={displayed.confirmLabel}
             />
-            {current.secondary ? (
-              <Button title={current.secondary.label} onPress={onSecondary} variant="secondary" size="md" accessibilityLabel={current.secondary.label} />
+            {displayed.secondary ? (
+              <Button title={displayed.secondary.label} onPress={onSecondary} variant="secondary" size="md" accessibilityLabel={displayed.secondary.label} />
             ) : null}
             <Button
-              title={current.cancelLabel ?? 'Annuler'}
+              title={displayed.cancelLabel ?? 'Annuler'}
               onPress={onCancel}
               variant="ghost"
               size="md"
-              accessibilityLabel={current.cancelLabel ?? 'Annuler'}
+              accessibilityLabel={displayed.cancelLabel ?? 'Annuler'}
             />
           </View>
         </Card>

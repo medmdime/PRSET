@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { NumberDisplayField } from '@/components/ui/Field';
 import { Text } from '@/components/ui/Text';
+import { IconCheck } from '@/components/ui/icons';
 import { placeholderFor, repsLabelFor } from '@/domain/placeholders';
 import { haptics } from '@/lib/haptics';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
@@ -179,7 +180,7 @@ export function SetRow({
           <Animated.View pointerEvents="none" style={[styles.pressHighlight, { backgroundColor: withAlpha(c.success, 0.08) }, animatedHighlight]} />
           <PopoverPrimitive.Root>
             <PopoverPrimitive.Trigger asChild>
-              <Pressable style={[styles.pill, { borderColor: c.line, backgroundColor: isWarm ? c.warm : 'transparent' }]}>
+              <Pressable hitSlop={8} style={[styles.pill, { borderColor: c.line, backgroundColor: isWarm ? c.warm : 'transparent' }]}>
                 <Text variant="caption" tone={isWarm ? 'ink' : (tone as unknown as import('@/components/ui/Text').TextTone)}>
                   {String(displayIndex)}
                 </Text>
@@ -208,9 +209,10 @@ export function SetRow({
             accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: String(set.weightKg ?? ''), reps: String(set.reps ?? ''), status: set.completed ? t('workout.setDone') : t('workout.setTodo') })}
             onPressIn={handlePressIn}
             onPressOut={handlePressOut}
+            hitSlop={8}
             style={[styles.check, { backgroundColor: set.completed ? c.success : 'transparent', borderColor: c.line }]}
           >
-            <Text tone={set.completed ? 'ink' : 't1'}>✓</Text>
+            <IconCheck size={16} color={set.completed ? c.ink : c.t1} />
           </Pressable>
           {isRecord ? (
             <View style={[styles.badge, { backgroundColor: c.primary }]}>

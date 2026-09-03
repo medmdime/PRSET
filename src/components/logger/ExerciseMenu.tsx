@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { setExercisePrefs } from '@/db/repo/exercises';
 import { db } from '@/db/client';
 import { Stepper } from '@/components/ui/Stepper';
+import { IconCheck, IconCircle } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export function ExerciseMenu({
@@ -93,9 +94,9 @@ export function ExerciseMenu({
           .map((e) => {
             const selected = picked.includes(e.id);
             return (
-              <Pressable key={e.id} onPress={() => setPicked((prev) => (selected ? prev.filter((x) => x !== e.id) : [...prev, e.id]))} style={[styles.pickRow, { borderColor: selected ? c.t1 : c.line }]}>
+              <Pressable key={e.id} onPress={() => setPicked((prev) => (selected ? prev.filter((x) => x !== e.id) : [...prev, e.id]))} style={[styles.pickRow, { borderColor: selected ? c.edge : c.line }]}>
                 <Text variant="bodySm">{e.exerciseId}</Text>
-                <Text variant="caption">{selected ? '✓' : '○'}</Text>
+                {selected ? <IconCheck size={16} /> : <IconCircle size={16} />}
               </Pressable>
             );
           })}

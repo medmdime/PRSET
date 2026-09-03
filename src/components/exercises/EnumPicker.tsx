@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
+import { IconCheck } from '@/components/ui/icons'
 
 export function EnumPicker<T extends string>({
   title,
@@ -45,7 +46,7 @@ export function EnumPicker<T extends string>({
               style={styles.row}
             >
               <Text variant="bodySm">{labels(o)}</Text>
-              {isSelected(o) ? <Text>✓</Text> : null}
+              {isSelected(o) ? <IconCheck size={16} /> : null}
             </Pressable>
           ))}
         </View>

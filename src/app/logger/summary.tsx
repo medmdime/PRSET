@@ -11,6 +11,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
 import { UpdateRoutineSheet } from '@/components/logger/UpdateRoutineSheet';
+import { IconClose } from '@/components/ui/icons';
 import { formatChrono, formatNumber, formatWeight, kgToUnit, workoutDurationS, workoutVolumeKg } from '@/domain/calc';
 import { detectRecords } from '@/domain/records';
 import { getBests } from '@/db/repo/records';
@@ -256,7 +257,7 @@ export default function SummaryScreen() {
       <View style={styles.photos}>
         {summaryDraft.photos.map((uri, i) => (
           <Pressable key={uri} onPress={() => setSummaryDraft({ photos: summaryDraft.photos.filter((_, idx) => idx !== i) })} style={[styles.thumb, { backgroundColor: c.s2 }]}>
-            <Text variant="caption">✕</Text>
+            <IconClose size={16} />
           </Pressable>
         ))}
         {summaryDraft.photos.length < 3 ? <Button title="+ Photos" variant="ghost" size="sm" onPress={() => pickPhotos(false)} /> : null}

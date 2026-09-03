@@ -1,10 +1,13 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
 
 import { IconButton } from './IconButton';
 import { Text } from './Text';
+import { nextValue } from './stepper-math';
+
+export { nextValue };
 
 export interface StepperProps {
   value: number;
@@ -18,27 +21,36 @@ export interface StepperProps {
 export function Stepper({ value, onChange, step, min, max, format }: StepperProps) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const interval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const valueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
+  const stepRef = useRef(step);
+  const minRef = useRef(min);
+  const maxRef = useRef(max);
 
-  const clamp = useCallback(
-    (v: number) => {
-      let c = v;
-      if (min != null) c = Math.max(min, c);
-      if (max != null) c = Math.min(max, c);
-      return c;
+  useEffect(() => {
+    valueRef.current = value;
+    onChangeRef.current = onChange;
+    stepRef.current = step;
+    minRef.current = min;
+    maxRef.current = max;
+  }, [value, onChange, step, min, max]);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      if (interval.current) clearInterval(interval.current);
     },
-    [min, max],
+    [],
   );
 
-  const tick = useCallback(
-    (dir: 1 | -1) => {
-      const next = clamp(value + dir * step);
-      if (next !== value) {
-        onChange(next);
-        haptics.selection();
-      }
-    },
-    [clamp, onChange, step, value],
-  );
+  const tick = useCallback((dir: 1 | -1) => {
+    const next = nextValue(valueRef.current, dir * stepRef.current, minRef.current, maxRef.current);
+    if (next !== valueRef.current) {
+      valueRef.current = next;
+      onChangeRef.current(next);
+      haptics.selection();
+    }
+  }, []);
 
   const startRepeat = useCallback(
     (dir: 1 | -1) => {

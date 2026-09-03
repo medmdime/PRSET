@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
+import { IconBackspace } from '@/components/ui/icons';
 import { applyKey, digitsFromDuration, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue } from '@/domain/keypad';
 import { placeholderFor } from '@/domain/placeholders';
 import { kgToUnit, unitToKg } from '@/domain/calc';
@@ -290,12 +291,12 @@ export function NumericKeyboard() {
         </View>
       </GestureDetector>
       <View style={[styles.toolbar, { height: TOOLBAR_H, borderBottomColor: c.line }]}>
-        <Pressable onPress={() => focusedField && openPlate(focusedField.setId)} accessibilityLabel={t('workout.keyboard.plates')} style={styles.plateBtn}>
+        <Pressable onPress={() => focusedField && openPlate(focusedField.setId)} accessibilityLabel={t('workout.keyboard.plates')} style={styles.plateBtn} hitSlop={8}>
           <Text variant="caption">🧮</Text>
         </Pressable>
         <PopoverPrimitive.Root>
           <PopoverPrimitive.Trigger asChild>
-            <Pressable style={[styles.chipBtn, { borderColor: c.line }]}>
+            <Pressable style={[styles.chipBtn, { borderColor: c.line }]} hitSlop={8}>
               <Text variant="caption">{t('workout.keyboard.setType')}</Text>
             </Pressable>
           </PopoverPrimitive.Trigger>
@@ -311,7 +312,7 @@ export function NumericKeyboard() {
         {showRpe ? (
           <PopoverPrimitive.Root>
             <PopoverPrimitive.Trigger asChild>
-              <Pressable style={[styles.chipBtn, { borderColor: c.line }]}>
+              <Pressable style={[styles.chipBtn, { borderColor: c.line }]} hitSlop={8}>
                 <Text variant="caption">{t('workout.rpe')}</Text>
               </Pressable>
             </PopoverPrimitive.Trigger>
@@ -334,7 +335,7 @@ export function NumericKeyboard() {
           </PopoverPrimitive.Root>
         ) : null}
         <View style={{ flex: 1 }} />
-        <Button title={isLastField ? '✓' : t('common.next')} variant={isLastField ? 'success' : 'secondary'} size="sm" onPress={handleNext} accessibilityLabel={isLastField ? t('workout.keyboard.validate') : t('common.next')} />
+        <Button title={isLastField ? t('workout.keyboard.validate') : t('common.next')} variant={isLastField ? 'success' : 'secondary'} size="sm" onPress={handleNext} accessibilityLabel={isLastField ? t('workout.keyboard.validate') : t('common.next')} />
       </View>
       <View style={styles.stepper}>
         <Pressable onPress={() => stepDir(-1)} onPressIn={() => startLong(-1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityLabel={t('workout.keyboard.decrement')}>
@@ -360,7 +361,6 @@ export function NumericKeyboard() {
           <View key={ri} style={styles.keyRow}>
             {row.map((k) => {
               const disabled = k === ',' && isIntegerField;
-              const label = k === 'back' ? '⌫' : k === ',' ? ',' : k;
               const a11y = k === ',' ? t('workout.keyboard.decimal') : k === 'back' ? t('workout.keyboard.backspace') : t('workout.keyboard.a11yKey', { key: k });
               return (
                 <Pressable
@@ -375,9 +375,13 @@ export function NumericKeyboard() {
                   style={[styles.key, { backgroundColor: c.bg, borderColor: c.line, opacity: disabled ? 0.3 : 1 }]}
                   accessibilityLabel={a11y}
                 >
-                  <Text variant="num" style={{ fontSize: 22 }}>
-                    {label}
-                  </Text>
+                  {k === 'back' ? (
+                    <IconBackspace size={22} />
+                  ) : (
+                    <Text variant="num" style={{ fontSize: 22 }}>
+                      {k}
+                    </Text>
+                  )}
                 </Pressable>
               );
             })}

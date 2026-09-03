@@ -32,6 +32,7 @@ export function Chip({ label, selected, onPress, leading, size = 'md', disabled,
         accessibilityState={{ selected: !!selected, disabled: !!disabled }}
         accessibilityLabel={label}
         disabled={disabled}
+        hitSlop={8}
         onPressIn={() => {
           scale.set(withSpring(PRESS_SCALE, spring('ui')));
           if (selected !== undefined) haptics.selection();

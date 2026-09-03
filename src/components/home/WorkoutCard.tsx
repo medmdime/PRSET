@@ -8,6 +8,7 @@ import { fr } from 'date-fns/locale/fr'
 import { Card } from '@/components/ui/Card'
 import { Chip } from '@/components/ui/Chip'
 import { IconButton } from '@/components/ui/IconButton'
+import { IconDumbbell, IconTimer } from '@/components/ui/icons'
 import { Text } from '@/components/ui/Text'
 import { formatDurationHuman, formatWeight } from '@/domain/calc'
 import { resolveExercise } from '@/catalog/index'
@@ -60,8 +61,8 @@ export function WorkoutCard({ workout }: { workout: Workout }) {
             <IconButton icon="more-horizontal" label={t('common.moreActions')} size={36} onPress={() => menuRef.current?.present()} />
           </View>
           <View style={styles.chips}>
-            <Chip label={`⏱ ${formatDurationHuman((workout.endedAt ?? workout.startedAt) - workout.startedAt)}`} />
-            <Chip label={`🏋️ ${formatWeight(workout.volumeKg, weightUnit as never)}`} />
+            <Chip label={formatDurationHuman((workout.endedAt ?? workout.startedAt) - workout.startedAt)} leading={<IconTimer size={14} />} />
+            <Chip label={formatWeight(workout.volumeKg, weightUnit as never)} leading={<IconDumbbell size={14} />} />
             {workout.prCount > 0 ? <Chip label={`🏆 ${workout.prCount}`} /> : null}
           </View>
           {preview.map((p, i) => (

@@ -68,6 +68,7 @@ tokens as TypeScript objects are what worklets and Skia need.
 | Blur / chrome | **expo-blur 57** | Tab bar, logger app bar, minimised banner (`c.chrome`). |
 | Haptics | **expo-haptics** via `src/lib/haptics.ts` | Vocabulary in spec 11.8. |
 | Native system pickers | **@react-native-community/datetimepicker** | Only for date/time. `@expo/ui` stays installed (template) but is **not used for app UI** — it renders OS-styled SwiftUI/Compose controls that cannot take our tokens. |
+| Toast / Dialog / Sheet | ours (`src/components/ui`, T-002/F-003) | Toast, Dialog, Sheet are ours (T-002/F-003); `@rn-primitives/alert-dialog` may be used for ConfirmDialog. |
 | Fonts | **expo-font** — Inter (400–800) + Cabinet Grotesk Medium (T-001) | `src/theme/tokens.ts › fonts`. |
 | i18n | **i18next 26** + **react-i18next 17** + **expo-localization** | `src/i18n/fr.json` is the reference, `en.json` mirrors it. |
 

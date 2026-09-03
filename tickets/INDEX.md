@@ -128,7 +128,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 |---|---|---|---|---|
 | [F-001](F-001-guardrails-and-lint-zero.md) | Guardrails: lint to zero warnings, i18n key test, no `defaultValue`, trusted deps | — | M | done |
 | [F-002](F-002-kit-to-board.md) | Kit realignment to the board: screen title, radii, buttons, cards, margins | F-001 | M | done |
-| [F-003](F-003-kit-defects.md) | Kit defects: Stepper, Segmented, Sheet, Field, Toggle, own Toast, icons, hit slop, light theme | F-002 | L | todo |
+| [F-003](F-003-kit-defects.md) | Kit defects: Stepper, Segmented, Sheet, Field, Toggle, own Toast, icons, hit slop, light theme | F-002 | L | done |
 | [F-004](F-004-chrome-to-board.md) | Chrome to the board: tab bar, minimised banner (still clipped), logger header, rest banner | F-002 | M | todo |
 | [F-005](F-005-data-hardening.md) | Data hardening: transactions, joins, edit-path recompute, typed `db`, single migration source | F-001 | L | todo |
 | [F-006](F-006-logger-defects.md) | Logger defects: keyboard, set-type popover, menus, picker, timer, gestures, targets | F-003, F-004 | L | todo |

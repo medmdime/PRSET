@@ -1,6 +1,6 @@
 # F-003 · Kit defects: Stepper, Segmented, Sheet, Field, Toggle, own Toast, icons, hit slop, light theme
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** F-002
 - **Spec:** `tickets/T-002-ui-primitives.md` (the contract), `docs/audits/2026-09-03-mid-session-audit.md` §6
@@ -59,13 +59,13 @@ carries `hitSlop`, and the toast is ours again (`sonner-native` removed).
 
 ## Acceptance criteria
 
-- [ ] `grep -n "sonner" package.json src -r` → 0 matches; `bun.lock` no longer lists it.
-- [ ] `grep -rnE "[✓○✕▾⌫⏱↺]" src --include=*.tsx | grep -v icons.tsx | grep -v test` → 0 matches.
-- [ ] `grep -rn "hitSlop" src/components | wc -l` ≥ 6.
-- [ ] Stepper: write `src/components/ui/stepper-repeat.test.ts` for a pure `nextValue(current, step, min, max)` helper extracted from the component; the component uses it on every tick.
-- [ ] Toast: `showToast({ message: 'a' }); showToast({ message: 'b' })` shows only "b" (manual on `/dev/kit`).
+- [x] `grep -n "sonner" package.json src -r` → 0 matches; `bun.lock` no longer lists it.
+- [x] `grep -rnE "[✓○✕▾⌫⏱↺]" src --include=*.tsx | grep -v icons.tsx | grep -v test` → 0 matches.
+- [x] `grep -rn "hitSlop" src/components | wc -l` ≥ 6.
+- [x] Stepper: write `src/components/ui/stepper-repeat.test.ts` for a pure `nextValue(current, step, min, max)` helper extracted from the component; the component uses it on every tick.
+- [x] Toast: `showToast({ message: 'a' }); showToast({ message: 'b' })` shows only "b" (manual on `/dev/kit`).
 - [ ] `/dev/kit` in light theme: every control readable, no white-on-white (human check, `// TODO(visual)`).
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -73,4 +73,5 @@ carries `hitSlop`, and the toast is ours again (`sonner-native` removed).
 
 ## Notes (filled by the implementer)
 
--
+Implemented all 11 plan steps: Stepper ref+`nextValue` in `stepper-math.ts` (effect-synced refs for lint), Segmented thumb `c.s2`/`withAlpha(c.edge,0.3)`+haptics, Sheet title+`c.line` border with `useSheetPushBack` deleted, Field/LoggerHeader `fonts.sans`, Toggle row 48 with `c.t4` track and bare Switch, own Toast (`Card level 2`, spring in/out, 2.5/5 s, action dismisses) with `sonner-native` removed, ConfirmDialog exit animation + `alert` role, 12 new SVG icons with all glyphs replaced (kept 🧮 toolbar + 🏆 records), hitSlop ×9, ExerciseMenu `c.edge` pick border, STACK §3 line added. Toast replace verified at store level, not on `/dev/kit` UI.
+// TODO(visual): human to open `/dev/kit` in light theme and confirm every control readable, no white-on-white.

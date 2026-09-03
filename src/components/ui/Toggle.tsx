@@ -1,8 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { space, touch } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 
 import { Text } from './Text';
 
@@ -17,27 +17,23 @@ export interface ToggleProps {
 export function Toggle({ value, onValueChange, label, description, disabled }: ToggleProps) {
   const { c } = useTheme();
   return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityState={{ checked: value, disabled: !!disabled }}
-      accessibilityLabel={label}
-      disabled={disabled}
-      onPress={() => onValueChange(!value)}
-      style={[styles.row, { minHeight: touch.min, opacity: disabled ? 0.4 : 1 }]}
-    >
+    <View style={[styles.row, { minHeight: 48, opacity: disabled ? 0.4 : 1 }]}>
       <View style={styles.texts}>
         {label ? <Text variant="body">{label}</Text> : null}
         {description ? <Text variant="caption" tone="t3">{description}</Text> : null}
       </View>
       <Switch
+        accessibilityRole="switch"
+        accessibilityLabel={label}
+        accessibilityState={{ checked: value, disabled: !!disabled }}
         value={value}
         onValueChange={onValueChange}
-        trackColor={{ true: c.success, false: c.s2 }}
+        trackColor={{ true: c.success, false: c.t4 }}
         thumbColor="white"
-        ios_backgroundColor={c.s2}
+        ios_backgroundColor={c.t4}
         disabled={disabled}
       />
-    </Pressable>
+    </View>
   );
 }
 

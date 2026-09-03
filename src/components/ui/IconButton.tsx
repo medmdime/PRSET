@@ -7,29 +7,74 @@ import { PRESS_SCALE, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import {
+  IconBackspace,
+  IconCalculator,
+  IconCamera,
   IconChevronDown,
   IconChevronRight,
+  IconChevronUp,
   IconCheck,
+  IconCircle,
   IconClose,
+  IconDragHandle,
+  IconDumbbell,
+  IconFlame,
+  IconFolder,
   IconMinus,
   IconMoreHorizontal,
   IconPlus,
+  IconRepeat,
   IconSearch,
+  IconShare,
+  IconTimer,
   IconTrash,
 } from './icons';
 
-export type IconName = 'close' | 'check' | 'chevron-down' | 'chevron-right' | 'plus' | 'minus' | 'more-horizontal' | 'trash' | 'search';
+export type IconName =
+  | 'close'
+  | 'check'
+  | 'circle'
+  | 'chevron-down'
+  | 'chevron-up'
+  | 'chevron-right'
+  | 'plus'
+  | 'minus'
+  | 'more-horizontal'
+  | 'trash'
+  | 'search'
+  | 'backspace'
+  | 'timer'
+  | 'flame'
+  | 'dumbbell'
+  | 'repeat'
+  | 'calculator'
+  | 'camera'
+  | 'share'
+  | 'folder'
+  | 'drag-handle';
 
 const map: Record<IconName, React.ComponentType<{ size?: number; color?: string }>> = {
   close: IconClose,
   check: IconCheck,
+  circle: IconCircle,
   'chevron-down': IconChevronDown,
+  'chevron-up': IconChevronUp,
   'chevron-right': IconChevronRight,
   plus: IconPlus,
   minus: IconMinus,
   'more-horizontal': IconMoreHorizontal,
   trash: IconTrash,
   search: IconSearch,
+  backspace: IconBackspace,
+  timer: IconTimer,
+  flame: IconFlame,
+  dumbbell: IconDumbbell,
+  repeat: IconRepeat,
+  calculator: IconCalculator,
+  camera: IconCamera,
+  share: IconShare,
+  folder: IconFolder,
+  'drag-handle': IconDragHandle,
 };
 
 export interface IconButtonProps {

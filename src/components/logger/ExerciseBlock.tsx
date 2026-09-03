@@ -87,9 +87,9 @@ export function ExerciseBlock({
           ) : null}
         </View>
         {!restAutoStart ? (
-          <IconButton icon={<Text>⏱</Text>} label={t('workout.timer.start')} onPress={handleManualTimer} size={36} />
+          <IconButton icon="timer" label={t('workout.timer.start')} onPress={handleManualTimer} size={44} />
         ) : null}
-        <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={36} />
+        <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={44} />
       </View>
       <SetTable workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} view={view} sets={sets} targets={targets} />
       <Button title={t('workout.addSet')} variant="ghost" size="sm" onPress={onAddSet} style={styles.addSet} />

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Field } from '@/components/ui/Field'
 import { IconButton } from '@/components/ui/IconButton'
+import { IconCheck } from '@/components/ui/icons'
 import { Screen } from '@/components/ui/Screen'
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
@@ -105,7 +106,7 @@ export default function ExercisesScreen() {
               <Text variant="bodySm" tone={sort === s ? 't1' : 't3'}>
                 {t(`exercises.sort.${s}`)}
               </Text>
-              {sort === s ? <Text>✓</Text> : null}
+              {sort === s ? <IconCheck size={16} /> : null}
             </Pressable>
           ))}
         </View>

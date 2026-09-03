@@ -1,23 +1,72 @@
-import React from 'react';
-import { Toaster } from 'sonner-native';
+import React, { useEffect } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '@/theme/ThemeProvider';
+import { useToastStore } from '@/store/toast';
+import { spring } from '@/theme/motion';
+
+import { Card } from './Card';
+import { Text } from './Text';
 
 export function ToastHost() {
-  const { c, scheme } = useTheme();
+  const current = useToastStore((s) => s.current);
+  const dismiss = useToastStore((s) => s.dismiss);
   const insets = useSafeAreaInsets();
+  const translateY = useSharedValue(24);
+  const opacity = useSharedValue(0);
+
+  useEffect(() => {
+    if (current) {
+      translateY.set(withSpring(0, spring('ui')));
+      opacity.set(withSpring(1, spring('ui')));
+    } else {
+      translateY.set(withSpring(24, spring('ui')));
+      opacity.set(withSpring(0, spring('ui')));
+    }
+  }, [current, translateY, opacity]);
+
+  const animated = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.get() }],
+    opacity: opacity.get(),
+  }));
+
+  if (!current) return null;
+
   return (
-    <Toaster
-      position="bottom-center"
-      theme={scheme === 'light' ? 'light' : 'dark'}
-      offset={insets.bottom + 88}
-      toastOptions={{
-        style: { backgroundColor: c.s2, borderColor: c.line, borderWidth: 1, borderRadius: 16, padding: 16 },
-        descriptionStyle: { color: c.t1 },
-      }}
-      richColors
-      closeButton={false}
-    />
+    <Animated.View
+      pointerEvents="box-none"
+      style={[styles.host, { bottom: insets.bottom + 88 }, animated]}
+      accessibilityLiveRegion="polite"
+    >
+      <Card level={2} style={styles.card}>
+        <Text variant="bodySm" style={styles.message}>
+          {current.message}
+        </Text>
+        {current.action ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={current.action.label}
+            hitSlop={8}
+            onPress={() => {
+              current.action?.onPress();
+              dismiss();
+            }}
+            style={styles.action}
+          >
+            <Text variant="button" tone="t1">
+              {current.action.label}
+            </Text>
+          </Pressable>
+        ) : null}
+      </Card>
+    </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({
+  host: { position: 'absolute', left: 16, right: 16, alignItems: 'center', zIndex: 100 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, maxWidth: 480 },
+  message: { flex: 1 },
+  action: { paddingHorizontal: 8, paddingVertical: 8, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+});

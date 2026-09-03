@@ -2,9 +2,10 @@ import React, { useCallback, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
+import { haptics } from '@/lib/haptics';
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { radius, space, withAlpha } from '@/theme/tokens';
 
 import { Text } from './Text';
 
@@ -19,8 +20,6 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
   const [widths, setWidths] = useState<Record<string, number>>({});
   const translateX = useSharedValue(0);
   const thumbWidth = useSharedValue(0);
-
-  const onContainerLayout = useCallback((_e: LayoutChangeEvent) => {}, []);
 
   const onOptionLayout = useCallback(
     (key: string, e: LayoutChangeEvent) => {
@@ -50,7 +49,6 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
 
   return (
     <View
-      onLayout={onContainerLayout}
       accessibilityRole="tablist"
       style={[styles.track, { backgroundColor: c.s1, borderRadius: radius.pill, padding: 4, height: 36 }]}
     >
@@ -59,7 +57,7 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
           style={[
             styles.thumb,
             thumbStyle,
-            { backgroundColor: c.s2, borderColor: c.edge, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, opacity: 0.3 },
+            { backgroundColor: c.s2, borderColor: withAlpha(c.edge, 0.3), borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill },
           ]}
         />
       ) : null}
@@ -69,9 +67,13 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
           accessibilityRole="tab"
           accessibilityState={{ selected: opt.key === value }}
           accessibilityLabel={opt.label}
+          hitSlop={8}
           onLayout={(e) => onOptionLayout(opt.key, e)}
-          onPress={() => onChange(opt.key)}
-          style={[styles.option, selectedIndex === options.findIndex((o) => o.key === opt.key) ? styles.selectedOption : null]}
+          onPress={() => {
+            if (opt.key !== value) haptics.selection();
+            onChange(opt.key);
+          }}
+          style={styles.option}
         >
           <Text variant="caption" tone={opt.key === value ? 't1' : 't2'} style={styles.label}>
             {opt.label}
@@ -86,6 +88,5 @@ const styles = StyleSheet.create({
   track: { flexDirection: 'row', alignItems: 'center', gap: 4, position: 'relative' },
   thumb: { position: 'absolute', top: 4, bottom: 4, left: 4 },
   option: { flex: 1, alignItems: 'center', justifyContent: 'center', minWidth: 44, height: 28, borderRadius: 999, zIndex: 1 },
-  selectedOption: {},
   label: { textAlign: 'center' },
 });
