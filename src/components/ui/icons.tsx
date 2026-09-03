@@ -180,6 +180,14 @@ export function IconCamera({ size = 24, color }: IconProps) {
     </Svg>
   );
 }
+export function IconCloud({ size = 24, color }: IconProps) {
+  const stroke = useIconColor(color);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={stroke} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+    </Svg>
+  );
+}
 export function IconShare({ size = 24, color }: IconProps) {
   const stroke = useIconColor(color);
   return (

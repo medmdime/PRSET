@@ -15,6 +15,7 @@ import { getSettings, settingsSnapshot, useSettings } from '@/store/settings';
 import { applyMerge } from './apply';
 import { BackupFormatError, parseBackup, serializeBackup } from './format';
 import { mergeTables } from './merge';
+import { syncPhotos } from './photos';
 import {
   deleteBackup,
   downloadBackup,
@@ -199,6 +200,13 @@ async function runSync(reason: SyncReason): Promise<SyncOutcome> {
       driveBackupEtag: uploaded.etag ?? null,
       lastSyncError: null,
     });
+    // Photo binaries follow the JSON rows, lazily and wifi-first (T-083).
+    // Best-effort: the backup already succeeded, so photo failures stay silent.
+    try {
+      await syncPhotos(reason);
+    } catch {
+      // syncPhotos never throws; this guards the seam override in tests.
+    }
     return 'ok';
   } catch (e) {
     const code = toErrorCode(e);

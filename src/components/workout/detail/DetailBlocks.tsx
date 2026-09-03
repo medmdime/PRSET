@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Image } from 'expo-image'
 
 import { Card } from '@/components/ui/Card'
+import { SyncedImage } from '@/components/ui/SyncedImage'
 import { Text } from '@/components/ui/Text'
 import { Silhouette } from '@/components/silhouette/Silhouette'
 import { db } from '@/db/client'
@@ -167,7 +168,7 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
         <View style={styles.photos}>
           {workout.photos.map((p, i) => (
             <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={t('workoutDetail.photoA11y', { n: i + 1, total: workout.photos.length })} onPress={() => onOpenPhoto(p.uri)}>
-              <Image source={{ uri: p.uri }} contentFit="cover" transition={150} style={styles.photo} />
+              <SyncedImage table="workout_photos" id={p.id} uri={p.uri} style={styles.photo} contentFit="cover" />
             </Pressable>
           ))}
         </View>

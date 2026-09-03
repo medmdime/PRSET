@@ -1,11 +1,11 @@
 // Progress-photo grid tile (spec 07.5, T-061): square thumb, date/pose/weight
 // overlay on a scrim, checkmark in selection mode.
 
-import { Image } from 'expo-image';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { SyncedImage } from '@/components/ui/SyncedImage';
 import { Text } from '@/components/ui/Text';
 import { IconCheck } from '@/components/ui/icons';
 import type { ProgressPhoto } from '@/db/schema';
@@ -49,7 +49,7 @@ export function PhotoTile({
       onLongPress={onLongPress}
       style={styles.tile}
     >
-      <Image source={{ uri: photo.uri }} style={styles.image} contentFit="cover" cachePolicy="disk" />
+      <SyncedImage table="progress_photos" id={photo.id} uri={photo.uri} style={styles.image} contentFit="cover" />
       <View style={[styles.overlay, { backgroundColor: c.chrome }]}>
         <Text variant="caption" tone="t1" numberOfLines={2}>
           {tileCaption(photo, weightUnit, locale)} · {t(`photos.poses.${photo.pose}`)}
