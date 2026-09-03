@@ -146,6 +146,8 @@
       "skip": "Skip",
       "minus15": "−15 s",
       "plus15": "+15 s",
+      "extend": "+15 s",
+      "nextSet": "Set {{n}} · {{value}}",
       "done": "Rest over",
       "remainingA11y": "Rest: {{time}} left",
       "context": "{{exercise}} · set {{n}}",

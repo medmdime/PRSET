@@ -1,6 +1,6 @@
 # T-114 · Live Activity / Dynamic Island timer + Android persistent notification (V1.1)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E10 Settings/Polish
 - **Depends on:** T-016
 - **Spec:** `specs/03-seance-logger.md` §3.9 (Live Activity / Dynamic Island: temps restant + prochaine série; Android: notification persistante avec chrono), `specs/13-maquettes-logger.md` §13.5 B (lock screen / Dynamic Island: remaining time + buttons +15 / Passer; end: medium haptic + optional sound), `specs/12-roadmap-v2.md` V2 (Live Activities), `specs/14-architecture.md` §14.7 point 2 (native Swift module, ~1 week, postponable — the simple local notification of T-016 is the V1 behaviour)
