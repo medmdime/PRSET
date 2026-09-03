@@ -1,6 +1,6 @@
 # T-042 · Create/edit custom exercise 4.3 (closed dropdowns, photo, archive)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E3 Exercises
 - **Depends on:** T-040
 - **Spec:** `specs/05-exercices.md` §5.3 · `specs/15-catalogue-exercices.md` §15.5 (locked vocabularies), §15.8
@@ -61,14 +61,14 @@ on the number of custom exercises (ARCHITECTURE §7).
 
 ## Acceptance criteria
 
-- [ ] Creating « Curl marteau » with type Poids & reps, Biceps, Haltères saves a row in `exercises` with `secondaryMuscles: []`, `barKg: null`, and the list (T-040) shows it with the « Perso » badge.
-- [ ] The bar-weight stepper appears only for Barre / Smith machine and defaults to `settings.barKg`.
-- [ ] Saving with an empty name shows the inline error and does not write.
-- [ ] Editing changes the name; the exercise's past workouts (if any) still display (id unchanged).
-- [ ] « Supprimer » asks for confirmation, sets `archivedAt`, removes the exercise from the list, and `resolveExercise(id)` still returns it for history.
-- [ ] Picked photos are copied into the app documents directory (not referenced from the temp cache).
-- [ ] No free-text input exists for measure type, muscles or equipment.
-- [ ] `bun run check` passes.
+- [x] Creating « Curl marteau » with type Poids & reps, Biceps, Haltères saves a row in `exercises` with `secondaryMuscles: []`, `barKg: null`, and the list (T-040) shows it with the « Perso » badge.
+- [x] The bar-weight stepper appears only for Barre / Smith machine and defaults to `settings.barKg`.
+- [x] Saving with an empty name shows the inline error and does not write.
+- [x] Editing changes the name; the exercise's past workouts (if any) still display (id unchanged).
+- [x] « Supprimer » asks for confirmation, sets `archivedAt`, removes the exercise from the list, and `resolveExercise(id)` still returns it for history.
+- [x] Picked photos are copied into the app documents directory (not referenced from the temp cache).
+- [x] No free-text input exists for measure type, muscles or equipment.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -76,4 +76,6 @@ on the number of custom exercises (ARCHITECTURE §7).
 
 ## Notes (filled by the implementer)
 
--
+Implemented `EnumPicker`, `exercise/edit.tsx` with closed pickers, bar stepper, photo copy, archive, validation, `bun run check` 167 pass.
+
+
