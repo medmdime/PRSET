@@ -12,8 +12,6 @@
 
 import type { ExpoConfig } from 'expo/config';
 
-import { DARK } from './src/theme/tokens';
-
 const config: ExpoConfig = {
   name: 'PRSET',
   slug: 'prset',
@@ -22,7 +20,10 @@ const config: ExpoConfig = {
   icon: './assets/images/icon.png',
   scheme: 'prset',
   userInterfaceStyle: 'automatic',
-  backgroundColor: DARK.bg,
+  // Shell blacks: always DARK.bg from src/theme/tokens.ts (kept literal here —
+  // app.config.ts is evaluated by the Expo CLI, which cannot resolve a TS
+  // import of the tokens module).
+  backgroundColor: '#000000',
   ios: {
     bundleIdentifier: 'app.prset.mobile',
     supportsTablet: false,
@@ -37,7 +38,7 @@ const config: ExpoConfig = {
     android: {
     package: 'app.prset.mobile',
     adaptiveIcon: {
-      backgroundColor: DARK.bg,
+      backgroundColor: '#000000',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -54,7 +55,7 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: DARK.bg,
+        backgroundColor: '#000000',
         image: './assets/images/splash-icon.png',
         imageWidth: 120,
       },
@@ -66,7 +67,7 @@ const config: ExpoConfig = {
     [
       'expo-notifications',
       {
-        color: DARK.bg,
+        color: '#000000',
       },
     ],
     [

@@ -34,7 +34,10 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['src/theme/**', 'src/catalog/**', 'scripts/**'],
+    // Build metadata, not UI: app.config.ts is evaluated by the Expo CLI (no
+    // token import possible) and its shell blacks mirror DARK.bg (see comment
+    // in that file). The rule still warns on every hex literal in src/** UI.
+    files: ['src/theme/**', 'src/catalog/**', 'scripts/**', 'app.config.ts'],
     rules: { 'no-restricted-syntax': 'off' },
   },
 ]);
