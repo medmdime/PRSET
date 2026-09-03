@@ -21,14 +21,15 @@ import { workouts } from '@/db/schema';
 import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
-import { showToast } from '@/store/toast';
 import { useRoutines } from '@/store/routines-query';
+import { useGuardedWorkoutStart } from '@/hooks/use-guarded-workout-start';
 
 export default function WorkoutHubScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { workout, startEmpty, startFromRoutine, repeatLast } = useActiveWorkout();
+  const { workout } = useActiveWorkout();
   const { routines, folders } = useRoutines();
+  const { handleStartEmpty, handleStartRoutine, handleRepeat } = useGuardedWorkoutStart();
   const { data: lastRows } = useLiveQuery(db.select().from(workouts).where(eq(workouts.status, 'completed')));
   const hasHistory = ((lastRows as unknown as typeof workouts.$inferSelect[]) ?? []).filter((w) => w.deletedAt == null).length > 0;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(kvGetJSON<string[]>('hub.folders.expanded', [])));
@@ -48,76 +49,6 @@ export default function WorkoutHubScreen() {
     else next.add(id);
     setExpanded(next);
     kvSetJSON('hub.folders.expanded', [...next]);
-  };
-
-  const handleStartEmpty = async () => {
-    if (workout) {
-      const ok = await confirm({
-        title: t('workout.alreadyActiveTitle'),
-        body: t('workout.inProgressHint'),
-        confirmLabel: t('workout.alreadyActiveReplace'),
-        cancelLabel: t('workout.alreadyActiveResume'),
-      });
-      if (!ok) {
-        router.push('/logger' as never);
-        return;
-      }
-      await useActiveWorkout.getState().abandon();
-    }
-    try {
-      await startEmpty();
-      router.push('/logger' as never);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      showToast({ message: msg });
-    }
-  };
-
-  const handleRepeat = async () => {
-    if (workout) {
-      const ok = await confirm({
-        title: t('workout.alreadyActiveTitle'),
-        body: t('workout.inProgressHint'),
-        confirmLabel: t('workout.alreadyActiveReplace'),
-        cancelLabel: t('workout.alreadyActiveResume'),
-      });
-      if (!ok) {
-        router.push('/logger' as never);
-        return;
-      }
-      await useActiveWorkout.getState().abandon();
-    }
-    try {
-      const res = await repeatLast();
-      if (!res) return;
-      router.push('/logger' as never);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      showToast({ message: msg });
-    }
-  };
-
-  const handleStartRoutine = async (routineId: string) => {
-    if (workout) {
-      const ok = await confirm({
-        title: t('workout.alreadyActiveTitle'),
-        body: t('workout.inProgressHint'),
-        confirmLabel: t('workout.alreadyActiveReplace'),
-        cancelLabel: t('workout.alreadyActiveResume'),
-      });
-      if (!ok) {
-        router.push('/logger' as never);
-        return;
-      }
-      await useActiveWorkout.getState().abandon();
-    }
-    try {
-      await startFromRoutine(routineId);
-      router.push('/logger' as never);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      showToast({ message: msg });
-    }
   };
 
   const byFolder = new Map<string | null, typeof routines>();

@@ -2,8 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { format } from 'date-fns';
-import { enUS, fr } from 'date-fns/locale';
 import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
@@ -11,6 +9,7 @@ import { isNull } from 'drizzle-orm';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { CelebrationConfetti } from '@/components/logger/CelebrationConfetti';
+import { CelebrationRecordList } from '@/components/logger/CelebrationRecordList';
 import { GoldDisc } from '@/components/logger/GoldDisc';
 import { GLOW } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -20,10 +19,8 @@ import { useLocale } from '@/lib/locale';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { listRecords } from '@/db/repo/records';
-import { resolveExercise } from '@/catalog/index';
-import { formatNumber, formatWeight } from '@/domain/calc';
-import { formatRecordValue } from '@/domain/records';
 import { useSettings } from '@/store/settings';
+import { useCelebrationRecord } from '@/hooks/use-celebration-record';
 
 export default function CelebrationScreen() {
   const { t } = useTranslation();
@@ -50,8 +47,7 @@ export default function CelebrationScreen() {
     }
   })();
   const first = records[0];
-  const rest = expanded ? records.slice(1) : records.slice(1, 5);
-  const more = records.length > 5 && !expanded ? records.length - 5 : 0;
+  const record = useCelebrationRecord(first, customs, locale, unit);
 
   useAnimatedReaction(
     () => scale.get(),
@@ -99,33 +95,6 @@ export default function CelebrationScreen() {
     );
   }
 
-  const nameOf = (id: string) => {
-    try {
-      return resolveExercise(id, customs, locale)?.name ?? id;
-    } catch {
-      return id;
-    }
-  };
-  const kindLabel = t(`records.kind.${first.kind}`);
-  const valueText = first.kind === 'reps_at_weight' && first.weightKg != null
-    ? `${formatRecordValue(first.kind, first.value, unit)} @ ${formatWeight(first.weightKg, unit)}`
-    : formatRecordValue(first.kind as never, first.value, unit);
-  const deltaVal = first.previousValue != null ? first.value - first.previousValue : null;
-  const prevSame = (() => {
-    try {
-      const older = listRecords(db, { exerciseId: first.exerciseId, kind: first.kind as never }).filter((r) => r.achievedAt < first.achievedAt);
-      return older.length > 0 ? older[0] : null;
-    } catch {
-      return null;
-    }
-  })();
-  // celebration.delta already embeds the "+{{delta}}" pattern of workoutDetail.recordDelta:
-  // passing a signed value here would render "++". Raw (unsigned) delta, single render.
-  const rawDelta = deltaVal != null ? (first.kind === 'reps_at_weight' ? `${formatNumber(deltaVal, 'fr', 0)} rep${deltaVal > 1 ? 's' : ''}` : formatWeight(deltaVal, unit)) : null;
-  const deltaLine = rawDelta != null && prevSame
-    ? t('workout.celebration.delta', { kind: kindLabel, delta: rawDelta, date: format(new Date(prevSame.achievedAt), 'd MMM yyyy', { locale: locale === 'en' ? enUS : fr }) })
-    : t('workout.celebration.first', { kind: kindLabel });
-
   return (
     <View style={[styles.container, { backgroundColor: c.bg }]}>
       <View style={[styles.glow, { backgroundColor: GLOW.pink, opacity: 0.55 }]} />
@@ -139,28 +108,15 @@ export default function CelebrationScreen() {
           {t('workout.celebration.title')}
         </Text>
         <Text variant="hLg" style={{ color: c.t1, textAlign: 'center' }}>
-          {nameOf(first.exerciseId)}
+          {record.name}
         </Text>
         <Text variant="numXl" style={{ color: c.t1, textAlign: 'center' }}>
-          {valueText}
+          {record.valueText}
         </Text>
         <Text variant="caption" tone="t2" style={{ textAlign: 'center' }}>
-          {deltaLine}
+          {record.deltaLine}
         </Text>
-        {rest.length > 0 ? (
-          <View style={styles.list}>
-            {rest.map((r) => (
-              <Text key={r.id} variant="caption" tone="t2">
-                {t('workoutDetail.recordLine', { exercise: nameOf(r.exerciseId), kind: t(`records.kind.${r.kind}`), value: formatRecordValue(r.kind as never, r.value, unit) })}
-              </Text>
-            ))}
-            {more > 0 ? (
-              <Text variant="caption" tone="t3" onPress={() => setExpanded(true)}>
-                {more === 1 ? t('workout.celebration.more_one', { count: more }) : t('workout.celebration.more_other', { count: more })}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
+        <CelebrationRecordList records={records} nameOf={record.nameOf} unit={unit} expanded={expanded} onExpand={() => setExpanded(true)} />
         <View style={styles.buttons}>
           {/* Share image lands with T-023 (out of scope): hidden until then. */}
           <Button title={t('common.later')} variant="ghost" size="md" onPress={handleLater} />
@@ -178,6 +134,5 @@ const styles = StyleSheet.create({
   content: { alignItems: 'center', gap: 12, padding: 24, paddingTop: 60 },
   discWrap: { marginTop: 20 },
   title: { marginTop: 12 },
-  list: { gap: 6, marginTop: 12, width: '100%' },
   buttons: { gap: 12, width: '100%', marginTop: 20 },
 });

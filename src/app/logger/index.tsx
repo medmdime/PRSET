@@ -1,23 +1,21 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, StyleSheet, View, BackHandler , Dimensions , AppState } from 'react-native';
-import { useRouter , useFocusEffect } from 'expo-router';
-import { useTranslation } from 'react-i18next';
+import React, { useEffect, useRef, useState } from 'react';
+import { AppState, BackHandler, StyleSheet, View } from 'react-native';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated, { withSpring } from 'react-native-reanimated';
 
-import { Button } from '@/components/ui/Button';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
-import { ExerciseBlock } from '@/components/logger/ExerciseBlock';
 import { ExerciseMenu } from '@/components/logger/ExerciseMenu';
 import { LoggerHeader, LoggerScrollEdge } from '@/components/logger/LoggerHeader';
 import { WorkoutMenu } from '@/components/logger/WorkoutMenu';
 import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
-import { resolveExercise } from '@/catalog/index';
+import { LoggerFooter } from '@/components/logger/LoggerFooter';
+import { LoggerExerciseList } from '@/components/logger/LoggerExerciseList';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, withSpring, runOnJS } from 'react-native-reanimated';
-import { spring, projectToAnchor, DRAG_HYSTERESIS_PT } from '@/theme/motion';
-import { loggerMargin } from '@/theme/tokens';
+import { useMinimiseGesture } from '@/hooks/use-minimise-gesture';
+import { useFinishWorkout } from '@/hooks/use-finish-workout';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
@@ -27,23 +25,21 @@ import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
 import { useLoggerUi } from '@/store/logger-ui';
 import { useTimer } from '@/store/timer';
-import { RestTimerBanner } from '@/components/logger/RestTimerBanner';
 import { PlateCalculatorSheet } from '@/components/logger/PlateCalculatorSheet';
 import { StaleWorkoutSheet } from '@/components/logger/StaleWorkoutSheet';
-import { showToast } from '@/store/toast';
+import { spring } from '@/theme/motion';
 
 export default function LoggerScreen() {
-  const { t } = useTranslation();
-  const locale = useLocale();
   const router = useRouter();
+  const locale = useLocale();
   const workout = useActiveWorkout((s) => s.workout);
-  const addSet = useActiveWorkout((s) => s.addSet);
   const setTitle = useActiveWorkout((s) => s.setTitle);
   const chrono = useChrono();
   const keepAwake = useSettings((s) => s.keepAwake);
   const staleRef = useRef<SheetHandle>(null);
   const staleDismissedAt = useLoggerUi((s) => s.staleDismissedAt);
-  useFocusEffect(
+  const useFocus = useFocusEffect;
+  useFocus(
     React.useCallback(() => {
       if (keepAwake && workout) {
         activateKeepAwakeAsync('logger');
@@ -60,8 +56,9 @@ export default function LoggerScreen() {
   const { progress, minimise } = useWorkoutPresentation();
   const menuRef = useRef<SheetHandle>(null);
   const exMenuRef = useRef<SheetHandle>(null);
-  const listRef = useRef<FlatList>(null);
   const [activeExId, setActiveExId] = useState<string | null>(null);
+  const { animatedContainer, gesture: headerPan } = useMinimiseGesture(progress, minimise);
+  const onFinish = useFinishWorkout(workout);
 
   useEffect(() => {
     timerHydrate();
@@ -99,91 +96,9 @@ export default function LoggerScreen() {
     return () => sub.remove();
   }, [router, focusedField, blur]);
 
-  const SCREEN_H = Dimensions.get('window').height;
-  const animatedContainer = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - progress.get()) * SCREEN_H }],
-    borderTopLeftRadius: (1 - progress.get()) * 24,
-    borderTopRightRadius: (1 - progress.get()) * 24,
-    overflow: 'hidden' as const,
-  }));
-  // The header follows the finger 1:1 (translateY = dy in pt); on release the
-  // velocity decides the anchor via projectToAnchor.
-  const headerPan = Gesture.Pan()
-    .activeOffsetY([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
-    .onUpdate((e) => {
-      const dy = Math.max(0, e.translationY);
-      progress.set(1 - dy / SCREEN_H);
-    })
-    .onEnd((e) => {
-      const dy = Math.max(0, (1 - progress.get()) * SCREEN_H);
-      const target = projectToAnchor(dy, e.velocityY, [0, SCREEN_H]);
-      if (target === SCREEN_H) runOnJS(minimise)();
-      else progress.set(withSpring(1, spring('workoutBanner')));
-    });
-
-  useEffect(() => {
-    if (!focusedField || !workout) return;
-    const idx = workout.exercises.findIndex((we) => we.sets.some((s) => s.id === focusedField.setId));
-    if (idx === -1) return;
-    const timer = setTimeout(() => {
-      try {
-        listRef.current?.scrollToIndex({ index: idx, animated: true, viewPosition: 0.2 });
-      } catch {}
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [focusedField, workout]);
-
-  const views = useMemo(() => {
-    const map = new Map<string, ReturnType<typeof resolveExercise>>();
-    const customRows = (custom as unknown as typeof exercises.$inferSelect[]) ?? [];
-    for (const we of workout?.exercises ?? []) map.set(we.id, resolveExercise(we.exerciseId, customRows, locale));
-    return map;
-  }, [workout?.exercises, custom, locale]);
-  const renderItem = useCallback(
-    ({ item }: { item: NonNullable<typeof workout>['exercises'][number] }) => (
-      <ExerciseBlock
-        view={views.get(item.id) ?? null}
-        sets={item.sets}
-        note={item.note}
-        supersetGroup={item.supersetGroup}
-        workoutExerciseId={item.id}
-        onMenu={() => {
-          setActiveExId(item.id);
-          exMenuRef.current?.present();
-        }}
-        onAddSet={async () => {
-          const total = (workout?.exercises ?? []).flatMap((e) => e.sets).length;
-          if (total >= 150) {
-            showToast({ message: t('workout.setLimit') });
-            return;
-          }
-          try {
-            await addSet(item.id);
-          } catch {
-            showToast({ message: t('workout.setLimit') });
-          }
-        }}
-      />
-    ),
-    [views, workout?.exercises, addSet, t],
-  );
-
   if (!workout) return null;
 
-  const onFinish = async () => {
-    const uncompleted = workout.exercises.flatMap((we) => we.sets).filter((s) => !s.completed).length;
-    if (uncompleted > 0) {
-      const { confirmUnvalidated } = await import('@/components/logger/UnvalidatedSetsDialog');
-      const choice = await confirmUnvalidated(uncompleted);
-      if (choice === 'continue') return;
-      if (choice === 'validateAll') useActiveWorkout.getState().setFinishOptions({ completeAll: true });
-      if (choice === 'removeThem') useActiveWorkout.getState().setFinishOptions({ dropUncompleted: true });
-    } else {
-      useActiveWorkout.getState().setFinishOptions(null);
-    }
-    useActiveWorkout.getState().prepareSummary();
-    router.push('/logger/summary' as never);
-  };
+  const customs = (custom as unknown as typeof exercises.$inferSelect[]) ?? [];
   const keyboardVisible = focusedField != null;
   const panelHeight = 280 + insets.bottom;
 
@@ -195,33 +110,18 @@ export default function LoggerScreen() {
           <LoggerScrollEdge />
         </View>
       </GestureDetector>
-      <FlatList
-        ref={listRef}
-        data={workout.exercises}
-        keyExtractor={(item) => item.id}
-        ListHeaderComponent={<RestTimerBanner />}
-        contentContainerStyle={[styles.list, { paddingBottom: keyboardVisible ? panelHeight : insets.bottom + 16 }]}
-        keyboardShouldPersistTaps="always"
-        onScrollBeginDrag={() => {
-          // do not blur automatically; only after large scroll could blur but keep parallel panel behavior
+      <LoggerExerciseList
+        workout={workout}
+        custom={customs}
+        locale={locale}
+        keyboardVisible={keyboardVisible}
+        panelHeight={panelHeight}
+        onMenu={(workoutExerciseId) => {
+          setActiveExId(workoutExerciseId);
+          exMenuRef.current?.present();
         }}
-        renderItem={renderItem}
       />
-      <View style={styles.footer}>
-        <Button title={t('workout.addExercise')} variant="secondary" onPress={() => router.push('/logger/pick-exercise?mode=add' as never)} />
-        <Button
-          title={t('workout.cancelWorkout')}
-          variant="destructive"
-          onPress={async () => {
-            const { confirm } = await import('@/store/dialog');
-            const ok = await confirm({ title: t('workout.abandonDialog.title'), body: t('workout.abandonDialog.body'), confirmLabel: t('workout.abandonDialog.confirm'), cancelLabel: t('workout.abandonDialog.cancel'), destructive: true });
-            if (ok) {
-              await useActiveWorkout.getState().abandon();
-              router.back();
-            }
-          }}
-        />
-      </View>
+      <LoggerFooter onAddExercise={() => router.push('/logger/pick-exercise?mode=add' as never)} />
       <NumericKeyboard />
       <PlateCalculatorSheet />
       <StaleWorkoutSheet ref={staleRef} startedAt={workout.startedAt} />
@@ -239,7 +139,4 @@ export default function LoggerScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  timerSlot: { height: 0 },
-  list: { gap: 16, padding: loggerMargin },
-  footer: { gap: 8, padding: loggerMargin },
 });
