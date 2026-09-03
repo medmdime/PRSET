@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Dashboard } from '@/components/dashboard/Dashboard';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { Shortcuts } from '@/components/profile/Shortcuts';
 import { IconButton } from '@/components/ui/IconButton';
@@ -19,7 +20,7 @@ export default function ProfileScreen() {
     >
       <ProfileHeader />
       <Shortcuts />
-      {/* T-054 mounts <Dashboard /> here; until then the shortcuts only. */}
+      <Dashboard />
     </Screen>
   );
 }
