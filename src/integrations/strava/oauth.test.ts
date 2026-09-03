@@ -10,6 +10,7 @@ import {
   type SecureBackend,
 } from './tokens';
 import {
+  completeStravaConnect,
   connectStrava,
   disconnectStrava,
   getValidAccessToken,
@@ -216,6 +217,27 @@ describe('connectStrava', () => {
       athleteId: 9,
       athleteName: 'Thomas R.',
     });
+    expect(patches).toEqual([{ stravaConnected: true, stravaAthleteName: 'Thomas R.', stravaConnectedAt: 1_700_000_000_000 }]);
+  });
+});
+
+describe('completeStravaConnect', () => {
+  test('cold-start code exchange saves tokens and flags settings', async () => {
+    const { patches, writeSettings } = writes();
+    const out = await completeStravaConnect('cold-code', {
+      clientId: 'cid-1',
+      clientSecret: SECRET,
+      writeSettings,
+      nowMs: () => 1_700_000_000_000,
+      fetchFn: (async (_url: string, init?: RequestInit) => {
+        const fields = new URLSearchParams(String(init?.body ?? ''));
+        expect(fields.get('grant_type')).toBe('authorization_code');
+        expect(fields.get('code')).toBe('cold-code');
+        return jsonResponse(200, freshTokens);
+      }) as unknown as typeof fetch,
+    });
+    expect(out).toBe('connected');
+    expect((await loadTokens())?.accessToken).toBe('new-access');
     expect(patches).toEqual([{ stravaConnected: true, stravaAthleteName: 'Thomas R.', stravaConnectedAt: 1_700_000_000_000 }]);
   });
 });

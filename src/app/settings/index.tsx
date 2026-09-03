@@ -20,6 +20,7 @@ export default function SettingsIndex() {
   const defaultVisibility = useSettings((s) => s.defaultVisibility);
   const notifWorkoutReminders = useSettings((s) => s.notifWorkoutReminders);
   const notifWeighIn = useSettings((s) => s.notifWeighIn);
+  const stravaConnected = useSettings((s) => s.stravaConnected);
   const weightLabel = weightUnit === 'kg' ? t('units.kg') : t('units.lb');
   const lengthLabel = lengthUnit === 'cm' ? t('units.cm') : t('units.in');
   const themeLabel = theme === 'dark' ? t('theme.dark') : theme === 'light' ? t('theme.light') : t('theme.system');
@@ -45,7 +46,12 @@ export default function SettingsIndex() {
         <Row label={t('settings.sharing')} value={visibilityLabel} chevron onPress={() => router.push('/settings/sharing')} />
       </Section>
       <Section title={t('settings.sections.connections')}>
-        <Row label={t('settings.integrations')} value="—" chevron onPress={() => router.push('/settings/integrations')} />
+        <Row
+          label={t('settings.integrations')}
+          value={stravaConnected ? t('settings.pages.integrations.stravaShort') : '—'}
+          chevron
+          onPress={() => router.push('/settings/integrations')}
+        />
         <Row label={t('settings.data')} chevron onPress={() => router.push('/settings/data')} />
       </Section>
       <Section title={t('settings.sections.prset')}>

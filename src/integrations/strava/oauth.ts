@@ -122,27 +122,14 @@ export async function markRevoked(writeSettings: (patch: Partial<StravaSettingsP
 }
 
 /**
- * Opens the Strava approve screen, exchanges the code directly with Strava,
- * saves tokens and flags the settings. Cancelling (or denying) resolves
- * `'cancelled'` with no error and no state change.
+ * Exchanges an authorization `code` directly with Strava, saves tokens and
+ * flags the settings. Shared by `connectStrava` (warm) and the
+ * `prset://localhost/strava` cold-start route (T-100 plan step 3).
  */
-export async function connectStrava(deps: StravaDeps = {}): Promise<'connected' | 'cancelled'> {
+export async function completeStravaConnect(code: string, deps: StravaDeps = {}): Promise<'connected'> {
   const { clientId, clientSecret } = await credentials(deps);
-  const openAuthSession = deps.openAuthSession ?? defaultOpenAuthSession;
   const writeSettings = deps.writeSettings ?? writeStravaSettings;
   const nowMs = deps.nowMs ?? Date.now;
-
-  let session: AuthSessionResult;
-  try {
-    session = await openAuthSession(buildAuthorizeUrl(clientId), STRAVA_REDIRECT_URI);
-  } catch {
-    throw new StravaAuthError('network');
-  }
-  if (session.type !== 'success' || !session.url) return 'cancelled';
-  const { code } = parseAuthRedirect(session.url);
-  // Denying at Strava redirects without a `code` (or with `error=access_denied`).
-  if (!code) return 'cancelled';
-
   const fetchFn = deps.fetchFn ?? fetch;
   const { status, json } = await stravaTokenPost(
     STRAVA_TOKEN_URL,
@@ -159,6 +146,28 @@ export async function connectStrava(deps: StravaDeps = {}): Promise<'connected' 
   await saveTokens(tokens);
   writeSettings({ stravaConnected: true, stravaAthleteName: tokens.athleteName, stravaConnectedAt: nowMs() });
   return 'connected';
+}
+
+/**
+ * Opens the Strava approve screen, exchanges the code directly with Strava,
+ * saves tokens and flags the settings. Cancelling (or denying) resolves
+ * `'cancelled'` with no error and no state change.
+ */
+export async function connectStrava(deps: StravaDeps = {}): Promise<'connected' | 'cancelled'> {
+  const { clientId } = await credentials(deps);
+  const openAuthSession = deps.openAuthSession ?? defaultOpenAuthSession;
+
+  let session: AuthSessionResult;
+  try {
+    session = await openAuthSession(buildAuthorizeUrl(clientId), STRAVA_REDIRECT_URI);
+  } catch {
+    throw new StravaAuthError('network');
+  }
+  if (session.type !== 'success' || !session.url) return 'cancelled';
+  const { code } = parseAuthRedirect(session.url);
+  // Denying at Strava redirects without a `code` (or with `error=access_denied`).
+  if (!code) return 'cancelled';
+  return completeStravaConnect(code, deps);
 }
 
 /**
