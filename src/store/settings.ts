@@ -86,7 +86,34 @@ export interface Settings {
   weightGoalKg: number | null;
   /** Goals for the other kinds, in canonical units (kg / % / cm) — T-060. */
   measurementGoals: Partial<Record<MeasurementKind, number>>;
+
+  // Dashboard 5.3 (spec 06.3, T-054): card order/visibility + period, persisted.
+  dashboardLayout: { order: DashboardCardId[]; hidden: DashboardCardId[] };
+  dashboardPeriod: DashboardPeriod;
 }
+
+export type DashboardCardId =
+  | 'sessions'
+  | 'duration'
+  | 'volume'
+  | 'reps'
+  | 'muscles'
+  | 'calendar'
+  | 'records'
+  | 'weight';
+
+export type DashboardPeriod = '8S' | '3M' | '6M' | '1A' | 'all';
+
+export const DEFAULT_DASHBOARD_ORDER: DashboardCardId[] = [
+  'sessions',
+  'duration',
+  'volume',
+  'reps',
+  'muscles',
+  'calendar',
+  'records',
+  'weight',
+];
 
 export const DEFAULT_SETTINGS: Settings = {
   installedAt: null,
@@ -142,6 +169,9 @@ export const DEFAULT_SETTINGS: Settings = {
 
   weightGoalKg: null,
   measurementGoals: {},
+
+  dashboardLayout: { order: [...DEFAULT_DASHBOARD_ORDER], hidden: [] },
+  dashboardPeriod: '8S',
 };
 
 interface SettingsStore extends Settings {
@@ -165,7 +195,7 @@ export const useSettings = create<SettingsStore>()(
     {
       name: 'settings',
       storage: createJSONStorage(() => mmkvStorage),
-      version: 3,
+      version: 4,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<Settings>;
         if (version < 2) {
@@ -174,6 +204,10 @@ export const useSettings = create<SettingsStore>()(
         }
         if (version < 3) {
           state.measurementGoals ??= {};
+        }
+        if (version < 4) {
+          state.dashboardLayout ??= { order: [...DEFAULT_DASHBOARD_ORDER], hidden: [] };
+          state.dashboardPeriod ??= '8S';
         }
         return state as Settings;
       },
