@@ -1,6 +1,6 @@
 # T-101 · Publish queue: description builder, guards, backoff, retry UI, summary toggle, one-time prompt
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E9 Strava
 - **Depends on:** T-100, T-021
 - **Spec:** `specs/16-integration-strava.md` §16.1 (guards), §16.2 (endpoint + fields), §16.3 (description format — "la description est le produit"), §16.4 (state + backoff), §16.5 (quotas, 429), §16.6 (privacy rules), §16.8 (edit → PUT, delete → warning), §16.9 last part (one-time prompt after the first workout), §16.11 (recette); `docs/ARCHITECTURE.md` §6

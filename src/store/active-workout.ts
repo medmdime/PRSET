@@ -199,14 +199,17 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     // Edit mode: the summary works on the in-memory draft; the end time is
     // the stored one (frozen chrono), not now.
     const endedAt = mode === 'edit' ? (workout.endedAt ?? workout.startedAt) : Date.now();
+    const visibility = workout.visibility ?? settings.defaultVisibility;
     const draft: SummaryDraft = {
       title: workout.title,
       startedAt: workout.startedAt,
       endedAt,
       description: mode === 'edit' ? (workout.description ?? null) : null,
       photos: [],
-      visibility: workout.visibility ?? settings.defaultVisibility,
-      publishToStrava: settings.stravaAutoPublish,
+      visibility,
+      // A private workout is never published (spec 16.6): the per-workout
+      // toggle starts off for it even when auto-publish is on (T-101).
+      publishToStrava: settings.stravaAutoPublish && visibility !== 'private',
     };
     set({ summaryDraft: draft });
   },

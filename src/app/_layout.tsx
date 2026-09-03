@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -15,7 +15,9 @@ import { DialogHost } from '@/components/ui/ConfirmDialog';
 import { Text } from '@/components/ui/Text';
 import { ToastHost } from '@/components/ui/Toast';
 import * as dbClient from '@/db/client';
+import { db } from '@/db/client';
 import { initI18n } from '@/i18n';
+import { processQueue } from '@/integrations/strava/queue';
 import { configureHandler } from '@/lib/notifications';
 import { configurePurchases } from '@/monetisation/support/purchases';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -75,6 +77,23 @@ function Root() {
     }
     // Hydration failures fall back to empty in-memory state; stores handle null.
     Promise.all([useActiveWorkout.getState().hydrate(), useTimer.getState().hydrate()]).catch(() => {});
+  }, [dbReady]);
+  useEffect(() => {
+    if (!dbReady) return;
+    // Strava publish queue (T-101, spec 16.4): drain on foreground so a
+    // workout saved offline goes out on the next opening. Never throws.
+    const drain = () => {
+      try {
+        void processQueue(db).catch(() => {});
+      } catch {
+        // Never block the UI on network.
+      }
+    };
+    drain();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') drain();
+    });
+    return () => sub.remove();
   }, [dbReady]);
   const { c, scheme } = useTheme();
   return (
