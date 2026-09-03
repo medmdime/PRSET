@@ -1168,6 +1168,25 @@
       "revoked": "Strava access revoked"
     }
   },
+  "health": {
+    "titleIos": "Apple Health",
+    "titleAndroid": "Health Connect",
+    "explain": "Every saved workout is written as a strength-training session, with its duration and an estimated energy. Your weight syncs in the direction you choose. Everything is opt-in: without permission, the app works normally.",
+    "connect": "Connect",
+    "writeWorkouts": "Write my workouts",
+    "weightSource": "Weight source of truth",
+    "weightSourcePrset": "PRSET",
+    "weightSourceHealth": "Health",
+    "weightSourceHint": "PRSET writes your weigh-ins to Health; Health imports your weigh-ins into PRSET. One direction at a time.",
+    "lastWeightSync": "Last weight sync: {{date}}",
+    "lastWeightSyncNever": "Last weight sync: never",
+    "disconnect": "Disconnect",
+    "revokeHint": "Permissions are revoked in the phone's Health app, not here.",
+    "kcalCaption": "Estimated energy: 6 MET × weight × duration",
+    "denied": "Access denied",
+    "deniedHint": "Enable access in the phone's Health app, then reconnect.",
+    "openSettings": "Open settings"
+  },
   "workoutDetail": {
     "saveAsRoutine": "Save as routine",
     "savedAsRoutineToast": "Routine created",

@@ -32,6 +32,11 @@ const config: ExpoConfig = {
       ITSAppUsesNonExemptEncryption: false,
       NSPhotoLibraryUsageDescription: 'Pour ajouter des photos à tes séances et tes photos de progression.',
       NSCameraUsageDescription: 'Pour prendre une photo de séance ou de progression.',
+      // T-113: Apple Health (spec 09 › Intégrations). The `react-native-health`
+      // plugin below sets the same keys + the HealthKit entitlement; the
+      // literals stay here as the documented source of the wording.
+      NSHealthShareUsageDescription: 'Pour lire ton poids depuis Apple Health.',
+      NSHealthUpdateUsageDescription: 'Pour écrire tes séances de musculation et ton poids dans Apple Health.',
       LSApplicationQueriesSchemes: ['strava', 'instagram-stories'],
     },
   },
@@ -44,7 +49,17 @@ const config: ExpoConfig = {
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
-    permissions: ['android.permission.VIBRATE', 'android.permission.POST_NOTIFICATIONS'],
+    // T-113: Health Connect (spec 09 › Intégrations) — runtime permissions
+    // requested via `requestPermission`; declared here so they merge into the
+    // manifest (the library manifest declares none itself).
+    permissions: [
+      'android.permission.VIBRATE',
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.health.READ_WEIGHT',
+      'android.permission.health.WRITE_WEIGHT',
+      'android.permission.health.READ_EXERCISE',
+      'android.permission.health.WRITE_EXERCISE',
+    ],
   },
   web: {
     output: 'static',
@@ -90,6 +105,20 @@ const config: ExpoConfig = {
         iosUrlScheme: process.env.GOOGLE_IOS_URL_SCHEME ?? 'com.googleusercontent.apps.REPLACE_ME',
       },
     ],
+    // T-113: Apple Health / Health Connect (spec 09 › Intégrations).
+    // - `react-native-health` sets the HealthKit entitlement + Info.plist
+    //   descriptions (workouts + body mass only).
+    // - `react-native-health-connect` adds the Health Connect rationale
+    //   intent to the manifest (permissions are declared above). Both are
+    //   dev-build-only; Expo Go resolves to the noop adapter.
+    [
+      'react-native-health',
+      {
+        healthSharePermission: 'Pour lire ton poids depuis Apple Health.',
+        healthUpdatePermission: 'Pour écrire tes séances de musculation et ton poids dans Apple Health.',
+      },
+    ],
+    'react-native-health-connect',
     '@react-native-community/datetimepicker',
   ],
   experiments: {
