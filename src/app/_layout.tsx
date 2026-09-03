@@ -59,6 +59,10 @@ function Root() {
   const dbReady = useUiStore((s) => s.dbReady);
   useEffect(() => {
     configureHandler();
+    // First launch stamp (T-110): set once, kept across restarts.
+    if (useSettings.getState().installedAt == null) {
+      useSettings.getState().set({ installedAt: Date.now() });
+    }
   }, []);
   useEffect(() => {
     if (!dbReady) return;

@@ -821,6 +821,25 @@
         "typeToConfirm": "Pour confirmer, tape {{word}}",
         "word": "SUPPRIMER",
         "confirm": "Effacer définitivement"
+      },
+      "faq": {
+        "title": "Questions fréquentes",
+        "q1": "Mes données sont-elles sur un serveur ?",
+        "a1": "Non. Tout reste sur ton téléphone. Si tu actives la sauvegarde Google Drive, une copie va dans ton propre Drive, invisible pour nous.",
+        "q2": "L'app est-elle vraiment gratuite ?",
+        "a2": "Oui : gratuite, sans pub, sans abonnement. Si tu veux aider, la page Soutenir PRSET propose trois montants uniques.",
+        "q3": "Comment changer d'unités ?",
+        "a3": "Réglages › Unités & format. Les poids sont toujours stockés en kg et convertis à l'affichage.",
+        "q4": "À quoi sert l'inventaire de plaques ?",
+        "a4": "La calculatrice de plaques ne propose que les disques que tu possèdes vraiment dans ta salle.",
+        "q5": "Puis-je récupérer mon historique Hevy ou Strong ?",
+        "a5": "Oui : Réglages › Données › Importer depuis Hevy ou Strong.",
+        "q6": "Comment garder mes données en changeant de téléphone ?",
+        "a6": "Active la sauvegarde Google Drive, puis restaure-la sur le nouveau téléphone avec le même compte Google.",
+        "q7": "Strava est-il déjà connecté ?",
+        "a7": "Pas encore dans cette version : la section Intégrations l'indiquera quand ce sera prêt.",
+        "q8": "Qui contacter en cas de problème ?",
+        "a8": "Réglages › À propos › Signaler un bug : ça ouvre les tickets GitHub du projet."
       }
     }
   },
@@ -1437,7 +1456,8 @@
     "cm": "cm",
     "in": "in",
     "percent": "%",
-    "kgValue": "{{value}} kg"
+    "kgValue": "{{value}} kg",
+    "lbValue": "{{value}} lb"
   },
   "weekdays": {
     "letter": {
