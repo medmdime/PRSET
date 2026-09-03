@@ -1,8 +1,8 @@
 // Health integration seam (spec 09 › Intégrations, ticket T-113).
 //
 // The app code talks ONLY to `HealthAdapter`. The native SDK can change
-// (react-native-health on iOS, react-native-health-connect on Android today)
-// without touching anything else.
+// (HealthKit on iOS — currently stubbed as unsupported, T-113 blocked;
+// `react-native-health-connect` on Android) without touching anything else.
 
 export interface HealthWorkoutInput {
   startedAt: number;

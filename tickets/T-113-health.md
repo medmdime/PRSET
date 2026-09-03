@@ -1,6 +1,6 @@
 # T-113 · Apple Health / Health Connect (V1.1)
 
-- **Status:** done
+- **Status:** blocked
 - **Epic:** E10 Settings/Polish
 - **Depends on:** T-060, T-110
 - **Spec:** `specs/07-mesures-photos.md` §7.5 (weight sync both ways, source of truth), `specs/09-reglages.md` › Intégrations (write workouts with duration and estimated calories; read/write weight), `specs/01-onboarding-auth.md` §0.9 (permission proposed but deferrable — we never ask during onboarding)
@@ -80,3 +80,4 @@ PRSET / Santé"). Everything is opt-in, explained before the system prompt, and 
 - `bunx expo prebuild --clean` + pod install succeed on iOS (HealthKit entitlement, NSHealth plist strings, RNAppleHealthKit pod verified) and Android (4 health permissions + rationale intent verified); `ios/`+`android/` removed (gitignored). expo-doctor flags a nested `@expo/fingerprint` dup under react-native-health (prebuild-only, harmless) and "untested on New Architecture" for react-native-health (classic bridge module, works via interop).
 - i18n deviation: `health.title` split into `health.titleIos`/`health.titleAndroid` (one dict key cannot hold two platform names); all other ticket keys added verbatim in FR+EN.
 - // TODO(device): criteria 2–3 need a physical dev-build device (permission sheet contents, Health-app workout entry with duration/energy, full weight round-trip); // TODO(visual): HealthCard denied/connected layout needs a human eye.
+- T-113-fix (blocked): dropped `react-native-health@1.19.0` (`bun remove`), removed its Expo plugin from `app.config.ts` and the `NSHealthShare/UpdateUsageDescription` keys (only it needed them). The iOS build failed because `RCTAppleHealthKit.m:844` calls `[RCTCallableJSModules setBridge:]`, removed in RN 0.86 New Architecture, and the library has no newer version. `src/integrations/health/ios.ts` is now a stub adapter (`isAvailable()` → false, permissions → denied) so the Health card on iOS shows the unsupported/denied state without crashing; Android (`react-native-health-connect@4.1.3`), `sync.ts`, and their tests are untouched. Future fix: a New-Architecture-compatible HealthKit module, for example an Expo module written in Swift exposing init/saveWorkout/weight read-write behind the existing `HealthAdapter` seam, then restore the plugin + plist strings.

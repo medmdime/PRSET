@@ -37,11 +37,10 @@ const config: ExpoConfig = {
       NSSupportsLiveActivities: true,
       NSPhotoLibraryUsageDescription: 'Pour ajouter des photos à tes séances et tes photos de progression.',
       NSCameraUsageDescription: 'Pour prendre une photo de séance ou de progression.',
-      // T-113: Apple Health (spec 09 › Intégrations). The `react-native-health`
-      // plugin below sets the same keys + the HealthKit entitlement; the
-      // literals stay here as the documented source of the wording.
-      NSHealthShareUsageDescription: 'Pour lire ton poids depuis Apple Health.',
-      NSHealthUpdateUsageDescription: 'Pour écrire tes séances de musculation et ton poids dans Apple Health.',
+      // T-113 (blocked): iOS HealthKit postponed — `react-native-health`
+      // 1.19.0 calls `[RCTCallableJSModules setBridge:]` (removed in RN 0.86
+      // New Architecture) and has no newer version, so no NSHealth usage
+      // descriptions are declared here.
       LSApplicationQueriesSchemes: ['strava', 'instagram-stories'],
     },
   },
@@ -110,19 +109,13 @@ const config: ExpoConfig = {
         iosUrlScheme: process.env.GOOGLE_IOS_URL_SCHEME ?? 'com.googleusercontent.apps.REPLACE_ME',
       },
     ],
-    // T-113: Apple Health / Health Connect (spec 09 › Intégrations).
-    // - `react-native-health` sets the HealthKit entitlement + Info.plist
-    //   descriptions (workouts + body mass only).
+    // T-113: Health Connect (spec 09 › Intégrations).
     // - `react-native-health-connect` adds the Health Connect rationale
-    //   intent to the manifest (permissions are declared above). Both are
-    //   dev-build-only; Expo Go resolves to the noop adapter.
-    [
-      'react-native-health',
-      {
-        healthSharePermission: 'Pour lire ton poids depuis Apple Health.',
-        healthUpdatePermission: 'Pour écrire tes séances de musculation et ton poids dans Apple Health.',
-      },
-    ],
+    //   intent to the manifest (permissions are declared above). Dev-build-only;
+    //   Expo Go resolves to the noop adapter.
+    // - iOS HealthKit is postponed (T-113 blocked): `react-native-health`
+    //   1.19.0 is incompatible with RN 0.86 New Architecture, so no iOS health
+    //   plugin is declared here.
     'react-native-health-connect',
     '@react-native-community/datetimepicker',
   ],
