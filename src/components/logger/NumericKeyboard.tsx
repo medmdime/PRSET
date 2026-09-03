@@ -113,7 +113,7 @@ export function NumericKeyboard() {
 
   const isLastField = useMemo(() => {
     if (!focusedField) return false;
-    return nextFocus(columns as unknown as Array<{ key: string }>, focusedField.field) === 'validate';
+    return nextFocus(columns as unknown as { key: string }[], focusedField.field) === 'validate';
   }, [columns, focusedField]);
 
   const displayValue = useMemo(() => {
@@ -228,7 +228,7 @@ export function NumericKeyboard() {
 
   const handleNext = () => {
     if (!focusedField || !focusedSet || !workout) return;
-    const nxt = nextFocus(columns as unknown as Array<{ key: string }>, focusedField.field);
+    const nxt = nextFocus(columns as unknown as { key: string }[], focusedField.field);
     if (nxt !== 'validate') {
       const nextField = nxt as 'weight' | 'reps' | 'duration' | 'distance';
       useLoggerUi.getState().setFocus({ setId: focusedField.setId, field: nextField });

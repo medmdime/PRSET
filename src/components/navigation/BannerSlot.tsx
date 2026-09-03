@@ -6,8 +6,8 @@ import { useUiStore, TAB_BAR_HEIGHT } from '@/store/ui';
 
 export function BannerSlot({ children }: { children?: React.ReactNode }) {
   const bannerHeight = useUiStore((s) => s.bannerHeight);
-  if (!children || bannerHeight === 0) return null;
-  return <View style={[styles.slot, { bottom: TAB_BAR_HEIGHT, height: bannerHeight }]}>{children}</View>;
+  if (!children) return null;
+  return <View style={[styles.slot, { bottom: TAB_BAR_HEIGHT, height: bannerHeight, overflow: 'hidden' }]}>{children}</View>;
 }
 
 export function useBottomInset(): number {

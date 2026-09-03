@@ -86,7 +86,18 @@
       "remaining_one": "One more workout to keep your streak.",
       "remaining_other": "{{count}} more workouts to keep your streak.",
       "weekDone": "Weekly goal reached 💪",
-      "editGoal": "Change my goal"
+      "editGoal": "Change my goal",
+      "title": "🔥 {{count}} week"
+    },
+    "delete": {
+      "title": "Delete this workout?",
+      "body": "This workout will be permanently deleted. Records will be recalculated."
+    },
+    "deleted": "Workout deleted",
+    "menu": {
+      "delete": "Delete",
+      "edit": "Edit",
+      "share": "Share"
     }
   },
   "workout": {
@@ -172,7 +183,11 @@
       "photoGallery": "Choose from gallery",
       "strava": "Publish to Strava",
       "stravaPrivateHint": "A private workout is never published.",
-      "savedToast": "Workout saved"
+      "savedToast": "Workout saved",
+      "noSets": {
+        "title": "No sets validated",
+        "body": "Save anyway?"
+      }
     },
     "updateRoutine": {
       "title": "Update {{routine}}?",
@@ -289,7 +304,10 @@
     },
     "superset": {
       "pick": "Pick the exercises to link",
-      "a11y": "Superset {{letter}}"
+      "a11y": "Superset {{letter}}",
+      "confirm": "Link ({{count}})",
+      "label": "Superset {{letter}}",
+      "pickTitle": "Link with…"
     },
     "share": {
       "formatStory": "Story 9:16",
@@ -308,7 +326,16 @@
       "instagram": "Instagram Stories",
       "savedToast": "Image saved",
       "error": "Could not generate the image"
-    }
+    },
+    "actions": {
+      "delete": "Delete",
+      "repeat": "Repeat workout",
+      "saveRoutine": "Save as routine"
+    },
+    "detail": {
+      "notFound": "Workout not found"
+    },
+    "routineSaved": "Routine created: {{title}}"
   },
   "plates": {
     "title": "Plate calculator",
@@ -325,7 +352,9 @@
     "perSideList": "{{count}} × {{kg}}",
     "remainder": "Not loadable: {{kg}} kg",
     "pairs_one": "{{count}} pair",
-    "pairs_other": "{{count}} pairs"
+    "pairs_other": "{{count}} pairs",
+    "inventoryTitle": "Plate inventory",
+    "kgOnly": "Inventory in kg"
   },
   "routines": {
     "title": "Routines",
@@ -351,14 +380,16 @@
       "noExercises": "No exercises",
       "lastUsed": "{{time}} ago",
       "neverUsed": "Never used",
-      "a11y": "Routine {{title}}, {{count}} exercises"
+      "a11y": "Routine {{title}}, {{count}} exercises",
+      "start": "Start"
     },
     "menu": {
       "duplicate": "Duplicate",
       "share": "Share",
       "move": "Move to folder",
       "moveTitle": "Move to…",
-      "archive": "Archive"
+      "archive": "Archive",
+      "edit": "Edit"
     },
     "toast": {
       "duplicated": "Routine duplicated",
@@ -393,7 +424,8 @@
       "colType": "Type",
       "colTarget": "Target",
       "restValue": "Rest: {{time}}",
-      "restDefault": "Rest: default"
+      "restDefault": "Rest: default",
+      "addSet": "+ Add set"
     },
     "targets": {
       "title": "Set {{n}} — target",
@@ -417,7 +449,8 @@
       "setLine": "{{n}}: {{target}}",
       "rest": "Rest {{time}}",
       "start": "Start workout",
-      "notFound": "Routine not found"
+      "notFound": "Routine not found",
+      "counts": "{{sets}} sets · {{exercises}} exercises"
     },
     "programs": {
       "title": "Programs",
@@ -506,7 +539,8 @@
       "customHint": "Custom exercise — edit it from ⋯",
       "emptyHistory": {
         "title": "No history yet"
-      }
+      },
+      "notFound": "Exercise not found"
     },
     "charts": {
       "maxWeight": "Heaviest weight",
@@ -560,8 +594,11 @@
       "archiveBody": "It leaves the library; your history is kept.",
       "duplicateHint": "A catalogue exercise has this name; yours will be shown first.",
       "discardTitle": "Discard changes?",
-      "discardBody": "What you changed will not be saved."
-    }
+      "discardBody": "What you changed will not be saved.",
+      "private": "Custom exercise — visible only to you"
+    },
+    "empty": "No exercise matches.",
+    "emptyCreate": "Create “{{query}}”"
   },
   "profile": {
     "title": "Profile",
@@ -1410,5 +1447,18 @@
     "public": "Public",
     "followers": "Followers",
     "private": "Private"
+  },
+  "programs": {
+    "title": "Programs",
+    "empty": "No program matches these filters",
+    "filters": {
+      "clear": "Clear all"
+    },
+    "saved": "Program added",
+    "detail": {
+      "days": "{{count}} d / week",
+      "duration": "≈ {{min}} min",
+      "save": "Save to my routines"
+    }
   }
 }

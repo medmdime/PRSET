@@ -22,7 +22,7 @@ export function ExercisePicker({
   mode = 'add',
   workoutExerciseId,
 }: {
-  mode?: 'add' | 'replace' | 'return';
+  mode?: 'add' | 'replace' | 'return' | 'routine';
   workoutExerciseId?: string;
 }) {
   const { t } = useTranslation();
@@ -72,6 +72,9 @@ export function ExercisePicker({
     haptics.light();
     if (mode === 'add') {
       await addExercises(selected, { superset });
+    } else if (mode === 'routine') {
+      const { useRoutineEditor } = await import('@/store/routine-editor');
+      await useRoutineEditor.getState().addExercises(selected);
     } else if (mode === 'replace' && workoutExerciseId && selected[0]) {
       await replaceExercise(workoutExerciseId, selected[0]!);
     } else if (mode === 'return' && request?.onDone) {

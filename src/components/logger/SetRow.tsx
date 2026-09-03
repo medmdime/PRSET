@@ -169,9 +169,9 @@ export function SetRow({
 
   return (
     <View style={styles.wrapper}>
-      <View style={[styles.deleteBg, { backgroundColor: c.fail, opacity: engaged ? 1 : 0.6 }]} />
+      <View style={[styles.deleteBg, { backgroundColor: c.fail, opacity: engaged ? 1 : 0 }]} />
       <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.row, animatedRow, { backgroundColor: set.completed ? 'rgba(49,196,49,0.08)' : 'transparent' }]}>
+        <Animated.View style={[styles.row, animatedRow, { backgroundColor: set.completed ? c.s1 : 'transparent' }]}>
           <PopoverPrimitive.Root>
             <PopoverPrimitive.Trigger asChild>
               <Pressable style={[styles.pill, { borderColor: c.line, backgroundColor: isWarm ? c.warm : 'transparent' }]}>

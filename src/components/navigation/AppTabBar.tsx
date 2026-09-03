@@ -12,7 +12,7 @@ import { TabIcon, type TabIconName } from './tab-icons';
 import { TabCenterButton } from './TabCenterButton';
 import { TabItem } from './TabItem';
 
-type TabBarState = { routes: Array<{ key: string; name: string }>; index: number };
+type TabBarState = { routes: { key: string; name: string }[]; index: number };
 type TabBarDescriptors = Record<string, { options: { title?: string } }>;
 type TabBarNavigation = { emit: (e: { type: string; target: string; canPreventDefault: boolean }) => { defaultPrevented: boolean }; navigate: (name: string) => void };
 

@@ -240,6 +240,13 @@ export function setSuperset(db: AppDb, workoutExerciseIds: string[], group: numb
   }
 }
 
+export function setWorkoutExerciseNote(db: AppDb, workoutExerciseId: string, note: string | null) {
+  db.update(workoutExercises)
+    .set({ note, ...stampUpdate() } as never)
+    .where(eq(workoutExercises.id, workoutExerciseId))
+    .run();
+}
+
 // ── sets ─────────────────────────────────────────────────────────────────
 
 export function addSet(

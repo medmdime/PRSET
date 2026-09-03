@@ -77,10 +77,10 @@ export function WorkoutCard({ workout }: { workout: Workout }) {
       </Pressable>
       <Sheet ref={menuRef} snapPoints={['30%']}>
         <View style={styles.menu}>
-          <Button title={t('home.menu.share', { defaultValue: 'Partager' })} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push(`/share/${workout.id}` as never) }} />
-          <Button title={t('home.menu.edit', { defaultValue: 'Modifier' })} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push({ pathname: '/logger', params: { edit: workout.id } } as never) }} />
+          <Button title={t('home.menu.share')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); showToast({ message: t('common.soon') }) }} />
+          <Button title={t('home.menu.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push({ pathname: '/logger', params: { edit: workout.id } } as never) }} />
           <Button
-            title={t('home.menu.delete', { defaultValue: 'Supprimer' })}
+            title={t('home.menu.delete')}
             variant="ghost"
             onPress={async () => {
               const ok = await confirm({ title: t('home.delete.title'), body: t('home.delete.body'), confirmLabel: t('common.delete'), destructive: true })

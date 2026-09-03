@@ -9,11 +9,10 @@ import { Toggle } from '@/components/ui/Toggle';
 import { Stepper } from '@/components/ui/Stepper';
 import { formatChrono } from '@/domain/calc';
 import { useSettings } from '@/store/settings';
-import { useRouter } from 'expo-router';
+import { showToast } from '@/store/toast';
 
 export const WorkoutSettingsSheet = React.forwardRef<SheetHandle, object>((_props, ref) => {
   const { t } = useTranslation();
-  const router = useRouter();
   const restDefaultS = useSettings((s) => s.restDefaultS);
   const showRpe = useSettings((s) => s.showRpe);
   const keepAwake = useSettings((s) => s.keepAwake);
@@ -41,7 +40,7 @@ export const WorkoutSettingsSheet = React.forwardRef<SheetHandle, object>((_prop
           </Text>
           <Toggle value={keepAwake} onValueChange={(v) => set({ keepAwake: v })} />
         </View>
-        <Button title={t('workout.settingsSheet.allSettings')} variant="ghost" size="sm" onPress={() => router.push('/settings/workout' as never)} />
+        <Button title={t('workout.settingsSheet.allSettings')} variant="ghost" size="sm" onPress={() => showToast({ message: t('common.soon') })} />
       </View>
     </Sheet>
   );

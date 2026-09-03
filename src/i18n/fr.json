@@ -86,7 +86,18 @@
       "remaining_one": "Plus qu'une séance pour garder ton streak.",
       "remaining_other": "Plus que {{count}} séances pour garder ton streak.",
       "weekDone": "Objectif de la semaine atteint 💪",
-      "editGoal": "Modifier mon objectif"
+      "editGoal": "Modifier mon objectif",
+      "title": "🔥 {{count}} semaine"
+    },
+    "delete": {
+      "title": "Supprimer cette séance ?",
+      "body": "Cette séance sera définitivement supprimée. Les records seront recalculés."
+    },
+    "deleted": "Séance supprimée",
+    "menu": {
+      "delete": "Supprimer",
+      "edit": "Modifier",
+      "share": "Partager"
     }
   },
   "workout": {
@@ -172,7 +183,11 @@
       "photoGallery": "Choisir dans la galerie",
       "strava": "Publier sur Strava",
       "stravaPrivateHint": "Une séance privée n'est jamais publiée.",
-      "savedToast": "Séance enregistrée"
+      "savedToast": "Séance enregistrée",
+      "noSets": {
+        "title": "Aucune série validée",
+        "body": "Enregistrer quand même ?"
+      }
     },
     "updateRoutine": {
       "title": "Mettre à jour {{routine}} ?",
@@ -289,7 +304,10 @@
     },
     "superset": {
       "pick": "Choisis les exercices à lier",
-      "a11y": "Superset {{letter}}"
+      "a11y": "Superset {{letter}}",
+      "confirm": "Lier ({{count}})",
+      "label": "Superset {{letter}}",
+      "pickTitle": "Lier avec…"
     },
     "share": {
       "formatStory": "Story 9:16",
@@ -308,7 +326,16 @@
       "instagram": "Instagram Stories",
       "savedToast": "Image enregistrée",
       "error": "Impossible de générer l'image"
-    }
+    },
+    "actions": {
+      "delete": "Supprimer",
+      "repeat": "Répéter la séance",
+      "saveRoutine": "Enregistrer comme routine"
+    },
+    "detail": {
+      "notFound": "Séance introuvable"
+    },
+    "routineSaved": "Routine créée : {{title}}"
   },
   "plates": {
     "title": "Calculatrice de plaques",
@@ -325,7 +352,9 @@
     "perSideList": "{{count}} × {{kg}}",
     "remainder": "Reste non chargeable : {{kg}} kg",
     "pairs_one": "{{count}} paire",
-    "pairs_other": "{{count}} paires"
+    "pairs_other": "{{count}} paires",
+    "inventoryTitle": "Inventaire de plaques",
+    "kgOnly": "Inventaire en kg"
   },
   "routines": {
     "title": "Routines",
@@ -351,14 +380,16 @@
       "noExercises": "Aucun exercice",
       "lastUsed": "il y a {{time}}",
       "neverUsed": "Jamais utilisée",
-      "a11y": "Routine {{title}}, {{count}} exercices"
+      "a11y": "Routine {{title}}, {{count}} exercices",
+      "start": "Démarrer"
     },
     "menu": {
       "duplicate": "Dupliquer",
       "share": "Partager",
       "move": "Déplacer vers un dossier",
       "moveTitle": "Déplacer vers…",
-      "archive": "Archiver"
+      "archive": "Archiver",
+      "edit": "Modifier"
     },
     "toast": {
       "duplicated": "Routine dupliquée",
@@ -393,7 +424,8 @@
       "colType": "Type",
       "colTarget": "Cible",
       "restValue": "Repos : {{time}}",
-      "restDefault": "Repos : par défaut"
+      "restDefault": "Repos : par défaut",
+      "addSet": "+ Ajouter une série"
     },
     "targets": {
       "title": "Série {{n}} — cible",
@@ -417,7 +449,8 @@
       "setLine": "{{n}} : {{target}}",
       "rest": "Repos {{time}}",
       "start": "Démarrer la séance",
-      "notFound": "Routine introuvable"
+      "notFound": "Routine introuvable",
+      "counts": "{{sets}} séries · {{exercises}} exercices"
     },
     "programs": {
       "title": "Programmes",
@@ -506,7 +539,8 @@
       "customHint": "Exercice perso — modifie-le depuis ⋯",
       "emptyHistory": {
         "title": "Pas encore d'historique"
-      }
+      },
+      "notFound": "Exercice introuvable"
     },
     "charts": {
       "maxWeight": "Poids le plus lourd",
@@ -560,8 +594,11 @@
       "archiveBody": "Il disparaît de la bibliothèque, ton historique est conservé.",
       "duplicateHint": "Un exercice du catalogue porte ce nom ; le tien sera affiché en premier.",
       "discardTitle": "Abandonner les modifications ?",
-      "discardBody": "Ce que tu as changé ne sera pas enregistré."
-    }
+      "discardBody": "Ce que tu as changé ne sera pas enregistré.",
+      "private": "Exercice perso — visible uniquement par toi"
+    },
+    "empty": "Aucun exercice ne correspond.",
+    "emptyCreate": "Créer « {{query}} »"
   },
   "profile": {
     "title": "Profil",
@@ -1410,5 +1447,18 @@
     "public": "Publique",
     "followers": "Abonnés",
     "private": "Privée"
+  },
+  "programs": {
+    "title": "Programmes",
+    "empty": "Aucun programme pour ces filtres",
+    "filters": {
+      "clear": "Tout effacer"
+    },
+    "saved": "Programme ajouté",
+    "detail": {
+      "days": "{{count}} j / semaine",
+      "duration": "≈ {{min}} min",
+      "save": "Enregistrer dans mes routines"
+    }
   }
 }

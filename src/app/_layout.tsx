@@ -47,6 +47,7 @@ function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsRe
 
 function Root() {
   const { ready: fontsReady, error: fontsError } = useAppFonts();
+  const { success: dbReady } = useDbMigrations();
   useEffect(() => {
     if (fontsError) console.warn('[fonts] failed to load, falling back to system font', fontsError);
   }, [fontsError]);
@@ -54,9 +55,9 @@ function Root() {
     configureHandler();
   }, []);
   useEffect(() => {
-    useActiveWorkout.getState().hydrate();
-    useTimer.getState().hydrate();
-  }, []);
+    if (!dbReady) return;
+    Promise.all([useActiveWorkout.getState().hydrate(), useTimer.getState().hydrate()]).catch((e) => console.warn('[hydrate] failed', e));
+  }, [dbReady]);
   const { c, scheme } = useTheme();
   return (
     <BootGate fontsReady={fontsReady}>
@@ -64,7 +65,7 @@ function Root() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="dev/kit" options={{ headerShown: false }} />
-        <Stack.Screen name="logger" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="logger" options={{ animation: 'slide_from_bottom' }} />
       </Stack>
       <ToastHost />
       <DialogHost />

@@ -32,7 +32,7 @@ export function LoggerHeader({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(title);
   return (
-    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: c.chrome }]}>
+    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: c.chrome, borderBottomColor: c.line }]}>
       <BlurView tint={scheme === 'light' ? 'light' : 'dark'} intensity={30} style={StyleSheet.absoluteFill} />
       <View style={styles.row1}>
         <IconButton icon="close" label={t('common.close')} onPress={onClose} size={44} variant="ghost" />
@@ -71,16 +71,16 @@ export function LoggerHeader({
             </Text>
           ) : null}
         </View>
-        <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={36} />
+        <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={44} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { height: 56 + 28, paddingHorizontal: 8, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth },
+  container: { paddingHorizontal: 8, gap: 4, borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: 4 },
   row1: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   titleWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, textAlign: 'center', fontSize: 18, borderWidth: 1, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 8 },
-  row2: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, height: 28 },
+  row2: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, minHeight: 32 },
 });

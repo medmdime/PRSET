@@ -30,7 +30,7 @@ export default function HomeScreen() {
           <StreakBadge />
         </View>
         <EmptyState title={t('home.emptyTitle')} body={t('home.emptyBody')} cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout' as never) }} />
-        <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push('/logger/past' as never)} />
+        <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push('/(tabs)/workout' as never)} />
       </Screen>
     )
   }

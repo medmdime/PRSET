@@ -12,11 +12,11 @@ export function initials(name: string): string {
   return (parts[0]![0]! + parts[1]![0]!).toUpperCase()
 }
 
-export function clearMediaCache(): Promise<void> {
+export async function clearMediaCache(): Promise<void> {
   try {
-    const { Image } = require('expo-image') as typeof import('expo-image')
-    return Image.clearDiskCache().then(() => undefined)
+    const { Image } = await import('expo-image')
+    await Image.clearDiskCache()
   } catch {
-    return Promise.resolve()
+    return
   }
 }

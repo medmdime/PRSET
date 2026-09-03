@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -41,8 +41,11 @@ export default function SummaryScreen() {
   const defaultVisibility = useSettings((s) => s.defaultVisibility);
   const stravaAuto = useSettings((s) => s.stravaAutoPublish);
   const [showDate, setShowDate] = useState(false);
-  const [showRoutineSheet, setShowRoutineSheet] = useState<{ name: string; diffs: { exerciseId: string; name: string; from: string; to: string }[]; routineId: string } | null>(null);
+  const [showRoutineSheet, setShowRoutineSheet] = useState<{ name: string; diffs: { exerciseId: string; name: string; from: string; to: string }[]; routineId: string; workoutId: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [finishedWorkoutId, setFinishedWorkoutId] = useState<string | null>(null);
+  const [finishedRecords, setFinishedRecords] = useState<{ kind: string }[]>([]);
+  const [savedWorkout, setSavedWorkout] = useState<typeof workout>(null);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
 
   const records = useMemo(() => {
@@ -67,14 +70,16 @@ export default function SummaryScreen() {
   }, [workout, custom]);
 
   useEffect(() => {
-    if (!workout) router.back();
-    else if (!summaryDraft) useActiveWorkout.getState().prepareSummary();
-  }, [workout, summaryDraft, router]);
+    if (!workout && !saving && !showRoutineSheet && !finishedWorkoutId) router.back();
+    else if (workout && !summaryDraft) useActiveWorkout.getState().prepareSummary();
+  }, [workout, summaryDraft, router, saving, showRoutineSheet, finishedWorkoutId]);
 
-  if (!workout || !summaryDraft) return null;
+  if (!summaryDraft) return null;
+  const effectiveWorkout = workout ?? savedWorkout;
+  if (!effectiveWorkout && !finishedWorkoutId && !showRoutineSheet) return null;
 
   const durationS = workoutDurationS(summaryDraft.startedAt, summaryDraft.endedAt);
-  const volumeSets = workout.exercises.flatMap((we) => {
+  const volumeSets = (effectiveWorkout?.exercises ?? []).flatMap((we) => {
     const mt = (() => {
       try {
         return resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr')?.measureType ?? 'weight_reps';
@@ -91,9 +96,10 @@ export default function SummaryScreen() {
 
   const onSave = async () => {
     if (saving) return;
+    if (!effectiveWorkout) return;
     setSaving(true);
     haptics.medium();
-    const hasValidated = workout.exercises.some((we) => we.sets.some((s) => s.completed));
+    const hasValidated = effectiveWorkout.exercises.some((we) => we.sets.some((s) => s.completed));
     if (!hasValidated) {
       const { confirm } = await import('@/store/dialog');
       const ok = await confirm({ title: t('workout.summary.noSets.title', { defaultValue: 'Aucune série validée' }), body: t('workout.summary.noSets.body', { defaultValue: 'Enregistrer quand même ?' }), confirmLabel: t('common.save'), cancelLabel: t('common.cancel') });
@@ -102,6 +108,8 @@ export default function SummaryScreen() {
         return;
       }
     }
+    const savingRoutineId = effectiveWorkout.routineId;
+    setSavedWorkout(effectiveWorkout);
     const res = await finish({
       title: summaryDraft.title,
       description: summaryDraft.description,
@@ -111,14 +119,14 @@ export default function SummaryScreen() {
     });
     for (const uri of summaryDraft.photos) {
       try {
-        workoutsRepo.addWorkoutPhoto(db, res.workout.id, uri);
+        workoutsRepo.addWorkoutPhoto(db as unknown as import('@/db/types').AppDb, res.workout.id, uri);
       } catch {}
     }
-    if (workout.routineId) {
+    if (savingRoutineId) {
       try {
-        const diffs = routinesRepo.routineTargetsDiff(db, workout.routineId, res.workout.id);
+        const diffs = routinesRepo.routineTargetsDiff(db as unknown as import('@/db/types').AppDb, savingRoutineId, res.workout.id);
         if (diffs.length > 0) {
-          const routine = routinesRepo.getRoutine(db, workout.routineId);
+          const routine = routinesRepo.getRoutine(db as unknown as import('@/db/types').AppDb, savingRoutineId);
           const mapped = diffs.map((d) => {
             const name = (() => {
               try {
@@ -131,17 +139,24 @@ export default function SummaryScreen() {
             const to = d.to.weightKg != null ? formatNumber(kgToUnit(d.to.weightKg, weightUnit), 'fr', 2) + ` ${weightUnit}` : `${d.to.reps ?? '—'}`;
             return { exerciseId: d.exerciseId, name, from, to };
           });
-          setShowRoutineSheet({ name: routine?.title ?? 'Routine', diffs: mapped, routineId: workout.routineId });
+          setShowRoutineSheet({ name: routine?.title ?? 'Routine', diffs: mapped, routineId: savingRoutineId, workoutId: res.workout.id });
+          setFinishedWorkoutId(res.workout.id);
+          setFinishedRecords(res.records as unknown as { kind: string }[]);
+          setSaving(false);
           return;
         }
       } catch {}
     }
-    completeNavigation(res.records as unknown as { kind: string }[]);
+    setFinishedWorkoutId(res.workout.id);
+    setFinishedRecords(res.records as unknown as { kind: string }[]);
+    setSaving(false);
+    completeNavigation(res.records as unknown as { kind: string }[], res.workout.id);
   };
 
-  const completeNavigation = (recordsList: { kind: string }[]) => {
-    if (recordsList.length > 0) {
-      router.replace(`/logger/celebration?workoutId=${(workout as unknown as { id: string }).id}` as never);
+  const completeNavigation = (recordsList: { kind: string }[], workoutId?: string) => {
+    const targetId = workoutId ?? finishedWorkoutId ?? showRoutineSheet?.workoutId;
+    if (recordsList.length > 0 && targetId) {
+      router.replace(`/logger/celebration?workoutId=${targetId}` as never);
     } else {
       router.dismissAll();
       router.replace('/(tabs)/workout' as never);
@@ -152,14 +167,18 @@ export default function SummaryScreen() {
   const handleRoutineConfirm = () => {
     if (!showRoutineSheet) return;
     try {
-      routinesRepo.applyWorkoutToRoutine(db, showRoutineSheet.routineId, (workout as unknown as { id: string }).id);
+      routinesRepo.applyWorkoutToRoutine(db as unknown as import('@/db/types').AppDb, showRoutineSheet.routineId, showRoutineSheet.workoutId);
     } catch {}
+    const recs = finishedRecords;
+    const wid = showRoutineSheet.workoutId;
     setShowRoutineSheet(null);
-    router.dismissAll();
+    completeNavigation(recs, wid);
   };
   const handleRoutineCancel = () => {
+    const recs = finishedRecords;
+    const wid = finishedWorkoutId ?? showRoutineSheet?.workoutId;
     setShowRoutineSheet(null);
-    router.dismissAll();
+    completeNavigation(recs, wid ?? undefined);
   };
 
   const pickPhotos = async (fromCamera: boolean) => {
@@ -239,7 +258,7 @@ export default function SummaryScreen() {
       </Text>
       <View style={styles.photos}>
         {summaryDraft.photos.map((uri, i) => (
-          <Pressable key={uri} onPress={() => setSummaryDraft({ photos: summaryDraft.photos.filter((_, idx) => idx !== i) })} style={styles.thumb}>
+          <Pressable key={uri} onPress={() => setSummaryDraft({ photos: summaryDraft.photos.filter((_, idx) => idx !== i) })} style={[styles.thumb, { backgroundColor: c.s2 }]}>
             <Text variant="caption">✕</Text>
           </Pressable>
         ))}
@@ -276,6 +295,6 @@ const styles = StyleSheet.create({
   statCol: { alignItems: 'center', gap: 4 },
   card: { gap: 4, padding: 12 },
   photos: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
-  thumb: { width: 72, height: 72, borderRadius: 12, backgroundColor: '#222', alignItems: 'center', justifyContent: 'center' },
+  thumb: { width: 72, height: 72, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   stravaRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

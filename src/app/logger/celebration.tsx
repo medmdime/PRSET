@@ -1,9 +1,8 @@
 import React, { useEffect } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { BackHandler, ScrollView, StyleSheet, View , AccessibilityInfo } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, runOnJS, useReducedMotion } from 'react-native-reanimated';
-import { AccessibilityInfo } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
@@ -67,7 +66,7 @@ export default function CelebrationScreen() {
     router.replace('/(tabs)/workout' as never);
   };
   const handleShare = () => {
-    router.replace(`/logger/share?workoutId=${workoutId}` as never);
+    showToast({ message: t('common.soon') });
   };
 
   useEffect(() => {

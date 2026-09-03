@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FlatList, StyleSheet, View, BackHandler } from 'react-native';
-import { useRouter } from 'expo-router';
+import { FlatList, StyleSheet, View, BackHandler , Dimensions , AppState } from 'react-native';
+import { useRouter , useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,7 +17,6 @@ import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationP
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, withSpring, runOnJS } from 'react-native-reanimated';
 import { spring, projectToAnchor, DRAG_HYSTERESIS_PT } from '@/theme/motion';
-import { Dimensions } from 'react-native';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
@@ -30,8 +29,6 @@ import { RestTimerBanner } from '@/components/logger/RestTimerBanner';
 import { PlateCalculatorSheet } from '@/components/logger/PlateCalculatorSheet';
 import { StaleWorkoutSheet } from '@/components/logger/StaleWorkoutSheet';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
-import { AppState } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 import { showToast } from '@/store/toast';
 
 export default function LoggerScreen() {

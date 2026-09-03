@@ -1,9 +1,7 @@
 import { create } from 'zustand';
 import { useEffect, useState } from 'react';
-import { eq } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { workoutExercises } from '@/db/schema';
 import * as workoutsRepo from '@/db/repo/workouts';
 import * as routinesRepo from '@/db/repo/routines';
 import { getExercisePrefs, setExercisePrefs } from '@/db/repo/exercises';
@@ -11,7 +9,6 @@ import type { WorkoutTree } from '@/db/repo/workouts';
 import { formatChrono } from '@/domain/calc';
 import { defaultTitleKey } from '@/domain/workout-title';
 import { countSets, nextSupersetGroup } from '@/domain/active-workout-helpers';
-import { stampUpdate } from '@/db/repo/_util';
 import { kv, kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 import i18n from '@/i18n';
 
@@ -358,10 +355,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     if (!workout) return;
     const we = workout.exercises.find((e) => e.id === workoutExerciseId);
     if (!we) return;
-    db.update(workoutExercises)
-      .set({ note, ...stampUpdate() } as unknown as Record<string, unknown> as never)
-      .where(eq(workoutExercises.id, workoutExerciseId))
-      .run();
+    workoutsRepo.setWorkoutExerciseNote(db, workoutExerciseId, note);
     setExercisePrefs(db, we.exerciseId, { note });
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });

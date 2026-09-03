@@ -106,10 +106,10 @@ export function detectRecords(currentSets: SetLike[], measureType: MeasureType, 
   return hits;
 }
 
-/** Keep only the LAST hit per (kind, weightKg) — that is the value to persist. */
-export function finalRecords(hits: RecordHit[]): RecordHit[] {
-  const map = new Map<string, RecordHit>();
-  for (const h of hits) map.set(`${h.kind}:${h.weightKg ?? ''}`, h);
+/** Keep only the LAST hit per (exerciseId, kind, weightKg) — that is the value to persist. */
+export function finalRecords(hits: (RecordHit & { exerciseId?: string })[]): (RecordHit & { exerciseId?: string })[] {
+  const map = new Map<string, RecordHit & { exerciseId?: string }>();
+  for (const h of hits) map.set(`${(h as { exerciseId?: string }).exerciseId ?? ''}:${h.kind}:${h.weightKg ?? ''}`, h);
   return [...map.values()];
 }
 
