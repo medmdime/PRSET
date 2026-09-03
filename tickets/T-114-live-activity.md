@@ -1,6 +1,6 @@
 # T-114 · Live Activity / Dynamic Island timer + Android persistent notification (V1.1)
 
-- **Status:** todo
+- **Status:** blocked
 - **Epic:** E10 Settings/Polish
 - **Depends on:** T-016
 - **Spec:** `specs/03-seance-logger.md` §3.9 (Live Activity / Dynamic Island: temps restant + prochaine série; Android: notification persistante avec chrono), `specs/13-maquettes-logger.md` §13.5 B (lock screen / Dynamic Island: remaining time + buttons +15 / Passer; end: medium haptic + optional sound), `specs/12-roadmap-v2.md` V2 (Live Activities), `specs/14-architecture.md` §14.7 point 2 (native Swift module, ~1 week, postponable — the simple local notification of T-016 is the V1 behaviour)
@@ -60,9 +60,9 @@ notification with a native chronometer and the same two actions. Ending the time
 - [ ] iOS 17+ device: start a timer, lock the phone → the Live Activity shows the countdown ticking natively; the Dynamic Island shows the remaining time; "+15 s" adds 15 s in-app and on the island; "Passer" ends both; timer end dismisses the activity within 1 s and plays the medium haptic/sound per settings.
 - [ ] Android 13+ device: persistent notification with a live chronometer and both actions working with the app in background.
 - [ ] Killing the app ends the surface (no orphan activity).
-- [ ] On unsupported OS versions the T-016 notification path still works.
+- [x] On unsupported OS versions the T-016 notification path still works.
 - [ ] `bunx expo prebuild --clean` and a device build succeed; `bun run check` passes.
-- [ ] Tests added: `src/integrations/live-activity/bridge.test.ts` (state mapping to `TimerState`, action routing with a fake surface).
+- [x] Tests added: `src/integrations/live-activity/bridge.test.ts` (state mapping to `TimerState`, action routing with a fake surface).
 
 ## Out of scope
 
@@ -70,4 +70,18 @@ notification with a native chronometer and the same two actions. Ending the time
 
 ## Notes (filled by the implementer)
 
--
+- Option comparison: (1) `expo-live-activity` is unverified on SDK 57 (no proof of
+  `Text(timerInterval:)` countdown support or config-plugin behaviour); (2) a hand-written
+  Swift widget via `@bacons/apple-targets` + App Intents + app-group suite is ~1 week of
+  native work that spec 14.7 itself marks postponable; (3) Android needs notifee
+  (foreground service + chronometer), a new native dep the guardrails forbid adding
+  unverified. Picked: none as native V1 — pure-TS mirror layer (`TimerSurface` +
+  bridge + hook, `NSSupportsLiveActivities: true` declared) that degrades to the T-016
+  notification everywhere, with injection points (`ios.ts`/`android.ts`) for the widget later.
+- Shipped: start→`surface.start`, ±15 s→`update`, skip/end→`end`, OS actions→`adjust(+15)`/`skip`,
+  `end()` on unmount, `workout.timer.nextSet`/`extend` (FR+EN), 10 bridge tests green.
+- Blocked: no native widget bundled, so the iOS/Android/kill-app/prebuild device criteria need
+  a human with an EAS device build; `bun run check` itself is fully green (lint 0, 471 pass).
+- // TODO(visual): on a real device, verify the Dynamic Island values (ring + `1:12` + `+15`)
+  against the board "Hors de l'app · Dynamic Island" and the lock-screen expanded layout once
+  the widget extension lands.

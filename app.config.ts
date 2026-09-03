@@ -30,6 +30,11 @@ const config: ExpoConfig = {
     icon: './assets/images/icon.png',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      // T-114: declares Live Activity support. The ActivityKit widget
+      // extension itself is not bundled in V1 (see
+      // src/integrations/live-activity/ios.ts); the T-016 notification
+      // remains the behaviour until it lands.
+      NSSupportsLiveActivities: true,
       NSPhotoLibraryUsageDescription: 'Pour ajouter des photos à tes séances et tes photos de progression.',
       NSCameraUsageDescription: 'Pour prendre une photo de séance ou de progression.',
       // T-113: Apple Health (spec 09 › Intégrations). The `react-native-health`

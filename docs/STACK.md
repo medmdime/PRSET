@@ -86,7 +86,7 @@ tokens as TypeScript objects are what worklets and Skia need.
 | Clipboard, app version, store review, network state | **expo-clipboard**, **expo-application**, **expo-store-review**, **expo-network** |
 | Support (5 € · 10 € · 20 €, one-time) | **react-native-purchases 10** (RevenueCat, anonymous users, consumables) — `src/monetisation/support/*` only |
 | Health (V1.1, T-113) | **react-native-health 1.19.0** (iOS HealthKit: `initHealthKit`, `saveWorkout` TraditionalStrengthTraining + kcal, `getLatestWeight`/`saveWeight` in kg, Expo plugin for the entitlement + Info.plist) · **react-native-health-connect 4.1.3** (Android: `initialize`, `requestPermission`, `insertRecords` ExerciseSession type 70 + Weight in kg, Expo plugin for the manifest) | App code talks only to `HealthAdapter` (`src/integrations/health/`); both SDKs load lazily so Expo Go/web/tests resolve to `noop`. |
-| Live Activity (V1.1) | to be chosen in T-114 |
+| Live Activity (V1.1) | T-114 mirror layer only (`src/integrations/live-activity`): `TimerSurface` contract + bridge + hook, degrading to the T-016 notification. No native widget bundled: `expo-live-activity` unverified on SDK 57, custom Swift extension postponed per ARCHITECTURE §14.7, notifee refused (new native dep). `NSSupportsLiveActivities: true` declared in `app.config.ts` |
 
 ## 5. Quality & delivery
 
