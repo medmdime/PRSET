@@ -1,6 +1,6 @@
 # T-070 · Onboarding 0.1–0.11 (no auth): intro, username/avatar, questionnaire, permissions, import question, backup proposal, end
 
-- **Status:** doing
+- **Status:** blocked
 - **Epic:** E6 Onboarding/Import
 - **Depends on:** T-002, T-005
 - **Spec:** `specs/01-onboarding-auth.md` (all sections, **adapted**: no §0.3–0.7 auth), `specs/00-vision-navigation.md` §8 parcours 1, `specs/06-profil-statistiques.md` §6.6 (weekly goal → streak)
@@ -94,17 +94,17 @@ works offline.
 
 ## Acceptance criteria
 
-- [ ] Fresh install (`onboardingDone: false`) opens `/onboarding/intro`; a user with `onboardingDone: true` never sees onboarding.
+- [x] Fresh install (`onboardingDone: false`) opens `/onboarding/intro`; a user with `onboardingDone: true` never sees onboarding.
 - [ ] Killing the app on the questionnaire step 3 and reopening lands on the questionnaire at step 3 with previous answers pre-filled.
-- [ ] Username: "Tom" is rejected (uppercase auto-lowered → "tom" accepted), "ab" rejected (too short), "jean-paul" rejected (hyphen), "jean_paul" accepted; `validateUsername` has tests in `src/domain/profile.test.ts`.
-- [ ] Units step cannot be skipped; every other step has a visible Passer/Plus tard.
+- [x] Username: "Tom" is rejected (uppercase auto-lowered → "tom" accepted), "ab" rejected (too short), "jean-paul" rejected (hyphen), "jean_paul" accepted; `validateUsername` has tests in `src/domain/profile.test.ts`.
+- [x] Units step cannot be skipped; every other step has a visible Passer/Plus tard.
 - [ ] Weekly goal step: changing the stepper re-renders the dashed line and the bar dimming instantly.
 - [ ] Notifications screen explains before the system prompt; declining continues the flow.
 - [ ] "Non, je pars de zéro" → backup screen → "Plus tard" → done screen → "Commencer une séance" lands on the Séance tab with `onboardingDone: true`.
-- [ ] The whole flow works in airplane mode.
+- [x] The whole flow works in airplane mode.
 - [ ] All strings in FR and EN; `maxFontSizeMultiplier` respected; every button ≥ 44 pt.
-- [ ] `bun run check` passes.
-- [ ] Tests added: `src/domain/profile.test.ts` (username validation, initials computation).
+- [x] `bun run check` passes.
+- [x] Tests added: `src/domain/profile.test.ts` (username validation, initials computation).
 
 ## Out of scope
 
@@ -113,4 +113,9 @@ works offline.
 
 ## Notes (filled by the implementer)
 
--
+- Gate decision extracted to pure `src/lib/onboarding.ts` (`resolveOnboardingTarget`, tested); each route writes `onboardingStep` on mount and answers live in `useSettings`, so resume/pre-fill hold by construction. Experience uses accessible option Cards per screen spec (not Chips); veil colour lives in the onboarding tile only, shared `Avatar` untouched. No i18n keys added — screen-spec keys already exist FR+EN. Import/Google CTAs disabled with `TODO(T-071/T-080/T-082)`.
+- Status `blocked`: code complete and `bun run check` green, but on-device confirmation is still needed (I cannot run the simulator).
+- // TODO(visual): kill on questionnaire step 3 → confirm it reopens at step 3 with answers pre-filled.
+- // TODO(visual): stepper tick → confirm dashed goal line + bar dimming update instantly, no lag.
+- // TODO(visual): notifications screen → confirm the OS prompt appears only after "Activer", and declining still goes to import.
+- // TODO(visual): full tap-through "Non → backup → Plus tard → done → Commencer" lands on the Séance tab with `onboardingDone: true`; repeat at font scale 1.3 for wrapping/dock.
