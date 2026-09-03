@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -6,6 +6,7 @@ import { PeriodControl } from '@/components/charts/PeriodControl';
 import type { Period } from '@/components/charts/period';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
+import { DragList } from '@/components/ui/DragList';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Text } from '@/components/ui/Text';
 import { totals } from '@/db/repo/stats';
@@ -15,7 +16,7 @@ import { useSettings, type DashboardCardId, type DashboardPeriod } from '@/store
 import { space } from '@/theme/tokens';
 
 import { CalendarCard } from './CalendarCard';
-import { cardTitleKey, moveInList } from './cards';
+import { cardTitleKey } from './cards';
 import { DurationCard } from './DurationCard';
 import { MusclesCard } from './MusclesCard';
 import { RecordsCard } from './RecordsCard';
@@ -27,8 +28,9 @@ import { WeightCard } from './WeightCard';
 
 /**
  * Dashboard 5.3 (spec 06.3): 8 cards under one period control.
- * Long-press a card (rigid haptic) → reorder mode: ↑/↓ moves + an eye toggle
- * to hide; hidden cards are restored from the bottom row. Layout persists in
+ * Long-press a card (rigid haptic) → reorder mode: long-press drag via
+ * `DragList` (`spring('reorder')`) + an eye toggle to hide; hidden cards are
+ * restored from the bottom row. Layout persists in
  * `settings.dashboardLayout` (MMKV, survives restarts).
  */
 export function Dashboard() {
@@ -50,10 +52,14 @@ export function Dashboard() {
 
   const visible = useMemo(() => order.filter((id) => !hidden.includes(id)), [order, hidden]);
 
-  const move = (id: DashboardCardId, dir: -1 | 1) => {
-    haptics.selection();
-    set({ dashboardLayout: { order: moveInList(order, id, dir), hidden } });
-  };
+  const onReorder = useCallback(
+    (orderedKeys: string[]) => {
+      const ids = orderedKeys as DashboardCardId[];
+      haptics.selection();
+      set({ dashboardLayout: { order: [...ids, ...hidden.filter((h) => !ids.includes(h))], hidden } });
+    },
+    [hidden, set],
+  );
   const hide = (id: DashboardCardId) => {
     haptics.selection();
     set({ dashboardLayout: { order, hidden: [...hidden, id] } });
@@ -113,25 +119,27 @@ export function Dashboard() {
           {t('dashboard.reorderHint')}
         </Text>
       ) : null}
-      {visible.map((id) => (
-        <Pressable
-          key={id}
-          accessibilityLabel={t(cardTitleKey(id))}
-          delayLongPress={300}
-          onLongPress={reordering ? undefined : enterReorder}
-        >
-          <View style={styles.cardWrap} pointerEvents={reordering ? 'box-none' : 'auto'}>
-            {renderCard(id)}
-            {reordering ? (
-              <View style={styles.reorderRow}>
-                <Chip label="↑" onPress={() => move(id, -1)} size="sm" />
-                <Chip label="↓" onPress={() => move(id, 1)} size="sm" />
-                <Chip label={t('dashboard.hideCard')} onPress={() => hide(id)} size="sm" />
-              </View>
-            ) : null}
-          </View>
-        </Pressable>
-      ))}
+      <DragList
+        data={visible}
+        keyExtractor={(id) => id}
+        onReorder={onReorder}
+        renderItem={({ item: id }) => (
+          <Pressable
+            accessibilityLabel={t(cardTitleKey(id))}
+            delayLongPress={300}
+            onLongPress={reordering ? undefined : enterReorder}
+          >
+            <View style={styles.cardWrap} pointerEvents={reordering ? 'box-none' : 'auto'}>
+              {renderCard(id)}
+              {reordering ? (
+                <View style={styles.reorderRow}>
+                  <Chip label={t('dashboard.hideCard')} onPress={() => hide(id)} size="sm" />
+                </View>
+              ) : null}
+            </View>
+          </Pressable>
+        )}
+      />
       {hidden.length > 0 ? (
         <View style={styles.hidden}>
           <Text variant="caption" tone="t3">

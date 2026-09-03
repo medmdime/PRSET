@@ -8,7 +8,6 @@ import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { db } from '@/db/client';
 import { totals } from '@/db/repo/stats';
@@ -103,7 +102,6 @@ export function ProfileHeader() {
       <View style={styles.actions}>
         <Button title={t('profile.edit.title')} variant="secondary" size="sm" onPress={() => router.push('/profile/edit')} />
         <Button title={t('profile.share')} variant="secondary" size="sm" onPress={onShare} />
-        <IconButton icon={<Text variant="headline">⚙️</Text>} label={t('profile.settings')} size={44} disabled />
       </View>
     </View>
   );

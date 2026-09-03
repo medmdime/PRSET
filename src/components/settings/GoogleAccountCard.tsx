@@ -1,6 +1,5 @@
 // Google Drive account card (spec 08 §S1 disconnected/connected states,
-// tickets T-080, T-082). T-110 mounts it at the top of Réglages; until then
-// it lives temporarily at the bottom of the Profil tab.
+// tickets T-080, T-082). Mounted in Réglages › Sauvegarde (`src/app/settings/backup.tsx`).
 
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

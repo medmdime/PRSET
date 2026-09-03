@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
 import { Chip } from '@/components/ui/Chip';
+import { IconChevronRight } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
@@ -12,10 +13,13 @@ import type { ExerciseView } from '@/catalog/types';
 export const ExerciseRow = React.memo(function ExerciseRow({
   view,
   selectedOrder,
+  selectable = false,
   onPress,
 }: {
   view: ExerciseView;
   selectedOrder?: number | null;
+  /** Selection mode (picker): shows the order square; otherwise a chevron (F-012). */
+  selectable?: boolean;
   onPress: () => void;
 }) {
   const { c } = useTheme();
@@ -40,23 +44,27 @@ export const ExerciseRow = React.memo(function ExerciseRow({
           {t(`muscles.${view.primaryMuscle}`)} · {t(`equipment.${view.equipment}`)}
         </Text>
       </View>
-      <View
-        style={[
-          styles.box,
-          {
-            borderColor: c.line,
-            backgroundColor: selected ? c.primary : 'transparent',
-            borderWidth: 1,
-            borderRadius: radius.sm,
-          },
-        ]}
-      >
-        {selected ? (
-          <Text variant="caption" tone="ink" style={styles.order}>
-            {String(selectedOrder)}
-          </Text>
-        ) : null}
-      </View>
+      {selectable ? (
+        <View
+          style={[
+            styles.box,
+            {
+              borderColor: c.line,
+              backgroundColor: selected ? c.primary : 'transparent',
+              borderWidth: 1,
+              borderRadius: radius.sm,
+            },
+          ]}
+        >
+          {selected ? (
+            <Text variant="caption" tone="ink" style={styles.order}>
+              {String(selectedOrder)}
+            </Text>
+          ) : null}
+        </View>
+      ) : (
+        <IconChevronRight size={20} color={c.t3} />
+      )}
     </Pressable>
   );
 });

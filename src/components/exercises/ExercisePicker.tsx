@@ -90,7 +90,7 @@ export function ExercisePicker({
   const renderRow = useCallback(
     ({ item }: { item: (typeof searched)[number] }) => {
       const order = selected.indexOf(item.id) >= 0 ? selected.indexOf(item.id) + 1 : null;
-      return <ExerciseRow view={item} selectedOrder={order} onPress={() => toggle(item.id)} />;
+      return <ExerciseRow view={item} selectable selectedOrder={order} onPress={() => toggle(item.id)} />;
     },
     [selected, toggle],
   );

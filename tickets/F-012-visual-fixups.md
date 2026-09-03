@@ -1,6 +1,6 @@
 # F-012 · Visual fix-ups from the simulator pass (profile, dashboard, exercises, charts)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** T-054, T-056, T-061, T-111
 - **Spec:** `docs/DESIGN.md` §"Board values (2026-09-03)", `docs/screens/06-profile-stats.md`, `docs/screens/05-exercises.md`
