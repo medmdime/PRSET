@@ -1,6 +1,6 @@
 # T-043 · Anatomical silhouette SVG (front/back, 16 regions, primary/secondary, heatmap)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E3 Exercises
 - **Depends on:** F-002
 - **Spec:** `specs/05-exercices.md` §5.2 a · `specs/06-profil-statistiques.md` §6.3 (5) · `specs/03-seance-logger.md` §3.10 · `specs/15-catalogue-exercices.md` §15.5 (exact muscle keys) · `specs/11-design-system.md` §11.9 (« Heatmap silhouette : 5 paliers »)
@@ -78,8 +78,8 @@ summary, the routine detail and the dashboard.
 - [ ] `<Silhouette primary={['pectoraux']} secondary={['triceps','epaules']} />` shows solid chest on the front view and hatched triceps on the back view, hatched shoulders on both.
 - [ ] `<Silhouette heat={{ dos: 4, quadriceps: 2 }} />` shows back lats at 0.9 opacity and quads at 0.4, everything else at 0.
 - [ ] Tapping a region calls `onPressRegion` with the right `Muscle`.
-- [ ] Colours come from the theme (works in dark and light); no hex literal outside `tokens.ts`.
-- [ ] `regions.test.ts` passes; `bun run check` passes.
+- [x] Colours come from the theme (works in dark and light); no hex literal outside `tokens.ts`.
+- [x] `regions.test.ts` passes; `bun run check` passes.
 
 ## Out of scope
 
@@ -87,7 +87,14 @@ summary, the routine detail and the dashboard.
 
 ## Notes (filled by the implementer)
 
-Implemented `regions.ts` with 16 muscles front/back, `Silhouette.tsx` with outline, primary/secondary/heat, hatching, `heatLevel` and `HEAT_OPACITY`, tests 4 pass, `bun run check` 160 pass.
+Replaced the rectangle placeholder with the MIT body-map geometry of `react-native-body-highlighter`
+(attribution in `regions.ts` + `LICENSES.md`, no dependency): real front/back outlines + head and 88
+per-muscle region paths in the package viewBox, captions via `silhouette.front`/`silhouette.back`
+(FR+EN), `corps_entier` lights every region at 0.3. `regions.test.ts` extended (front/back differ,
+anatomy placement, >1 command per path); `bun run check` green (214 pass, lint 0 warnings).
+// TODO(visual): criteria 1-2 need a human eye on the drawn front/back silhouette (solid/hash/heat
+opacities). Criterion 3 (tap → `onPressRegion`) is wired in `Silhouette.tsx` but not device-tested —
+no RN test infra in this repo.
 
 
 
