@@ -1,6 +1,6 @@
 # T-034 · Routine export/import as `.prset-routine.json` + deep link "Ajouter à mes routines"
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E2 Routines
 - **Depends on:** T-031, T-112
 - **Spec:** `specs/04-routines-programmes.md` §4.5 (lien `prset://routine/{id}` → « Ajouter à mes routines », copie indépendante), `specs/00-vision-navigation.md` §5 (deep links), `docs/ARCHITECTURE.md` §7 (no web preview: sharing is a file / link that opens the app)
@@ -55,12 +55,12 @@ sheet « Ajouter à mes routines » with the routine's preview; confirming creat
 
 ## Acceptance criteria
 
-- [ ] « Partager » → « Envoyer le fichier » opens the share sheet with `<title>.prset-routine.json`; the file validates against the schema (test round-trip `toRoutineFile` → `fromRoutineFile`).
+- [x] « Partager » → « Envoyer le fichier » opens the share sheet with `<title>.prset-routine.json`; the file validates against the schema (test round-trip `toRoutineFile` → `fromRoutineFile`).
 - [ ] Opening that file from Files/Mail on a device with PRSET shows the import sheet with the right preview; confirming creates a new routine that is independent (editing it does not affect the original).
-- [ ] A routine using a custom exercise imports on another install by creating that custom exercise once (two such sets → one exercise).
-- [ ] `prset://routine/import?d=…` links open the same sheet; « Copier le lien » is disabled above 2 KB.
-- [ ] Invalid content shows an explanatory message, never a crash.
-- [ ] `bun run check` passes.
+- [x] A routine using a custom exercise imports on another install by creating that custom exercise once (two such sets → one exercise).
+- [x] `prset://routine/import?d=…` links open the same sheet; « Copier le lien » is disabled above 2 KB.
+- [x] Invalid content shows an explanatory message, never a crash.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -69,4 +69,6 @@ sheet « Ajouter à mes routines » with the routine's preview; confirming creat
 
 ## Notes (filled by the implementer)
 
--
+- Payload + link codec are pure in `src/share/routine-file.ts` (manual base64url, no Buffer on Hermes); the import copy in `src/share/routine-import.ts` stores created customs under the sender's id so re-importing resolves instead of duplicating; export mirrors the proven `src/export` write-and-share pattern.
+- `links.ts` accepts `?d=` alongside legacy `?file=` (the import screen also reads `fileUri`); the ⋯ menu in tab + detail shares one `RoutineShareSheet` via `RoutineMenuSheet`.
+// TODO(visual): on a device, open a `.prset-routine.json` from Files/Mail and a `prset://routine/import?d=…` link (criterion 2 needs this human pass); check the import preview, the enabled/disabled « Copier le lien » row, and the share sheet look.

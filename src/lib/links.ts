@@ -10,7 +10,7 @@ import type { Href } from 'expo-router';
 export type AppLink =
   | { kind: 'workout'; id: string }
   | { kind: 'routine'; id: string }
-  | { kind: 'routine-import'; file: string }
+  | { kind: 'routine-import'; file?: string; data?: string }
   | { kind: 'strava-callback'; code?: string; scope?: string; error?: string }
   | { kind: 'unknown'; url: string };
 
@@ -47,6 +47,10 @@ function fromSegments(resource: string, segments: string[], search: URLSearchPar
   if (resource === 'workout' && segments[0]) return { kind: 'workout', id: segments[0] };
   if (resource === 'routine') {
     if (segments[0] === 'import') {
+      // Small routines travel inline as base64url (`?d=…`, T-034); files and
+      // large routines travel as a `.prset-routine.json` URI (`?file=…`).
+      const data = search.get('d');
+      if (data) return { kind: 'routine-import', data };
       const file = search.get('file');
       // `prset://user/…` was removed from the spec (00 §5): unknown.
       return file ? { kind: 'routine-import', file } : { kind: 'unknown', url: raw };
@@ -104,7 +108,8 @@ export function buildLink(link: AppLink): string {
     case 'routine':
       return `prset://routine/${encodeURIComponent(link.id)}`;
     case 'routine-import':
-      return `prset://routine/import?file=${encodeURIComponent(link.file)}`;
+      if (link.data) return `prset://routine/import?d=${link.data}`;
+      return `prset://routine/import?file=${encodeURIComponent(link.file ?? '')}`;
     case 'strava-callback': {
       const params = new URLSearchParams();
       if (link.code) params.set('code', link.code);
@@ -129,7 +134,8 @@ export function routeFor(link: AppLink): Href | null {
     case 'routine':
       return `/routine/${link.id}`;
     case 'routine-import':
-      return `/routine/import?file=${encodeURIComponent(link.file)}`;
+      if (link.data) return `/routine/import?d=${link.data}`;
+      return `/routine/import?fileUri=${encodeURIComponent(link.file ?? '')}`;
     case 'strava-callback': {
       const params = new URLSearchParams();
       if (link.code) params.set('code', link.code);

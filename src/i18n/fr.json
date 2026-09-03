@@ -511,7 +511,18 @@
       "unknownExercises_one": "{{count}} exercice inconnu sera créé",
       "unknownExercises_other": "{{count}} exercices inconnus seront créés",
       "fileTitle": "Routine PRSET : {{title}}",
-      "invalidFile": "Fichier invalide"
+      "invalidFile": "Fichier invalide",
+      "title": "Partager la routine",
+      "file": "Envoyer le fichier",
+      "link": "Copier le lien",
+      "copied": "Lien copié",
+      "tooLarge": "Routine trop lourde pour un lien — envoie le fichier"
+    },
+    "import": {
+      "title": "Ajouter à mes routines",
+      "add": "Ajouter",
+      "invalid": "Ce fichier de routine est invalide",
+      "added": "Routine ajoutée à tes routines"
     }
   },
   "exercises": {
