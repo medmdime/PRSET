@@ -13,6 +13,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { IconChevronRight } from '@/components/ui/icons';
 import { db } from '@/db/client';
 import { bodyMeasurements, progressPhotos, type BodyMeasurement } from '@/db/schema';
 import { MEASUREMENT_KINDS, type MeasurementKind } from '@/domain/enums';
@@ -118,16 +119,19 @@ export default function BodyHomeScreen() {
           );
         })}
       </View>
-      <View accessibilityRole="button" accessibilityLabel={t('body.photosRow')} accessibilityState={{ disabled: true }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('body.photosRow')} onPress={() => router.push('/body/photos' as never)}>
         <Card>
           <View style={styles.photosRow}>
             <Text variant="bodySm">📸 {t('body.photosRow')}</Text>
-            <Text variant="caption" tone="t3">
-              {photoCount === 0 ? t('body.photosNone') : t(photoCount === 1 ? 'body.photosCount_one' : 'body.photosCount_other', { count: photoCount })}
-            </Text>
+            <View style={styles.photosMeta}>
+              <Text variant="caption" tone="t3">
+                {photoCount === 0 ? t('body.photosNone') : t(photoCount === 1 ? 'body.photosCount_one' : 'body.photosCount_other', { count: photoCount })}
+              </Text>
+              <IconChevronRight size={16} />
+            </View>
           </View>
         </Card>
-      </View>
+      </Pressable>
       <Button title={t('body.add')} variant="primary" size="lg" onPress={() => sheetRef.current?.open({ kind: 'weight' })} />
       <MeasurementEntrySheet ref={sheetRef} />
     </Screen>
@@ -139,4 +143,5 @@ const styles = StyleSheet.create({
   tile: { flexGrow: 1, flexBasis: '45%', minHeight: 88 },
   tileValue: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs, marginTop: space.xs },
   photosRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 },
+  photosMeta: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
 });
