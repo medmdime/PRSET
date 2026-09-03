@@ -1,6 +1,6 @@
 # T-072 · Export CSV + JSON backup via share sheet; clear media cache
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E6 Onboarding/Import
 - **Depends on:** T-003
 - **Spec:** `specs/09-reglages.md` › Compte › "Exporter mes données" and › Données, `specs/00-vision-navigation.md` §3.4 ("Les données appartiennent à l'utilisateur"), `specs/10-freemium-paywall.md` §10.2 (export is free — everything is free now)

@@ -125,3 +125,16 @@ export function listProgressPhotos(db: AppDb): (typeof progressPhotos.$inferSele
     .orderBy(desc(progressPhotos.takenAt))
     .all() as (typeof progressPhotos.$inferSelect)[];
 }
+
+/**
+ * Every live measurement for the CSV export (spec 09 › Données), oldest
+ * first (ticket T-072).
+ */
+export function exportMeasurements(db: AppDb): (typeof bodyMeasurements.$inferSelect)[] {
+  return db
+    .select()
+    .from(bodyMeasurements)
+    .where(isNull(bodyMeasurements.deletedAt))
+    .orderBy(asc(bodyMeasurements.measuredAt))
+    .all() as (typeof bodyMeasurements.$inferSelect)[];
+}

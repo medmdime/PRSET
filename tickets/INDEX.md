@@ -83,7 +83,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 |---|---|---|---|---|
 | [T-070](T-070-onboarding.md) | Onboarding 0.1–0.11 (no auth): intro, username/avatar, questionnaire, permissions, import question, backup proposal, end | T-002, T-005 | L | done |
 | [T-071](T-071-csv-import.md) | Hevy / Strong CSV import: parsers (tested on fixtures), preview, auto-map, manual mapping, background import | T-003, T-002, T-070 | L | todo |
-| [T-072](T-072-export.md) | Export CSV + JSON backup via share sheet; clear media cache | T-003 | S | todo |
+| [T-072](T-072-export.md) | Export CSV + JSON backup via share sheet; clear media cache | T-003 | S | doing |
 
 ## E7 · Sync to Google Drive (docs/ARCHITECTURE §5)
 
