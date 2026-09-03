@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, StyleSheet, View } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -21,6 +22,7 @@ import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
 import { useActiveWorkout, useChrono } from '@/store/active-workout';
+import { confirm } from '@/store/dialog';
 import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
 import { useLoggerUi } from '@/store/logger-ui';
@@ -31,8 +33,11 @@ import { spring } from '@/theme/motion';
 
 export default function LoggerScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const locale = useLocale();
   const workout = useActiveWorkout((s) => s.workout);
+  const mode = useActiveWorkout((s) => s.mode);
+  const isEdit = mode === 'edit';
   const setTitle = useActiveWorkout((s) => s.setTitle);
   const chrono = useChrono();
   const keepAwake = useSettings((s) => s.keepAwake);
@@ -70,6 +75,8 @@ export default function LoggerScreen() {
 
   useEffect(() => {
     if (!workout) return;
+    // Edit mode: frozen chrono, no 8 h prompt, no rest timer.
+    if (isEdit) return;
     // Persisted dismissal: once "still training" is tapped for this workout,
     // the sheet does not re-present on every foreground.
     if (staleDismissedAt != null && staleDismissedAt > workout.startedAt) return;
@@ -78,11 +85,26 @@ export default function LoggerScreen() {
       if (state === 'active' && Date.now() - workout.startedAt > 8 * 3600000) staleRef.current?.present();
     });
     return () => sub.remove();
-  }, [workout, staleDismissedAt]);
+  }, [workout, staleDismissedAt, isEdit]);
 
   useEffect(() => {
     if (!workout) router.back();
   }, [workout, router]);
+
+  // Edit mode (T-024): ✕ becomes « Annuler » — a true cancel, the DB rows
+  // were never touched (in-memory draft), so leaving discards everything.
+  const onCancelEdit = async () => {
+    const ok = await confirm({
+      title: t('workout.edit.discardTitle'),
+      body: t('workout.edit.discardBody'),
+      confirmLabel: t('workout.abandon'),
+      cancelLabel: t('workout.unvalidated.continue'),
+      destructive: true,
+    });
+    if (ok === true) {
+      useActiveWorkout.getState().cancelEdit();
+    }
+  };
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -106,7 +128,16 @@ export default function LoggerScreen() {
     <Animated.View style={[styles.container, animatedContainer]}>
       <GestureDetector gesture={headerPan}>
         <View>
-          <LoggerHeader title={workout.title} onTitleChange={setTitle} chrono={chrono} onClose={minimise} onFinish={onFinish} onMenu={() => menuRef.current?.present()} />
+          <LoggerHeader
+            title={workout.title}
+            onTitleChange={setTitle}
+            chrono={chrono}
+            onClose={isEdit ? () => void onCancelEdit() : minimise}
+            onFinish={onFinish}
+            onMenu={() => menuRef.current?.present()}
+            cancelTitle={isEdit ? t('workout.edit.cancel') : undefined}
+            finishTitle={isEdit ? t('workout.edit.save') : undefined}
+          />
           <LoggerScrollEdge />
         </View>
       </GestureDetector>

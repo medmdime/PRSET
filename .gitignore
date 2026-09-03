@@ -49,3 +49,6 @@ example
 .claude/settings.local.json
 .mcp.json
 Better-OpenCodeMCP/
+
+# worktree-local symlink to the main checkout mid-session
+node_modules

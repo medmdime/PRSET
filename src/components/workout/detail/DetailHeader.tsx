@@ -15,12 +15,13 @@ import { space } from '@/theme/tokens';
 interface Props {
   workout: WorkoutTree;
   locale: AppLocale;
+  onEdit: () => void;
   onSaveRoutine: () => void;
   onDelete: () => void;
 }
 
-/** Header of the workout detail: date range + ⋯ menu (save routine · delete). */
-export function DetailHeader({ workout, locale, onSaveRoutine, onDelete }: Props) {
+/** Header of the workout detail: date range + ⋯ menu (edit · save routine · delete). */
+export function DetailHeader({ workout, locale, onEdit, onSaveRoutine, onDelete }: Props) {
   const { t } = useTranslation()
   const menuRef = useRef<SheetHandle>(null)
   const dateLocale = locale === 'en' ? enUS : fr
@@ -36,6 +37,7 @@ export function DetailHeader({ workout, locale, onSaveRoutine, onDelete }: Props
       <IconButton icon="more-horizontal" label={t('common.moreActions')} size={36} onPress={() => menuRef.current?.present()} />
       <Sheet ref={menuRef} snapPoints={['30%']}>
         <View style={styles.menu}>
+          <Button title={t('workout.actions.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); onEdit() }} />
           <Button title={t('workoutDetail.saveAsRoutine')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); onSaveRoutine() }} />
           <Button title={t('common.delete')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); onDelete() }} />
         </View>

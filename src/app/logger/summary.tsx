@@ -47,6 +47,8 @@ export default function SummaryScreen() {
   const draft = useActiveWorkout((s) => s.summaryDraft);
   const setDraft = useActiveWorkout((s) => s.setSummaryDraft);
   const finish = useActiveWorkout((s) => s.finish);
+  const mode = useActiveWorkout((s) => s.mode);
+  const saveEdit = useActiveWorkout((s) => s.saveEdit);
   const unit = useSettings((s) => s.weightUnit);
   const stravaConnected = useSettings((s) => s.stravaConnected);
   const [picker, setPicker] = useState<'start' | 'end' | null>(null);
@@ -88,6 +90,17 @@ export default function SummaryScreen() {
     if (saving || !workout) return;
     setSaving(true);
     haptics.medium();
+    // Edit mode (T-024): persist the in-memory draft, recompute silently
+    // (records recalculated, no celebration), toast, back to the detail.
+    if (mode === 'edit') {
+      const updated = await saveEdit({ title: draft.title, description: draft.description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
+      for (const uri of draft.photos) { try { workoutsRepo.addWorkoutPhoto(db, updated.id, uri); } catch { /* photo skipped */ } }
+      setSaving(false);
+      showToast({ message: t('workout.edit.saved') });
+      router.dismissAll();
+      router.replace(`/workout/${updated.id}` as never);
+      return;
+    }
     const res = await finish({ title: draft.title, description: draft.description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
     for (const uri of draft.photos) { try { workoutsRepo.addWorkoutPhoto(db, res.workout.id, uri); } catch { /* photo skipped */ } }
     const rid = workout.routineId;

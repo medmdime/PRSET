@@ -8,6 +8,8 @@ import type { WorkoutTargetSet, WorkoutTree } from '@/db/repo/workouts';
 import { formatChrono } from '@/domain/calc';
 import { defaultTitleKey } from '@/domain/workout-title';
 import { countSets, nextSupersetGroup } from '@/domain/active-workout-helpers';
+import { deviceId } from '@/lib/device';
+import { newId, now } from '@/lib/ids';
 import { kv, kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 import { getSettings } from '@/store/settings';
 import i18n from '@/i18n';
@@ -18,6 +20,40 @@ export class SetLimitError extends Error {
     this.name = 'SetLimitError';
   }
 }
+
+/** Listeners notified with the workout id after an edit-mode save (T-024; T-101 subscribes). */
+type WorkoutUpdatedListener = (workoutId: string) => void;
+const workoutUpdatedListeners = new Set<WorkoutUpdatedListener>();
+
+export function subscribeWorkoutUpdated(fn: WorkoutUpdatedListener): () => void {
+  workoutUpdatedListeners.add(fn);
+  return () => {
+    workoutUpdatedListeners.delete(fn);
+  };
+}
+
+export function onWorkoutUpdated(workoutId: string): void {
+  for (const fn of workoutUpdatedListeners) {
+    try {
+      fn(workoutId);
+    } catch {
+      // one bad listener must not break the save flow
+    }
+  }
+}
+
+/** In-memory trash for the edit-mode undo windows (cancel discards the draft, so nothing leaks). */
+type TreeExercise = WorkoutTree['exercises'][number];
+type TreeSet = TreeExercise['sets'][number];
+const editExerciseTrash: Record<string, Record<string, { block: TreeExercise; index: number }>> = {};
+const editSetTrash: Record<string, Record<string, { set: TreeSet; exerciseId: string; index: number }>> = {};
+
+function editRowStamps() {
+  const t = now();
+  return { createdAt: t, updatedAt: t, deletedAt: null, deviceId: deviceId() };
+}
+
+export type WorkoutMode = 'live' | 'edit';
 
 type TargetSet = WorkoutTargetSet;
 
@@ -34,6 +70,12 @@ export interface SummaryDraft {
 interface ActiveWorkoutState {
   workout: WorkoutTree | null;
   hydrated: boolean;
+  /** 'live' = the single active workout (SQLite row); 'edit' = in-memory draft of a completed workout (T-024). */
+  mode: WorkoutMode;
+  /** Completed workout id being edited; null in live mode. */
+  editWorkoutId: string | null;
+  /** Frozen chrono (endedAt − startedAt, seconds) shown in edit mode. */
+  frozenDurationS: number;
   targets: Record<string, TargetSet[]>;
   restOverrides: Record<string, number>;
   summaryDraft: SummaryDraft | null;
@@ -73,6 +115,14 @@ interface ActiveWorkoutState {
   setStartedAt: (t: number) => Promise<void>;
   abandon: () => Promise<void>;
   clear: () => void;
+  /**
+   * Edit mode (T-024): loads a completed workout as an in-memory draft.
+   * Nothing is written to SQLite until saveEdit(); cancelEdit() discards.
+   * Throws ActiveWorkoutExistsError when a live workout is in progress.
+   */
+  loadForEdit: (workoutId: string) => Promise<WorkoutTree>;
+  saveEdit: (opts?: { title?: string; description?: string | null; visibility?: import('@/domain/enums').Visibility; startedAt?: number; endedAt?: number }) => Promise<import('@/db/schema').Workout>;
+  cancelEdit: () => void;
 }
 
 function targetsKey(workoutId: string): string {
@@ -105,6 +155,9 @@ function saveRest(workoutId: string, rest: Record<string, number>): void {
 export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   workout: null,
   hydrated: false,
+  mode: 'live',
+  editWorkoutId: null,
+  frozenDurationS: 0,
   targets: {},
   restOverrides: {},
   summaryDraft: null,
@@ -116,26 +169,27 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     set({ summaryDraft: { ...cur, ...patch } });
   },
   prepareSummary: () => {
-    const { workout } = get();
+    const { workout, mode } = get();
     if (!workout) return;
     const settings = getSettings();
-    const now = Date.now();
-    const endedAt = now;
-    const title = workout.title;
+    // Edit mode: the summary works on the in-memory draft; the end time is
+    // the stored one (frozen chrono), not now.
+    const endedAt = mode === 'edit' ? (workout.endedAt ?? workout.startedAt) : Date.now();
     const draft: SummaryDraft = {
-      title,
+      title: workout.title,
       startedAt: workout.startedAt,
       endedAt,
-      description: null,
+      description: mode === 'edit' ? (workout.description ?? null) : null,
       photos: [],
-      visibility: settings.defaultVisibility,
+      visibility: workout.visibility ?? settings.defaultVisibility,
       publishToStrava: settings.stravaAutoPublish,
     };
     set({ summaryDraft: draft });
   },
   finish: async (opts) => {
-    const { workout, summaryDraft, finishOptions } = get();
+    const { workout, summaryDraft, finishOptions, mode } = get();
     if (!workout) throw new Error('No active workout');
+    if (mode === 'edit') throw new Error('Use saveEdit in edit mode');
     const title = opts?.title ?? summaryDraft?.title ?? workout.title;
     const description = opts?.description ?? summaryDraft?.description ?? null;
     const visibility = opts?.visibility ?? summaryDraft?.visibility ?? 'private';
@@ -160,10 +214,12 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       const { useTimer } = await import('@/store/timer');
       await useTimer.getState().skip();
     } catch {}
-    set({ workout: null, targets: {}, restOverrides: {}, summaryDraft: null, finishOptions: null });
+    set({ workout: null, mode: 'live', editWorkoutId: null, targets: {}, restOverrides: {}, summaryDraft: null, finishOptions: null });
     return res as unknown as { workout: import('@/db/schema').Workout; records: unknown[] };
   },
   hydrate: async () => {
+    // Never clobber an in-memory edit draft with the live row.
+    if (get().mode === 'edit') return;
     const workout = workoutsRepo.getActiveWorkout(db);
     if (!workout) {
       set({ workout: null, hydrated: true, targets: {}, restOverrides: {} });
@@ -183,7 +239,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     if (!tree) throw new Error('Failed to start workout');
     saveTargets(tree.id, {});
     saveRest(tree.id, {});
-    set({ workout: tree, targets: {}, restOverrides: {} });
+    set({ workout: tree, mode: 'live', editWorkoutId: null, targets: {}, restOverrides: {} });
     return tree;
   },
   startFromRoutine: async (routineId) => {
@@ -192,7 +248,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     const { tree, targets, restOverrides } = workoutsRepo.startWorkoutFromRoutine(db, routineId);
     saveTargets(tree.id, targets);
     saveRest(tree.id, restOverrides);
-    set({ workout: tree, targets, restOverrides });
+    set({ workout: tree, mode: 'live', editWorkoutId: null, targets, restOverrides });
     return tree;
   },
   repeatLast: async () => {
@@ -235,7 +291,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     if (!tree) throw new Error('Failed to repeat');
     saveTargets(tree.id, targets);
     saveRest(tree.id, {});
-    set({ workout: tree, targets, restOverrides: {} });
+    set({ workout: tree, mode: 'live', editWorkoutId: null, targets, restOverrides: {} });
     return tree;
   },
   repeatWorkout: async (sourceId) => {
@@ -267,12 +323,54 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     }
     saveTargets(tree.id, targets);
     saveRest(tree.id, {});
-    set({ workout: tree, targets, restOverrides: {} });
+    set({ workout: tree, mode: 'live', editWorkoutId: null, targets, restOverrides: {} });
     return tree;
   },
   addExercises: async (exerciseIds, opts) => {
-    const { workout } = get();
+    const { workout, mode } = get();
     if (!workout) throw new Error('No active workout');
+    if (mode === 'edit') {
+      // In-memory only: ids are real newIds so saveEdit() inserts them.
+      const stamps = editRowStamps();
+      const startPos = workout.exercises.length > 0 ? Math.max(...workout.exercises.map((e) => e.position)) + 1 : 0;
+      const blocks: TreeExercise[] = exerciseIds.map((eid, i) => {
+        const weId = newId();
+        const setId = newId();
+        return {
+          id: weId,
+          workoutId: workout.id,
+          exerciseId: eid,
+          position: startPos + i,
+          supersetGroup: null,
+          note: null,
+          restSeconds: null,
+          ...stamps,
+          sets: [
+            {
+              id: setId,
+              workoutExerciseId: weId,
+              position: 0,
+              setType: 'N',
+              weightKg: null,
+              reps: null,
+              durationS: null,
+              distanceM: null,
+              rpe: null,
+              completed: false,
+              completedAt: null,
+              prFlags: [],
+              ...stamps,
+            },
+          ],
+        } as unknown as TreeExercise;
+      });
+      if (opts?.superset && blocks.length >= 2) {
+        const group = nextSupersetGroup(workout);
+        for (const b of blocks) b.supersetGroup = group;
+      }
+      set({ workout: { ...workout, exercises: [...workout.exercises, ...blocks] } });
+      return;
+    }
     const ids: string[] = [];
     for (const eid of exerciseIds) {
       const we = workoutsRepo.addWorkoutExercise(db, workout.id, eid);
@@ -293,14 +391,44 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     }
   },
   replaceExercise: async (workoutExerciseId, exerciseId) => {
+    const { workout, mode } = get();
+    if (mode === 'edit' && workout) {
+      set({
+        workout: {
+          ...workout,
+          exercises: workout.exercises.map((e) =>
+            e.id !== workoutExerciseId
+              ? e
+              : {
+                  ...e,
+                  exerciseId,
+                  sets: e.sets.map((s) => ({ ...s, weightKg: null, reps: null, durationS: null, distanceM: null, rpe: null, completed: false, completedAt: null, prFlags: [] })),
+                },
+          ),
+        },
+      });
+      return;
+    }
     workoutsRepo.replaceWorkoutExercise(db, workoutExerciseId, exerciseId);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
   lastRemovedExerciseId: null,
   restoreLastRemovedExercise: async () => {
-    const { workout, lastRemovedExerciseId } = get();
+    const { workout, lastRemovedExerciseId, mode, editWorkoutId } = get();
     if (!workout || !lastRemovedExerciseId) return false;
+    if (mode === 'edit' && editWorkoutId) {
+      const saved = editExerciseTrash[editWorkoutId]?.[lastRemovedExerciseId];
+      if (!saved) {
+        set({ lastRemovedExerciseId: null });
+        return false;
+      }
+      const next = [...workout.exercises];
+      next.splice(Math.min(saved.index, next.length), 0, saved.block);
+      delete editExerciseTrash[editWorkoutId]?.[lastRemovedExerciseId];
+      set({ workout: { ...workout, exercises: next }, lastRemovedExerciseId: null });
+      return true;
+    }
     const saved = lastRemovedCache[workout.id]?.[lastRemovedExerciseId];
     workoutsRepo.restoreWorkoutExercise(db, lastRemovedExerciseId);
     const tree = workoutsRepo.getActiveWorkout(db);
@@ -317,7 +445,21 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     return true;
   },
   removeExercise: async (workoutExerciseId) => {
-    const { workout } = get();
+    const { workout, mode, editWorkoutId } = get();
+    if (mode === 'edit' && workout && editWorkoutId) {
+      const index = workout.exercises.findIndex((e) => e.id === workoutExerciseId);
+      const block = workout.exercises[index];
+      if (!block) return;
+      const stash = editExerciseTrash[editWorkoutId] ?? {};
+      stash[workoutExerciseId] = { block, index };
+      editExerciseTrash[editWorkoutId] = stash;
+      set({ workout: { ...workout, exercises: workout.exercises.filter((e) => e.id !== workoutExerciseId) }, lastRemovedExerciseId: workoutExerciseId });
+      setTimeout(() => {
+        if (get().lastRemovedExerciseId === workoutExerciseId) set({ lastRemovedExerciseId: null });
+        if (editWorkoutId) delete editExerciseTrash[editWorkoutId]?.[workoutExerciseId];
+      }, 5000);
+      return;
+    }
     if (workout) {
       const stash = lastRemovedCache[workout.id] ?? {};
       stash[workoutExerciseId] = {
@@ -347,36 +489,62 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     }, 5000);
   },
   reorder: async (orderedIds) => {
-    const { workout } = get();
+    const { workout, mode } = get();
     if (!workout) return;
+    if (mode === 'edit') {
+      const rank = new Map(orderedIds.map((id, i) => [id, i]));
+      const next = [...workout.exercises].sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0)).map((e, i) => ({ ...e, position: i }));
+      set({ workout: { ...workout, exercises: next } });
+      return;
+    }
     workoutsRepo.reorderWorkoutExercises(db, workout.id, orderedIds);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
   setSuperset: async (ids, group) => {
+    const { workout, mode } = get();
+    if (mode === 'edit' && workout) {
+      const wanted = new Set(ids);
+      set({ workout: { ...workout, exercises: workout.exercises.map((e) => (wanted.has(e.id) ? { ...e, supersetGroup: group } : e)) } });
+      return;
+    }
     workoutsRepo.setSuperset(db, ids, group);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
   createSuperset: async (ids) => {
-    const { workout } = get();
+    const { workout, mode } = get();
     if (!workout || ids.length < 2) return;
-    const group = nextSupersetGroup(workoutsRepo.getActiveWorkout(db));
+    const group = nextSupersetGroup(workout);
+    if (mode === 'edit') {
+      const wanted = new Set(ids);
+      set({ workout: { ...workout, exercises: workout.exercises.map((e) => (wanted.has(e.id) ? { ...e, supersetGroup: group } : e)) } });
+      return;
+    }
     workoutsRepo.setSuperset(db, ids, group);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
   breakSuperset: async (group) => {
-    const { workout } = get();
+    const { workout, mode } = get();
     if (!workout) return;
+    if (mode === 'edit') {
+      set({ workout: { ...workout, exercises: workout.exercises.map((e) => (e.supersetGroup === group ? { ...e, supersetGroup: null } : e)) } });
+      return;
+    }
     const ids = workout.exercises.filter((e) => e.supersetGroup === group).map((e) => e.id);
     workoutsRepo.setSuperset(db, ids, null);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
   setExerciseNote: async (workoutExerciseId, note) => {
-    const { workout } = get();
+    const { workout, mode } = get();
     if (!workout) return;
+    if (mode === 'edit') {
+      // Draft-only: exercise_prefs are untouched so Annuler leaks nothing.
+      set({ workout: { ...workout, exercises: workout.exercises.map((e) => (e.id === workoutExerciseId ? { ...e, note } : e)) } });
+      return;
+    }
     const we = workout.exercises.find((e) => e.id === workoutExerciseId);
     if (!we) return;
     workoutsRepo.setWorkoutExerciseNote(db, workoutExerciseId, note);
@@ -385,15 +553,47 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     set({ workout: tree });
   },
   addSet: async (workoutExerciseId) => {
-    const { workout } = get();
+    const { workout, mode } = get();
     if (!workout) throw new Error('No active workout');
     if (countSets(workout) >= 150) throw new SetLimitError();
+    if (mode === 'edit') {
+      const block = workout.exercises.find((e) => e.id === workoutExerciseId);
+      if (!block) throw new Error('Exercise not found');
+      const last = block.sets[block.sets.length - 1];
+      const stamps = editRowStamps();
+      const next: TreeSet = {
+        id: newId(),
+        workoutExerciseId,
+        position: last ? last.position + 1 : 0,
+        setType: last ? (last.setType === 'W' ? 'N' : last.setType) : 'N',
+        weightKg: last?.weightKg ?? null,
+        reps: last?.reps ?? null,
+        durationS: last?.durationS ?? null,
+        distanceM: last?.distanceM ?? null,
+        rpe: null,
+        completed: false,
+        completedAt: null,
+        prFlags: [],
+        ...stamps,
+      } as unknown as TreeSet;
+      set({ workout: { ...workout, exercises: workout.exercises.map((e) => (e.id === workoutExerciseId ? { ...e, sets: [...e.sets, next] } : e)) } });
+      return;
+    }
     workoutsRepo.addSet(db, workoutExerciseId);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
   updateSet: async (setId, patch) => {
-    const { workout } = get();
+    const { workout, mode } = get();
+    if (mode === 'edit' && workout) {
+      set({
+        workout: {
+          ...workout,
+          exercises: workout.exercises.map((ex) => ({ ...ex, sets: ex.sets.map((s) => (s.id === setId ? { ...s, ...patch } : s)) })),
+        },
+      });
+      return;
+    }
     if (workout) {
       const next = {
         ...workout,
@@ -413,10 +613,23 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     set({ workout: tree });
   },
   toggleSet: async (setId, valuesIfEmpty) => {
-    const { workout } = get();
+    const { workout, mode } = get();
     const allSets = workout?.exercises.flatMap((e) => e.sets) ?? [];
     const target = allSets.find((s) => s.id === setId);
     if (!target) throw new Error('Set not found');
+    if (mode === 'edit' && workout) {
+      if (target.completed) {
+        set({
+          workout: { ...workout, exercises: workout.exercises.map((ex) => ({ ...ex, sets: ex.sets.map((s) => (s.id === setId ? { ...s, completed: false, completedAt: null, prFlags: [] } : s)) })) },
+        });
+        return 'uncompleted';
+      }
+      const patch = valuesIfEmpty ?? {};
+      set({
+        workout: { ...workout, exercises: workout.exercises.map((ex) => ({ ...ex, sets: ex.sets.map((s) => (s.id === setId ? { ...s, ...patch, completed: true, completedAt: now(), prFlags: [] } : s)) })) },
+      });
+      return 'completed';
+    }
     if (target.completed) {
       workoutsRepo.uncompleteSet(db, setId);
       const tree = workoutsRepo.getActiveWorkout(db);
@@ -434,32 +647,73 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     return 'completed';
   },
   deleteSet: async (setId) => {
+    const { workout, mode, editWorkoutId } = get();
+    if (mode === 'edit' && workout && editWorkoutId) {
+      for (const ex of workout.exercises) {
+        const index = ex.sets.findIndex((s) => s.id === setId);
+        if (index !== -1) {
+          const stash = editSetTrash[editWorkoutId] ?? {};
+          stash[setId] = { set: ex.sets[index]!, exerciseId: ex.id, index };
+          editSetTrash[editWorkoutId] = stash;
+          set({ workout: { ...workout, exercises: workout.exercises.map((e) => (e.id === ex.id ? { ...e, sets: e.sets.filter((s) => s.id !== setId) } : e)) } });
+          return;
+        }
+      }
+      return;
+    }
     workoutsRepo.deleteSet(db, setId);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
   restoreSet: async (setId) => {
+    const { workout, mode, editWorkoutId } = get();
+    if (mode === 'edit' && workout && editWorkoutId) {
+      const saved = editSetTrash[editWorkoutId]?.[setId];
+      if (!saved) return;
+      const next = workout.exercises.map((e) => {
+        if (e.id !== saved.exerciseId) return e;
+        const sets = [...e.sets];
+        sets.splice(Math.min(saved.index, sets.length), 0, saved.set);
+        return { ...e, sets };
+      });
+      delete editSetTrash[editWorkoutId]?.[setId];
+      set({ workout: { ...workout, exercises: next } });
+      return;
+    }
     workoutsRepo.restoreSet(db, setId);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
   setTitle: async (title) => {
-    const { workout } = get();
+    const { workout, mode } = get();
     if (!workout) return;
+    if (mode === 'edit') {
+      set({ workout: { ...workout, title } });
+      return;
+    }
     workoutsRepo.updateWorkout(db, workout.id, { title });
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
   setStartedAt: async (t) => {
-    const { workout } = get();
+    const { workout, mode } = get();
     if (!workout) return;
+    if (mode === 'edit') {
+      set({ workout: { ...workout, startedAt: t } });
+      return;
+    }
     workoutsRepo.updateWorkout(db, workout.id, { startedAt: t });
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
   abandon: async () => {
-    const { workout } = get();
+    const { workout, mode } = get();
     if (!workout) return;
+    // In edit mode abandon = discard the draft; the completed row is untouched.
+    if (mode === 'edit') {
+      get().cancelEdit();
+      return;
+    }
     workoutsRepo.abandonWorkout(db, workout.id);
     try {
       const store = kv() as unknown as { delete: (k: string) => void; remove: (k: string) => void };
@@ -474,7 +728,11 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     set({ workout: null, targets: {}, restOverrides: {} });
   },
   clear: () => {
-    const { workout } = get();
+    const { workout, mode } = get();
+    if (mode === 'edit') {
+      get().cancelEdit();
+      return;
+    }
     if (workout) {
       try {
         const store = kv() as unknown as { delete: (k: string) => void; remove: (k: string) => void };
@@ -485,17 +743,86 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     }
     set({ workout: null, targets: {}, restOverrides: {} });
   },
+  loadForEdit: async (workoutId) => {
+    const live = workoutsRepo.getActiveWorkout(db);
+    if (live) throw new workoutsRepo.ActiveWorkoutExistsError();
+    const tree = workoutsRepo.getWorkout(db, workoutId);
+    if (!tree) throw new Error('Workout not found');
+    if (tree.status === 'active') throw new Error('Cannot edit the active workout');
+    // Deep clone: the draft lives in memory only until saveEdit().
+    const draft = JSON.parse(JSON.stringify(tree)) as WorkoutTree;
+    const frozenDurationS = Math.max(0, Math.floor(((tree.endedAt ?? tree.startedAt) - tree.startedAt) / 1000));
+    set({ workout: draft, mode: 'edit', editWorkoutId: workoutId, frozenDurationS, targets: {}, restOverrides: {}, summaryDraft: null, finishOptions: null, lastRemovedExerciseId: null });
+    // « Annuler » is a true cancel: nothing is written as you go — the DB
+    // rows are only touched by saveEdit() via replaceWorkoutTree.
+    return draft;
+  },
+  saveEdit: async (opts) => {
+    const { workout, editWorkoutId, summaryDraft } = get();
+    if (!workout || !editWorkoutId) throw new Error('No workout being edited');
+    if (get().mode !== 'edit') throw new Error('Not in edit mode');
+    const title = opts?.title ?? summaryDraft?.title ?? workout.title;
+    const description = opts?.description ?? summaryDraft?.description ?? workout.description ?? null;
+    const visibility = opts?.visibility ?? summaryDraft?.visibility ?? workout.visibility;
+    const startedAt = opts?.startedAt ?? summaryDraft?.startedAt ?? workout.startedAt;
+    const endedAt = opts?.endedAt ?? summaryDraft?.endedAt ?? workout.endedAt ?? null;
+    workoutsRepo.replaceWorkoutTree(db, editWorkoutId, {
+      title,
+      description,
+      startedAt,
+      endedAt,
+      visibility,
+      exercises: workout.exercises.map((we) => ({
+        id: we.id,
+        exerciseId: we.exerciseId,
+        position: we.position,
+        supersetGroup: we.supersetGroup,
+        note: we.note,
+        restSeconds: we.restSeconds,
+        sets: we.sets.map((s) => ({
+          id: s.id,
+          position: s.position,
+          setType: s.setType,
+          weightKg: s.weightKg,
+          reps: s.reps,
+          durationS: s.durationS,
+          distanceM: s.distanceM,
+          rpe: s.rpe,
+          completed: !!s.completed,
+        })),
+      })),
+    });
+    const updated = workoutsRepo.getWorkout(db, editWorkoutId);
+    delete editExerciseTrash[editWorkoutId];
+    delete editSetTrash[editWorkoutId];
+    set({ workout: null, mode: 'live', editWorkoutId: null, frozenDurationS: 0, targets: {}, restOverrides: {}, summaryDraft: null, finishOptions: null, lastRemovedExerciseId: null });
+    onWorkoutUpdated(editWorkoutId);
+    if (!updated) throw new Error('Edited workout not found');
+    return updated;
+  },
+  cancelEdit: () => {
+    const { editWorkoutId } = get();
+    if (editWorkoutId) {
+      delete editExerciseTrash[editWorkoutId];
+      delete editSetTrash[editWorkoutId];
+    }
+    set({ workout: null, mode: 'live', editWorkoutId: null, frozenDurationS: 0, targets: {}, restOverrides: {}, summaryDraft: null, finishOptions: null, lastRemovedExerciseId: null });
+  },
 }));
 
 export function useChrono(): string {
   const workout = useActiveWorkout((s) => s.workout);
-  const [now, setNow] = useState(() => Date.now());
+  const mode = useActiveWorkout((s) => s.mode);
+  const frozenDurationS = useActiveWorkout((s) => s.frozenDurationS);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
-    if (!workout) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    if (!workout || mode === 'edit') return;
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(id);
-  }, [workout]);
+  }, [workout, mode]);
   if (!workout) return formatChrono(0);
-  const elapsed = Math.max(0, Math.floor((now - workout.startedAt) / 1000));
+  // Edit mode: frozen chrono (endedAt − startedAt), never ticks.
+  if (mode === 'edit') return formatChrono(frozenDurationS);
+  const elapsed = Math.max(0, Math.floor((nowMs - workout.startedAt) / 1000));
   return formatChrono(elapsed);
 }

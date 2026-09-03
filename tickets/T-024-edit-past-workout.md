@@ -1,6 +1,6 @@
 # T-024 · Edit / delete past workout, save as routine, repeat
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E1 Logger
 - **Depends on:** T-021, T-051
 - **Spec:** `specs/03-seance-logger.md` §3.12, §3.10 (records recalculés), `specs/02-accueil-feed.md` §2.3 (« Si c'est ma séance : Modifier / Supprimer »), `specs/16-integration-strava.md` §16.8 (deletion warning), `specs/11-design-system.md` §11.0 (confirmation réservée aux actions irréversibles)

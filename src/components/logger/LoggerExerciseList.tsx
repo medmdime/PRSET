@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExerciseBlock } from '@/components/logger/ExerciseBlock';
 import { RestTimerBanner } from '@/components/logger/RestTimerBanner';
+import { Card } from '@/components/ui/Card';
+import { Text } from '@/components/ui/Text';
 import { resolveExercise } from '@/catalog/index';
 import { exercises } from '@/db/schema';
 import type { WorkoutTree } from '@/db/repo/workouts';
@@ -31,6 +33,8 @@ export function LoggerExerciseList({
 }) {
   const { t } = useTranslation();
   const addSet = useActiveWorkout((s) => s.addSet);
+  const mode = useActiveWorkout((s) => s.mode);
+  const isEdit = mode === 'edit';
   const focusedField = useLoggerUi((s) => s.focusedField);
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList>(null);
@@ -82,7 +86,17 @@ export function LoggerExerciseList({
       ref={listRef}
       data={workout.exercises}
       keyExtractor={(item) => item.id}
-      ListHeaderComponent={<RestTimerBanner />}
+      ListHeaderComponent={
+        isEdit ? (
+          <Card level={2} style={styles.editBanner}>
+            <Text variant="caption" tone="t2">
+              {t('workout.edit.banner')}
+            </Text>
+          </Card>
+        ) : (
+          <RestTimerBanner />
+        )
+      }
       contentContainerStyle={[styles.list, { paddingBottom: keyboardVisible ? panelHeight : insets.bottom + 16 }]}
       keyboardShouldPersistTaps="always"
       onScrollBeginDrag={() => {
@@ -95,4 +109,5 @@ export function LoggerExerciseList({
 
 const styles = StyleSheet.create({
   list: { gap: space.lg, padding: loggerMargin },
+  editBanner: { marginBottom: space.xs },
 });

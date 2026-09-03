@@ -42,6 +42,7 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   const { c } = useTheme();
   const router = useRouter();
   const targets = useActiveWorkout((s) => s.targets);
+  const mode = useActiveWorkout((s) => s.mode);
   const restAutoStart = useSettings((s) => s.restAutoStart);
   const barColor = supersetGroup != null ? SUPERSET[groupColourIndex(supersetGroup) % SUPERSET.length] : undefined;
   const handleManualTimer = () => {
@@ -87,7 +88,7 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
             </Text>
           ) : null}
         </View>
-        {!restAutoStart ? (
+        {!restAutoStart && mode !== 'edit' ? (
           <IconButton icon="timer" label={t('workout.timer.start')} onPress={handleManualTimer} size={44} />
         ) : null}
         <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={44} />
