@@ -1,6 +1,6 @@
 # T-112 · Deep links, app icon, splash, wordmark
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E10 Settings/Polish
 - **Depends on:** T-004
 - **Spec:** `specs/00-vision-navigation.md` §5 (deep links `prset://workout/{id}`, `prset://user/{pseudo}` — removed, `prset://routine/{id}`), `specs/11-design-system.md` §11.1 (logo: wordmark "PRSET" en chasse serrée + monogramme "P" traversé d'une barre), `specs/04-routines-programmes.md` §4.5 (routine link), `specs/16-integration-strava.md` §16.9 (`prset://localhost/strava` callback)
