@@ -1,6 +1,6 @@
 # T-115 · Happy-path checklist, EAS profiles, privacy policy page, store metadata
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E10 Settings/Polish
 - **Depends on:** all E1–E10
 - **Spec:** `specs/00-vision-navigation.md` §8 (parcours clés — adapted: 1, 2, 4, 5; 3 "Social" removed), `specs/08-social-partage.md` §8.6 (RGPD self-service: export + erase — now local), `specs/16-integration-strava.md` §16.7 (brand compliance screenshots for the quota request), `docs/ARCHITECTURE.md` §1 and §7
