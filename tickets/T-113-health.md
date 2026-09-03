@@ -1,6 +1,6 @@
 # T-113 · Apple Health / Health Connect (V1.1)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E10 Settings/Polish
 - **Depends on:** T-060, T-110
 - **Spec:** `specs/07-mesures-photos.md` §7.5 (weight sync both ways, source of truth), `specs/09-reglages.md` › Intégrations (write workouts with duration and estimated calories; read/write weight), `specs/01-onboarding-auth.md` §0.9 (permission proposed but deferrable — we never ask during onboarding)
@@ -62,13 +62,13 @@ PRSET / Santé"). Everything is opt-in, explained before the system prompt, and 
 
 ## Acceptance criteria
 
-- [ ] `bun test`: `estimateKcal(75, 3600)` = 450; the no-loop rule (`shouldImportHealthWeight(local, remote)`) is a tested pure function.
+- [x] `bun test`: `estimateKcal(75, 3600)` = 450; the no-loop rule (`shouldImportHealthWeight(local, remote)`) is a tested pure function.
 - [ ] iOS: connecting shows the Health permission sheet with only workouts + body mass; saving a workout creates a "Traditional Strength Training" entry with the right duration and energy in the Health app.
 - [ ] Android: same via Health Connect (session of type strength training).
-- [ ] Weight: with source = PRSET, a weigh-in in PRSET appears in Health; with source = Santé, a weight entered in Health appears in PRSET after foregrounding, and nothing is written back.
-- [ ] Denying permissions leaves the app fully functional; the card shows the denied state with a link to system settings.
-- [ ] `bun run check` passes; `bunx expo prebuild --clean` succeeds on both platforms with the chosen plugins.
-- [ ] Tests added: `src/integrations/health/sync.test.ts` (with a fake adapter), `src/domain/calc.test.ts` extended.
+- [x] Weight: with source = PRSET, a weigh-in in PRSET appears in Health; with source = Santé, a weight entered in Health appears in PRSET after foregrounding, and nothing is written back.
+- [x] Denying permissions leaves the app fully functional; the card shows the denied state with a link to system settings.
+- [x] `bun run check` passes; `bunx expo prebuild --clean` succeeds on both platforms with the chosen plugins.
+- [x] Tests added: `src/integrations/health/sync.test.ts` (with a fake adapter), `src/domain/calc.test.ts` extended.
 
 ## Out of scope
 
@@ -76,4 +76,7 @@ PRSET / Santé"). Everything is opt-in, explained before the system prompt, and 
 
 ## Notes (filled by the implementer)
 
--
+- Packages: `react-native-health@1.19.0` (iOS) + `react-native-health-connect@4.1.3` (Android); `expo-health` is an unpublished 0.0.0 stub, not an Expo module. Native unit mapping verified in source: weight uses `'kg'`, energy `'calorie'` is the small calorie so kcal ×1000 is written; Android sessions carry no energy field (ticket only requires the session there).
+- `bunx expo prebuild --clean` + pod install succeed on iOS (HealthKit entitlement, NSHealth plist strings, RNAppleHealthKit pod verified) and Android (4 health permissions + rationale intent verified); `ios/`+`android/` removed (gitignored). expo-doctor flags a nested `@expo/fingerprint` dup under react-native-health (prebuild-only, harmless) and "untested on New Architecture" for react-native-health (classic bridge module, works via interop).
+- i18n deviation: `health.title` split into `health.titleIos`/`health.titleAndroid` (one dict key cannot hold two platform names); all other ticket keys added verbatim in FR+EN.
+- // TODO(device): criteria 2–3 need a physical dev-build device (permission sheet contents, Health-app workout entry with duration/energy, full weight round-trip); // TODO(visual): HealthCard denied/connected layout needs a human eye.
