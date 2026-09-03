@@ -695,6 +695,18 @@
       "advanced": "Advanced"
     }
   },
+  "google": {
+    "connect": "Connect Google",
+    "disconnect": "Disconnect",
+    "notConfigured": "Not configured",
+    "explain": "Your backup lives in a private folder of YOUR Google Drive. PRSET reads nothing else.",
+    "error": {
+      "cancelled": "Connection cancelled",
+      "playServices": "Google Play services unavailable",
+      "network": "No connection",
+      "unknown": "Could not connect to Google"
+    }
+  },
   "settings": {
     "title": "Settings",
     "account": "Account",
@@ -710,6 +722,7 @@
     "sharing": "Sharing",
     "danger": "Danger zone",
     "version": "PRSET {{version}} ({{build}})",
+    "lastBackup": "Last backup: {{ago}}",
     "debugOn": "Debug mode on",
     "debugOff": "Debug mode off",
     "sections": {

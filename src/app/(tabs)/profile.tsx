@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Dashboard } from '@/components/dashboard/Dashboard';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { Shortcuts } from '@/components/profile/Shortcuts';
+import { GoogleAccountCard } from '@/components/settings/GoogleAccountCard';
 import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -21,6 +22,8 @@ export default function ProfileScreen() {
       <ProfileHeader />
       <Shortcuts />
       <Dashboard />
+      {/* Temporary mount (T-080): T-110 moves this card to the top of Réglages. */}
+      <GoogleAccountCard />
     </Screen>
   );
 }

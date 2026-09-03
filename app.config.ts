@@ -12,6 +12,8 @@
 
 import type { ExpoConfig } from 'expo/config';
 
+import { DARK } from './src/theme/tokens';
+
 const config: ExpoConfig = {
   name: 'PRSET',
   slug: 'prset',
@@ -20,7 +22,7 @@ const config: ExpoConfig = {
   icon: './assets/images/icon.png',
   scheme: 'prset',
   userInterfaceStyle: 'automatic',
-  backgroundColor: '#000000',
+  backgroundColor: DARK.bg,
   ios: {
     bundleIdentifier: 'app.prset.mobile',
     supportsTablet: false,
@@ -32,10 +34,10 @@ const config: ExpoConfig = {
       LSApplicationQueriesSchemes: ['strava', 'instagram-stories'],
     },
   },
-  android: {
+    android: {
     package: 'app.prset.mobile',
     adaptiveIcon: {
-      backgroundColor: '#000000',
+      backgroundColor: DARK.bg,
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -52,7 +54,7 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#000000',
+        backgroundColor: DARK.bg,
         image: './assets/images/splash-icon.png',
         imageWidth: 120,
       },
@@ -64,7 +66,7 @@ const config: ExpoConfig = {
     [
       'expo-notifications',
       {
-        color: '#000000',
+        color: DARK.bg,
       },
     ],
     [
