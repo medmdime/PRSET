@@ -1,0 +1,97 @@
+import React from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { ExerciseRow } from '@/components/exercises/ExerciseRow';
+import type { ExerciseView } from '@/catalog/types';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Text } from '@/components/ui/Text';
+import { useTheme } from '@/theme/ThemeProvider';
+import { screenMargin } from '@/theme/tokens';
+
+export const ROW_H = 56;
+export const HEADER_H = 24;
+
+export interface ListItem {
+  key: string;
+  type: 'header' | 'row';
+  letter?: string;
+  view?: ExerciseView;
+}
+export interface LayoutItem {
+  length: number;
+  offset: number;
+  index: number;
+}
+
+interface Props {
+  isReady: boolean;
+  query: string;
+  items: ListItem[];
+  layout: LayoutItem[];
+  sticky: number[];
+  onPressRow: (id: string) => void;
+  onEmptyCta: () => void;
+}
+
+/** Skeleton / empty state / letter-sticky list of the exercises tab (spec 05.1). */
+export function ExerciseListView({ isReady, query, items, layout, sticky, onPressRow, onEmptyCta }: Props) {
+  const { t } = useTranslation();
+  const { c } = useTheme();
+
+  if (!isReady) {
+    return (
+      <View style={styles.skeletons}>
+        {Array.from({ length: 8 }).map((_, i) => (
+          <Skeleton key={i} height={ROW_H} radius={12} />
+        ))}
+      </View>
+    );
+  }
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        title={query ? t('exercises.emptySearch.title', { query }) : t('exercises.empty')}
+        body={query ? t('exercises.emptySearch.body') : undefined}
+        cta={
+          query
+            ? {
+                title: t('exercises.emptySearch.cta', { query }),
+                onPress: onEmptyCta,
+              }
+            : undefined
+        }
+      />
+    );
+  }
+
+  return (
+    <FlatList
+      data={items}
+      keyExtractor={(it) => it.key}
+      renderItem={({ item }) =>
+        item.type === 'header' ? (
+          <View style={[styles.stickyHeader, { backgroundColor: c.bg }]}>
+            <Text variant="micro" tone="t3">
+              {item.letter}
+            </Text>
+          </View>
+        ) : (
+          <ExerciseRow view={item.view!} onPress={() => onPressRow(item.view!.id)} />
+        )
+      }
+      getItemLayout={(_, i) => layout[i]!}
+      stickyHeaderIndices={sticky}
+      initialNumToRender={20}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.list}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  skeletons: { gap: 8, paddingHorizontal: screenMargin, paddingTop: 8 },
+  list: { gap: 4, paddingHorizontal: screenMargin, paddingBottom: 24 },
+  stickyHeader: { height: HEADER_H, justifyContent: 'flex-end', paddingBottom: 4 },
+});
