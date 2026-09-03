@@ -1,6 +1,6 @@
 # T-080 · Google Sign-In with `drive.appdata` scope, account card in Réglages
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E7 Sync
 - **Depends on:** T-002
 - **Spec:** `docs/ARCHITECTURE.md` §5 (Sync) and §7 (no accounts — Google is only the key to the user's Drive), `specs/09-reglages.md` › Compte (adapted)
