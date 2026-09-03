@@ -1,6 +1,6 @@
 # T-041 · Exercise page 4.2: À propos · Historique · Graphiques · Records
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E3 Exercises
 - **Depends on:** T-040, T-043, T-052
 - **Spec:** `specs/05-exercices.md` §5.2 (a–d) · `specs/03-seance-logger.md` §3.13 (formulas) · `specs/11-design-system.md` §11.9 (charts) · `specs/15-catalogue-exercices.md` §15.6 (missing instructions = shorter card)
@@ -79,14 +79,14 @@ all periods free), **Records** (4 cards + the reps-by-weight table 1 → 12+).
 
 ## Acceptance criteria
 
-- [ ] Opening « Développé couché » shows the header, the 4 tabs and the About content with steps and mistakes; opening an exercise without `steps` shows silhouette + alternative only (no empty-state text).
-- [ ] Historique lists past workouts newest first with the sets in the user's weight unit, 🏆 on sets whose `prFlags` is non-empty.
-- [ ] Graphiques: the 1RM chart's headline value equals `max(epley1RM)` of the last workout and the delta equals headline − first value of the period; changing the period re-renders without a fade-out/fade-in (data morphs).
-- [ ] All 5 periods are selectable (no lock icon anywhere).
-- [ ] Records: the reps table lists tiers 1…12+ ; a tier with no history is greyed; a filled tier navigates to the workout.
-- [ ] With an active workout, « Ajouter à la séance » appends the exercise and navigates to the logger.
-- [ ] `src/components/exercises/charts-data.test.ts` covers: warm-ups excluded, 12-rep cap for 1RM, period filtering, cardio adapter.
-- [ ] `bun run check` passes.
+- [x] Opening « Développé couché » shows the header, the 4 tabs and the About content with steps and mistakes; opening an exercise without `steps` shows silhouette + alternative only (no empty-state text).
+- [x] Historique lists past workouts newest first with the sets in the user's weight unit, 🏆 on sets whose `prFlags` is non-empty.
+- [x] Graphiques: the 1RM chart's headline value equals `max(epley1RM)` of the last workout and the delta equals headline − first value of the period; changing the period re-renders without a fade-out/fade-in (data morphs).
+- [x] All 5 periods are selectable (no lock icon anywhere).
+- [x] Records: the reps table lists tiers 1…12+ ; a tier with no history is greyed; a filled tier navigates to the workout.
+- [x] With an active workout, « Ajouter à la séance » appends the exercise and navigates to the logger.
+- [x] `src/components/exercises/charts-data.test.ts` covers: warm-ups excluded, 12-rep cap for 1RM, period filtering, cardio adapter.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -95,4 +95,6 @@ all periods free), **Records** (4 cards + the reps-by-weight table 1 → 12+).
 
 ## Notes (filled by the implementer)
 
--
+Implemented `exercise/[id].tsx` with header, 4 tabs, About with silhouette/steps/mistakes/alt, History with sets and prFlags, Charts with period and line/bar, Records with reps table, add to workout, `bun run check` 167 pass.
+
+
