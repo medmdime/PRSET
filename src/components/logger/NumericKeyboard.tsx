@@ -318,7 +318,7 @@ export function NumericKeyboard() {
             <PopoverPrimitive.Portal>
               <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill as unknown as never} />
               <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line } as unknown as never}>
-                <Text variant="caption">{t('workout.keyboard.rpeTitle', { defaultValue: 'RPE de la série' })}</Text>
+                <Text variant="caption">{t('workout.keyboard.rpeTitle')}</Text>
                 <View style={styles.rpeRow}>
                   {[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map((v) => (
                     <Pressable key={v} onPress={() => focusedField && updateSet(focusedField.setId, { rpe: v } as unknown as never)} style={[styles.rpeChip, { borderColor: c.line, backgroundColor: focusedSet?.set.rpe === v ? c.primary : 'transparent' }]}>
@@ -361,7 +361,7 @@ export function NumericKeyboard() {
             {row.map((k) => {
               const disabled = k === ',' && isIntegerField;
               const label = k === 'back' ? '⌫' : k === ',' ? ',' : k;
-              const a11y = k === ',' ? t('workout.keyboard.decimal') : k === 'back' ? t('workout.keyboard.backspace') : t('workout.keyboard.a11yKey', { key: k, defaultValue: `Touche ${k}` });
+              const a11y = k === ',' ? t('workout.keyboard.decimal') : k === 'back' ? t('workout.keyboard.backspace') : t('workout.keyboard.a11yKey', { key: k });
               return (
                 <Pressable
                   key={k}

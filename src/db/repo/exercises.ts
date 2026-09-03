@@ -1,13 +1,13 @@
 // Exercises repository — custom exercises, prefs, usage stats, measureTypeOf.
 // No RN imports; every function takes db first. See docs/REPOSITORIES.md.
 
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 
 import { getCatalogExercise } from '@/catalog/index';
 import type { Equipment, MeasureType, Muscle } from '@/domain/enums';
-import { exercises, exercisePrefs, workoutExercises, workouts, workoutSets } from '@/db/schema';
+import { exercises, exercisePrefs, workoutExercises, workouts } from '@/db/schema';
 import type { AppDb } from '@/db/types';
-import { notDeleted, stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
+import { stampCreate, stampUpdate } from '@/db/repo/_util';
 import { newId, now } from '@/lib/ids';
 
 export function measureTypeOf(db: AppDb, id: string): MeasureType {

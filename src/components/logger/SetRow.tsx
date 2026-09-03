@@ -7,9 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { NumberDisplayField } from '@/components/ui/Field';
 import { Text } from '@/components/ui/Text';
 import { placeholderFor, repsLabelFor } from '@/domain/placeholders';
-import { formatDigitsToMSS } from '@/store/logger-ui';
 import { haptics } from '@/lib/haptics';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
+import { withAlpha } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatChrono, formatNumber, kgToUnit } from '@/domain/calc';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -86,6 +86,7 @@ export function SetRow({
     });
 
   const animatedRow = useAnimatedStyle(() => ({ transform: [{ translateX: translateX.get() }] }));
+  const animatedHighlight = useAnimatedStyle(() => ({ opacity: rowBg.get() }));
 
   const weightPlaceholder = placeholderFor('weight', target as unknown as { weightKg?: number | null }, previous);
   const repsPlaceholder = placeholderFor('reps', target as unknown as { repsMin?: number | null; repsMax?: number | null }, previous);
@@ -102,7 +103,6 @@ export function SetRow({
   const weightPlace = weightPlaceholder != null ? formatNumber(kgToUnit(weightPlaceholder, weightUnit), 'fr', 2) : null;
   const repsLabel = repsLabelFor(target as unknown as { repsMin?: number | null; repsMax?: number | null });
   const repsPlace = repsLabel ?? (repsPlaceholder != null ? String(repsPlaceholder) : null);
-  const durationPlace = durationPlaceholder != null ? formatDigitsToMSS(String(durationPlaceholder).replace(/^0+/, '') || '0') : null;
   const durationPlaceAlt = durationPlaceholder != null ? formatChrono(durationPlaceholder as number) : null;
   const distancePlace = distancePlaceholder != null ? formatNumber((distancePlaceholder as number) / 1000, 'fr', 2) : null;
   const rpePlace = rpePlaceholder != null ? String(rpePlaceholder).replace('.', ',') : null;
@@ -127,6 +127,10 @@ export function SetRow({
     void toggleSet(set.id, patch as unknown as Partial<WorkoutSet>).then((res) => {
       if (res === 'completed') void useTimer.getState().onSetCompleted(workoutExerciseId, Number(setNumber) || index + 1);
     });
+  };
+
+  const handlePressOut = () => {
+    rowBg.set(withSpring(0, spring('ui')));
   };
 
   const handlePreviousTap = () => {
@@ -172,6 +176,7 @@ export function SetRow({
       <View style={[styles.deleteBg, { backgroundColor: c.fail, opacity: engaged ? 1 : 0 }]} />
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.row, animatedRow, { backgroundColor: set.completed ? c.s1 : 'transparent' }]}>
+          <Animated.View pointerEvents="none" style={[styles.pressHighlight, { backgroundColor: withAlpha(c.success, 0.08) }, animatedHighlight]} />
           <PopoverPrimitive.Root>
             <PopoverPrimitive.Trigger asChild>
               <Pressable style={[styles.pill, { borderColor: c.line, backgroundColor: isWarm ? c.warm : 'transparent' }]}>
@@ -202,6 +207,7 @@ export function SetRow({
             accessibilityRole="button"
             accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: String(set.weightKg ?? ''), reps: String(set.reps ?? ''), status: set.completed ? t('workout.setDone') : t('workout.setTodo') })}
             onPressIn={handlePressIn}
+            onPressOut={handlePressOut}
             style={[styles.check, { backgroundColor: set.completed ? c.success : 'transparent', borderColor: c.line }]}
           >
             <Text tone={set.completed ? 'ink' : 't1'}>✓</Text>
@@ -223,6 +229,7 @@ const styles = StyleSheet.create({
   wrapper: { height: 48, overflow: 'hidden' },
   deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: 16 },
   row: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, gap: 4 },
+  pressHighlight: { ...StyleSheet.absoluteFill },
   pill: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   popover: { padding: 8, gap: 4, borderWidth: 1, borderRadius: 12, width: 220 },
   check: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

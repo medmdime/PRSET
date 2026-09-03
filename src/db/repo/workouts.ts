@@ -1,10 +1,10 @@
 // Workouts repository — the heart of the logger.
 // Every function takes db first. No RN imports. See docs/REPOSITORIES.md.
 
-import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 
-import { epley1RM, isWorkingSet, setVolumeKg } from '@/domain/calc';
-import { buildBests, detectRecords, finalRecords, recordSetIndices, emptyBests, weightKey } from '@/domain/records';
+import { isWorkingSet, setVolumeKg } from '@/domain/calc';
+import { detectRecords, finalRecords } from '@/domain/records';
 import type { PrKind } from '@/domain/enums';
 import {
   workouts,
@@ -14,7 +14,7 @@ import {
   personalRecords,
 } from '@/db/schema';
 import type { AppDb } from '@/db/types';
-import { notDeleted, stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
+import { stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
 import { newId, now } from '@/lib/ids';
 import { measureTypeOf } from '@/db/repo/exercises';
 import { recomputeRecords, getBests } from '@/db/repo/records';

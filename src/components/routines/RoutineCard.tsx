@@ -13,12 +13,10 @@ import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
 import type { RoutineTree } from '@/db/repo/routines';
 import { relativeDays } from '@/lib/relative-time';
-import { useTheme } from '@/theme/ThemeProvider';
 
 export function RoutineCard({ routine, onStart }: { routine: RoutineTree; onStart: () => void }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { c } = useTheme();
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const [now] = React.useState(() => Date.now());
   const names = routine.exercises.slice(0, 3).map((re) => {

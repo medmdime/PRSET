@@ -171,6 +171,25 @@ export const PLATES = [
 
 export const BAR_STEEL = '#8F8F8F';
 
+/** Collar grey for the barbell drawing (content colour, quarantined). */
+export const BAR_COLLAR = '#333333';
+
+/** Light end of the steel gradient in the barbell drawing. */
+export const BAR_HIGHLIGHT = '#E9E9E9';
+
+/**
+ * Mix a hex colour with transparency (spec 11: "8 % of a status colour").
+ * Returns an `rgba(...)` string, e.g. `withAlpha('#FFAE00', 0.08)`.
+ */
+export function withAlpha(hex: string, alpha: number): string {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((ch) => ch + ch).join('') : h.slice(0, 6);
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
  /** Gold of the PR badge / celebration disc. */
 export const GOLD = '#F2B92C';
 

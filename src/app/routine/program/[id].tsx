@@ -72,7 +72,7 @@ export default function ProgramDetailScreen() {
       setRoutineExercises(db as unknown as import('@/db/types').AppDb, r.id, inputs as never)
     }
     haptics.success()
-    showToast({ message: t('programs.saved', { defaultValue: 'Programme ajouté' }) })
+    showToast({ message: t('programs.saved') })
     router.replace('/(tabs)/routines' as never)
   }
 
@@ -83,9 +83,9 @@ export default function ProgramDetailScreen() {
           {program.description[locale]}
         </Text>
         <View style={styles.facts}>
-          <Text variant="caption">{t(`programs.level.${program.level}`, { defaultValue: program.level })}</Text>
-          <Text variant="caption">{t('programs.detail.days', { count: program.daysPerWeek, defaultValue: `${program.daysPerWeek} j / semaine` })}</Text>
-          <Text variant="caption">{t('programs.detail.duration', { min: program.durationMin, defaultValue: `≈ ${program.durationMin} min` })}</Text>
+          <Text variant="caption">{t(`programs.level.${program.level}`)}</Text>
+          <Text variant="caption">{t('programs.detail.days', { count: program.daysPerWeek })}</Text>
+          <Text variant="caption">{t('programs.detail.duration', { min: program.durationMin })}</Text>
           <Text variant="caption">{program.equipment.join(' · ')}</Text>
         </View>
         {program.routines.map((routine, idx) => (
@@ -106,7 +106,7 @@ export default function ProgramDetailScreen() {
             })}
           </Card>
         ))}
-        <Button title={t('programs.detail.save', { defaultValue: 'Enregistrer dans mes routines' })} variant="primary" size="lg" onPress={onSave} />
+        <Button title={t('programs.detail.save')} variant="primary" size="lg" onPress={onSave} />
       </ScrollView>
     </Screen>
   )

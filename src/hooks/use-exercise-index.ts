@@ -18,8 +18,8 @@ export function useExerciseIndex() {
 
 export function useUsageStats() {
   const { data: workoutsCount } = useLiveQuery(db.select().from(exercises));
-  void workoutsCount;
   return useMemo(() => {
+    void workoutsCount; // usage stats mirror the workouts table: recompute when it changes
     try {
       return usageStats(db as unknown as import('@/db/types').AppDb);
     } catch {

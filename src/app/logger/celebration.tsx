@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { BackHandler, ScrollView, StyleSheet, View , AccessibilityInfo } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { GoldDisc } from '@/components/logger/GoldDisc';
 import { GLOW, GOLD } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
 import { spring } from '@/theme/motion';
 import { haptics } from '@/lib/haptics';
 import { db } from '@/db/client';
@@ -23,6 +24,7 @@ export default function CelebrationScreen() {
   const params = useLocalSearchParams<{ workoutId: string }>();
   const workoutId = params.workoutId as string;
   const weightUnit = useSettings((s) => s.weightUnit);
+  const { c } = useTheme();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(reduceMotion ? 1 : 2.6);
   const opacity = useSharedValue(reduceMotion ? 1 : 0);
@@ -62,9 +64,9 @@ export default function CelebrationScreen() {
     opacity: opacity.get(),
   }));
 
-  const handleLater = () => {
+  const handleLater = useCallback(() => {
     router.replace('/(tabs)/workout' as never);
-  };
+  }, [router]);
   const handleShare = () => {
     showToast({ message: t('common.soon') });
   };
@@ -75,11 +77,11 @@ export default function CelebrationScreen() {
       return true;
     });
     return () => sub.remove();
-  }, []);
+  }, [handleLater]);
 
   if (!first) {
     return (
-      <View style={[styles.container, { backgroundColor: '#000' }]}>
+      <View style={[styles.container, { backgroundColor: c.bg }]}>
         <Button title={t('common.later')} variant="ghost" size="md" onPress={handleLater} />
       </View>
     );
@@ -99,24 +101,24 @@ export default function CelebrationScreen() {
   })();
   const deltaVal = first.previousValue != null ? first.value - first.previousValue : null;
   const deltaText = deltaVal != null ? `+${formatWeight(deltaVal, weightUnit)}` : '';
-  const kindLabel = t(`records.kind.${first.kind}`, { defaultValue: first.kind });
+  const kindLabel = t(`records.kind.${first.kind}`);
 
   return (
-    <View style={[styles.container, { backgroundColor: '#000' }]}>
+    <View style={[styles.container, { backgroundColor: c.bg }]}>
       <View style={[styles.glow, { backgroundColor: GLOW.pink, opacity: 0.55 }]} />
       <View style={[styles.glow2, { backgroundColor: GLOW.mauve, opacity: 0.4 }]} />
       <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         <Animated.View style={[styles.discWrap, animatedDisc]}>
           <GoldDisc size={160} />
         </Animated.View>
-        {!reduceMotion ? <View style={styles.confetti}>{Array.from({ length: 14 }).map((_, i) => <View key={i} style={[styles.confettiPiece, { backgroundColor: i % 3 === 0 ? GOLD : i % 3 === 1 ? '#fff' : GLOW.pink, left: `${(i * 7) % 100}%`, top: 20 + (i % 4) * 10 }]} />)}</View> : null}
+        {!reduceMotion ? <View style={styles.confetti}>{Array.from({ length: 14 }).map((_, i) => <View key={i} style={[styles.confettiPiece, { backgroundColor: i % 3 === 0 ? GOLD : i % 3 === 1 ? c.t1 : GLOW.pink, left: `${(i * 7) % 100}%`, top: 20 + (i % 4) * 10 }]} />)}</View> : null}
         <Text variant="micro" tone="t3" style={styles.title}>
           {t('workout.celebration.title')}
         </Text>
-        <Text variant="hLg" style={{ color: '#fff', textAlign: 'center' }}>
+        <Text variant="hLg" style={{ color: c.t1, textAlign: 'center' }}>
           {exerciseName}
         </Text>
-        <Text variant="numXl" style={{ color: '#fff', textAlign: 'center' }}>
+        <Text variant="numXl" style={{ color: c.t1, textAlign: 'center' }}>
           {valueText}
         </Text>
         <Text variant="caption" tone="t2" style={{ textAlign: 'center' }}>
@@ -132,7 +134,7 @@ export default function CelebrationScreen() {
                   return r.exerciseId;
                 }
               })();
-              const kl = t(`records.kind.${r.kind}`, { defaultValue: r.kind });
+              const kl = t(`records.kind.${r.kind}`);
               return (
                 <Text key={r.id} variant="caption" tone="t2">
                   🏆 {nm} — {kl} {formatWeight(r.value, weightUnit)}

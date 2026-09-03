@@ -1,11 +1,11 @@
 // Routines repository — folders, routines, routine_exercises, routine_sets.
 // Implements docs/REPOSITORIES.md contract.
 
-import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 
 import { folders, routines, routineExercises, routineSets, workouts, workoutExercises, workoutSets } from '@/db/schema';
 import type { AppDb } from '@/db/types';
-import { notDeleted, stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
+import { stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
 import { newId, now } from '@/lib/ids';
 
 export type RoutineTree = typeof routines.$inferSelect & {
@@ -59,11 +59,6 @@ function getRoutineTree(db: AppDb, id: string): RoutineTree | null {
 
 export function createRoutine(db: AppDb, input: { title: string; note?: string | null; folderId?: string | null }): typeof routines.$inferSelect {
   const id = newId();
-  const existing = db
-    .select()
-    .from(routines)
-    .where(and(eq(routines.folderId, input.folderId ?? null as never), isNull(routines.deletedAt)))
-    .all();
   // Determine position as max+1 within folder
   const siblings = db
     .select()

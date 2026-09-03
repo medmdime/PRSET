@@ -1,10 +1,10 @@
 // Records repository — recomputeRecords, getBests, listRecords, etc.
 // Derived data: personal_records is hard-deleted and rebuilt.
 
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 
 import { epley1RM, isWorkingSet, setVolumeKg } from '@/domain/calc';
-import { buildBests, detectRecords, finalRecords, recordSetIndices, emptyBests, weightKey } from '@/domain/records';
+import { buildBests, detectRecords, finalRecords, emptyBests, weightKey } from '@/domain/records';
 import type { MeasureType, PrKind } from '@/domain/enums';
 import { personalRecords, workouts, workoutExercises, workoutSets } from '@/db/schema';
 import type { AppDb } from '@/db/types';
@@ -97,8 +97,6 @@ export function recomputeRecords(db: AppDb, exerciseIds: string[]) {
       }
 
       // Build pr_flags per set for this workout: which set indices carry at least one record?
-      // Note: recordSetIndices + kinds per set
-      const indices = recordSetIndices(hits);
       // For each hit with setIndex, add its kind to that set's flags
       const flagsByIdx = new Map<number, Set<PrKind>>();
       for (const h of hits) {

@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Field } from '@/components/ui/Field';
 import { IconButton } from '@/components/ui/IconButton';
@@ -15,11 +14,9 @@ import { DragList } from '@/components/ui/DragList';
 import { FolderRow } from '@/components/routines/FolderRow';
 import { RoutineCard } from '@/components/routines/RoutineCard';
 import { db } from '@/db/client';
-import { folders, routines } from '@/db/schema';
-import { isNull } from 'drizzle-orm';
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { folders } from '@/db/schema';
 import { useRoutines } from '@/store/routines-query';
-import { createFolder, deleteFolder, reorderFolders , deleteRoutine, duplicateRoutine, moveRoutine, reorderRoutines } from '@/db/repo/routines';
+import { archiveRoutine, createFolder, deleteRoutine, duplicateRoutine, moveRoutine, reorderFolders } from '@/db/repo/routines';
 import { useActiveWorkout } from '@/store/active-workout';
 import { showToast } from '@/store/toast';
 import { confirm } from '@/store/dialog';
@@ -159,7 +156,6 @@ export default function RoutinesScreen() {
               title={t('routines.menu.archive')}
               variant="ghost"
               onPress={() => {
-                const { archiveRoutine } = require('@/db/repo/routines') as typeof import('@/db/repo/routines');
                 archiveRoutine(db as unknown as import('@/db/types').AppDb, menuRoutineId);
                 showToast({ message: t('routines.toast.archived') });
                 menuRef.current?.dismiss();

@@ -3,7 +3,6 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Field } from '@/components/ui/Field'
 import { IconButton } from '@/components/ui/IconButton'
@@ -34,6 +33,7 @@ export default function ExercisesScreen() {
   const sheetRef = React.useRef<SheetHandle>(null)
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)))
   const stats = useMemo(() => {
+    void custom; // usage stats mirror the library: recompute when it changes
     try {
       return usageStats(db as unknown as import('@/db/types').AppDb)
     } catch {
@@ -76,12 +76,12 @@ export default function ExercisesScreen() {
       </Pressable>
       {filtered.length === 0 ? (
         <EmptyState
-          title={t('exercises.empty', { defaultValue: 'Aucun exercice ne correspond.' })}
-          body={query ? t('exercises.emptyCreate', { query, defaultValue: `Créer « ${query} »` }) : undefined}
+          title={t('exercises.empty')}
+          body={query ? t('exercises.emptyCreate', { query }) : undefined}
           cta={
             query
               ? {
-                  title: t('exercises.emptyCreate', { query, defaultValue: `Créer « ${query} »` }),
+                  title: t('exercises.emptyCreate', { query }),
                   onPress: () => router.push({ pathname: '/exercise/edit', params: { name: query } } as never),
                 }
               : undefined

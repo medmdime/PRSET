@@ -46,17 +46,15 @@ function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsRe
 }
 
 function Root() {
-  const { ready: fontsReady, error: fontsError } = useAppFonts();
+  const { ready: fontsReady } = useAppFonts();
   const { success: dbReady } = useDbMigrations();
-  useEffect(() => {
-    if (fontsError) console.warn('[fonts] failed to load, falling back to system font', fontsError);
-  }, [fontsError]);
   useEffect(() => {
     configureHandler();
   }, []);
   useEffect(() => {
     if (!dbReady) return;
-    Promise.all([useActiveWorkout.getState().hydrate(), useTimer.getState().hydrate()]).catch((e) => console.warn('[hydrate] failed', e));
+    // Hydration failures fall back to empty in-memory state; stores handle null.
+    Promise.all([useActiveWorkout.getState().hydrate(), useTimer.getState().hydrate()]).catch(() => {});
   }, [dbReady]);
   const { c, scheme } = useTheme();
   return (

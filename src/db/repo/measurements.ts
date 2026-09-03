@@ -7,7 +7,7 @@ import type { MeasurementKind, PhotoPose } from '@/domain/enums';
 import { dayKey } from '@/domain/streak';
 import { bodyMeasurements, progressPhotos } from '@/db/schema';
 import type { AppDb } from '@/db/types';
-import { notDeleted, stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
+import { stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
 import { newId, now } from '@/lib/ids';
 
 export function addMeasurement(

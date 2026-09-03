@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { IconButton } from '@/components/ui/IconButton'
 import { Screen } from '@/components/ui/Screen'
 import { Text } from '@/components/ui/Text'
 import { Silhouette } from '@/components/silhouette/Silhouette'
@@ -21,6 +20,7 @@ import { useSettings } from '@/store/settings'
 import { useActiveWorkout } from '@/store/active-workout'
 import { showToast } from '@/store/toast'
 import { confirm } from '@/store/dialog'
+import { useTheme } from '@/theme/ThemeProvider'
 import type { Muscle } from '@/domain/enums'
 
 export default function WorkoutDetailScreen() {
@@ -29,6 +29,7 @@ export default function WorkoutDetailScreen() {
   const params = useLocalSearchParams<{ id: string }>()
   const id = params.id as string
   const weightUnit = useSettings((s) => s.weightUnit)
+  const { c } = useTheme()
   const workout = (() => {
     try {
       return getWorkout(db as unknown as import('@/db/types').AppDb, id)
@@ -41,7 +42,7 @@ export default function WorkoutDetailScreen() {
 
   if (!workout) {
     return (
-      <Screen title={t('workout.detail.notFound', { defaultValue: 'Introuvable' })}>
+      <Screen title={t('workout.detail.notFound')}>
         <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} />
       </Screen>
     )
@@ -139,7 +140,7 @@ export default function WorkoutDetailScreen() {
               {we.note ? <Text variant="caption" tone="t3">{we.note}</Text> : null}
               {we.sets.map((s, idx) => (
                 <View key={s.id} style={styles.setRow}>
-                  <View style={[styles.pill, { backgroundColor: s.setType === 'W' ? '#FFAE00' : s.setType === 'F' ? '#FF5A5F' : s.setType === 'D' ? '#7B8FE8' : 'transparent', borderColor: '#333' }]}>
+                  <View style={[styles.pill, { backgroundColor: s.setType === 'W' ? c.warm : s.setType === 'F' ? c.fail : s.setType === 'D' ? c.drop : 'transparent', borderColor: c.line }]}>
                     <Text variant="caption" tone={s.setType === 'W' ? 'ink' : 't1'}>
                       {s.setType === 'W' ? 'W' : s.setType === 'F' ? 'F' : s.setType === 'D' ? 'D' : String(idx + 1)}
                     </Text>

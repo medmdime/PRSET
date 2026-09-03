@@ -5,8 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
-import { formatNumber, kgToUnit } from '@/domain/calc';
-import { useSettings } from '@/store/settings';
 
 export interface DiffRow {
   exerciseId: string;

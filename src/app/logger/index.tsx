@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FlatList, StyleSheet, View, BackHandler , Dimensions , AppState } from 'react-native';
 import { useRouter , useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useKeepAwake } from 'expo-keep-awake';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
@@ -40,11 +40,10 @@ export default function LoggerScreen() {
   const chrono = useChrono();
   const keepAwake = useSettings((s) => s.keepAwake);
   const staleRef = useRef<SheetHandle>(null);
-  const [staleDismissed, setStaleDismissed] = useState(false);
+  const [staleDismissed] = useState(false);
   useFocusEffect(
     React.useCallback(() => {
       if (keepAwake && workout) {
-        const { activateKeepAwakeAsync, deactivateKeepAwake } = require('expo-keep-awake') as typeof import('expo-keep-awake');
         activateKeepAwakeAsync('logger');
         return () => deactivateKeepAwake('logger');
       }

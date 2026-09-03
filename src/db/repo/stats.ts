@@ -1,7 +1,7 @@
 // Stats repository — T-054 real implementation. In T-003 only totals is implemented.
 // The other functions throw until T-054.
 
-import { eq, isNull } from 'drizzle-orm';
+import { isNull } from 'drizzle-orm';
 
 import { workouts } from '@/db/schema';
 import type { AppDb } from '@/db/types';

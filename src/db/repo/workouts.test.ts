@@ -59,7 +59,7 @@ describe('workouts', () => {
     expect(s.setType).toBe('N');
     expect(s.weightKg).toBe(40);
     expect(s.reps).toBe(10);
-    const s2 = workoutsRepo.addSet(db, we.id, { setType: 'N', weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.addSet(db, we.id, { setType: 'N', weightKg: 80, reps: 8, completed: true } as never);
     // need to add duplicate after s2? Actually s is uncompleted, s2 is last completed, next duplicate should copy s2
     const s3 = workoutsRepo.addSet(db, we.id);
     expect(s3.weightKg).toBe(80);

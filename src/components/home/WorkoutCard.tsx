@@ -1,7 +1,9 @@
 import React from 'react'
-import { Image, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useRouter } from 'expo-router'
+import { formatDistanceToNowStrict } from 'date-fns'
+import { fr } from 'date-fns/locale/fr'
 
 import { Card } from '@/components/ui/Card'
 import { Chip } from '@/components/ui/Chip'
@@ -10,8 +12,8 @@ import { Text } from '@/components/ui/Text'
 import { formatDurationHuman, formatWeight } from '@/domain/calc'
 import { resolveExercise } from '@/catalog/index'
 import { db } from '@/db/client'
-import { exercises } from '@/db/schema'
-import { isNull } from 'drizzle-orm'
+import { exercises, workoutExercises, workoutSets } from '@/db/schema'
+import { and, asc, eq, isNull } from 'drizzle-orm'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import type { Workout } from '@/db/schema'
 import { useSettings } from '@/store/settings'
@@ -29,9 +31,6 @@ export function WorkoutCard({ workout }: { workout: Workout }) {
   const menuRef = React.useRef<SheetHandle>(null)
   const preview = React.useMemo(() => {
     try {
-      const workoutExercises = (require('@/db/schema') as typeof import('@/db/schema')).workoutExercises
-      const workoutSets = (require('@/db/schema') as typeof import('@/db/schema')).workoutSets
-      const { eq, and, asc } = require('drizzle-orm') as typeof import('drizzle-orm')
       const exRows = db.select().from(workoutExercises).where(and(eq(workoutExercises.workoutId, workout.id), isNull(workoutExercises.deletedAt))).orderBy(asc(workoutExercises.position)).all() as typeof workoutExercises.$inferSelect[]
       return exRows.slice(0, 3).map((we) => {
         const view = resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], i18n.language === 'en' ? 'en' : 'fr')
@@ -44,8 +43,6 @@ export function WorkoutCard({ workout }: { workout: Workout }) {
   }, [workout.id, custom, i18n.language])
   const relative = React.useMemo(() => {
     try {
-      const { formatDistanceToNowStrict } = require('date-fns') as typeof import('date-fns')
-      const { fr } = require('date-fns/locale/fr') as typeof import('date-fns/locale/fr')
       return formatDistanceToNowStrict(new Date(workout.startedAt), { addSuffix: true, locale: i18n.language === 'en' ? undefined : fr })
     } catch {
       return new Date(workout.startedAt).toLocaleDateString()

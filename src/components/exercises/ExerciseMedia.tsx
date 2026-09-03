@@ -4,15 +4,17 @@ import { Image } from 'expo-image'
 
 import { Silhouette } from '@/components/silhouette/Silhouette'
 import { mediaUrl } from '@/lib/media'
+import { useTheme } from '@/theme/ThemeProvider'
 import type { Muscle } from '@/domain/enums'
 
 export function ExerciseMedia({ mediaKey, primary, secondary }: { mediaKey: string | null; primary?: Muscle[]; secondary?: Muscle[] }) {
+  const { c } = useTheme()
   const uri = mediaUrl(mediaKey, 'gif')
   if (uri) {
     return <Image source={{ uri }} cachePolicy="disk" contentFit="cover" autoplay style={styles.media} />
   }
   return (
-    <View style={styles.placeholder}>
+    <View style={[styles.placeholder, { backgroundColor: c.s1 }]}>
       <Silhouette primary={primary} secondary={secondary} width={200} />
     </View>
   )
@@ -20,5 +22,5 @@ export function ExerciseMedia({ mediaKey, primary, secondary }: { mediaKey: stri
 
 const styles = StyleSheet.create({
   media: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
-  placeholder: { alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#111', borderRadius: 12 },
+  placeholder: { alignItems: 'center', justifyContent: 'center', padding: 16, borderRadius: 12 },
 })

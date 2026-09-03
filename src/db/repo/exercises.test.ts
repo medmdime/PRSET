@@ -77,7 +77,7 @@ describe('exercises', () => {
     expect(stats.frequency[exB.id]).toBe(1);
     expect((stats.recency[exA.id] ?? 0) >= (stats.recency[exB.id] ?? 0)).toBe(true);
     // Old workout >180 days not counted in frequency but recency still?
-    const wOld = workoutsRepo.insertCompletedWorkout(db, {
+    workoutsRepo.insertCompletedWorkout(db, {
       workout: { title: 'Old', startedAt: now - 200 * 86_400_000, endedAt: now - 200 * 86_400_000 + 1000 },
       exercises: [{ exerciseId: exB.id, position: 0, sets: [{ weightKg: 50, reps: 10, completed: true } as never] }],
     });

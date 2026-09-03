@@ -10,6 +10,7 @@ import { formatChrono } from '@/domain/calc';
 import { defaultTitleKey } from '@/domain/workout-title';
 import { countSets, nextSupersetGroup } from '@/domain/active-workout-helpers';
 import { kv, kvGetJSON, kvSetJSON } from '@/lib/mmkv';
+import { getSettings } from '@/store/settings';
 import i18n from '@/i18n';
 
 export class SetLimitError extends Error {
@@ -119,7 +120,6 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   prepareSummary: () => {
     const { workout } = get();
     if (!workout) return;
-    const { getSettings } = require('@/store/settings') as typeof import('@/store/settings');
     const settings = getSettings();
     const now = Date.now();
     const endedAt = now;

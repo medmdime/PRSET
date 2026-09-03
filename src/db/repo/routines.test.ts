@@ -91,7 +91,7 @@ describe('routines', () => {
   test('listRoutines ordered by folder then position, duplicateRoutine', () => {
     const db = createTestDb();
     const r1 = routinesRepo.createRoutine(db, { title: 'A' });
-    const r2 = routinesRepo.createRoutine(db, { title: 'B' });
+    routinesRepo.createRoutine(db, { title: 'B' });
     const list = routinesRepo.listRoutines(db);
     expect(list.length).toBe(2);
     const dup = routinesRepo.duplicateRoutine(db, r1.id);

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import Svg, { Defs, G, Line, Path, Pattern, Rect } from 'react-native-svg';
+import Svg, { Defs, Line, Path, Pattern } from 'react-native-svg';
 
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';

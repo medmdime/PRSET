@@ -5,11 +5,27 @@ import { nextWeeklyFireDates } from '@/lib/notifications-weekly';
 
 export { nextWeeklyFireDates };
 
-let Notifications: typeof import('expo-notifications') | null = null;
-try {
-  const isBun = typeof process !== 'undefined' && !!(process as unknown as { versions?: { bun?: string } }).versions?.bun;
-  if (!isBun) Notifications = require('expo-notifications') as typeof import('expo-notifications');
-} catch {}
+type ExpoNotifications = typeof import('expo-notifications');
+let Notifications: ExpoNotifications | null = null;
+let notificationsLoaded = false;
+
+/** Lazily load the native module (bun tests use the null fallback). */
+async function ensureNotifications(): Promise<ExpoNotifications | null> {
+  if (notificationsLoaded) return Notifications;
+  notificationsLoaded = true;
+  try {
+    // Lazy native import: expo-notifications is native-only (cycle-free, kept lazy for bun tests).
+    Notifications = await import('expo-notifications');
+  } catch {
+    Notifications = null;
+  }
+  return Notifications;
+}
+
+async function getNotifications(): Promise<ExpoNotifications | null> {
+  if (Notifications) return Notifications;
+  return ensureNotifications();
+}
 
 export type NotifKind = 'timer' | 'workoutReminder' | 'weighIn' | 'streak';
 
@@ -26,6 +42,7 @@ function saveIds(kind: NotifKind, ids: string[]): void {
 }
 
 export async function getPermissionStatus(): Promise<'granted' | 'denied' | 'undetermined'> {
+  const Notifications = await getNotifications();
   if (!Notifications) return 'undetermined';
   const perms = await Notifications.getPermissionsAsync();
   if (perms.granted) return 'granted';
@@ -35,6 +52,7 @@ export async function getPermissionStatus(): Promise<'granted' | 'denied' | 'und
 }
 
 export async function requestPermission(): Promise<boolean> {
+  const Notifications = await getNotifications();
   if (!Notifications) return false;
   try {
     const res = await Notifications.requestPermissionsAsync();
@@ -45,6 +63,7 @@ export async function requestPermission(): Promise<boolean> {
 }
 
 export async function ensureAndroidChannels(): Promise<void> {
+  const Notifications = await getNotifications();
   if (!Notifications) return;
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync('timer', {
@@ -66,6 +85,7 @@ export async function scheduleTimerEnd(opts: {
   sound: boolean;
   vibrate: boolean;
 }): Promise<string> {
+  const Notifications = await getNotifications();
   if (!Notifications) {
     const fake = `fake-${Date.now()}`;
     const existing = loadIds('timer');
@@ -92,6 +112,7 @@ export async function scheduleTimerEnd(opts: {
 
 export async function cancel(id: string | null | undefined): Promise<void> {
   if (!id) return;
+  const Notifications = await getNotifications();
   if (Notifications) {
     try {
       await Notifications.cancelScheduledNotificationAsync(id);
@@ -112,6 +133,7 @@ export async function scheduleWeekly(
 ): Promise<string[]> {
   await cancelKind(kind);
   if (days.length === 0) return [];
+  const Notifications = await getNotifications();
   if (!Notifications) {
     const fakeIds = days.map((_, i) => `fake-${kind}-${i}-${Date.now()}`);
     saveIds(kind, fakeIds);
@@ -144,6 +166,7 @@ export async function scheduleWeekly(
 
 export async function cancelKind(kind: NotifKind): Promise<void> {
   const ids = loadIds(kind);
+  const Notifications = await getNotifications();
   if (Notifications) {
     for (const id of ids) {
       try {
@@ -156,6 +179,7 @@ export async function cancelKind(kind: NotifKind): Promise<void> {
 
 export async function scheduleStreakNudge(fireAt: number, text: { title: string; body: string }): Promise<void> {
   await cancelKind('streak');
+  const Notifications = await getNotifications();
   if (!Notifications) {
     saveIds('streak', [`fake-streak-${Date.now()}`]);
     return;
@@ -172,17 +196,20 @@ export async function scheduleStreakNudge(fireAt: number, text: { title: string;
 }
 
 export function configureHandler(): void {
-  if (!Notifications) return;
-  Notifications.setNotificationHandler({
-    handleNotification: async (notification) => {
-      const kind = (notification.request.content.data as unknown as { kind?: NotifKind })?.kind;
-      const shouldShowBanner = kind !== 'timer';
-      return {
-        shouldShowBanner,
-        shouldShowList: shouldShowBanner,
-        shouldPlaySound: kind === 'timer',
-        shouldSetBadge: false,
-      };
-    },
-  });
+  void (async () => {
+    const Notifications = await getNotifications();
+    if (!Notifications) return;
+    Notifications.setNotificationHandler({
+      handleNotification: async (notification) => {
+        const kind = (notification.request.content.data as unknown as { kind?: NotifKind })?.kind;
+        const shouldShowBanner = kind !== 'timer';
+        return {
+          shouldShowBanner,
+          shouldShowList: shouldShowBanner,
+          shouldPlaySound: kind === 'timer',
+          shouldSetBadge: false,
+        };
+      },
+    });
+  })();
 }

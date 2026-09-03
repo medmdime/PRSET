@@ -40,7 +40,7 @@ export default function RoutineDetailScreen() {
 
   if (!routine) {
     return (
-      <Screen title={t('routines.detail.notFound', { defaultValue: 'Introuvable' })}>
+      <Screen title={t('routines.detail.notFound')}>
         <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} />
       </Screen>
     );
@@ -83,9 +83,9 @@ export default function RoutineDetailScreen() {
             <Silhouette primary={primaries} secondary={secondaries} width={160} />
           </Card>
           <Card style={styles.statsCard}>
-            <Text variant="caption" tone="t3">{t('routines.detail.summary', { minutes: Math.round(est / 60), sets: setCount, exercises: routine.exercises.length, defaultValue: `≈ ${Math.round(est / 60)} min · ${setCount} sets` })}</Text>
+            <Text variant="caption" tone="t3">{t('routines.detail.summary', { minutes: Math.round(est / 60), sets: setCount, exercises: routine.exercises.length })}</Text>
             <Text variant="headline">{formatChrono(est)}</Text>
-            <Text variant="caption">{t('routines.detail.counts', { sets: setCount, exercises: routine.exercises.length, defaultValue: `${setCount} sets · ${routine.exercises.length} ex` })}</Text>
+            <Text variant="caption">{t('routines.detail.counts', { sets: setCount, exercises: routine.exercises.length })}</Text>
           </Card>
         </View>
         {routine.exercises.map((re) => {

@@ -24,25 +24,25 @@ export default function ProgramsScreen() {
   const filtered = useMemo(() => filterPrograms(programs, { level, goals: goalFilter ? [goalFilter] : undefined, equipment: equipmentFilter ? [equipmentFilter] : undefined }), [level, goalFilter, equipmentFilter])
 
   return (
-    <Screen title={t('programs.title', { defaultValue: 'Programmes' })}>
+    <Screen title={t('programs.title')}>
       <View style={styles.filters}>
         <View style={styles.row}>
-          <Chip label={t('programs.filters.clear', { defaultValue: 'Tout effacer' })} onPress={() => { setLevel(null); setGoalFilter(null); setEquipmentFilter(null) }} />
+          <Chip label={t('programs.filters.clear')} onPress={() => { setLevel(null); setGoalFilter(null); setEquipmentFilter(null) }} />
         </View>
         <View style={styles.row}>
           {(['beginner', 'intermediate', 'advanced'] as ProgramLevel[]).map((l) => (
-            <Chip key={l} label={t(`programs.level.${l}`, { defaultValue: l })} selected={level === l} onPress={() => setLevel(level === l ? null : l)} />
+            <Chip key={l} label={t(`programs.level.${l}`)} selected={level === l} onPress={() => setLevel(level === l ? null : l)} />
           ))}
         </View>
         <View style={styles.row}>
           {(['muscle', 'strength', 'fat_loss', 'fitness'] as ProgramGoal[]).map((g) => (
-            <Chip key={g} label={t(`programs.goal.${g}`, { defaultValue: g })} selected={goalFilter === g} onPress={() => setGoalFilter(goalFilter === g ? null : g)} />
+            <Chip key={g} label={t(`programs.goal.${g}`)} selected={goalFilter === g} onPress={() => setGoalFilter(goalFilter === g ? null : g)} />
           ))}
         </View>
       </View>
       {filtered.length === 0 ? (
         <View style={styles.empty}>
-          <Text tone="t3">{t('programs.empty', { defaultValue: 'Aucun programme pour ces filtres' })}</Text>
+          <Text tone="t3">{t('programs.empty')}</Text>
         </View>
       ) : (
         <FlatList
@@ -56,7 +56,7 @@ export default function ProgramsScreen() {
               <Card style={styles.card}>
                 <Text variant="headline">{item.name[locale]}</Text>
                 <Text variant="caption" tone="t3">
-                  {t(`programs.level.${item.level}`, { defaultValue: item.level })} · {item.daysPerWeek} j
+                  {t(`programs.level.${item.level}`)} · {item.daysPerWeek} j
                 </Text>
                 <Text variant="caption" tone="t3" numberOfLines={1}>
                   {item.equipment.slice(0, 3).join(' · ')}

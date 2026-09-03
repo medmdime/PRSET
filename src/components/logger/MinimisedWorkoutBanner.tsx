@@ -4,25 +4,20 @@ import { BlurView } from 'expo-blur';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, withSpring, runOnJS } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/Text';
-import { haptics } from '@/lib/haptics';
 import { DRAG_HYSTERESIS_PT, projectToAnchor, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { TAB_BAR_HEIGHT, useUiStore } from '@/store/ui';
+import { useUiStore } from '@/store/ui';
 import { useActiveWorkout, useChrono } from '@/store/active-workout';
-import { formatChrono } from '@/domain/calc';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 
 export function MinimisedWorkoutBanner() {
   const { t } = useTranslation();
   const { c, scheme } = useTheme();
-  const insets = useSafeAreaInsets();
   const workout = useActiveWorkout((s) => s.workout);
   const chrono = useChrono();
   const { expand, progress } = useWorkoutPresentation();
-  const bannerHeight = useUiStore((s) => s.bannerHeight);
   const setBannerHeight = useUiStore((s) => s.setBannerHeight);
 
   React.useEffect(() => {

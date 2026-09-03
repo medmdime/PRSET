@@ -1,5 +1,5 @@
 // Catalogue access + the unified exercise index (catalogue ∪ custom) — spec 15.8.
-// The catalogue is a require() of JSON, loaded once and kept in memory.
+// The catalogue is a static JSON import, loaded once and kept in memory.
 
 import type { Exercise } from '@/db/schema';
 import { normalize, search as rank, type RankOptions } from '@/domain/search';

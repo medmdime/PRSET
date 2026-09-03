@@ -20,7 +20,6 @@ export default function RoutineEditScreen() {
   const load = useRoutineEditor((s) => s.load);
   const setTitle = useRoutineEditor((s) => s.setTitle);
   const setNote = useRoutineEditor((s) => s.setNote);
-  const addExercises = useRoutineEditor((s) => s.addExercises);
   const removeExercise = useRoutineEditor((s) => s.removeExercise);
   const addSet = useRoutineEditor((s) => s.addSet);
   const save = useRoutineEditor((s) => s.save);
@@ -78,7 +77,7 @@ export default function RoutineEditScreen() {
               {ex.sets.length} sets
             </Text>
             <Button title={t('common.delete')} variant="ghost" size="sm" onPress={() => removeExercise(ex.localId)} />
-            <Button title={t('routines.editor.addSet', { defaultValue: '+ Add set' })} variant="ghost" size="sm" onPress={() => addSet(ex.localId)} />
+            <Button title={t('routines.editor.addSet')} variant="ghost" size="sm" onPress={() => addSet(ex.localId)} />
           </View>
         ))}
         <Button title={t('routines.editor.emptyExercises')} variant="secondary" size="md" onPress={() => router.push('/exercise/pick?mode=routine' as never)} />

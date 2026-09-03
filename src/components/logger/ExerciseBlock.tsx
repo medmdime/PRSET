@@ -76,7 +76,7 @@ export function ExerciseBlock({
           {supersetGroup != null ? (
             <View style={[styles.supersetPill, { backgroundColor: barColor }]}>
               <Text variant="micro" tone="ink">
-                {t('workout.superset.label', { letter: groupLabel(supersetGroup), defaultValue: `Superset ${groupLabel(supersetGroup)}` })}
+                {t('workout.superset.label', { letter: groupLabel(supersetGroup) })}
               </Text>
             </View>
           ) : null}
@@ -87,7 +87,7 @@ export function ExerciseBlock({
           ) : null}
         </View>
         {!restAutoStart ? (
-          <IconButton icon={<Text>⏱</Text>} label={t('workout.timer.start', { defaultValue: 'Lancer le timer' })} onPress={handleManualTimer} size={36} />
+          <IconButton icon={<Text>⏱</Text>} label={t('workout.timer.start')} onPress={handleManualTimer} size={36} />
         ) : null}
         <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={36} />
       </View>

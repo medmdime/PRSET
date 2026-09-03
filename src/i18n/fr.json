@@ -1138,7 +1138,10 @@
       "maxWeight": "Poids max",
       "e1rm": "1RM estimé",
       "sessionVolume": "Volume séance",
-      "repsAtWeight": "Reps @ {{weight}}"
+      "repsAtWeight": "Reps @ {{weight}}",
+      "max_weight": "Poids max",
+      "session_volume": "Volume séance",
+      "reps_at_weight": "Reps @ {{weight}}"
     },
     "delta": "+{{value}}",
     "filterExerciseAll": "Exercice : tous",
@@ -1453,6 +1456,17 @@
     "empty": "Aucun programme pour ces filtres",
     "filters": {
       "clear": "Tout effacer"
+    },
+    "level": {
+      "beginner": "Débutant",
+      "intermediate": "Intermédiaire",
+      "advanced": "Avancé"
+    },
+    "goal": {
+      "muscle": "Prendre du muscle",
+      "strength": "Force",
+      "fat_loss": "Perte de gras",
+      "fitness": "Forme générale"
     },
     "saved": "Programme ajouté",
     "detail": {

@@ -3,8 +3,9 @@ import { create } from 'zustand';
 
 import { db } from '@/db/client';
 import { getExercisePrefs } from '@/db/repo/exercises';
+import { resolveExercise } from '@/catalog/index';
 import { resolveRestDuration } from '@/domain/rest-duration';
-import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
+import { kv, kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 import { cancel, scheduleTimerEnd } from '@/lib/notifications';
 import { getSettings } from '@/store/settings';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -39,7 +40,6 @@ function save(active: TimerActive | null): void {
   if (active) kvSetJSON(STORAGE_KEY, active);
   else {
     try {
-      const { kv } = require('@/lib/mmkv') as typeof import('@/lib/mmkv');
       const store = kv() as unknown as { remove: (k: string) => void; delete: (k: string) => void };
       const del = (store.remove ?? store.delete).bind(store);
       del(STORAGE_KEY);
@@ -109,7 +109,6 @@ export const useTimer = create<TimerState>((set, get) => ({
     const settings = getSettings();
     let exerciseName = '';
     try {
-      const { resolveExercise } = require('@/catalog/index') as typeof import('@/catalog/index');
       const view = resolveExercise(active.exerciseId, [], 'fr');
       exerciseName = view?.name ?? '';
     } catch {}
@@ -153,7 +152,6 @@ export const useTimer = create<TimerState>((set, get) => ({
       const totalS = maxRest ?? resolveTotalFor(we.exerciseId, workoutExerciseId);
       let exerciseName = '';
       try {
-        const { resolveExercise } = require('@/catalog/index') as typeof import('@/catalog/index');
         const view = resolveExercise(we.exerciseId, [], 'fr');
         exerciseName = view?.name ?? '';
       } catch {}
@@ -163,7 +161,6 @@ export const useTimer = create<TimerState>((set, get) => ({
     const totalS = resolveTotalFor(we.exerciseId, workoutExerciseId);
     let exerciseName = '';
     try {
-      const { resolveExercise } = require('@/catalog/index') as typeof import('@/catalog/index');
       const view = resolveExercise(we.exerciseId, [], 'fr');
       exerciseName = view?.name ?? '';
     } catch {}

@@ -1,4 +1,3 @@
-import type { SetType } from '@/domain/enums';
 import type { WorkoutSet } from '@/db/schema';
 
 export function displayNumbers(sets: Pick<WorkoutSet, 'setType'>[]): (string | number)[] {

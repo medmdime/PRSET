@@ -19,12 +19,14 @@ import type { Equipment, MeasureType, Muscle } from '@/domain/enums'
 import { EQUIPMENT, MEASURE_TYPES, MUSCLES } from '@/domain/enums'
 import { exercises } from '@/db/schema'
 import { eq } from 'drizzle-orm'
+import { useTheme } from '@/theme/ThemeProvider'
 
 export default function ExerciseEditScreen() {
   const { t } = useTranslation()
   const router = useRouter()
   const params = useLocalSearchParams<{ id?: string; name?: string }>()
   const barDefault = useSettings((s) => s.barKg)
+  const { c } = useTheme()
   const existing = params.id ? (db.select().from(exercises).where(eq(exercises.id, params.id as string)).get() as typeof exercises.$inferSelect | undefined) : undefined
   const [name, setName] = useState(existing?.name ?? (params.name as string) ?? '')
   const [nameEn, setNameEn] = useState(existing?.nameEn ?? '')
@@ -55,7 +57,7 @@ export default function ExerciseEditScreen() {
 
   const onSave = () => {
     if (!name.trim()) {
-      setError(t('exercises.form.errorName', { defaultValue: 'Le nom est obligatoire' }))
+      setError(t('exercises.form.errorName'))
       return
     }
     if (params.id) {
@@ -63,7 +65,7 @@ export default function ExerciseEditScreen() {
     } else {
       createCustomExercise(db as unknown as import('@/db/types').AppDb, { id: newId(), name: name.trim(), nameEn: nameEn || null, measureType, primaryMuscle, secondaryMuscles, equipment, barKg: equipment === 'barre' || equipment === 'smith' ? barKg : null, mediaUri: photoUri })
     }
-    showToast({ message: t('exercises.form.toastSaved', { defaultValue: 'Exercice enregistré' }) })
+    showToast({ message: t('exercises.form.toastSaved') })
     router.back()
   }
 
@@ -81,7 +83,7 @@ export default function ExerciseEditScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text variant="caption" tone="t3">
-            {t('exercises.form.private', { defaultValue: 'Exercice perso — visible uniquement par toi' })}
+            {t('exercises.form.private')}
           </Text>
           <Field label={t('exercises.form.name')} value={name} onChangeText={setName} placeholder={t('exercises.form.namePlaceholder')} />
           {error ? <Text variant="caption" tone="fail">{error}</Text> : null}
@@ -92,7 +94,7 @@ export default function ExerciseEditScreen() {
           <EnumPicker title={t('exercises.form.equipment')} options={[...EQUIPMENT]} labels={(v) => t(`equipment.${v}`)} value={equipment} onChange={(v) => setEquipment(v as Equipment)} />
           {(equipment === 'barre' || equipment === 'smith') && <Stepper value={barKg} onChange={setBarKg} step={2.5} min={5} max={30} format={(n) => `${n} kg`} />}
           <View style={styles.photoRow}>
-            {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} /> : <View style={styles.photoPlaceholder} />}
+            {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} /> : <View style={[styles.photoPlaceholder, { backgroundColor: c.s2 }]} />}
             <Button title={t('exercises.form.photo')} variant="ghost" size="sm" onPress={() => onPickPhoto(false)} />
             <Button title={t('common.camera')} variant="ghost" size="sm" onPress={() => onPickPhoto(true)} />
             {photoUri ? <Button title={t('common.remove')} variant="ghost" size="sm" onPress={() => setPhotoUri(null)} /> : null}
@@ -110,5 +112,5 @@ const styles = StyleSheet.create({
   content: { gap: 12, padding: 16 },
   photoRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   photo: { width: 64, height: 64, borderRadius: 8 },
-  photoPlaceholder: { width: 64, height: 64, borderRadius: 8, backgroundColor: '#222' },
+  photoPlaceholder: { width: 64, height: 64, borderRadius: 8 },
 })

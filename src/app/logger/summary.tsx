@@ -10,7 +10,6 @@ import { Field } from '@/components/ui/Field';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
-import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { UpdateRoutineSheet } from '@/components/logger/UpdateRoutineSheet';
 import { formatChrono, formatNumber, formatWeight, kgToUnit, workoutDurationS, workoutVolumeKg } from '@/domain/calc';
 import { detectRecords } from '@/domain/records';
@@ -38,8 +37,6 @@ export default function SummaryScreen() {
   const setSummaryDraft = useActiveWorkout((s) => s.setSummaryDraft);
   const finish = useActiveWorkout((s) => s.finish);
   const weightUnit = useSettings((s) => s.weightUnit);
-  const defaultVisibility = useSettings((s) => s.defaultVisibility);
-  const stravaAuto = useSettings((s) => s.stravaAutoPublish);
   const [showDate, setShowDate] = useState(false);
   const [showRoutineSheet, setShowRoutineSheet] = useState<{ name: string; diffs: { exerciseId: string; name: string; from: string; to: string }[]; routineId: string; workoutId: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -102,7 +99,7 @@ export default function SummaryScreen() {
     const hasValidated = effectiveWorkout.exercises.some((we) => we.sets.some((s) => s.completed));
     if (!hasValidated) {
       const { confirm } = await import('@/store/dialog');
-      const ok = await confirm({ title: t('workout.summary.noSets.title', { defaultValue: 'Aucune série validée' }), body: t('workout.summary.noSets.body', { defaultValue: 'Enregistrer quand même ?' }), confirmLabel: t('common.save'), cancelLabel: t('common.cancel') });
+      const ok = await confirm({ title: t('workout.summary.noSets.title'), body: t('workout.summary.noSets.body'), confirmLabel: t('common.save'), cancelLabel: t('common.cancel') });
       if (!ok) {
         setSaving(false);
         return;

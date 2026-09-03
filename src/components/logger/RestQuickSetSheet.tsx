@@ -61,7 +61,7 @@ export const RestQuickSetSheet = forwardRef<RestQuickSetHandle, { workoutExercis
     return (
       <Sheet ref={sheetRef} snapPoints={['40%']}>
         <View style={styles.content}>
-          <Text variant="headline">{t('workout.timer.quickTitle', { defaultValue: 'Repos' })}</Text>
+          <Text variant="headline">{t('workout.timer.quickTitle')}</Text>
           <Stepper value={value} onChange={onChange} step={15} min={30} max={300} format={(n) => formatChrono(n)} />
           <View style={[styles.toggleRow, { borderTopColor: c.line }]}>
             <Text variant="bodySm" style={{ flex: 1 }}>

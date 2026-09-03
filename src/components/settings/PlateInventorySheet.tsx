@@ -18,9 +18,9 @@ export const PlateInventorySheet = React.forwardRef<SheetHandle, object>((_props
   return (
     <Sheet ref={ref as React.Ref<SheetHandle>} snapPoints={['60%']}>
       <View style={styles.container}>
-        <Text variant="headline">{t('plates.inventoryTitle', { defaultValue: 'Inventaire de plaques' })}</Text>
+        <Text variant="headline">{t('plates.inventoryTitle')}</Text>
         {inventory.map((item) => {
-          const hex = PLATES.find((p) => p.kg === item.kg)?.hex ?? '#999';
+          const hex = PLATES.find((p) => p.kg === item.kg)?.hex ?? c.t3;
           return (
             <View key={item.kg} style={[styles.row, { borderBottomColor: c.line }]}>
               <View style={[styles.dot, { backgroundColor: hex, borderColor: c.line }]} />
@@ -36,13 +36,13 @@ export const PlateInventorySheet = React.forwardRef<SheetHandle, object>((_props
                 step={1}
                 min={0}
                 max={10}
-                format={(n) => t('plates.pairs', { count: n, defaultValue: `${n} paires` })}
+                format={(n) => t('plates.pairs', { count: n })}
               />
             </View>
           );
         })}
         <Text variant="caption" tone="t3">
-          {t('plates.kgOnly', { defaultValue: 'Inventaire en kg' })}
+          {t('plates.kgOnly')}
         </Text>
       </View>
     </Sheet>

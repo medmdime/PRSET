@@ -103,7 +103,7 @@
     "android": "expo run:android",
     "web": "expo start --web",
     "prebuild": "expo prebuild",
-    "lint": "expo lint",
+    "lint": "eslint . --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx,json}\" \"scripts/**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
@@ -114,6 +114,7 @@
     "i18n:merge": "bun run scripts/merge-i18n.ts"
   },
   "private": true,
+  "trustedDependencies": ["@shopify/react-native-skia"],
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",

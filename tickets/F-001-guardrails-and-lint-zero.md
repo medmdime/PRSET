@@ -1,6 +1,6 @@
 # F-001 · Guardrails: lint to zero warnings, i18n key test, no `defaultValue`, trusted deps
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** —
 - **Spec:** `docs/audits/2026-09-03-mid-session-audit.md` §8, `docs/CONVENTIONS.md`
@@ -55,12 +55,12 @@ fallbacks. After this ticket, the check fails on the first warning, and a test p
 
 ## Acceptance criteria
 
-- [ ] `bun run lint` prints `0 problems`.
-- [ ] `grep -rn "defaultValue" src | wc -l` → 0. `grep -rn "require(" src --include=*.ts --include=*.tsx | grep -v "await import" | wc -l` → 0 (the mmkv test fallback in `src/lib/mmkv.ts` may keep its one guarded `require` with the existing eslint comment).
-- [ ] `grep -rnE "'#[0-9a-fA-F]{3,8}'" src | grep -v src/theme/tokens.ts | wc -l` → 0.
-- [ ] `bun test src/i18n` runs the new test and it passes; temporarily add `t('nope.missing')` in any screen and confirm the test fails, then remove it.
-- [ ] `package.json` has `trustedDependencies` with Skia and `lint` has `--max-warnings 0`.
-- [ ] `bun run check` passes.
+- [x] `bun run lint` prints `0 problems`.
+- [x] `grep -rn "defaultValue" src | wc -l` → 0. `grep -rn "require(" src --include=*.ts --include=*.tsx | grep -v "await import" | wc -l` → 0 (the mmkv test fallback in `src/lib/mmkv.ts` may keep its one guarded `require` with the existing eslint comment).
+- [x] `grep -rnE "'#[0-9a-fA-F]{3,8}'" src | grep -v src/theme/tokens.ts | wc -l` → 0.
+- [x] `bun test src/i18n` runs the new test and it passes; temporarily add `t('nope.missing')` in any screen and confirm the test fails, then remove it.
+- [x] `package.json` has `trustedDependencies` with Skia and `lint` has `--max-warnings 0`.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -68,4 +68,7 @@ fallbacks. After this ticket, the check fails on the first warning, and a test p
 
 ## Notes (filled by the implementer)
 
--
+- All `require()` are static imports now except the guarded mmkv fallback (kept with its eslint comment); `notifications.ts` lazy-loads via `await import()` with a comment, the pre-existing `await import()` cycle-breaks in `active-workout.ts`/`timer.ts` stay.
+- Hex mapped to `useTheme().c` tokens; `BarbellDrawing` uses `BAR_STEEL`/`BAR_COLLAR`/new `BAR_HIGHLIGHT`, `GoldDisc` is `GOLD`-only; new `withAlpha()` is used for the SetRow press highlight (`rowBg` was animated to 0.08 but never rendered — now an 8 % success overlay with press-out reset).
+- Removed 37 `defaultValue`; added missing `programs.level`/`programs.goal` and `records.kind` snake_case keys to FR+EN together. Unused imports deleted (`deleteFolder`/`reorderRoutines` in `routines.tsx` return with the F-008 feature).
+- `eslint .` ignores generated/untracked dirs (`.expo`, `Better-OpenCodeMCP`); fonts are static imports with `src/types/assets.d.ts`. Fonts fall back silently, no `console.*` remains in `src/`.

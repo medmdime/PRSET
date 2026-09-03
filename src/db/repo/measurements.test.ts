@@ -2,13 +2,12 @@ import { describe, expect, test } from 'bun:test';
 
 import { createTestDb } from '@/db/test-db';
 import * as measurementsRepo from './measurements';
-import { dayKey } from '@/domain/streak';
 
 describe('measurements', () => {
   test('add, list, latestByKind, update, delete', () => {
     const db = createTestDb();
     const m1 = measurementsRepo.addMeasurement(db, { kind: 'weight', value: 80, measuredAt: 1000 });
-    const m2 = measurementsRepo.addMeasurement(db, { kind: 'weight', value: 81, measuredAt: 2000 });
+    measurementsRepo.addMeasurement(db, { kind: 'weight', value: 81, measuredAt: 2000 });
     const list = measurementsRepo.listMeasurements(db, 'weight');
     expect(list.length).toBe(2);
     expect(measurementsRepo.latestByKind(db)['weight']?.value).toBe(81);

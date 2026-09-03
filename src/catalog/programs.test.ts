@@ -7,7 +7,6 @@ import { ProgramsFileSchema, programs, suggestPrograms } from './programs';
 describe('programs.json (spec 04.4)', () => {
   test('validates against the schema', () => {
     const parsed = ProgramsFileSchema.safeParse(programsJson);
-    if (!parsed.success) console.error(parsed.error.issues);
     expect(parsed.success).toBe(true);
   });
 

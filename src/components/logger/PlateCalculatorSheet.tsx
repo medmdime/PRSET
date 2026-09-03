@@ -10,27 +10,23 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { BarbellDrawing } from '@/components/logger/BarbellDrawing';
 import { PlateInventorySheet } from '@/components/settings/PlateInventorySheet';
 import { computePlates, groupPlates, resolveBarKg, smallestIncrementKg } from '@/domain/plates';
-import { formatNumber, kgToUnit, unitToKg } from '@/domain/calc';
+import { formatNumber, kgToUnit } from '@/domain/calc';
 import { getCatalogExercise } from '@/catalog/index';
 import { db } from '@/db/client';
 import { getExercisePrefs, setExercisePrefs } from '@/db/repo/exercises';
+import { previousPerformance } from '@/db/repo/workouts';
+import { placeholderFor } from '@/domain/placeholders';
 import { haptics } from '@/lib/haptics';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
 import { usePlateBridge } from '@/store/plate-bridge';
 import { useSettings } from '@/store/settings';
-import { useTheme } from '@/theme/ThemeProvider';
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { exercises } from '@/db/schema';
-import { isNull } from 'drizzle-orm';
 
 export function PlateCalculatorSheet() {
   const { t } = useTranslation();
-  const { c } = useTheme();
   const openSetId = usePlateBridge((s) => s.openSetId);
   const close = usePlateBridge((s) => s.close);
   const workout = useActiveWorkout((s) => s.workout);
-  const draft = useLoggerUi((s) => s.draft);
   const focusedField = useLoggerUi((s) => s.focusedField);
   const updateSet = useActiveWorkout((s) => s.updateSet);
   const setDraft = useLoggerUi((s) => s.setDraft);
@@ -39,7 +35,6 @@ export function PlateCalculatorSheet() {
   const inventory = settings.plateInventory;
   const sheetRef = useRef<SheetHandle>(null);
   const inventoryRef = useRef<SheetHandle>(null);
-  const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
 
   const focused = useMemo(() => {
     if (!openSetId || !workout) return null;
@@ -91,8 +86,6 @@ export function PlateCalculatorSheet() {
     if (v != null) return v;
     const ph = (() => {
       try {
-        const { placeholderFor } = require('@/domain/placeholders') as typeof import('@/domain/placeholders');
-        const { previousPerformance } = require('@/db/repo/workouts') as typeof import('@/db/repo/workouts');
         const tarList = useActiveWorkout.getState().targets[focused.we.id] ?? [];
         const idx = focused.we.sets.findIndex((s) => s.id === focused.set.id);
         const tar = tarList[idx] ?? null;
@@ -183,7 +176,7 @@ export function PlateCalculatorSheet() {
             </Text>
           ) : null}
           <Text variant="caption" tone="t3">
-            {t('plates.kgOnly', { defaultValue: 'Inventaire en kg' })}
+            {t('plates.kgOnly')}
           </Text>
           <Button title={t('plates.inventory')} variant="ghost" size="sm" onPress={() => inventoryRef.current?.present()} />
           <Button title={t('plates.apply')} variant="primary" size="lg" onPress={onApply} />

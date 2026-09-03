@@ -12,7 +12,7 @@ import { useRouter } from 'expo-router';
 import { setExercisePrefs } from '@/db/repo/exercises';
 import { db } from '@/db/client';
 import { Stepper } from '@/components/ui/Stepper';
-import { groupLabel } from '@/domain/supersets';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export function ExerciseMenu({
   workoutExerciseId,
@@ -24,6 +24,7 @@ export function ExerciseMenu({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const { c } = useTheme();
   const router = useRouter();
   const setExerciseNote = useActiveWorkout((s) => s.setExerciseNote);
   const removeExercise = useActiveWorkout((s) => s.removeExercise);
@@ -86,20 +87,20 @@ export function ExerciseMenu({
         />
       </Sheet>
       <Sheet ref={supersetRef} snapPoints={['50%']}>
-        <Text variant="headline">{t('workout.superset.pickTitle', { defaultValue: 'Lier avec…' })}</Text>
+        <Text variant="headline">{t('workout.superset.pickTitle')}</Text>
         {workout?.exercises
           .filter((e) => e.id !== workoutExerciseId)
           .map((e) => {
             const selected = picked.includes(e.id);
             return (
-              <Pressable key={e.id} onPress={() => setPicked((prev) => (selected ? prev.filter((x) => x !== e.id) : [...prev, e.id]))} style={[styles.pickRow, { borderColor: selected ? '#fff' : '#333' }]}>
+              <Pressable key={e.id} onPress={() => setPicked((prev) => (selected ? prev.filter((x) => x !== e.id) : [...prev, e.id]))} style={[styles.pickRow, { borderColor: selected ? c.t1 : c.line }]}>
                 <Text variant="bodySm">{e.exerciseId}</Text>
                 <Text variant="caption">{selected ? '✓' : '○'}</Text>
               </Pressable>
             );
           })}
         <Button
-          title={t('workout.superset.confirm', { count: picked.length, defaultValue: `Lier (${picked.length})` })}
+          title={t('workout.superset.confirm', { count: picked.length })}
           variant="primary"
           size="md"
           onPress={async () => {

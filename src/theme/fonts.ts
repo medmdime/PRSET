@@ -1,12 +1,19 @@
 import { useFonts } from 'expo-font';
 
+import CabinetGroteskMedium from '@/assets/fonts/CabinetGrotesk-Medium.ttf';
+import InterBold from '@/assets/fonts/Inter-Bold.ttf';
+import InterExtraBold from '@/assets/fonts/Inter-ExtraBold.ttf';
+import InterMedium from '@/assets/fonts/Inter-Medium.ttf';
+import InterRegular from '@/assets/fonts/Inter-Regular.ttf';
+import InterSemiBold from '@/assets/fonts/Inter-SemiBold.ttf';
+
 export const FONT_MAP = {
-  Inter: require('@/assets/fonts/Inter-Regular.ttf'),
-  'Inter-Medium': require('@/assets/fonts/Inter-Medium.ttf'),
-  'Inter-SemiBold': require('@/assets/fonts/Inter-SemiBold.ttf'),
-  'Inter-Bold': require('@/assets/fonts/Inter-Bold.ttf'),
-  'Inter-ExtraBold': require('@/assets/fonts/Inter-ExtraBold.ttf'),
-  'CabinetGrotesk-Medium': require('@/assets/fonts/CabinetGrotesk-Medium.ttf'),
+  Inter: InterRegular,
+  'Inter-Medium': InterMedium,
+  'Inter-SemiBold': InterSemiBold,
+  'Inter-Bold': InterBold,
+  'Inter-ExtraBold': InterExtraBold,
+  'CabinetGrotesk-Medium': CabinetGroteskMedium,
 } as const;
 
 /** true once every family in FONT_MAP is available (or failed — never block forever). */

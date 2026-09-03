@@ -16,16 +16,17 @@ import { PeriodControl } from '@/components/charts/PeriodControl'
 import { getCatalogExercise, resolveExercise } from '@/catalog/index'
 import { db } from '@/db/client'
 import { exercises } from '@/db/schema'
-import { eq, isNull } from 'drizzle-orm'
+import { isNull } from 'drizzle-orm'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { exerciseHistory } from '@/db/repo/workouts'
-import { getBests, listRecords, repsByWeightTable } from '@/db/repo/records'
+import { getBests, repsByWeightTable } from '@/db/repo/records'
 import { epley1RM, formatSetShort, formatWeight } from '@/domain/calc'
 import { useActiveWorkout } from '@/store/active-workout'
 import { showToast } from '@/store/toast'
 import { useSettings } from '@/store/settings'
 import type { Period } from '@/components/charts/period'
 import { periodStart } from '@/components/charts/period'
+import { useTheme } from '@/theme/ThemeProvider'
 
 export default function ExercisePage() {
   const { t, i18n } = useTranslation()
@@ -33,6 +34,7 @@ export default function ExercisePage() {
   const params = useLocalSearchParams<{ id: string }>()
   const id = params.id as string
   const weightUnit = useSettings((s) => s.weightUnit)
+  const { c } = useTheme()
   const locale = i18n.language === 'en' ? 'en' : 'fr'
   const [tab, setTab] = useState<'about' | 'history' | 'charts' | 'records'>('about')
   const [period, setPeriod] = useState<Period>('3M')
@@ -46,7 +48,7 @@ export default function ExercisePage() {
   if (!view) {
     return (
       <Screen title={t('common.error')}>
-        <Text>{t('exercises.page.notFound', { defaultValue: 'Introuvable' })}</Text>
+        <Text>{t('exercises.page.notFound')}</Text>
         <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} />
       </Screen>
     )
@@ -63,7 +65,7 @@ export default function ExercisePage() {
     <Screen title={view.name}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <View style={[styles.media, { backgroundColor: '#222' }]} />
+          <View style={[styles.media, { backgroundColor: c.s2 }]} />
           <Text variant="h">{view.name}</Text>
           <Text variant="caption" tone="t3">
             {t(`muscles.${view.primaryMuscle}`)} · {t(`equipment.${view.equipment}`)}

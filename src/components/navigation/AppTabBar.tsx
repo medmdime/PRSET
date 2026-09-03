@@ -8,7 +8,7 @@ import { useReduceTransparency } from '@/lib/a11y';
 import { TAB_BAR_HEIGHT } from '@/store/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 
-import { TabIcon, type TabIconName } from './tab-icons';
+import type { TabIconName } from './tab-icons';
 import { TabCenterButton } from './TabCenterButton';
 import { TabItem } from './TabItem';
 
@@ -33,7 +33,7 @@ export function AppTabBar(props: Record<string, unknown>) {
         <BlurView
           tint={scheme === 'light' ? 'light' : 'dark'}
           intensity={40}
-          experimentalBlurMethod="dimezisBlurView"
+          blurMethod="dimezisBlurView"
           style={StyleSheet.absoluteFill}
         />
       ) : null}
