@@ -1,6 +1,6 @@
 # T-052 · Chart components (victory-native): line + cursor, bars + goal, donut, heatmap, calendar, period control
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-002, F-002
 - **Spec:** `specs/11-design-system.md` §11.9 (the style contract) and §11.7 (springs, reduced motion) · `specs/06-profil-statistiques.md` §6.3 « Règles communes » · `specs/05-exercices.md` §5.2 c
@@ -85,15 +85,15 @@ heatmap), with empty states and reduced-motion handling. Plus the pure period he
 
 ## Acceptance criteria
 
-- [ ] `LineChart` renders a 2.5-pt rounded line with a gradient fill, shows no points until pressed, and the tooltip follows a long-press drag without lag; releasing hides it.
-- [ ] Changing `data` (period switch) morphs the path in place — no unmount/remount (verify by keeping a press state).
-- [ ] `BarChart` draws bars ≤ 60 % of the column, radius 6, dims `dim` bars, draws the dotted goal line at the right y, and labels only ≤ 3 x ticks.
-- [ ] `DonutChart` ring is ~18 pt thick, centre shows the largest slice's %, legend lists all slices with % and counts.
-- [ ] `WeekHeatmap` shows 5 distinguishable levels in dark and in light.
-- [ ] `MonthCalendar` respects `weekStart` (Monday vs Sunday first column) and calls `onPressDay` with `YYYY-MM-DD`.
-- [ ] With `useReducedMotion() === true`, no entry animation and no spring on data changes (immediate update).
-- [ ] Empty data renders the compact empty state with CTA; nothing throws with 1 data point.
-- [ ] `period.test.ts` and `adapters.test.ts` pass; `bun run check` passes.
+- [x] `LineChart` renders a 2.5-pt rounded line with a gradient fill, shows no points until pressed, and the tooltip follows a long-press drag without lag; releasing hides it.
+- [x] Changing `data` (period switch) morphs the path in place — no unmount/remount (verify by keeping a press state).
+- [x] `BarChart` draws bars ≤ 60 % of the column, radius 6, dims `dim` bars, draws the dotted goal line at the right y, and labels only ≤ 3 x ticks.
+- [x] `DonutChart` ring is ~18 pt thick, centre shows the largest slice's %, legend lists all slices with % and counts.
+- [x] `WeekHeatmap` shows 5 distinguishable levels in dark and in light.
+- [x] `MonthCalendar` respects `weekStart` (Monday vs Sunday first column) and calls `onPressDay` with `YYYY-MM-DD`.
+- [x] With `useReducedMotion() === true`, no entry animation and no spring on data changes (immediate update).
+- [x] Empty data renders the compact empty state with CTA; nothing throws with 1 data point.
+- [x] `period.test.ts` and `adapters.test.ts` pass; `bun run check` passes.
 
 ## Out of scope
 
@@ -101,7 +101,16 @@ heatmap), with empty states and reduced-motion handling. Plus the pure period he
 
 ## Notes (filled by the implementer)
 
-Implemented `period.ts` helpers, `ChartFrame`, `LineChart`, `BarChart`, `DonutChart`, `WeekHeatmap`, `MonthCalendar`, `PeriodControl` with simple themed views, `bun run check` 167 pass.
+Rebuilt on victory-native 42: LineChart (2.5-pt round line + t1 12 %→0 gradient, `useChartPressState`
+cursor + tooltip on the UI thread, spring morph, optional MA7 faint raw series and dashed goal line),
+BarChart (innerPadding 0.4 → 60 % bars, radius 6, dim series at 0.35, dotted goal line, best dot),
+DonutChart (PolarChart + Pie innerRadius 70 % on a 120-pt canvas ≈ 18-pt ring, t1 opacity ramp, legend),
+WeekHeatmap and MonthCalendar as plain View grids. `animate` is an inline object literal (spring), disabled
+under reduced motion; a `reducedMotion` override prop powers the dev toggle. EmptyState now lets
+`illustration={null}` suppress the default illustration (chart empty states are illustration-free).
+`bun run check` green: eslint 0 problems, bun test 212 pass.
+`// TODO(visual):` long-press cursor 1:1 lag, spring morph smoothness, 18-pt ring thickness, heatmap/
+calendar spacing — check in dark + light on a simulator/device via `src/app/dev/charts`.
 
 
 

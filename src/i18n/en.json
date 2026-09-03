@@ -1226,6 +1226,15 @@
       "all": "All time"
     }
   },
+  "charts": {
+    "empty": "Start a workout to see your stats",
+    "emptyCta": "Start a workout",
+    "best": "best workout",
+    "goal": "Goal {{value}}",
+    "average": "Average: {{value}} / week",
+    "today": "Today:",
+    "legendRow": "{{pct}}% · {{count}} sets"
+  },
   "body": {
     "title": "Measurements",
     "addWeight": "Add a weigh-in",

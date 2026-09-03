@@ -1,33 +1,146 @@
-import React from 'react'
-import { StyleSheet, View } from 'react-native'
+import React, { useCallback, useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Circle, DashPathEffect, Path, Skia, Text as SkiaText, useFont } from '@shopify/react-native-skia';
+import Animated, { useDerivedValue, useReducedMotion } from 'react-native-reanimated';
+import { Bar, CartesianChart, useChartPressState } from 'victory-native';
 
-import { Text } from '@/components/ui/Text'
-import { useTheme } from '@/theme/ThemeProvider'
+import InterRegular from '@/assets/fonts/Inter-Regular.ttf';
+import { Text } from '@/components/ui/Text';
+import { useTheme } from '@/theme/ThemeProvider';
 
-export function BarChart({ data, goal }: { data: { key: string; label: string; v: number; dim?: boolean }[]; goal?: number }) {
-  const { c } = useTheme()
-  const max = Math.max(...data.map((d) => d.v), goal ?? 0, 1)
+import { xTicks } from './period';
+import { Tooltip, useChartTooltip, type PressCursorState } from './Tooltip';
+
+export interface BarDatum {
+  key: string;
+  label: string;
+  v: number;
+  /** Bar drawn at 35 % opacity (bars below the goal, spec 06.3 §1). */
+  dim?: boolean;
+  /** Small dot above the bar ("meilleure séance", board 4.2). */
+  best?: boolean;
+}
+
+export interface BarChartProps {
+  data: BarDatum[];
+  /** Dotted goal line at this y value with its value label. */
+  goal?: number;
+  formatValue?: (v: number) => string;
+  height?: number;
+  /** Override the OS reduced-motion setting (dev preview toggle). */
+  reducedMotion?: boolean;
+}
+
+const ANIM = { type: 'spring', dampingRatio: 1, duration: 400 } as const;
+type Anim = typeof ANIM;
+
+function GoalLine({ y, left, right, color, font, label }: { y: number; left: number; right: number; color: string; font: ReturnType<typeof useFont>; label: string }) {
+  const path = useMemo(() => {
+    const p = Skia.Path.Make();
+    p.moveTo(left, y);
+    p.lineTo(right, y);
+    return p;
+  }, [left, right, y]);
+  const width = font ? font.measureText(label).width : 0;
   return (
-    <View style={styles.container}>
-      {goal != null && <View style={[styles.goal, { backgroundColor: c.t2 }]} />}
-      <View style={styles.bars}>
-        {data.map((d) => (
-          <View key={d.key} style={styles.barWrap}>
-            <View style={[styles.bar, { height: Math.max(4, (d.v / max) * 100), backgroundColor: c.t1, opacity: d.dim ? 0.35 : 1, borderRadius: 6 }]} />
-            <Text variant="caption" tone="t3">
-              {d.label}
-            </Text>
-          </View>
-        ))}
+    <>
+      <Path path={path} style="stroke" strokeWidth={1.5} strokeCap="round" color={color}>
+        <DashPathEffect intervals={[4, 4]} />
+      </Path>
+      {font ? <SkiaText x={right - width - 6} y={y - 8} text={label} font={font} color={color} /> : null}
+    </>
+  );
+}
+
+/** Bars radius 6, width ≤ 60 % of the step, dotted goal line and press tooltip (spec 11.9). */
+export function BarChart({ data, goal, formatValue, height = 180, reducedMotion }: BarChartProps) {
+  const { c } = useTheme();
+  const { t } = useTranslation();
+  const reducedOS = useReducedMotion();
+  const reduced = reducedMotion ?? reducedOS;
+  const axisFont = useFont(InterRegular, 11);
+  const { state, isActive } = useChartPressState({ x: '', y: { v: 0, vdim: 0 } });
+  const animate: Anim | undefined = reduced ? undefined : ANIM;
+  const tooltip = useChartTooltip<BarDatum>(state, data, useYPosOf(state, data));
+
+  const rows = useMemo(() => data.map((d) => ({ key: d.key, v: d.dim ? 0 : d.v, vdim: d.dim ? d.v : 0 })), [data]);
+  const yKeys: ('v' | 'vdim')[] = ['v', 'vdim'];
+
+  const maxV = useMemo(() => data.reduce((m, d) => Math.max(m, d.v), 0), [data]);
+  const domain = useMemo(() => ({ y: [0, Math.max(maxV, goal ?? 0, 1)] as [number, number] }), [maxV, goal]);
+
+  const labelByKey = useMemo(() => new Map(data.map((d) => [d.key, d.label])), [data]);
+  const tickValues = useMemo(() => xTicks(data, 3), [data]);
+  const formatXLabel = useCallback((key: string) => labelByKey.get(key) ?? String(key), [labelByKey]);
+
+  const valueLabel = useCallback((v: number) => (formatValue ? formatValue(v) : String(v)), [formatValue]);
+
+  return (
+    <View style={styles.wrap}>
+      <View style={{ height }}>
+        <CartesianChart
+          data={rows}
+          xKey="key"
+          yKeys={yKeys}
+          domain={domain}
+          domainPadding={{ left: 12, right: 12, top: 16, bottom: 16 }}
+          chartPressState={state}
+          onChartBoundsChange={(b) => tooltip.bounds.set(b)}
+          xAxis={{
+            font: axisFont,
+            tickCount: 3,
+            tickValues,
+            formatXLabel,
+            labelColor: c.t4,
+            labelOffset: 4,
+            lineWidth: 0,
+          }}
+          yAxis={[{ font: null, tickCount: 4, lineColor: c.line, lineWidth: StyleSheet.hairlineWidth }]}
+        >
+          {({ points, chartBounds, yScale }) => (
+            <>
+              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} color={c.t2} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
+              <Bar points={points.v} chartBounds={chartBounds} innerPadding={0.4} roundedCorners={{ topLeft: 6, topRight: 6 }} color={c.t1} animate={animate} />
+              <Bar points={points.vdim} chartBounds={chartBounds} innerPadding={0.4} roundedCorners={{ topLeft: 6, topRight: 6 }} color={c.t1} opacity={0.35} animate={animate} />
+              {data.map((d, i) => {
+                const p = points.v[i];
+                if (!d.best || !p || p.y == null) return null;
+                return <Circle key={d.key} cx={p.x} cy={p.y - 10} r={3} color={c.t1} />;
+              })}
+            </>
+          )}
+        </CartesianChart>
+        {isActive && tooltip.active ? (
+          <Animated.View pointerEvents="none" onLayout={tooltip.onTooltipLayout} style={[styles.tooltip, tooltip.style]}>
+            <Tooltip>
+              <Text variant="num" tabular>
+                {valueLabel(tooltip.active.v)}
+              </Text>
+              <Text variant="caption" tone="t3">
+                {tooltip.active.label}
+              </Text>
+            </Tooltip>
+          </Animated.View>
+        ) : null}
       </View>
     </View>
-  )
+  );
+}
+
+/** Tooltip anchors to the visible bar: dimmed series for dim bars, main series otherwise. */
+function useYPosOf(state: PressCursorState, data: BarDatum[]) {
+  return useDerivedValue(
+    () => {
+      const idx = state.matchedIndex.get();
+      const d = idx >= 0 && idx < data.length ? data[idx] : undefined;
+      return d?.dim ? state.y.vdim.position.get() : state.y.v.position.get();
+    },
+    [data, state],
+  );
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8 },
-  goal: { height: 1, borderStyle: 'dashed' },
-  bars: { flexDirection: 'row', gap: 8, alignItems: 'flex-end', height: 120 },
-  barWrap: { flex: 1, alignItems: 'center', gap: 4 },
-  bar: { width: '60%' },
-})
+  wrap: { flex: 1 },
+  tooltip: { position: 'absolute', top: 0, left: 0 },
+});

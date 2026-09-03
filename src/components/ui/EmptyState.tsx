@@ -29,7 +29,7 @@ function DefaultIllustration() {
 export function EmptyState({ title, body, cta, illustration }: EmptyStateProps) {
   return (
     <View style={styles.container} accessibilityRole="summary">
-      <View style={styles.illustration}>{illustration ?? <DefaultIllustration />}</View>
+      <View style={styles.illustration}>{illustration !== undefined ? illustration : <DefaultIllustration />}</View>
       <Text variant="hSm" align="center">
         {title}
       </Text>

@@ -1,31 +1,215 @@
-import React from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { enUS, fr } from 'date-fns/locale';
+import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
+import {
+  Circle,
+  DashPathEffect,
+  LinearGradient,
+  Path,
+  Skia,
+  Text as SkiaText,
+  useFont,
+  vec,
+} from '@shopify/react-native-skia';
+import Animated, { useDerivedValue, useReducedMotion, type SharedValue } from 'react-native-reanimated';
+import {
+  AnimatedPath,
+  CartesianChart,
+  Line as ChartLine,
+  useAreaPath,
+  useChartPressState,
+  type ChartBounds,
+  type PointsArray,
+} from 'victory-native';
 
-import { Text } from '@/components/ui/Text'
-import { useTheme } from '@/theme/ThemeProvider'
+import InterRegular from '@/assets/fonts/Inter-Regular.ttf';
+import { Text } from '@/components/ui/Text';
+import { useTheme } from '@/theme/ThemeProvider';
+import { withAlpha } from '@/theme/tokens';
 
-export function LineChart({ data, height = 180 }: { data: { t: number; v: number }[]; height?: number }) {
-  const { c } = useTheme()
-  if (data.length === 0) return <View style={[styles.empty, { height }]} />
+import { movingAverage } from './adapters';
+import { xTicks } from './period';
+import { Tooltip, useChartTooltip, type PressCursorState } from './Tooltip';
+
+export interface LinePoint {
+  t: number;
+  v: number;
+  id?: string;
+}
+
+export interface LineChartProps {
+  data: LinePoint[];
+  /** Unit appended to raw values when no `formatValue` is given. */
+  unit?: string;
+  formatValue?: (v: number) => string;
+  onSelect?: (point: LinePoint) => void;
+  height?: number;
+  /** Dashed goal line at this y value. */
+  goal?: number;
+  /** Second faint series for raw points, solid line = MA7 (spec 06.3 §8). */
+  showMovingAverage?: boolean;
+  /** Override the OS reduced-motion setting (dev preview toggle). */
+  reducedMotion?: boolean;
+}
+
+const ANIM = { type: 'spring', dampingRatio: 1, duration: 400 } as const;
+type Anim = typeof ANIM;
+
+function AreaGradient({ points, chartBounds, color, animate }: { points: PointsArray; chartBounds: ChartBounds; color: string; animate?: Anim }) {
+  const { path } = useAreaPath(points, chartBounds.bottom, { curveType: 'natural' });
+  const gradient = (
+    <LinearGradient start={vec(0, chartBounds.top)} end={vec(0, chartBounds.bottom)} colors={[withAlpha(color, 0.12), 'transparent']} />
+  );
+  if (animate) {
+    return (
+      <AnimatedPath path={path} animate={animate} style="fill">
+        {gradient}
+      </AnimatedPath>
+    );
+  }
   return (
-    <View style={[styles.container, { height, borderColor: c.line }]}>
-      <View style={[styles.line, { backgroundColor: c.t1 }]} />
-      <View style={styles.points}>
-        {data.slice(0, 5).map((p, i) => (
-          <Pressable key={i} style={[styles.point, { backgroundColor: c.t1 }]} />
-        ))}
+    <Path path={path} style="fill">
+      {gradient}
+    </Path>
+  );
+}
+
+function GoalLine({ y, left, right, color, font, label }: { y: number; left: number; right: number; color: string; font: ReturnType<typeof useFont>; label: string }) {
+  const path = useMemo(() => {
+    const p = Skia.Path.Make();
+    p.moveTo(left, y);
+    p.lineTo(right, y);
+    return p;
+  }, [left, right, y]);
+  const width = font ? font.measureText(label).width : 0;
+  return (
+    <>
+      <Path path={path} style="stroke" strokeWidth={1.5} strokeCap="round" color={color}>
+        <DashPathEffect intervals={[4, 4]} />
+      </Path>
+      {font ? <SkiaText x={right - width - 6} y={y - 8} text={label} font={font} color={color} /> : null}
+    </>
+  );
+}
+
+function ChartCursor({ state, bounds, color, guideColor }: { state: PressCursorState; bounds: SharedValue<ChartBounds>; color: string; guideColor: string }) {
+  const x = useDerivedValue(() => state.x.position.get());
+  const dotY = useDerivedValue(() => state.y.v.position.get());
+  const opacity = useDerivedValue(() => (state.isActive.get() ? 1 : 0));
+  const guide = useDerivedValue(() => {
+    const b = bounds.get();
+    const p = Skia.Path.Make();
+    p.moveTo(x.get(), b.top);
+    p.lineTo(x.get(), b.bottom);
+    return p;
+  });
+  return (
+    <>
+      <Path path={guide} style="stroke" strokeWidth={1} color={guideColor} opacity={opacity}>
+        <DashPathEffect intervals={[3, 3]} />
+      </Path>
+      <Circle cx={x} cy={dotY} r={6} color={color} opacity={opacity} />
+    </>
+  );
+}
+
+/** 2.5-pt rounded line with a 12 % → 0 gradient, press cursor and tooltip (spec 11.9). */
+export function LineChart({ data, unit, formatValue, onSelect, height = 180, goal, showMovingAverage = false, reducedMotion }: LineChartProps) {
+  const { c } = useTheme();
+  const { t, i18n } = useTranslation();
+  const reducedOS = useReducedMotion();
+  const reduced = reducedMotion ?? reducedOS;
+  const axisFont = useFont(InterRegular, 11);
+  const { state, isActive } = useChartPressState({ x: 0, y: { v: 0, raw: 0 } });
+  const animate = reduced ? undefined : ANIM;
+  const locale = i18n.language === 'en' ? enUS : fr;
+  const tooltip = useChartTooltip<LinePoint>(state, data);
+
+  const rows = useMemo(() => {
+    if (!showMovingAverage) return data.map((p) => ({ t: p.t, v: p.v, raw: p.v }));
+    const ma = movingAverage(data, 7);
+    const maByT = new Map<number, number>(ma.map((m) => [m.t, m.v]));
+    return data.map((p) => ({ t: p.t, v: maByT.get(p.t) ?? 0, raw: p.v }));
+  }, [data, showMovingAverage]);
+  const yKeys: ('v' | 'raw')[] = ['v', 'raw'];
+
+  const maxV = useMemo(() => data.reduce((m, p) => Math.max(m, p.v), 0), [data]);
+  const domain = goal != null ? ({ y: [0, Math.max(maxV, goal, 1)] as [number, number] } as const) : undefined;
+
+  const tickValues = useMemo(() => xTicks(data).map((i) => data[i]?.t).filter((v): v is number => v !== undefined), [data]);
+  const formatTick = useCallback((value: number) => format(new Date(value), 'MMM', { locale }), [locale]);
+
+  const valueLabel = useCallback(
+    (v: number) => (formatValue ? formatValue(v) : unit ? `${v} ${unit}` : String(v)),
+    [formatValue, unit],
+  );
+  const dateLabel = useCallback(
+    (time: number) => {
+      const isToday = new Date(time).toDateString() === new Date().toDateString();
+      return `${isToday ? `${t('charts.today')} ` : ''}${format(new Date(time), 'd MMM', { locale })}`;
+    },
+    [locale, t],
+  );
+
+  const prevActiveRef = useRef<LinePoint | null>(null);
+  useEffect(() => {
+    const was = prevActiveRef.current;
+    prevActiveRef.current = tooltip.active;
+    if (!was && tooltip.active) onSelect?.(tooltip.active);
+  }, [tooltip.active, onSelect]);
+
+  return (
+    <View style={styles.wrap}>
+      <View style={{ height }}>
+        <CartesianChart
+          data={rows}
+          xKey="t"
+          yKeys={yKeys}
+          domainPadding={{ left: 24, right: 24, top: 16, bottom: 16 }}
+          chartPressState={state}
+          onChartBoundsChange={(b) => tooltip.bounds.set(b)}
+          xAxis={{
+            font: axisFont,
+            tickCount: 3,
+            tickValues,
+            formatXLabel: formatTick,
+            labelColor: c.t4,
+            labelOffset: 4,
+            lineWidth: 0,
+          }}
+          yAxis={[{ font: null, tickCount: 4, lineColor: c.line, lineWidth: StyleSheet.hairlineWidth }]}
+          {...(domain ? { domain } : {})}
+        >
+          {({ points, chartBounds, yScale }) => (
+            <>
+              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} color={c.t2} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
+              <AreaGradient points={points.v} chartBounds={chartBounds} color={c.t1} animate={animate} />
+              <ChartLine points={points.v} curveType="natural" strokeWidth={2.5} strokeCap="round" strokeJoin="round" color={c.t1} animate={animate} />
+              {showMovingAverage ? <ChartLine points={points.raw} curveType="natural" strokeWidth={2.5} strokeCap="round" color={withAlpha(c.t1, 0.35)} animate={animate} /> : null}
+              <ChartCursor state={state} bounds={tooltip.bounds} color={c.t1} guideColor={withAlpha(c.t2, 0.6)} />
+            </>
+          )}
+        </CartesianChart>
+        {isActive && tooltip.active ? (
+          <Animated.View pointerEvents="none" onLayout={tooltip.onTooltipLayout} style={[styles.tooltip, tooltip.style]}>
+            <Tooltip>
+              <Text variant="num" tabular>
+                {valueLabel(tooltip.active.v)}
+              </Text>
+              <Text variant="caption" tone="t3">
+                {dateLabel(tooltip.active.t)}
+              </Text>
+            </Tooltip>
+          </Animated.View>
+        ) : null}
       </View>
-      <Text variant="caption" tone="t3">
-        {data.length} points
-      </Text>
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
-  container: { borderWidth: 1, borderRadius: 8, padding: 12, gap: 8 },
-  empty: { justifyContent: 'center', alignItems: 'center' },
-  line: { height: 2.5, borderRadius: 2 },
-  points: { flexDirection: 'row', gap: 4 },
-  point: { width: 6, height: 6, borderRadius: 3 },
-})
+  wrap: { flex: 1 },
+  tooltip: { position: 'absolute', top: 0, left: 0 },
+});
