@@ -1,6 +1,6 @@
 # T-062 · Weigh-in + workout reminders (settings + scheduling)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E5 Body
 - **Depends on:** T-005, T-110
 - **Spec:** `specs/07-mesures-photos.md` §7.5 (rappel de pesée) · `specs/09-reglages.md` › Notifications (rappels d'entraînement, streak) · `specs/02-accueil-feed.md` §2.5 (« 🔥 Plus qu'une séance pour garder ton streak » — generated locally) · `specs/01-onboarding-auth.md` §0.9 (explain before the system prompt)
