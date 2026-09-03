@@ -15,6 +15,9 @@ describe('parseAppLink', () => {
       file: '/tmp/push.prset-routine.json',
     });
   });
+  test('routine import link keeps the inline d param', () => {
+    expect(parseAppLink('prset://routine/import?d=abc123')).toEqual({ kind: 'routine-import', data: 'abc123' });
+  });
   test('routine import without file is unknown', () => {
     expect(parseAppLink('prset://routine/import')).toEqual({ kind: 'unknown', url: 'prset://routine/import' });
   });
@@ -58,6 +61,7 @@ describe('buildLink round trip', () => {
     { kind: 'workout', id: 'abc-123' },
     { kind: 'routine', id: 'push-a' },
     { kind: 'routine-import', file: '/tmp/push.prset-routine.json' },
+    { kind: 'routine-import', data: 'abc123' },
     { kind: 'strava-callback', code: 'xyz', scope: 'read' },
     { kind: 'strava-callback', error: 'access_denied' },
   ];
@@ -76,9 +80,8 @@ describe('routeFor', () => {
   test('targets the existing route files', () => {
     expect(routeFor({ kind: 'workout', id: 'abc' })).toBe('/workout/abc');
     expect(routeFor({ kind: 'routine', id: 'push-a' })).toBe('/routine/push-a');
-    expect(routeFor({ kind: 'routine-import', file: '/tmp/p.prset-routine.json' })).toBe(
-      '/routine/import?file=%2Ftmp%2Fp.prset-routine.json',
-    );
+    expect(routeFor({ kind: 'routine-import', file: '/tmp/p.prset-routine.json' })).toBe('/routine/import?fileUri=%2Ftmp%2Fp.prset-routine.json');
+    expect(routeFor({ kind: 'routine-import', data: 'abc123' })).toBe('/routine/import?d=abc123');
     expect(routeFor({ kind: 'strava-callback', code: 'xyz' })).toBe('/localhost/strava?code=xyz');
     expect(routeFor({ kind: 'unknown', url: 'prset://nope' })).toBeNull();
   });

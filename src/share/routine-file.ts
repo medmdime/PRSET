@@ -74,11 +74,7 @@ export type ResolveExerciseDescriptor = (exerciseId: string) => ExerciseDescript
  * Build the share payload for a routine tree (spec 04 §4.5). Throws when an
  * exercise id cannot be resolved — the sender must be able to name everything.
  */
-export function toRoutineFile(
-  tree: RoutineTree,
-  resolve: ResolveExerciseDescriptor,
-  opts: { exportedAt?: number; sharedBy?: string } = {},
-): RoutineFile {
+export function toRoutineFile(tree: RoutineTree, resolve: ResolveExerciseDescriptor, opts: { exportedAt?: number; sharedBy?: string } = {}): RoutineFile {
   return {
     format: ROUTINE_FILE_FORMAT,
     version: ROUTINE_FILE_VERSION,

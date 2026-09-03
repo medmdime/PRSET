@@ -1,34 +1,135 @@
-// Routine import landing (ticket T-112 §3; the full import flow is T-034).
-// Deep links `prset://routine/import?file=…` and `file://*.prset-routine.json`
-// land here through `routeFor` in `src/lib/links.ts`. Until T-034 builds the
-// "Ajouter à mes routines" sheet, show the file name with "Bientôt".
+// Routine import sheet (spec 04 §4.5, ticket T-034 §3): modal route reached
+// through `prset://routine/import?d=…` or a `.prset-routine.json` file
+// (`fileUri`). Shows the preview, then « Ajouter » creates an independent
+// copy and lands on the new routine. Invalid content shows a message, never
+// a crash.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
+import { File } from 'expo-file-system';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { db } from '@/db/client';
+import { showToast } from '@/store/toast';
+import { importRoutineFile, unknownExerciseIds } from '@/share/routine-import';
+import { decodeLink, fromRoutineFile, type RoutineFile } from '@/share/routine-file';
+import { space } from '@/theme/tokens';
+
+const PREVIEW_LINES = 8;
+
+type State = { status: 'loading' } | { status: 'invalid' } | { status: 'ready'; file: RoutineFile; unknown: number };
 
 export default function RoutineImportScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ file?: string }>();
-  const file = typeof params.file === 'string' ? params.file : undefined;
-  const name = file?.split('/').pop() ?? file ?? null;
+  const params = useLocalSearchParams<{ d?: string; fileUri?: string; file?: string }>();
+  const d = typeof params.d === 'string' ? params.d : undefined;
+  const uri = typeof params.fileUri === 'string' ? params.fileUri : typeof params.file === 'string' ? params.file : undefined;
+  const [state, setState] = useState<State>({ status: 'loading' });
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const parsed = d ? decodeLink(`prset://routine/import?d=${d}`) : uri ? fromRoutineFile(await new File(decodeURIComponent(uri)).text()) : null;
+        if (!parsed || !parsed.ok) {
+          if (!cancelled) setState({ status: 'invalid' });
+          return;
+        }
+        const unknown = unknownExerciseIds(db, parsed.file).length;
+        if (!cancelled) setState({ status: 'ready', file: parsed.file, unknown });
+      } catch {
+        if (!cancelled) setState({ status: 'invalid' });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [d, uri]);
+
+  if (state.status === 'loading') {
+    return (
+      <Screen title={t('routines.import.title')}>
+        <Text variant="body" tone="t3">
+          {t('common.loading')}
+        </Text>
+      </Screen>
+    );
+  }
+
+  if (state.status === 'invalid') {
+    return (
+      <Screen title={t('routines.import.title')}>
+        <Text variant="body" tone="t2">
+          {t('routines.import.invalid')}
+        </Text>
+        <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} />
+      </Screen>
+    );
+  }
+
+  const { file, unknown } = state;
+  const totalSets = file.routine.exercises.reduce((n, ex) => n + ex.sets.length, 0);
+  const shown = file.routine.exercises.slice(0, PREVIEW_LINES);
+  const hidden = file.routine.exercises.length - shown.length;
 
   return (
-    <Screen title={t('routines.share.importTitle')}>
-      <Text variant="body" tone="t2">
-        {t('common.soon')}
-      </Text>
-      {name ? (
+    <Screen title={t('routines.import.title')}>
+      <Card>
+        <Text variant="hSm">{file.routine.title}</Text>
+        {file.routine.sharedBy ? (
+          <Text variant="caption" tone="t3">
+            {t('routines.share.sharedBy', { name: file.routine.sharedBy })}
+          </Text>
+        ) : null}
         <Text variant="caption" tone="t3">
-          {name}
+          {t('routines.share.summary', { exercises: file.routine.exercises.length, sets: totalSets })}
         </Text>
-      ) : null}
-      <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} />
+        <View style={styles.list}>
+          {shown.map((ex, idx) => (
+            <View key={`${ex.exerciseId}-${idx}`} style={styles.row}>
+              <Text variant="body" numberOfLines={1} style={styles.name}>
+                {ex.name}
+              </Text>
+              <Text variant="caption" tone="t3" tabular>
+                {t('workout.share.setsLine', { count: ex.sets.length })}
+              </Text>
+            </View>
+          ))}
+          {hidden > 0 ? (
+            <Text variant="caption" tone="t3">
+              {t('routines.share.more', { count: hidden })}
+            </Text>
+          ) : null}
+        </View>
+        {unknown > 0 ? (
+          <Text variant="caption" tone="warm">
+            {t('routines.share.unknownExercises', { count: unknown })}
+          </Text>
+        ) : null}
+      </Card>
+      <Button
+        title={t('routines.import.add')}
+        variant="primary"
+        size="lg"
+        onPress={() => {
+          const { routineId } = importRoutineFile(db, file);
+          showToast({ message: t('routines.import.added') });
+          router.replace(`/routine/${routineId}` as never);
+        }}
+      />
+      <Button title={t('common.cancel')} variant="ghost" onPress={() => router.back()} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  list: { gap: space.xs, marginTop: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  name: { flex: 1 },
+});
