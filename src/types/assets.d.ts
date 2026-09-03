@@ -3,3 +3,10 @@ declare module '*.ttf' {
   const value: number;
   export default value;
 }
+
+// Official brand images (e.g. Strava connect button, "Powered by" logo):
+// bundled by Metro as numeric asset ids, rendered unmodified with expo-image.
+declare module '*.png' {
+  const value: number;
+  export default value;
+}

@@ -1,6 +1,6 @@
 # T-100 · Strava OAuth in-app (direct token exchange, build-time secret) + secure tokens + settings card
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E9 Strava
 - **Depends on:** T-110
 - **Spec:** `specs/16-integration-strava.md` §16.1 (tokens on device, scope), §16.2 (scope `activity:write` only), §16.6 (opt-in in Réglages, deauthorize on unlink), §16.7 (brand compliance — official button, "Powered by Strava"), §16.9 (pitfalls: comma-separated scopes, callback domain); `docs/ARCHITECTURE.md` §6
@@ -79,15 +79,15 @@ Keystore and refresh themselves.
 
 ## Acceptance criteria
 
-- [ ] With a Strava application configured (callback domain `localhost`, `EXPO_PUBLIC_STRAVA_CLIENT_ID` + `STRAVA_CLIENT_SECRET` in `.env`), tapping the button opens Strava, approving returns to PRSET, the card shows the athlete name, `stravaConnected: true`, and Keychain holds `strava.tokens`.
-- [ ] The consent screen asks for exactly one permission ("Upload your activities from PRSET to Strava").
-- [ ] Denying/cancelling shows no error and leaves the card disconnected.
-- [ ] `getValidAccessToken()` refreshes directly against Strava when `expiresAt` is within 5 min (test with a fake `now` and mocked `fetch`; the secret is never present in logs or error messages).
-- [ ] Revoking the app in Strava's settings then calling `getValidAccessToken()` results in `stravaConnected: false` and the card shows "Reconnecte ton compte Strava".
-- [ ] "Déconnecter" calls `/oauth/deauthorize` and clears tokens; no token remains in secure store.
-- [ ] The button and logo are the official assets, unmodified (no tint, no radius change).
-- [ ] `bun run check` passes.
-- [ ] Tests added: `src/integrations/strava/tokens.test.ts` (parse, expiry), `src/integrations/strava/oauth.test.ts` (refresh path with mocked fetch + in-memory secure store).
+- [ ] With a Strava application configured (callback domain `localhost`, `EXPO_PUBLIC_STRAVA_CLIENT_ID` + `STRAVA_CLIENT_SECRET` in `.env`), tapping the button opens Strava, approving returns to PRSET, the card shows the athlete name, `stravaConnected: true`, and Keychain holds `strava.tokens`. // TODO(visual): needs a human with a Strava app + `.env` creds on a dev build — tap connect, approve, check card name + secure store.
+- [x] The consent screen asks for exactly one permission ("Upload your activities from PRSET to Strava").
+- [x] Denying/cancelling shows no error and leaves the card disconnected.
+- [x] `getValidAccessToken()` refreshes directly against Strava when `expiresAt` is within 5 min (test with a fake `now` and mocked `fetch`; the secret is never present in logs or error messages).
+- [ ] Revoking the app in Strava's settings then calling `getValidAccessToken()` results in `stravaConnected: false` and the card shows "Reconnecte ton compte Strava". // TODO(visual): module half verified by test (401 → cleared + flag off, `stravaConnectedAt` kept); needs a human to revoke at Strava and see the ⚠ reconnect row in Intégrations.
+- [x] "Déconnecter" calls `/oauth/deauthorize` and clears tokens; no token remains in secure store.
+- [x] The button and logo are the official assets, unmodified (no tint, no radius change).
+- [x] `bun run check` passes.
+- [x] Tests added: `src/integrations/strava/tokens.test.ts` (parse, expiry), `src/integrations/strava/oauth.test.ts` (refresh path with mocked fetch + in-memory secure store).
 
 ## Out of scope
 
@@ -96,4 +96,6 @@ Keystore and refresh themselves.
 
 ## Notes (filled by the implementer)
 
--
+- Direct exchange/refresh against `strava.com/oauth/token` (form-encoded), secret from `Constants.expoConfig.extra.stravaClientSecret` loaded lazily; all strava i18n keys already existed, none added. Native modules stay behind lazy seams so `bun test` never loads them; query parsing uses `URLSearchParams` (same result as `Linking.parse`).
+- Official brand zips from developers.strava.com/guidelines (Sept 2025 pack): filenames differ from the ticket (upstream has `…_with_orange`, 1x+2x only, no 3x; `horiz_white` used for the ticket's `horiz_light` path, bytes `cmp`-identical, plus the black sibling for the light theme). No `strava://oauth/mobile/authorize` app-first path: kept the `https://…/oauth/authorize` URL in `openAuthSessionAsync` (works with/without the Strava app) since app-switch can't be verified without a device — do not block.
+- Left: live connect + revoke-card rendering need a human dev-build pass (see TODO(visual) above); the `queueSlot` prop waits for T-101; S0 Intégrations row now shows `Strava ✓` when connected.
