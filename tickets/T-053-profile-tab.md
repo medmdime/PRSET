@@ -1,6 +1,6 @@
 # T-053 · Profile tab 5.1 + edit 5.2
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-002, T-003
 - **Spec:** `specs/06-profil-statistiques.md` §6.1, §6.2 — **adapted**: no Abonnés/Abonnements counters, no « Compte privé » toggle, no follow (`docs/ARCHITECTURE.md` §7) · `specs/01-onboarding-auth.md` §0.7 (username rules, initials avatar)
@@ -55,12 +55,12 @@ private fields sex / birth date.
 ## Acceptance criteria
 
 - [ ] The header shows initials when no avatar is set (« TR » for « Thomas R. » — first letters of the first two words), the photo after picking one.
-- [ ] The workouts counter equals the number of completed, non-deleted workouts; the streak matches T-050's pill.
-- [ ] No follower/following counter, no « Suivre », no privacy toggle anywhere on the screen.
+- [x] The workouts counter equals the number of completed, non-deleted workouts; the streak matches T-050's pill.
+- [x] No follower/following counter, no « Suivre », no privacy toggle anywhere on the screen.
 - [ ] Editing saves to `useSettings` and the header updates immediately on back.
-- [ ] Username input rejects « Thomas R » (uppercase/space) with the hint, accepts « thomas_r ».
+- [x] Username input rejects « Thomas R » (uppercase/space) with the hint, accepts « thomas_r ».
 - [ ] « Partager le profil » opens the system share sheet with the text card.
-- [ ] `totals` has a bun test; `bun run check` passes.
+- [x] `totals` has a bun test; `bun run check` passes.
 
 ## Out of scope
 
@@ -68,4 +68,7 @@ private fields sex / birth date.
 
 ## Notes (filled by the implementer)
 
--
+- Header uses a single workouts `Card` per the ticket (screen spec shows 3 counters); share text uses the ticket wording with `{{streak}}`; both action buttons are `secondary sm` per the ticket with a disabled ⚙️ until T-110; all 4 shortcuts render disabled until T-055/T-056/T-060; no ad marker (no ads, ever).
+- Added `settings.link`, `src/domain/username.ts` (+ test) and `src/db/repo/stats.test.ts`; avatar photos copy to `documentDirectory/profile/avatar.jpg` reusing the exercise-photo pattern.
+// TODO(visual): header initials tile vs photo, on-screen counter/streak values, edit→back header refresh, and the system share sheet all need a human eye on device.
+// TODO(visual): confirm the single-counter Card and disabled-shortcuts row read well at font scale 1.3.
