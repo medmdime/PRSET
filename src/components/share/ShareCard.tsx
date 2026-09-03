@@ -9,6 +9,8 @@ import { Image } from 'expo-image';
 
 import { DARK, GLOW, GOLD, fonts, radius } from '@/theme/tokens';
 
+import { Wordmark } from '@/components/brand/Wordmark';
+
 import { SHARE_W, type ShareBlock, type ShareData, type ShareLayout } from '@/share/template';
 
 export interface ShareCardProps {
@@ -140,12 +142,10 @@ function renderBlock(block: ShareBlock, data: ShareData, s: number, overflowLabe
       );
     case 'wordmark':
       return (
-        <View key={block.kind} style={[styles.abs, style, styles.center]}>
-          <RNText
-            accessibilityLabel={watermark}
-            style={{ fontFamily: fonts.sansSemiBold, fontSize: scaled(block.fontSize, s), letterSpacing: scaled(6, s), color: DARK.t3 }}
-          >
-            {`PRSET  ·  ${watermark}`}
+        <View key={block.kind} style={[styles.abs, style, styles.center, styles.row]} accessibilityLabel={watermark}>
+          <Wordmark size={scaled(block.fontSize, s)} color={DARK.t1} />
+          <RNText style={{ fontFamily: fonts.sansSemiBold, fontSize: scaled(block.fontSize, s), color: DARK.t3 }}>
+            {`·  ${watermark}`}
           </RNText>
         </View>
       );

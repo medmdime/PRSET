@@ -1028,6 +1028,10 @@
       "explorePrograms": "Explorer les programmes"
     }
   },
+  "links": {
+    "unknown": "Ce lien ne mène nulle part.",
+    "openingRoutine": "Ouverture de la routine…"
+  },
   "import": {
     "title": "Importer depuis {{source}}",
     "ready": "Ton historique est prêt à bouger.",

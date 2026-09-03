@@ -3,6 +3,9 @@ import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { Wordmark } from '@/components/brand/Wordmark';
 
 import { Row } from '@/components/settings/Row';
 import { Section } from '@/components/settings/Section';
@@ -47,9 +50,9 @@ export default function AboutScreen() {
 
   return (
     <Screen title={t('settings.about')} accessory={<SettingsBack />}>
-      <Text variant="headline" align="center">
-        PRSET
-      </Text>
+      <View style={styles.brand}>
+        <Wordmark size={28} />
+      </View>
       <Text variant="caption" tone="t3" align="center">
         {t('app.tagline')}
       </Text>
@@ -73,3 +76,7 @@ export default function AboutScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  brand: { alignItems: 'center' },
+});

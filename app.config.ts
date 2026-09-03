@@ -27,7 +27,7 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: 'app.prset.mobile',
     supportsTablet: false,
-    icon: './assets/expo.icon',
+    icon: './assets/images/icon.png',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
       NSPhotoLibraryUsageDescription: 'Pour ajouter des photos à tes séances et tes photos de progression.',

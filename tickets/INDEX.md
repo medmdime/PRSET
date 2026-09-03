@@ -114,7 +114,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 |---|---|---|---|---|
 | [T-110](T-110-settings.md) | Settings (spec 09 adapted): every section bound to `useSettings`, plates inventory, danger zone | T-002 | L | done |
 | [T-111](T-111-theme-and-a11y.md) | Light theme polish, smooth theme transition, reduce-transparency / contrast, font scale audit | T-110 | S | done |
-| [T-112](T-112-deep-links-and-branding.md) | Deep links, app icon, splash, wordmark | T-004 | S | todo |
+| [T-112](T-112-deep-links-and-branding.md) | Deep links, app icon, splash, wordmark | T-004 | S | done |
 | [T-113](T-113-health.md) | Apple Health / Health Connect (V1.1) | T-060, T-110 | M | todo |
 | [T-114](T-114-live-activity.md) | Live Activity / Dynamic Island timer + Android persistent notification (V1.1) | T-016 | L | todo |
 | [T-115](T-115-release-prep.md) | Happy-path checklist, EAS profiles, privacy policy page, store metadata | all E1–E10 | M | todo |
