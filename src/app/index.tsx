@@ -1,5 +1,6 @@
 import { Redirect } from 'expo-router';
 
+import { resolveOnboardingTarget } from '@/lib/onboarding';
 import { useSettings } from '@/store/settings';
 
 // Splash gate (ticket T-070): decides in < 1 s where to go. A finished
@@ -9,12 +10,14 @@ export default function Index() {
   const onboardingStep = useSettings((s) => s.onboardingStep);
   const questionnaireStep = useSettings((s) => s.questionnaireStep);
 
-  if (onboardingDone) return <Redirect href="/(tabs)/workout" />;
-  switch (onboardingStep ?? 'intro') {
+  const target = resolveOnboardingTarget({ onboardingDone, onboardingStep, questionnaireStep });
+  switch (target.route) {
+    case 'workout':
+      return <Redirect href="/(tabs)/workout" />;
     case 'profile':
       return <Redirect href="/onboarding/profile" />;
     case 'questionnaire':
-      return <Redirect href={{ pathname: '/onboarding/questionnaire', params: { step: String(questionnaireStep) } }} />;
+      return <Redirect href={{ pathname: '/onboarding/questionnaire', params: { step: String(target.step) } }} />;
     case 'permissions':
       return <Redirect href="/onboarding/permissions" />;
     case 'import':
