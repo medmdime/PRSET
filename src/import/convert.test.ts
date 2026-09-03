@@ -12,7 +12,7 @@ import { buildIndex } from '@/catalog/index';
 import { createTestDb } from '@/db/test-db';
 import { createCustomExercise, listCustomExercises } from '@/db/repo/exercises';
 import { listImportMappings } from '@/db/repo/imports';
-import { listWorkouts } from '@/db/repo/workouts';
+import { insertCompletedWorkout, listWorkouts } from '@/db/repo/workouts';
 import { personalRecords } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
@@ -71,6 +71,19 @@ describe('toWorkoutTrees', () => {
     const trees = toWorkoutTrees(parsed, partial);
     expect(trees).toHaveLength(1);
     expect(trees[0]!.exercises).toHaveLength(1);
+  });
+
+  test('insertCompletedWorkout stores a tree as completed/private with aggregates', () => {
+    const db = createTestDb();
+    const parsed = parseHevy(csv);
+    const trees = toWorkoutTrees(parsed, { 'Bench Press (Barbell)': 'developpe-couche-barre' });
+    const saved = insertCompletedWorkout(db, trees[0]!);
+    expect(saved.status).toBe('completed');
+    expect(saved.visibility).toBe('private');
+    expect(saved.importSource).toBe('hevy');
+    // W 60×10 excluded: 80×8 + 80×7 + 80×5.
+    expect(saved.volumeKg).toBe(1600);
+    expect(saved.setCount).toBe(3);
   });
 });
 
