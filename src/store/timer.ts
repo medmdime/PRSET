@@ -146,6 +146,8 @@ export const useTimer = create<TimerState>((set, get) => ({
   onSetCompleted: async (workoutExerciseId, setNumber) => {
     const settings = getSettings();
     if (!settings.restAutoStart) return;
+    // Edit mode (T-024): rest timer disabled, chrono frozen.
+    if (useActiveWorkout.getState().mode === 'edit') return;
     const workout = useActiveWorkout.getState().workout;
     if (!workout) return;
     const we = workout.exercises.find((e) => e.id === workoutExerciseId);

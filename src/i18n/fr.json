@@ -273,7 +273,10 @@
     "edit": {
       "banner": "Modification d'une séance passée — le chrono est figé",
       "discardTitle": "Annuler les modifications ?",
-      "discardBody": "La séance restera telle qu'elle était."
+      "discardBody": "La séance restera telle qu'elle était.",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saved": "Séance mise à jour"
     },
     "picker": {
       "title": "Ajouter un exercice",
@@ -334,7 +337,27 @@
     "actions": {
       "delete": "Supprimer",
       "repeat": "Répéter la séance",
-      "saveRoutine": "Enregistrer comme routine"
+      "saveRoutine": "Enregistrer comme routine",
+      "edit": "Modifier",
+      "saveAsRoutine": "Enregistrer comme routine"
+    },
+    "delete": {
+      "title": "Supprimer la séance ?",
+      "body": "Les statistiques et les records seront recalculés.",
+      "confirm": "Supprimer",
+      "done": "Séance supprimée"
+    },
+    "saveAsRoutine": {
+      "title": "Enregistrer comme routine",
+      "placeholder": "Nom de la routine",
+      "done": "Routine créée",
+      "view": "Voir"
+    },
+    "repeat": {
+      "activeExists": {
+        "title": "Une séance est déjà en cours",
+        "body": "Reprends la séance en cours pour la terminer avant d'en démarrer une autre."
+      }
     },
     "detail": {
       "notFound": "Séance introuvable"

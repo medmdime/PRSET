@@ -273,7 +273,10 @@
     "edit": {
       "banner": "Editing a past workout — the clock is frozen",
       "discardTitle": "Discard changes?",
-      "discardBody": "The workout will stay as it was."
+      "discardBody": "The workout will stay as it was.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saved": "Workout updated"
     },
     "picker": {
       "title": "Add exercise",
@@ -334,7 +337,27 @@
     "actions": {
       "delete": "Delete",
       "repeat": "Repeat workout",
-      "saveRoutine": "Save as routine"
+      "saveRoutine": "Save as routine",
+      "edit": "Edit",
+      "saveAsRoutine": "Save as routine"
+    },
+    "delete": {
+      "title": "Delete this workout?",
+      "body": "Statistics and records will be recalculated.",
+      "confirm": "Delete",
+      "done": "Workout deleted"
+    },
+    "saveAsRoutine": {
+      "title": "Save as routine",
+      "placeholder": "Routine name",
+      "done": "Routine created",
+      "view": "View"
+    },
+    "repeat": {
+      "activeExists": {
+        "title": "A workout is already in progress",
+        "body": "Resume the current workout and finish it before starting another one."
+      }
     },
     "detail": {
       "notFound": "Workout not found"

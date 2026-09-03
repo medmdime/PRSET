@@ -430,6 +430,57 @@ describe('workouts', () => {
     expect(workoutsRepo.getWorkout(db, w.id)!.exercises[0]!.sets[0]!.id).toBe(s.id);
   });
 
+  test('replaceWorkoutTree persists header fields edited in the summary', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.startWorkout(db, { title: 'Old', startedAt: 1000 });
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w.id, { endedAt: 2000 });
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    workoutsRepo.replaceWorkoutTree(db, w.id, {
+      title: 'New title',
+      description: 'felt good',
+      startedAt: 1100,
+      endedAt: 2200,
+      visibility: 'followers',
+      exercises: [
+        {
+          id: tree.exercises[0]!.id,
+          exerciseId: ex.id,
+          position: 0,
+          sets: [{ id: tree.exercises[0]!.sets[0]!.id, position: 0, setType: 'N', weightKg: 80, reps: 8, completed: true }],
+        },
+      ],
+    });
+    const updated = workoutsRepo.getWorkout(db, w.id)!;
+    expect(updated.title).toBe('New title');
+    expect(updated.description).toBe('felt good');
+    expect(updated.startedAt).toBe(1100);
+    expect(updated.endedAt).toBe(2200);
+    expect(updated.visibility).toBe('followers');
+  });
+
+  test('replaceWorkoutTree removing the record-setting set recomputes records', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.startWorkout(db, { title: 'W', startedAt: 1000 });
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w.id, { endedAt: 2000 });
+    expect(recordsRepo.getBests(db, ex.id).maxWeightKg).toBe(80);
+    const tree = workoutsRepo.getWorkout(db, w.id)!;
+    // Drop the record-setting set entirely (empty sets list).
+    workoutsRepo.replaceWorkoutTree(db, w.id, {
+      exercises: [{ id: tree.exercises[0]!.id, exerciseId: ex.id, position: 0, sets: [] }],
+    });
+    const updated = workoutsRepo.getWorkout(db, w.id)!;
+    expect(updated.exercises[0]!.sets.length).toBe(0);
+    expect(updated.volumeKg).toBe(0);
+    expect(recordsRepo.getBests(db, ex.id).maxWeightKg).toBeNull();
+    expect(recordsRepo.listRecords(db, { exerciseId: ex.id })).toEqual([]);
+  });
+
   test('replaceWorkoutTree rollback on a completed workout keeps aggregates and records', () => {
     const db = createTestDb();
     const ex = makeExercise(db);

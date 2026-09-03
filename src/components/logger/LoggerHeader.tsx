@@ -19,6 +19,8 @@ export function LoggerHeader({
   onClose,
   onFinish,
   onMenu,
+  cancelTitle,
+  finishTitle,
 }: {
   title: string;
   onTitleChange: (t: string) => void;
@@ -26,6 +28,10 @@ export function LoggerHeader({
   onClose: () => void;
   onFinish: () => void;
   onMenu: () => void;
+  /** Edit mode (T-024): left ✕ becomes a ghost « Annuler » button. */
+  cancelTitle?: string;
+  /** Edit mode (T-024): right « Terminer » becomes « Enregistrer ». */
+  finishTitle?: string;
 }) {
   const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -35,7 +41,11 @@ export function LoggerHeader({
   return (
     <View style={[styles.header, { paddingTop: insets.top + 4, backgroundColor: c.chrome }]}>
       <BlurView tint={scheme === 'light' ? 'light' : 'dark'} intensity={20} style={StyleSheet.absoluteFill} />
-      <IconButton icon="close" label={t('workout.minimizeA11y')} onPress={onClose} size={40} variant="ghost" />
+      {cancelTitle ? (
+        <Button title={cancelTitle} variant="ghost" size="sm" onPress={onClose} />
+      ) : (
+        <IconButton icon="close" label={t('workout.minimizeA11y')} onPress={onClose} size={40} variant="ghost" />
+      )}
       <View style={styles.centre}>
         {editing ? (
           <TextInput
@@ -66,7 +76,7 @@ export function LoggerHeader({
           {chrono}
         </Text>
       </View>
-      <Button title={t('workout.finish')} variant="success" size="sm" onPress={onFinish} />
+      <Button title={finishTitle ?? t('workout.finish')} variant="success" size="sm" onPress={onFinish} />
       <IconButton icon={<IconMoreHorizontal size={20} color={c.t3} />} label={t('common.moreActions')} onPress={onMenu} size={44} />
     </View>
   );

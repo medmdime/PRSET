@@ -923,6 +923,11 @@ export function replaceWorkoutTree(
   db: AppDb,
   workoutId: string,
   tree: {
+    title?: string;
+    description?: string | null;
+    startedAt?: number;
+    endedAt?: number | null;
+    visibility?: import('@/domain/enums').Visibility;
     exercises: {
       id?: string;
       exerciseId: string;
@@ -1057,6 +1062,13 @@ export function replaceWorkoutTree(
 
     // Recompute cached aggregates (W sets excluded from volume, like finishWorkout).
     const w = tx.select().from(workouts).where(eq(workouts.id, workoutId)).get() as typeof workouts.$inferSelect | undefined;
+    // Header fields edited through the summary screen (T-024 edit mode).
+    const headerPatch: Record<string, unknown> = {};
+    if (tree.title !== undefined) headerPatch['title'] = tree.title;
+    if (tree.description !== undefined) headerPatch['description'] = tree.description;
+    if (tree.startedAt !== undefined) headerPatch['startedAt'] = tree.startedAt;
+    if (tree.endedAt !== undefined) headerPatch['endedAt'] = tree.endedAt;
+    if (tree.visibility !== undefined) headerPatch['visibility'] = tree.visibility;
     const afterWes = nonDeletedExercises(tx, workoutId);
     let volumeKg = 0;
     let setCount = 0;
@@ -1075,7 +1087,7 @@ export function replaceWorkoutTree(
       }
       // Completed workouts stamp completedAt on completed sets missing it.
       if (w?.status === 'completed') {
-        const stamp = w.endedAt ?? now();
+        const stamp = tree.endedAt ?? w.endedAt ?? now();
         for (const s of sets) {
           if (s.completed && s.completedAt == null) {
             tx.update(workoutSets)
@@ -1086,7 +1098,7 @@ export function replaceWorkoutTree(
         }
       }
     }
-    tx.update(workouts).set({ volumeKg, setCount, ...stampUpdate() } as never).where(eq(workouts.id, workoutId)).run();
+    tx.update(workouts).set({ volumeKg, setCount, ...headerPatch, ...stampUpdate() } as never).where(eq(workouts.id, workoutId)).run();
 
     // Records for the union of exercises before and after the edit.
     const afterIds = afterWes.map((we) => we.exerciseId);

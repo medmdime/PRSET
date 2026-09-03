@@ -10,12 +10,14 @@ import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { StreakBadge } from '@/components/home/StreakBadge'
 import { WorkoutCard } from '@/components/home/WorkoutCard'
+import { SaveRoutineSheet, type SaveRoutineSheetHandle } from '@/components/workout/SaveRoutineSheet'
 import { db } from '@/db/client'
 import { workouts, type Workout } from '@/db/schema'
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { useBottomInset } from '@/components/navigation/BannerSlot'
 import { deleteWorkout, listWorkouts, restoreWorkout, workoutCardPreviews } from '@/db/repo/workouts'
+import { useWorkoutActions } from '@/hooks/use-workout-actions'
 import { confirm } from '@/store/dialog'
 import { showToast } from '@/store/toast'
 import { space } from '@/theme/tokens';
@@ -35,6 +37,8 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false)
   const [menuFor, setMenuFor] = useState<Workout | null>(null)
   const menuRef = useRef<SheetHandle>(null)
+  const saveRoutineRef = useRef<SaveRoutineSheetHandle>(null)
+  const { editWorkout, repeatWorkout } = useWorkoutActions()
   const isReady = rows !== undefined
 
   const list = useMemo(() => [...((rows as unknown as Workout[]) ?? []), ...extra], [rows, extra])
@@ -64,11 +68,32 @@ export default function HomeScreen() {
   const onDelete = async () => {
     if (!menuFor) return
     menuRef.current?.dismiss()
-    const ok = await confirm({ title: t('home.delete.title'), body: t('home.delete.body'), confirmLabel: t('common.delete'), destructive: true })
+    const body = menuFor.stravaState === 'sent' ? `${t('workout.delete.body')}\n${t('strava.deleteWarning')}` : t('workout.delete.body')
+    const ok = await confirm({ title: t('workout.delete.title'), body, confirmLabel: t('workout.delete.confirm'), cancelLabel: t('common.cancel'), destructive: true })
     if (ok) {
       deleteWorkout(db, menuFor.id)
-      showToast({ message: t('home.deletedToast'), action: { label: t('common.undo'), onPress: () => restoreWorkout(db, menuFor.id) } })
+      showToast({ message: t('workout.delete.done'), action: { label: t('common.undo'), onPress: () => restoreWorkout(db, menuFor.id) } })
     }
+  }
+
+  const onEdit = () => {
+    if (!menuFor) return
+    menuRef.current?.dismiss()
+    void editWorkout(menuFor.id)
+  }
+
+  const onRepeat = () => {
+    if (!menuFor) return
+    menuRef.current?.dismiss()
+    void repeatWorkout(menuFor.id)
+  }
+
+  const onSaveRoutine = () => {
+    if (!menuFor) return
+    const id = menuFor.id
+    const title = menuFor.title
+    menuRef.current?.dismiss()
+    saveRoutineRef.current?.open(id, title)
   }
 
   const empty = isReady && list.length === 0 ? (
@@ -110,11 +135,15 @@ export default function HomeScreen() {
           }
         />
       )}
-      <Sheet ref={menuRef} snapPoints={['34%']}>
+      <Sheet ref={menuRef} snapPoints={['44%']}>
         <View style={styles.menu}>
-          <Button title={t('home.menu.delete')} variant="ghost" onPress={onDelete} />
+          <Button title={t('workout.actions.edit')} variant="ghost" onPress={onEdit} />
+          <Button title={t('workout.actions.repeat')} variant="ghost" onPress={onRepeat} />
+          <Button title={t('workout.actions.saveAsRoutine')} variant="ghost" onPress={onSaveRoutine} />
+          <Button title={t('workout.actions.delete')} variant="ghost" onPress={() => void onDelete()} />
         </View>
       </Sheet>
+      <SaveRoutineSheet ref={saveRoutineRef} />
     </Screen>
   )
 }
