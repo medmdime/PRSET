@@ -52,3 +52,4 @@ Better-OpenCodeMCP/
 
 # worktree-local symlink to the main checkout mid-session
 node_modules
+.scratch/
