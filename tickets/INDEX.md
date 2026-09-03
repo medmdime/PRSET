@@ -50,7 +50,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
-| [T-040](T-040-exercises-tab.md) | Exercises tab 4.1: unified index, search, filters, sort, Perso badge | T-003, T-002 | M | todo |
+| [T-040](T-040-exercises-tab.md) | Exercises tab 4.1: unified index, search, filters, sort, Perso badge | T-003, T-002 | M | done |
 | [T-041](T-041-exercise-page.md) | Exercise page 4.2: À propos · Historique · Graphiques · Records | T-040, T-043, T-052 | L | todo |
 | [T-042](T-042-custom-exercise-form.md) | Create/edit custom exercise 4.3 (closed dropdowns, photo, archive) | T-040 | M | todo |
 | [T-043](T-043-silhouette.md) | Anatomical silhouette SVG (front/back, 16 regions, primary/secondary, heatmap) | — | M | done |

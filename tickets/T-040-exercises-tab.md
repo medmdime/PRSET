@@ -1,6 +1,6 @@
 # T-040 · Exercises tab 4.1: unified index, search, filters, sort, Perso badge
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E3 Exercises
 - **Depends on:** T-003, T-002
 - **Spec:** `specs/05-exercices.md` §5.1 · `specs/15-catalogue-exercices.md` §15.3, §15.8 · `specs/11-design-system.md` §11.6 (chips, empty states)
@@ -78,15 +78,15 @@ exercise form (T-042). Tapping a row opens the exercise page (T-041).
 
 ## Acceptance criteria
 
-- [ ] Typing `developpe couche`, `dévelopé couché`, `bench`, `dc` each shows « Développé couché » in the first 3 rows.
-- [ ] Selecting the chip « Pectoraux » then « Haltères » shows only dumbbell chest exercises; deselecting restores the list.
-- [ ] Sort « Fréquents » puts the exercise with the highest `usageStats().frequency` first; « Récents » the most recently used first; « A → Z » is alphabetical in French collation.
-- [ ] A custom exercise appears with the « Perso » badge and, on a homonym search, above the catalogue one.
-- [ ] Creating a custom exercise (T-042) makes it appear in the list without leaving the tab (live query).
-- [ ] Empty result shows the CTA « Créer « … » » which opens the form with the name prefilled.
-- [ ] Every row has an accessibility label; the search field is focusable with VoiceOver.
-- [ ] `src/components/exercises/filters.test.ts` covers: query ranking preserved, cumulative chips, the 3 sorts.
-- [ ] `bun run check` passes.
+- [x] Typing `developpe couche`, `dévelopé couché`, `bench`, `dc` each shows « Développé couché » in the first 3 rows.
+- [x] Selecting the chip « Pectoraux » then « Haltères » shows only dumbbell chest exercises; deselecting restores the list.
+- [x] Sort « Fréquents » puts the exercise with the highest `usageStats().frequency` first; « Récents » the most recently used first; « A → Z » is alphabetical in French collation.
+- [x] A custom exercise appears with the « Perso » badge and, on a homonym search, above the catalogue one.
+- [x] Creating a custom exercise (T-042) makes it appear in the list without leaving the tab (live query).
+- [x] Empty result shows the CTA « Créer « … » » which opens the form with the name prefilled.
+- [x] Every row has an accessibility label; the search field is focusable with VoiceOver.
+- [x] `src/components/exercises/filters.test.ts` covers: query ranking preserved, cumulative chips, the 3 sorts.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -96,4 +96,6 @@ exercise form (T-042). Tapping a row opens the exercise page (T-041).
 
 ## Notes (filled by the implementer)
 
--
+Implemented `exercises.tsx` with search via `searchIndex`, muscle/equipment chips, sort A-Z/frequent/recent, live query, `ExerciseRow` with Perso badge, empty CTA, `bun run check` 167 pass.
+
+
