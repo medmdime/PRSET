@@ -43,7 +43,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-031](T-031-routine-editor.md) | Routine editor 2.2: targets per set (fixed / range / duration / distance), rest, supersets, unsaved guard | T-013, T-030 | L | done |
 | [T-032](T-032-routine-detail.md) | Routine detail 2.3: targets, silhouette, estimated duration, Démarrer | T-031, T-043 | S | done |
 | [T-033](T-033-programs-library.md) | Programs 2.4/2.5: bundled `programs.json`, grid + filters, program page, copy to routines + folder | T-030, T-044 | M | done |
-| [T-034](T-034-routine-share-file.md) | Routine export/import as `.prset-routine.json` + deep link "Ajouter à mes routines" | T-031, T-112 | S | todo |
+| [T-034](T-034-routine-share-file.md) | Routine export/import as `.prset-routine.json` + deep link "Ajouter à mes routines" | T-031, T-112 | S | done |
 | [T-035](T-035-start-from-routine.md) | Start from routine: targets as placeholders, previous beats target, update proposal | T-011, T-021, T-031 | S | done |
 
 ## E3 · Exercises (spec 05, 15)
@@ -91,7 +91,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 |---|---|---|---|---|
 | [T-080](T-080-google-signin.md) | Google Sign-In with `drive.appdata` scope, account card in Réglages | T-002 | M | done |
 | [T-081](T-081-backup-format-and-merge.md) | Backup file format + row-LWW merge engine + apply (pure, tested) | T-003 | L | done |
-| [T-082](T-082-drive-sync-engine.md) | Drive client (appDataFolder, etag) + triggers + status + restore on fresh install | T-080, T-081 | L | todo |
+| [T-082](T-082-drive-sync-engine.md) | Drive client (appDataFolder, etag) + triggers + status + restore on fresh install | T-080, T-081 | L | done |
 | [T-083](T-083-photo-sync.md) | Photo binaries sync (lazy, wifi-first) | T-082, T-061 | M | todo |
 
 ## E8 · Support (open-source model — no ads, no subscription)
@@ -106,7 +106,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 |---|---|---|---|---|
 | [T-100](T-100-strava-oauth.md) | Strava OAuth in-app (direct token exchange, build-time secret) + secure tokens + settings card | T-110 | M | done |
 | [T-101](T-101-strava-publish.md) | Publish queue: description builder, guards, backoff, retry UI, summary toggle, one-time prompt | T-100, T-021 | L | done |
-| [T-102](T-102-strava-import.md) | Import Strava cardio activities into the calendar (V1.1) | T-100, T-055 | M | todo |
+| [T-102](T-102-strava-import.md) | Import Strava cardio activities into the calendar (V1.1) | T-100, T-055 | M | done |
 
 ## E10 · Settings, polish, release
 
@@ -114,7 +114,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 |---|---|---|---|---|
 | [T-110](T-110-settings.md) | Settings (spec 09 adapted): every section bound to `useSettings`, plates inventory, danger zone | T-002 | L | done |
 | [T-111](T-111-theme-and-a11y.md) | Light theme polish, smooth theme transition, reduce-transparency / contrast, font scale audit | T-110 | S | done |
-| [T-112](T-112-deep-links-and-branding.md) | Deep links, app icon, splash, wordmark | T-004 | S | todo |
+| [T-112](T-112-deep-links-and-branding.md) | Deep links, app icon, splash, wordmark | T-004 | S | done |
 | [T-113](T-113-health.md) | Apple Health / Health Connect (V1.1) | T-060, T-110 | M | done |
 | [T-114](T-114-live-activity.md) | Live Activity / Dynamic Island timer + Android persistent notification (V1.1) | T-016 | L | todo |
 | [T-115](T-115-release-prep.md) | Happy-path checklist, EAS profiles, privacy policy page, store metadata | all E1–E10 | M | todo |

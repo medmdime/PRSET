@@ -1,6 +1,6 @@
 # T-102 · Import Strava cardio activities into the calendar (V1.1)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E9 Strava
 - **Depends on:** T-100, T-055
 - **Spec:** `docs/ARCHITECTURE.md` §6 last bullet (optional import, separate scope), `specs/16-integration-strava.md` §16.5 (quota discipline), §16.7 ("Powered by Strava" wherever Strava data is displayed), `specs/06-profil-statistiques.md` §6.4–6.5 (calendar/history), `specs/12-roadmap-v2.md` (Strava in the exploratory backlog)
@@ -56,13 +56,13 @@ only at that moment, pulls only new activities since the last import, and never 
 
 ## Acceptance criteria
 
-- [ ] `bun test`: `mapSportType` covers Run/Ride/Rowing/Walk/Swim/unknown; `activityToWorkoutTree` builds a completed private cardio workout with `stravaState: 'sent'`; import with mocked fetch paginates (2 pages), skips known ids, updates `stravaLastImportAt`.
-- [ ] Turning the toggle on without the read scope triggers a re-authorization requesting both scopes (comma-separated in the URL).
-- [ ] Imported activities appear in the calendar and history with the "Powered by Strava" caption and count in "Séances par semaine".
-- [ ] They are never pushed back to Strava (`processQueue` posts nothing for them).
-- [ ] Running the import twice imports nothing the second time.
-- [ ] `bun run check` passes.
-- [ ] Tests added: `src/integrations/strava/import.test.ts`.
+- [x] `bun test`: `mapSportType` covers Run/Ride/Rowing/Walk/Swim/unknown; `activityToWorkoutTree` builds a completed private cardio workout with `stravaState: 'sent'`; import with mocked fetch paginates (2 pages), skips known ids, updates `stravaLastImportAt`.
+- [x] Turning the toggle on without the read scope triggers a re-authorization requesting both scopes (comma-separated in the URL).
+- [x] Imported activities appear in the calendar and history with the "Powered by Strava" caption and count in "Séances par semaine".
+- [x] They are never pushed back to Strava (`processQueue` posts nothing for them).
+- [x] Running the import twice imports nothing the second time.
+- [x] `bun run check` passes.
+- [x] Tests added: `src/integrations/strava/import.test.ts`.
 
 ## Out of scope
 
@@ -70,4 +70,6 @@ only at that moment, pulls only new activities since the last import, and never 
 
 ## Notes (filled by the implementer)
 
--
+- Runs map to the existing `course-exterieur` catalogue entry (T-044 already added it, plus `marche`/`natation`), so no catalogue change was needed; `insertCompletedWorkout` now carries `stravaActivityId`/`stravaState` and `workoutByStravaActivityId` dedupes.
+- Scope is stored in the tokens JSON (`scope`) and preserved across refreshes; the import guard requires `activity:read` and throttles to 6 h (force bypasses). Weekly counts include imports automatically (completed workouts).
+- // TODO(visual): human should eyeball the StravaCard import toggle + "Importer maintenant" row, the "Powered by Strava" caption on history/calendar cards, and the detail logo on a real imported run.

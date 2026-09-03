@@ -1,0 +1,14 @@
+<!-- PRSET monogram, Android adaptive-icon foreground (ticket T-112 §5):
+     transparent 1024 × 1024 with the monogram inside the 20 % safe zone
+     (central 60 %, 614 px) so launchers never clip the bar or plates. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g fill="#FFFFFF" transform="translate(204.8 204.8) scale(9.6)">
+    <rect x="20" y="10" width="9" height="44"/>
+    <rect x="20" y="10" width="25" height="9"/>
+    <rect x="36" y="10" width="9" height="24"/>
+    <rect x="20" y="25" width="25" height="9"/>
+    <rect x="10" y="29" width="44" height="6" rx="3"/>
+    <rect x="5" y="24" width="6" height="16" rx="2"/>
+    <rect x="53" y="24" width="6" height="16" rx="2"/>
+  </g>
+</svg>

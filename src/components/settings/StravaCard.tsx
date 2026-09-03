@@ -6,6 +6,8 @@
 // Revoked (or previously connected): `strava.reconnect` + connect button.
 // T-101 mounts the failed-publications list in `queueSlot` below the card.
 
+import { format } from 'date-fns';
+import { enUS, fr } from 'date-fns/locale';
 import { Image } from 'expo-image';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,10 +20,13 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
+import { db } from '@/db/client';
 import { isStravaConfigured, loadStravaClientSecret, stravaClientId } from '@/integrations/strava/config';
+import { importStravaActivities } from '@/integrations/strava/import';
 import { connectStrava, disconnectStrava, StravaAuthError } from '@/integrations/strava/oauth';
-import { loadTokens } from '@/integrations/strava/tokens';
+import { hasReadScope, loadTokens } from '@/integrations/strava/tokens';
 import { haptics } from '@/lib/haptics';
+import { useLocale } from '@/lib/locale';
 import { confirm } from '@/store/dialog';
 import { showToast } from '@/store/toast';
 import { useSettings } from '@/store/settings';
@@ -36,16 +41,20 @@ export interface StravaCardProps {
 export function StravaCard({ queueSlot }: StravaCardProps) {
   const { t } = useTranslation();
   const { c, scheme } = useTheme();
+  const locale = useLocale();
   const stravaConnected = useSettings((s) => s.stravaConnected);
   const athleteName = useSettings((s) => s.stravaAthleteName);
   const connectedAt = useSettings((s) => s.stravaConnectedAt);
   const autoPublish = useSettings((s) => s.stravaAutoPublish);
+  const importEnabled = useSettings((s) => s.stravaImportEnabled);
+  const lastImportAt = useSettings((s) => s.stravaLastImportAt);
   const set = useSettings((s) => s.set);
 
   const [secret, setSecret] = useState<string | null>(null);
   const [secretLoaded, setSecretLoaded] = useState(false);
   const [hasTokens, setHasTokens] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -93,6 +102,49 @@ export function StravaCard({ queueSlot }: StravaCardProps) {
       else showToast({ message: t('strava.error.strava') });
     } finally {
       setBusy(false);
+    }
+  };
+
+  const onImportToggle = async (v: boolean) => {
+    if (busy || importing) return;
+    if (!v) {
+      set({ stravaImportEnabled: false });
+      return;
+    }
+    // Turning on: the grant must include `activity:read`. Re-authorize with
+    // both scopes when it is missing; a cancel leaves the toggle off.
+    try {
+      const tokens = await loadTokens();
+      if (!hasReadScope(tokens)) {
+        setBusy(true);
+        try {
+          const out = await connectStrava({ scopes: ['activity:write', 'activity:read'] });
+          refreshTokens();
+          if (out === 'cancelled') {
+            showToast({ message: t('strava.needsReadScope') });
+            return;
+          }
+        } finally {
+          setBusy(false);
+        }
+      }
+      set({ stravaImportEnabled: true });
+    } catch (e) {
+      if (e instanceof StravaAuthError && e.code === 'network') showToast({ message: t('strava.error.network') });
+      else showToast({ message: t('strava.error.strava') });
+    }
+  };
+
+  const onImportNow = async () => {
+    if (importing) return;
+    setImporting(true);
+    try {
+      const out = await importStravaActivities(db, { force: true });
+      showToast({ message: t('strava.imported', { count: out.imported }) });
+    } catch {
+      showToast({ message: t('strava.error.strava') });
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -158,6 +210,26 @@ export function StravaCard({ queueSlot }: StravaCardProps) {
                 description={t('strava.privateNever')}
                 value={autoPublish}
                 onValueChange={(v) => set({ stravaAutoPublish: v })}
+              />
+              <Toggle
+                label={t('strava.importToggle')}
+                value={importEnabled}
+                onValueChange={(v) => void onImportToggle(v)}
+                disabled={busy}
+              />
+              {lastImportAt != null ? (
+                <Text variant="caption" tone="t3">
+                  {t('strava.lastImport', {
+                    date: format(new Date(lastImportAt), 'd MMM yyyy', { locale: locale === 'en' ? enUS : fr }),
+                  })}
+                </Text>
+              ) : null}
+              <Button
+                title={t('strava.importNow')}
+                variant="secondary"
+                size="sm"
+                disabled={importing || !importEnabled}
+                onPress={() => void onImportNow()}
               />
               {poweredBy}
               <View style={[styles.separator, { borderTopColor: c.line }]} />

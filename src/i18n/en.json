@@ -511,7 +511,18 @@
       "unknownExercises_one": "{{count}} unknown exercise will be created",
       "unknownExercises_other": "{{count}} unknown exercises will be created",
       "fileTitle": "PRSET routine: {{title}}",
-      "invalidFile": "Invalid file"
+      "invalidFile": "Invalid file",
+      "title": "Share the routine",
+      "file": "Send the file",
+      "link": "Copy the link",
+      "copied": "Link copied",
+      "tooLarge": "Routine too large for a link — send the file instead"
+    },
+    "import": {
+      "title": "Add to my routines",
+      "add": "Add",
+      "invalid": "This routine file is invalid",
+      "added": "Routine added to your routines"
     }
   },
   "exercises": {
@@ -705,6 +716,25 @@
       "playServices": "Google Play services unavailable",
       "network": "No connection",
       "unknown": "Could not connect to Google"
+    }
+  },
+  "sync": {
+    "now": "Back up now",
+    "restore": "Restore from Drive",
+    "restoreConfirm": "Overwrite this phone with the Drive backup? Newer local data is kept when it is more recent.",
+    "deleteBackup": "Delete the Drive backup",
+    "deleteConfirm": "Permanently delete the backup from your Drive? This phone keeps its data.",
+    "auto": "Automatic backup",
+    "lastAt": "Last backup: {{when}}",
+    "never": "Never",
+    "restored": "Backup restored: {{count}} workouts",
+    "nothingFound": "No backup found on this account",
+    "error": {
+      "auth": "Google sign-in expired",
+      "network": "offline",
+      "conflict": "version conflict, try again",
+      "format": "unreadable backup",
+      "unknown": "unknown error"
     }
   },
   "settings": {
@@ -1028,6 +1058,10 @@
       "explorePrograms": "Explore programs"
     }
   },
+  "links": {
+    "unknown": "This link leads nowhere.",
+    "openingRoutine": "Opening routine…"
+  },
   "import": {
     "title": "Import from {{source}}",
     "ready": "Your history is ready to move.",
@@ -1122,6 +1156,11 @@
     "pending": "Pending",
     "sent": "Published",
     "rateLimited": "Strava quota reached, retrying tomorrow",
+    "importToggle": "Import my cardio activities",
+    "importNow": "Import now",
+    "imported": "{{count}} activities imported",
+    "lastImport": "Last import: {{date}}",
+    "needsReadScope": "PRSET needs to read your activities to import them.",
     "error": {
       "cancelled": "Connection cancelled",
       "network": "No connection",

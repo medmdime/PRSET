@@ -79,12 +79,21 @@ export interface Settings {
   googleAccountEmail: string | null;
   googleConnectedAt: number | null;
 
+  // Drive sync engine (ARCHITECTURE §5, ticket T-082)
+  lastSyncAt: number | null;
+  lastSyncError: string | null;
+  driveBackupFileId: string | null;
+  driveBackupEtag: string | null;
+  syncEnabled: boolean;
+
   // Integrations
   stravaAutoPublish: boolean;
   stravaConnected: boolean;
   stravaAthleteName: string | null;
   stravaConnectedAt: number | null;
   stravaPromptShown: boolean; // "Publier aussi sur Strava ?" asked once (spec 16.9)
+  stravaImportEnabled: boolean; // "Importer mes activités cardio" (T-102)
+  stravaLastImportAt: number | null; // epoch ms of the last import (quota: 6 h)
   healthWeightSource: 'prset' | 'health' | null;
   /** Apple Health / Health Connect opt-in state (spec 09 › Intégrations, T-113). */
   healthConnected: boolean;
@@ -184,11 +193,19 @@ export const DEFAULT_SETTINGS: Settings = {
   googleAccountEmail: null,
   googleConnectedAt: null,
 
+  lastSyncAt: null,
+  lastSyncError: null,
+  driveBackupFileId: null,
+  driveBackupEtag: null,
+  syncEnabled: true,
+
   stravaAutoPublish: false,
   stravaConnected: false,
   stravaAthleteName: null,
   stravaConnectedAt: null,
   stravaPromptShown: false,
+  stravaImportEnabled: false,
+  stravaLastImportAt: null,
   healthWeightSource: null,
   healthConnected: false,
   healthWriteWorkouts: true,
@@ -229,7 +246,7 @@ export const useSettings = create<SettingsStore>()(
     {
       name: 'settings',
       storage: createJSONStorage(() => mmkvStorage),
-      version: 7,
+      version: 10,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<Settings>;
         if (version < 2) {
@@ -248,11 +265,16 @@ export const useSettings = create<SettingsStore>()(
           state.googleConnectedAt ??= null;
           state.photoWatermark ??= false;
         }
-        if (version < 6) {
+        if (version < 10) {
           state.a11yHighContrast ??= false;
           state.a11yReduceTransparency ??= false;
-        }
-        if (version < 7) {
+          state.lastSyncAt ??= null;
+          state.lastSyncError ??= null;
+          state.driveBackupFileId ??= null;
+          state.driveBackupEtag ??= null;
+          state.syncEnabled ??= true;
+          state.stravaImportEnabled ??= false;
+          state.stravaLastImportAt ??= null;
           state.healthConnected ??= false;
           state.healthWriteWorkouts ??= true;
           state.healthPermissionDenied ??= false;

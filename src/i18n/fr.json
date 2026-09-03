@@ -511,7 +511,18 @@
       "unknownExercises_one": "{{count}} exercice inconnu sera créé",
       "unknownExercises_other": "{{count}} exercices inconnus seront créés",
       "fileTitle": "Routine PRSET : {{title}}",
-      "invalidFile": "Fichier invalide"
+      "invalidFile": "Fichier invalide",
+      "title": "Partager la routine",
+      "file": "Envoyer le fichier",
+      "link": "Copier le lien",
+      "copied": "Lien copié",
+      "tooLarge": "Routine trop lourde pour un lien — envoie le fichier"
+    },
+    "import": {
+      "title": "Ajouter à mes routines",
+      "add": "Ajouter",
+      "invalid": "Ce fichier de routine est invalide",
+      "added": "Routine ajoutée à tes routines"
     }
   },
   "exercises": {
@@ -705,6 +716,25 @@
       "playServices": "Services Google Play indisponibles",
       "network": "Pas de connexion",
       "unknown": "Connexion Google impossible"
+    }
+  },
+  "sync": {
+    "now": "Sauvegarder maintenant",
+    "restore": "Restaurer depuis Drive",
+    "restoreConfirm": "Écraser ce téléphone avec la sauvegarde Drive ? Tes données locales plus récentes seront conservées quand elles sont plus récentes.",
+    "deleteBackup": "Supprimer la sauvegarde Drive",
+    "deleteConfirm": "Supprimer définitivement la sauvegarde de ton Drive ? Ce téléphone garde ses données.",
+    "auto": "Sauvegarde automatique",
+    "lastAt": "Dernière sauvegarde : {{when}}",
+    "never": "Jamais",
+    "restored": "Sauvegarde restaurée : {{count}} séances",
+    "nothingFound": "Aucune sauvegarde trouvée sur ce compte",
+    "error": {
+      "auth": "connexion Google expirée",
+      "network": "hors ligne",
+      "conflict": "conflit de version, réessaie",
+      "format": "sauvegarde illisible",
+      "unknown": "erreur inconnue"
     }
   },
   "settings": {
@@ -1028,6 +1058,10 @@
       "explorePrograms": "Explorer les programmes"
     }
   },
+  "links": {
+    "unknown": "Ce lien ne mène nulle part.",
+    "openingRoutine": "Ouverture de la routine…"
+  },
   "import": {
     "title": "Importer depuis {{source}}",
     "ready": "Ton historique est prêt à bouger.",
@@ -1122,6 +1156,11 @@
     "pending": "En attente",
     "sent": "Publiée",
     "rateLimited": "Quota Strava atteint, réessai demain",
+    "importToggle": "Importer mes activités cardio",
+    "importNow": "Importer maintenant",
+    "imported": "{{count}} activités importées",
+    "lastImport": "Dernier import : {{date}}",
+    "needsReadScope": "PRSET a besoin de lire tes activités pour les importer.",
     "error": {
       "cancelled": "Connexion annulée",
       "network": "Pas de connexion",

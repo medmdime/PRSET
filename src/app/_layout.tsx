@@ -18,8 +18,10 @@ import * as dbClient from '@/db/client';
 import { db } from '@/db/client';
 import { initI18n } from '@/i18n';
 import { pullWeightIfNeeded } from '@/integrations/health/sync';
+import { importStravaActivities } from '@/integrations/strava/import';
 import { processQueue } from '@/integrations/strava/queue';
 import { configureHandler } from '@/lib/notifications';
+import { useDeepLinks } from '@/lib/use-deep-links';
 import { useRemindersOnLaunch } from '@/lib/use-reminders-on-launch';
 import { configurePurchases } from '@/monetisation/support/purchases';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -27,6 +29,7 @@ import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import { useUiStore } from '@/store/ui';
 import { configureGoogle, isGoogleConfigured, signInSilently } from '@/sync/google';
+import { useSyncTriggers } from '@/sync/triggers';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { ThemeFade } from '@/theme/ThemeFade';
 import { useAppFonts } from '@/theme/fonts';
@@ -64,7 +67,9 @@ function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsRe
 function Root() {
   const { ready: fontsReady } = useAppFonts();
   const dbReady = useUiStore((s) => s.dbReady);
+  useDeepLinks();
   useRemindersOnLaunch();
+  useSyncTriggers();
   useEffect(() => {
     configureHandler();
     // Google Sign-In warm-up (T-080): configure once, then silent re-auth in
@@ -96,12 +101,19 @@ function Root() {
     // Health weight pull (T-113, spec 07.5): import the latest Health weight
     // when the source of truth is Santé. Same foreground trigger, same
     // never-throw contract.
+    // T-102 piggy-backs the same trigger for the cardio import (guarded to
+    // at most once every 6 h inside `importStravaActivities`).
     const drain = () => {
       try {
         void processQueue(db).catch(() => {});
         void pullWeightIfNeeded(db).catch(() => {});
       } catch {
         // Never block the UI on network.
+      }
+      try {
+        void importStravaActivities(db).catch(() => {});
+      } catch {
+        // Import is best-effort on foreground; the settings button retries.
       }
     };
     drain();

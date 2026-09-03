@@ -15,6 +15,8 @@ import type { WorkoutTree } from '@/db/repo/workouts'
 import type { Muscle } from '@/domain/enums'
 import { useTheme } from '@/theme/ThemeProvider'
 import { radius, space } from '@/theme/tokens'
+import PoweredBlack from '@/assets/strava/api_logo_pwrdBy_strava_horiz_black.png'
+import PoweredLight from '@/assets/strava/api_logo_pwrdBy_strava_horiz_light.png'
 
 interface Props {
   workout: WorkoutTree;
@@ -27,7 +29,7 @@ interface Props {
 /** Blocks of the workout detail: stats, muscles, exercises, records, Strava, photos. */
 export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto }: Props) {
   const { t } = useTranslation()
-  const { c } = useTheme()
+  const { c, scheme } = useTheme()
   const primaries: Muscle[] = []
   const secondaries: Muscle[] = []
   for (const we of workout.exercises) {
@@ -142,9 +144,24 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
         </Card>
       ) : null}
       {workout.stravaActivityId != null ? (
-        <Text variant="caption" tone="t3">
-          {workout.stravaState === 'sent' ? t('workoutDetail.stravaPublished') : workout.stravaState === 'pending' ? t('workoutDetail.stravaPending') : t('workoutDetail.stravaFailed')}
-        </Text>
+        <View style={styles.strava}>
+          <Text variant="caption" tone="t3">
+            {workout.stravaState === 'sent' ? t('workoutDetail.stravaPublished') : workout.stravaState === 'pending' ? t('workoutDetail.stravaPending') : t('workoutDetail.stravaFailed')}
+          </Text>
+          {workout.importSource === 'strava' ? (
+            <View style={styles.poweredRow}>
+              <Text variant="micro" tone="t3">
+                {t('strava.poweredBy')}
+              </Text>
+              <Image
+                source={scheme === 'dark' ? PoweredLight : PoweredBlack}
+                style={styles.poweredImage}
+                contentFit="contain"
+                accessibilityLabel={t('strava.poweredBy')}
+              />
+            </View>
+          ) : null}
+        </View>
       ) : null}
       {workout.photos.length > 0 ? (
         <View style={styles.photos}>
@@ -169,4 +186,7 @@ const styles = StyleSheet.create({
   pill: { width: 28, height: 24, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   photos: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
   photo: { width: 96, height: 96, borderRadius: radius.sm },
+  strava: { gap: space.xs },
+  poweredRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  poweredImage: { height: 16, aspectRatio: 365 / 37 },
 })

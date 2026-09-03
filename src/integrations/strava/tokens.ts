@@ -12,6 +12,8 @@ export interface StravaTokens {
   expiresAt: number;
   athleteId: number;
   athleteName: string;
+  /** Granted scope set from the OAuth redirect `scope=` param (T-102, comma-separated). */
+  scope?: string | null;
 }
 
 export const STRAVA_TOKENS_KEY = 'strava.tokens';
@@ -79,8 +81,15 @@ function isTokensShape(value: unknown): value is StravaTokens {
     typeof v?.refreshToken === 'string' &&
     typeof v?.expiresAt === 'number' &&
     typeof v?.athleteId === 'number' &&
-    typeof v?.athleteName === 'string'
+    typeof v?.athleteName === 'string' &&
+    (v?.scope == null || typeof v.scope === 'string')
   );
+}
+
+/** True when the stored grant includes `activity:read` (T-102 import guard). */
+export function hasReadScope(tokens: Pick<StravaTokens, 'scope'> | null | undefined): boolean {
+  const scope = tokens?.scope ?? '';
+  return scope.split(',').map((s) => s.trim()).includes('activity:read');
 }
 
 export async function loadTokens(): Promise<StravaTokens | null> {

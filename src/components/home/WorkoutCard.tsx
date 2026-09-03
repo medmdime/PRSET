@@ -41,6 +41,11 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
             <Chip label={formatWeight(workout.volumeKg, weightUnit)} leading={<IconDumbbell size={14} />} />
             {workout.prCount > 0 ? <Chip label={`🏆 ${workout.prCount}`} /> : null}
           </View>
+          {workout.importSource === 'strava' ? (
+            <Text variant="micro" tone="t3">
+              {t('strava.poweredBy')}
+            </Text>
+          ) : null}
         </Card>
       </Pressable>
     )
@@ -63,6 +68,11 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
           <Chip label={formatWeight(workout.volumeKg, weightUnit)} leading={<IconDumbbell size={14} />} />
           {workout.prCount > 0 ? <Chip label={`🏆 ${workout.prCount}`} /> : null}
         </View>
+        {workout.importSource === 'strava' ? (
+          <Text variant="micro" tone="t3">
+            {t('strava.poweredBy')}
+          </Text>
+        ) : null}
         {photo ? <Image source={{ uri: photo }} cachePolicy="disk" contentFit="cover" transition={150} style={styles.photo} /> : null}
         {preview && preview.exerciseCount > 0 ? (
           <Text variant="caption" tone="t3">
