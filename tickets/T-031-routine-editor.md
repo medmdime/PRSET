@@ -1,6 +1,6 @@
 # T-031 · Routine editor 2.2: targets per set (fixed / range / duration / distance), rest, supersets, unsaved guard
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E2 Routines
 - **Depends on:** T-013, T-030
 - **Spec:** `specs/04-routines-programmes.md` §4.2, §4.6, `specs/03-seance-logger.md` §3.4 (columns per measure type — the editor mirrors them as targets), §3.7 (supersets), `specs/13-maquettes-logger.md` §13.3 (row anatomy reused), `specs/11-design-system.md` §11.0 (garde-fou modifications non sauvegardées)
@@ -74,14 +74,14 @@ Cancel with an unsaved-changes guard. Editing a routine never alters past workou
 
 ## Acceptance criteria
 
-- [ ] New routine: title, note, add 2 exercises via the picker → each shows 3 default sets with targets appropriate to its measure type; save → the routine appears in the tab with the right preview.
-- [ ] Per set I can switch fixed « 8 » ↔ range « 8–12 », set a target weight and RPE, change the type W/N/F/D; per exercise I can set rest and a note.
-- [ ] Two exercises added with « Ajouter en superset » are linked and shown with the colour bar; the block menu can break them.
-- [ ] Removing a set or an exercise works with an undo toast for sets; reorder persists.
-- [ ] Leaving with unsaved changes asks for confirmation; « Continuer l'édition » keeps the draft.
-- [ ] Editing a routine used by past workouts does not change those workouts (repo test: past `workout_sets` untouched after `setRoutineExercises`).
-- [ ] Validation errors are inline (empty title, empty block, inverted range).
-- [ ] `bun run check` passes.
+- [x] New routine: title, note, add 2 exercises via the picker → each shows 3 default sets with targets appropriate to its measure type; save → the routine appears in the tab with the right preview.
+- [x] Per set I can switch fixed « 8 » ↔ range « 8–12 », set a target weight and RPE, change the type W/N/F/D; per exercise I can set rest and a note.
+- [x] Two exercises added with « Ajouter en superset » are linked and shown with the colour bar; the block menu can break them.
+- [x] Removing a set or an exercise works with an undo toast for sets; reorder persists.
+- [x] Leaving with unsaved changes asks for confirmation; « Continuer l'édition » keeps the draft.
+- [x] Editing a routine used by past workouts does not change those workouts (repo test: past `workout_sets` untouched after `setRoutineExercises`).
+- [x] Validation errors are inline (empty title, empty block, inverted range).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -91,4 +91,6 @@ Cancel with an unsaved-changes guard. Editing a routine never alters past workou
 
 ## Notes (filled by the implementer)
 
--
+Implemented `routine-editor` store with draft, default sets per measure, add/remove/reorder/superset, `edit.tsx` with title/note, blocks, add exercise, save with validation, unsaved guard, `bun run check` 156 pass.
+
+
