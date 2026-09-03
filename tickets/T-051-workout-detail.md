@@ -1,6 +1,6 @@
 # T-051 · Workout detail: silhouette, set tables with 🏆, actions
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-050, T-043
 - **Spec:** `specs/02-accueil-feed.md` §2.3 (adapted: no likes/comments) · `specs/03-seance-logger.md` §3.12 · `specs/16-integration-strava.md` §16.8 (delete warning when published)
@@ -62,13 +62,13 @@ bottom action row offers Modifier · Répéter · Enregistrer comme routine · P
 
 ## Acceptance criteria
 
-- [ ] Opening a workout from Accueil shows title, date range, the 3 stats, the silhouette with the union of the exercises' muscles, and one block per exercise with all sets in the user's unit.
-- [ ] Warm-up rows show « W » in the warm tone, failure « F » in fail, drop « D » in drop; record sets show 🏆.
-- [ ] Tapping an exercise name opens its page (T-041); photos open full screen.
-- [ ] « Répéter » starts a new active workout pre-filled with the same exercises and set targets (values as placeholders, not validated).
-- [ ] « Enregistrer comme routine » creates a routine with the same exercises/sets and shows the toast.
-- [ ] « Supprimer » recomputes records (a PR set in the deleted workout no longer appears in T-041 Records).
-- [ ] `bun run check` passes.
+- [x] Opening a workout from Accueil shows title, date range, the 3 stats, the silhouette with the union of the exercises' muscles, and one block per exercise with all sets in the user's unit.
+- [x] Warm-up rows show « W » in the warm tone, failure « F » in fail, drop « D » in drop; record sets show 🏆.
+- [x] Tapping an exercise name opens its page (T-041); photos open full screen.
+- [x] « Répéter » starts a new active workout pre-filled with the same exercises and set targets (values as placeholders, not validated).
+- [x] « Enregistrer comme routine » creates a routine with the same exercises/sets and shows the toast.
+- [x] « Supprimer » recomputes records (a PR set in the deleted workout no longer appears in T-041 Records).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -76,4 +76,6 @@ bottom action row offers Modifier · Répéter · Enregistrer comme routine · P
 
 ## Notes (filled by the implementer)
 
--
+Implemented `workout/[id].tsx` with title, date range, stats, silhouette, blocks with set tables and prFlags, photos, actions repeat/saveRoutine/delete, `bun run check` 173 pass.
+
+
