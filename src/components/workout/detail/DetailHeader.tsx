@@ -17,11 +17,12 @@ interface Props {
   locale: AppLocale;
   onEdit: () => void;
   onSaveRoutine: () => void;
+  onShare: () => void;
   onDelete: () => void;
 }
 
-/** Header of the workout detail: date range + ⋯ menu (edit · save routine · delete). */
-export function DetailHeader({ workout, locale, onEdit, onSaveRoutine, onDelete }: Props) {
+/** Header of the workout detail: date range + ⋯ menu (edit · save routine · share · delete). */
+export function DetailHeader({ workout, locale, onEdit, onSaveRoutine, onShare, onDelete }: Props) {
   const { t } = useTranslation()
   const menuRef = useRef<SheetHandle>(null)
   const dateLocale = locale === 'en' ? enUS : fr
@@ -39,6 +40,7 @@ export function DetailHeader({ workout, locale, onEdit, onSaveRoutine, onDelete 
         <View style={styles.menu}>
           <Button title={t('workout.actions.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); onEdit() }} />
           <Button title={t('workoutDetail.saveAsRoutine')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); onSaveRoutine() }} />
+          <Button title={t('home.menu.share')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); onShare() }} />
           <Button title={t('common.delete')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); onDelete() }} />
         </View>
       </Sheet>

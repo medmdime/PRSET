@@ -74,7 +74,7 @@ export default function WorkoutDetailScreen() {
   return (
     <Screen title={workout.title}>
       <ScrollView contentContainerStyle={styles.content}>
-        <DetailHeader workout={workout} locale={locale} onEdit={onEdit} onSaveRoutine={onSaveRoutine} onDelete={() => void onDelete()} />
+        <DetailHeader workout={workout} locale={locale} onEdit={onEdit} onSaveRoutine={onSaveRoutine} onShare={() => router.push(`/logger/share?workoutId=${id}` as never)} onDelete={() => void onDelete()} />
         <DetailBlocks workout={workout} views={views} unit={weightUnit} onOpenExercise={(eid) => router.push(`/exercise/${eid}` as never)} onOpenPhoto={setViewerFor} />
         <DetailActions onRepeat={onRepeat} />
       </ScrollView>

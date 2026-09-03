@@ -118,7 +118,7 @@ export default function CelebrationScreen() {
         </Text>
         <CelebrationRecordList records={records} nameOf={record.nameOf} unit={unit} expanded={expanded} onExpand={() => setExpanded(true)} />
         <View style={styles.buttons}>
-          {/* Share image lands with T-023 (out of scope): hidden until then. */}
+          <Button title={t('workout.celebration.share')} variant="primary" size="lg" onPress={() => router.push(`/logger/share?workoutId=${workoutId}` as never)} />
           <Button title={t('common.later')} variant="ghost" size="md" onPress={handleLater} />
         </View>
       </ScrollView>

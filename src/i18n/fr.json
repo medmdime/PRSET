@@ -317,8 +317,11 @@
       "pickTitle": "Lier avec…"
     },
     "share": {
+      "title": "Partager la séance",
       "formatStory": "Story 9:16",
       "formatPost": "Post 1:1",
+      "background": "Fond",
+      "showSection": "Afficher",
       "bgBlack": "Noir",
       "bgGradient": "Dégradé",
       "bgPhoto": "Photo",
@@ -327,11 +330,14 @@
       "showVolume": "Volume",
       "showRecords": "Records",
       "showTopExercises": "Top 3 exercices",
+      "setsLine_one": "{{count}} série",
+      "setsLine_other": "{{count}} séries",
       "watermark": "via PRSET",
       "shareSheet": "Partager…",
       "saveImage": "Enregistrer",
       "instagram": "Instagram Stories",
       "savedToast": "Image enregistrée",
+      "permissionDenied": "Autorisation photos refusée — active-la dans les réglages.",
       "error": "Impossible de générer l'image"
     },
     "actions": {
