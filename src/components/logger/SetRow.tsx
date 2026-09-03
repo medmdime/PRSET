@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { NumberDisplayField } from '@/components/ui/Field';
 import { Text } from '@/components/ui/Text';
-import { placeholderFor } from '@/domain/placeholders';
+import { placeholderFor, repsLabelFor } from '@/domain/placeholders';
 import { formatDigitsToMSS } from '@/store/logger-ui';
 import { haptics } from '@/lib/haptics';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
@@ -100,7 +100,8 @@ export function SetRow({
   const rpeVal = set.rpe != null ? String(set.rpe).replace('.', ',') : null;
 
   const weightPlace = weightPlaceholder != null ? formatNumber(kgToUnit(weightPlaceholder, weightUnit), 'fr', 2) : null;
-  const repsPlace = repsPlaceholder != null ? String(repsPlaceholder) : null;
+  const repsLabel = repsLabelFor(target as unknown as { repsMin?: number | null; repsMax?: number | null });
+  const repsPlace = repsLabel ?? (repsPlaceholder != null ? String(repsPlaceholder) : null);
   const durationPlace = durationPlaceholder != null ? formatDigitsToMSS(String(durationPlaceholder).replace(/^0+/, '') || '0') : null;
   const durationPlaceAlt = durationPlaceholder != null ? formatChrono(durationPlaceholder as number) : null;
   const distancePlace = distancePlaceholder != null ? formatNumber((distancePlaceholder as number) / 1000, 'fr', 2) : null;

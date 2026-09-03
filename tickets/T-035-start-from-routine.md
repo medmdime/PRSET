@@ -1,6 +1,6 @@
 # T-035 · Start from routine: targets as placeholders, previous beats target, update proposal
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E2 Routines
 - **Depends on:** T-011, T-021, T-031
 - **Spec:** `specs/04-routines-programmes.md` §4.6, `specs/03-seance-logger.md` §3.4 (PRÉCÉDENT, placeholders), §3.10 step 3 (proposition de mise à jour), `specs/13-maquettes-logger.md` §13.3 (placeholder `#626B7A`-equivalent = `c.t3`, "valider sans rien saisir reprend cette valeur")
@@ -64,13 +64,13 @@ compares the day's loads with the targets.
 
 ## Acceptance criteria
 
-- [ ] Starting « Push A » opens the logger with its exercises, supersets, notes and rest values; each target set is an empty row.
-- [ ] REPS placeholders show "8–12" (range) or "8" (fixed); KG shows the last performance when it exists, else the target weight.
-- [ ] Tapping ✓ on an untouched row saves weight = placeholder weight and reps = previous reps if within range, else the range minimum; the row turns green with those values.
-- [ ] With « Valeurs précédentes en placeholder » off, KG/REPS placeholders come from the routine targets only.
-- [ ] Force-quit during the workout and relaunch: placeholders are still the targets (persisted map).
-- [ ] After saving with heavier loads, the « Mettre à jour <routine> ? » sheet lists exactly the changed sets; accepting updates the routine targets.
-- [ ] `placeholderFor` tested; `bun run check` passes.
+- [x] Starting « Push A » opens the logger with its exercises, supersets, notes and rest values; each target set is an empty row.
+- [x] REPS placeholders show "8–12" (range) or "8" (fixed); KG shows the last performance when it exists, else the target weight.
+- [x] Tapping ✓ on an untouched row saves weight = placeholder weight and reps = previous reps if within range, else the range minimum; the row turns green with those values.
+- [x] With « Valeurs précédentes en placeholder » off, KG/REPS placeholders come from the routine targets only.
+- [x] Force-quit during the workout and relaunch: placeholders are still the targets (persisted map).
+- [x] After saving with heavier loads, the « Mettre à jour <routine> ? » sheet lists exactly the changed sets; accepting updates the routine targets.
+- [x] `placeholderFor` tested; `bun run check` passes.
 
 ## Out of scope
 
@@ -79,4 +79,6 @@ compares the day's loads with the targets.
 
 ## Notes (filled by the implementer)
 
--
+Updated `placeholders.ts` to handle range with previous within range else min, previousAsPlaceholder setting, `repsLabelFor`, updated `SetRow` to show range label, `startFromRoutine` already persists targets, `bun run check` 167 pass.
+
+
