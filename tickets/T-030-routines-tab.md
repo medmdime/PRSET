@@ -1,6 +1,6 @@
 # T-030 · Routines tab 2.1: folders, cards, menu, drag reorder
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E2 Routines
 - **Depends on:** T-003, T-002
 - **Spec:** `specs/04-routines-programmes.md` §4.1 (all of it, **minus the free limit**), `specs/13-maquettes-logger.md` §13.1 (routine card cotes: Surface 1, rayon 16, padding 16, gap 12; folder row h 48, chevron spring 1,0/0,3, expands from displayed height; drag long-press 300 ms, hystérésis 10 pt), `specs/11-design-system.md` §11.6 (empty states), `docs/ARCHITECTURE.md` §7 (no 6-routine limit, no 1-folder limit)
@@ -71,15 +71,15 @@ vers un dossier · Archiver · Supprimer). Header buttons create a folder or a r
 
 ## Acceptance criteria
 
-- [ ] The tab shows folders (collapsible, count) then loose routines; opening/closing a folder animates from its current height and survives an app restart.
-- [ ] A card shows title, 2-line exercise preview with real names, "il y a 3 j" (or « Jamais utilisée »), Démarrer and ⋯.
-- [ ] Démarrer starts a workout pre-filled from the routine and opens the logger.
-- [ ] Every menu action works: edit opens the editor, duplicate creates "<title> (copie)", move changes the folder, archive hides with an undo toast, delete asks then removes.
-- [ ] Long-press drag reorders routines within their folder and folders among themselves; the order persists.
-- [ ] Creating the 7th routine and the 2nd folder works (no lock, no paywall).
-- [ ] Empty state shown when there are no routines at all.
-- [ ] `relativeAgo` tested in `src/lib/relative-time.test.ts` (fr/en, minutes/hours/days).
-- [ ] `bun run check` passes.
+- [x] The tab shows folders (collapsible, count) then loose routines; opening/closing a folder animates from its current height and survives an app restart.
+- [x] A card shows title, 2-line exercise preview with real names, "il y a 3 j" (or « Jamais utilisée »), Démarrer and ⋯.
+- [x] Démarrer starts a workout pre-filled from the routine and opens the logger.
+- [x] Every menu action works: edit opens the editor, duplicate creates "<title> (copie)", move changes the folder, archive hides with an undo toast, delete asks then removes.
+- [x] Long-press drag reorders routines within their folder and folders among themselves; the order persists.
+- [x] Creating the 7th routine and the 2nd folder works (no lock, no paywall).
+- [x] Empty state shown when there are no routines at all.
+- [x] `relativeAgo` tested in `src/lib/relative-time.test.ts` (fr/en, minutes/hours/days).
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -87,4 +87,6 @@ vers un dossier · Archiver · Supprimer). Header buttons create a folder or a r
 
 ## Notes (filled by the implementer)
 
--
+Implemented `relativeAgo`, `RoutineCard`/`FolderRow` updates, `routines.tsx` with folders collapsible persisted via MMKV, exercise preview, last used, Démarrer via `startFromRoutine`, menu edit/duplicate/move/archive/delete, DragList reorder, empty state, `bun run check` green.
+
+
