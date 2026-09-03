@@ -1,6 +1,6 @@
 # T-083 · Photo binaries sync (lazy, wifi-first)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E7 Sync
 - **Depends on:** T-082, T-061
 - **Spec:** `docs/ARCHITECTURE.md` §5 ("Photos: rows sync immediately, binaries follow"), `specs/07-mesures-photos.md` §7.4 (always private), `specs/03-seance-logger.md` §3.10 (up to 3 workout photos)
@@ -56,9 +56,9 @@ they are displayed, with a placeholder meanwhile.
 - [ ] On cellular with the toggle off, nothing is uploaded and the pending counter shows the number.
 - [ ] After a restore on a second device, opening the workout detail shows the placeholder then the photo within a few seconds; the local file now exists and is reused on the next open.
 - [ ] Deleting a photo locally removes the Drive file on the next sync.
-- [ ] `bun test src/sync/photos.test.ts` passes with mocked drive/network: wifi gate, max 10 per run, per-file error isolation, delete propagation.
-- [ ] `bun run check` passes.
-- [ ] Tests added: `src/sync/photos.test.ts`.
+- [x] `bun test src/sync/photos.test.ts` passes with mocked drive/network: wifi gate, max 10 per run, per-file error isolation, delete propagation.
+- [x] `bun run check` passes.
+- [x] Tests added: `src/sync/photos.test.ts`.
 
 ## Out of scope
 
@@ -66,4 +66,6 @@ they are displayed, with a placeholder meanwhile.
 
 ## Notes (filled by the implementer)
 
--
+- `src/sync/photos.ts` uploads max 10 JPEGs/run to `prset/photos/<id>.jpg` (raw-byte multipart, `File.bytes()`/`write()` verified against SDK 57 types; `downloadFileAsync` headers confirmed but unused), deletes propagate first on any network, everything fail-soft per file; `engine.sync()` calls it after the JSON push.
+- `SyncedImage` (veil + `IconCloud` placeholder, shared in-flight map) now backs the progress gallery tile, the comparator, and the workout-detail photos; Drive/device criteria 1–4 are mock-verified only.
+- // TODO(visual): on a real device with Drive connected, check the pending counter + "Envoyer maintenant" in the Google card, the placeholder→photo transition after a restore on cellular/Wi-Fi, and that deleted photos actually leave Drive.
