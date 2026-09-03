@@ -19,6 +19,7 @@ import { Stepper } from '@/components/ui/Stepper';
 import { IconCheck } from '@/components/ui/icons';
 import { RestQuickSetSheet, type RestQuickSetHandle } from '@/components/logger/RestQuickSetSheet';
 import { useLocale } from '@/lib/locale';
+import { radius, space } from '@/theme/tokens';
 import { getSettings, useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -142,7 +143,7 @@ export function ExerciseMenu({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8, padding: 16 },
-  pickRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderWidth: 1, borderRadius: 8 },
-  checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  container: { gap: space.sm, padding: space.lg },
+  pickRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.md, borderWidth: 1, borderRadius: radius.sm },
+  checkbox: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { spring } from '@/theme/motion';
-import { SHADOW } from '@/theme/tokens';
+import { SHADOW, radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { Text } from '../ui/Text';
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   disc: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

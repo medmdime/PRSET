@@ -8,7 +8,7 @@ import { formatTarget } from '@/domain/targets';
 import type { WeightUnit } from '@/domain/calc';
 import type { RoutineTree } from '@/db/repo/routines';
 import type { ExerciseView } from '@/catalog/types';
-import { SUPERSET } from '@/theme/tokens';
+import { SUPERSET, radius, space } from '@/theme/tokens';
 
 export function RoutineExerciseCard({
   re,
@@ -46,7 +46,7 @@ export function RoutineExerciseCard({
 }
 
 const styles = StyleSheet.create({
-  exerciseWrap: { flexDirection: 'row', gap: 8 },
-  supersetBar: { width: 4, borderRadius: 2, alignSelf: 'stretch' },
-  exerciseCard: { flex: 1, gap: 6, padding: 12 },
+  exerciseWrap: { flexDirection: 'row', gap: space.sm },
+  supersetBar: { width: 4, borderRadius: radius.pill, alignSelf: 'stretch' },
+  exerciseCard: { flex: 1, gap: 6, padding: space.md },
 });

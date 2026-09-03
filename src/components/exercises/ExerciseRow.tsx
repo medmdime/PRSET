@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui/Text';
 import { Chip } from '@/components/ui/Chip';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import type { ExerciseView } from '@/catalog/types';
 
@@ -62,7 +62,7 @@ export const ExerciseRow = React.memo(function ExerciseRow({
 });
 
 const styles = StyleSheet.create({
-  row: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderWidth: 1, borderRadius: 12 },
+  row: { height: 56, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderWidth: 1, borderRadius: radius.md },
   thumb: { width: 40, height: 40 },
   texts: { flex: 1, gap: 2 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },

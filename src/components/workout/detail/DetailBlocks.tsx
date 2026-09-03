@@ -14,6 +14,7 @@ import type { ExerciseView } from '@/catalog/types'
 import type { WorkoutTree } from '@/db/repo/workouts'
 import type { Muscle } from '@/domain/enums'
 import { useTheme } from '@/theme/ThemeProvider'
+import { radius, space } from '@/theme/tokens'
 
 interface Props {
   workout: WorkoutTree;
@@ -159,13 +160,13 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12 },
-  stats: { flexDirection: 'row', justifyContent: 'space-around', padding: 12 },
-  stat: { alignItems: 'center', gap: 4 },
-  exercise: { gap: 8, padding: 12 },
-  setRow: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingVertical: 2 },
+  container: { gap: space.md },
+  stats: { flexDirection: 'row', justifyContent: 'space-around', padding: space.md },
+  stat: { alignItems: 'center', gap: space.xs },
+  exercise: { gap: space.sm, padding: space.md },
+  setRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center', paddingVertical: 2 },
   col: { flex: 1, textAlign: 'left' },
-  pill: { width: 28, height: 24, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  photos: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  photo: { width: 96, height: 96, borderRadius: 8 },
+  pill: { width: 28, height: 24, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  photos: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
+  photo: { width: 96, height: 96, borderRadius: radius.sm },
 })

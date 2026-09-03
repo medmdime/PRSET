@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { GOLD, GLOW } from '@/theme/tokens';
+import { GOLD, GLOW, radius } from '@/theme/tokens';
 import { spring } from '@/theme/motion';
 
 function Piece({ index, color, left }: { index: number; color: string; left: number }) {
@@ -32,5 +32,5 @@ export function CelebrationConfetti({ count = 14 }: { count?: number }) {
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', top: 120, left: 0, right: 0, height: 200 },
-  piece: { position: 'absolute', top: 0, width: 8, height: 12, borderRadius: 2 },
+  piece: { position: 'absolute', top: 0, width: 8, height: 12, borderRadius: radius.xs },
 });

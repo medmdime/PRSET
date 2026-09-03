@@ -5,6 +5,7 @@ import { Image } from 'expo-image'
 import { Text } from '@/components/ui/Text'
 import { useTheme } from '@/theme/ThemeProvider'
 import { initials, mediaUrl } from '@/lib/media'
+import { radius } from '@/theme/tokens'
 
 const failed = new Set<string>()
 
@@ -26,7 +27,7 @@ export function ExerciseThumb({ name, mediaKey, size = 40, playOnPress }: { name
   }
 
   return (
-    <Pressable onPress={onPress} style={[styles.container, { width: size, height: size, borderRadius: 12, backgroundColor: c.s2 }]}>
+    <Pressable onPress={onPress} style={[styles.container, { width: size, height: size, borderRadius: radius.md, backgroundColor: c.s2 }]}>
       {showImage ? (
         <Image
           source={{ uri: uri! }}
@@ -35,7 +36,7 @@ export function ExerciseThumb({ name, mediaKey, size = 40, playOnPress }: { name
           transition={150}
           recyclingKey={key}
           autoplay={playing}
-          style={[StyleSheet.absoluteFill, { borderRadius: 12 }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: radius.md }]}
           onError={() => {
             failed.add(key)
             setError(true)

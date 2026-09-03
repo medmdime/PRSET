@@ -10,7 +10,7 @@ import { IconCheck } from '@/components/ui/icons';
 import { placeholderFor, repsLabelFor } from '@/domain/placeholders';
 import { haptics } from '@/lib/haptics';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
-import { withAlpha } from '@/theme/tokens';
+import { radius, space, withAlpha } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatChrono, formatNumber, kgToUnit } from '@/domain/calc';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -279,14 +279,14 @@ export function SetRow({
 
 const styles = StyleSheet.create({
   wrapper: { height: 48, overflow: 'hidden' },
-  deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: 16 },
-  row: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, gap: 4 },
+  deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: space.lg },
+  row: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, gap: space.xs },
   pressHighlight: { ...StyleSheet.absoluteFill },
-  pill: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  popover: { padding: 12, gap: 8, borderWidth: 1, borderRadius: 12, width: 280 },
-  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderWidth: 1, borderRadius: 10 },
-  typeDot: { width: 10, height: 10, borderRadius: 5, borderWidth: StyleSheet.hairlineWidth },
+  pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },
+  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderWidth: 1, borderRadius: radius.row },
+  typeDot: { width: 10, height: 10, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   typeTexts: { flex: 1, gap: 2 },
-  check: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  badge: { width: 28, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
+  check: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
 });

@@ -14,7 +14,7 @@ import { db } from '@/db/client'
 import { workouts } from '@/db/schema'
 import { and, eq, isNull } from 'drizzle-orm'
 import { useTheme } from '@/theme/ThemeProvider'
-import { radius } from '@/theme/tokens'
+import { radius, space } from '@/theme/tokens'
 
 const DAY_MS = 86_400_000
 
@@ -78,11 +78,11 @@ export function StreakBadge() {
 }
 
 const styles = StyleSheet.create({
-  pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  sheet: { gap: 12, padding: 4 },
-  dots: { flexDirection: 'row', gap: 8, paddingVertical: 4 },
+  pill: { paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.pill },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  sheet: { gap: space.md, padding: space.xs },
+  dots: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs },
   dot: { width: 14, height: 14, borderRadius: radius.pill },
-  bar: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  bar: { height: 8, borderRadius: radius.xs, overflow: 'hidden' },
   fill: { height: 8 },
 })

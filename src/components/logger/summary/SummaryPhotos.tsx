@@ -6,6 +6,7 @@ import { Image } from 'expo-image';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
 
 export function SummaryPhotos({
   photos,
@@ -52,10 +53,10 @@ export function SummaryPhotos({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8 },
-  row: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
-  thumb: { width: 72, height: 72, borderRadius: 12, overflow: 'hidden' },
-  img: { width: 72, height: 72, borderRadius: 12 },
-  remove: { position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  buttons: { gap: 8 },
+  wrap: { gap: space.sm },
+  row: { flexDirection: 'row', gap: space.sm, alignItems: 'center', flexWrap: 'wrap' },
+  thumb: { width: 72, height: 72, borderRadius: radius.md, overflow: 'hidden' },
+  img: { width: 72, height: 72, borderRadius: radius.md },
+  remove: { position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  buttons: { gap: space.sm },
 });

@@ -13,6 +13,7 @@ import { IconChevronRight } from '@/components/ui/icons';
 import { haptics } from '@/lib/haptics';
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
 
 export function FolderRow({
   folder,
@@ -89,8 +90,8 @@ export function FolderRow({
 }
 
 const styles = StyleSheet.create({
-  row: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12 },
+  row: { height: 48, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md },
   name: { flex: 1 },
-  content: { gap: 12, paddingTop: 8, paddingLeft: 12 },
-  menu: { gap: 8 },
+  content: { gap: space.md, paddingTop: space.sm, paddingLeft: space.md },
+  menu: { gap: space.sm },
 });

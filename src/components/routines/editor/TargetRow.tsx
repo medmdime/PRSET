@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { SetType } from '@/domain/enums';
+import { radius, space } from '@/theme/tokens';
 
 const PILL_TONE = { W: 'warm', N: 't2', F: 'fail', D: 'drop' } as const;
 
@@ -31,8 +32,8 @@ export function TargetRow({ n, setType, text, a11y, onPress }: { n: number; setT
 }
 
 const styles = StyleSheet.create({
-  row: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 10 },
-  pill: { width: 28, height: 28, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  row: { height: 48, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.row },
+  pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   index: { minWidth: 20, textAlign: 'center' },
   target: { flex: 1 },
 });

@@ -87,6 +87,6 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
 const styles = StyleSheet.create({
   track: { flexDirection: 'row', alignItems: 'center', gap: 4, position: 'relative' },
   thumb: { position: 'absolute', top: 4, bottom: 4, left: 4 },
-  option: { flex: 1, alignItems: 'center', justifyContent: 'center', minWidth: 44, height: 28, borderRadius: 999, zIndex: 1 },
+  option: { flex: 1, alignItems: 'center', justifyContent: 'center', minWidth: 44, height: 28, borderRadius: radius.pill, zIndex: 1 },
   label: { textAlign: 'center' },
 });

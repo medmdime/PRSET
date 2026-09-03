@@ -10,7 +10,7 @@ import { resolveExercise } from '@/catalog/index';
 import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
 import { spring } from '@/theme/motion';
-import { fonts, radius } from '@/theme/tokens';
+import { fonts, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useTimer, useTimerRemaining } from '@/store/timer';
 import { RestQuickSetSheet, type RestQuickSetHandle } from '@/components/logger/RestQuickSetSheet';
@@ -153,14 +153,14 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
+    gap: space.sm,
+    paddingHorizontal: space.md,
     paddingVertical: 10,
   },
   middle: { flex: 1, minWidth: 0, gap: 2 },
   action: {
     height: 32,
-    borderRadius: 9,
+    borderRadius: radius.row,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 10,

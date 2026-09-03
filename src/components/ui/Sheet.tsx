@@ -9,7 +9,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 import { Text } from './Text';
 
@@ -73,8 +73,8 @@ export const SheetScrollView = BottomSheetScrollView;
 
 const styles = StyleSheet.create({
   bg: { borderRadius: radius.sheet, borderWidth: StyleSheet.hairlineWidth },
-  handle: { width: 36, height: 4, borderRadius: 2 },
-  content: { flex: 1, padding: 16 },
-  title: { marginTop: 16, marginBottom: 8 },
+  handle: { width: 36, height: 4, borderRadius: radius.pill },
+  content: { flex: 1, padding: space.lg },
+  title: { marginTop: space.lg, marginBottom: space.sm },
   detached: { marginHorizontal: 8 },
 });

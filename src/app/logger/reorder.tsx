@@ -15,7 +15,7 @@ import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
 import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
-import { SUPERSET } from '@/theme/tokens';
+import { SUPERSET, radius, space } from '@/theme/tokens';
 
 export default function ReorderScreen() {
   const { t } = useTranslation();
@@ -71,8 +71,8 @@ export default function ReorderScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, gap: 16 },
+  container: { flex: 1, padding: space.lg, gap: space.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 64, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8 },
-  groupBar: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.sm },
+  groupBar: { width: 4, alignSelf: 'stretch', borderRadius: radius.pill },
 });

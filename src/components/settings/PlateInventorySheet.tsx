@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
-import { PLATES } from '@/theme/tokens';
+import { PLATES, radius, space } from '@/theme/tokens';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -52,7 +52,7 @@ export const PlateInventorySheet = React.forwardRef<SheetHandle, object>((_props
 PlateInventorySheet.displayName = 'PlateInventorySheet';
 
 const styles = StyleSheet.create({
-  container: { gap: 12, padding: 16 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1 },
+  container: { gap: space.md, padding: space.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
+  dot: { width: 16, height: 16, borderRadius: radius.pill, borderWidth: 1 },
 });

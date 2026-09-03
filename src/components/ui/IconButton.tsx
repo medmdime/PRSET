@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 import { PRESS_SCALE, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
+import { radius } from '@/theme/tokens';
 
 import {
   IconBackspace,
@@ -126,7 +127,7 @@ export function IconButton({ icon, onPress, onPressIn, onPressOut, label, size =
       onPress={onPress}
       style={[
         styles.base,
-        { width: size, height: size, backgroundColor: bg, borderColor, borderWidth: variant === 'ghost' ? StyleSheet.hairlineWidth : 0, opacity: disabled ? 0.4 : 1, borderRadius: 999 },
+        { width: size, height: size, backgroundColor: bg, borderColor, borderWidth: variant === 'ghost' ? StyleSheet.hairlineWidth : 0, opacity: disabled ? 0.4 : 1, borderRadius: radius.pill },
         animated,
         style,
       ]}

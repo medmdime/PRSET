@@ -6,7 +6,7 @@ import { Pie, PolarChart } from 'victory-native';
 
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';
-import { withAlpha } from '@/theme/tokens';
+import { radius, withAlpha } from '@/theme/tokens';
 
 export interface DonutDatum {
   key: string;
@@ -86,7 +86,7 @@ export function DonutChart({ data, centerLabel, size = 120, reducedMotion }: Don
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: 12, alignSelf: 'center' },
-  donut: { borderRadius: 999, borderWidth: 1, borderColor: 'transparent', justifyContent: 'center', alignItems: 'center' },
+  donut: { borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', justifyContent: 'center', alignItems: 'center' },
   center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   legend: { gap: 4, width: '100%' },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },

@@ -26,7 +26,7 @@ import { useLocale } from '@/lib/locale';
 import { showToast } from '@/store/toast';
 import { useRoutineEditor } from '@/store/routine-editor';
 import { useSettings } from '@/store/settings';
-import { SUPERSET } from '@/theme/tokens';
+import { SUPERSET, radius, space } from '@/theme/tokens';
 
 export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpenTarget: (localId: string, setId: string) => void }) {
   const { t } = useTranslation();
@@ -180,10 +180,10 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', gap: 0 },
-  bar: { width: 4, borderRadius: 2, marginRight: 8 },
-  card: { flex: 1, gap: 8 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bar: { width: 4, borderRadius: radius.pill, marginRight: space.sm },
+  card: { flex: 1, gap: space.sm },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { flex: 1 },
-  columns: { flexDirection: 'row', gap: 12 },
-  menu: { gap: 8 },
+  columns: { flexDirection: 'row', gap: space.md },
+  menu: { gap: space.sm },
 });

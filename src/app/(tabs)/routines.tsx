@@ -23,6 +23,7 @@ import { useRoutines } from '@/store/routines-query';
 import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
+import { radius, space } from '@/theme/tokens';
 
 export default function RoutinesScreen() {
   const { t } = useTranslation();
@@ -104,6 +105,6 @@ export default function RoutinesScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  explorerRow: { padding: 16, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, marginHorizontal: 16 },
+  explorerRow: { padding: space.lg, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, marginHorizontal: space.lg },
   list: { gap: 12, padding: 16, paddingBottom: 120 },
 });

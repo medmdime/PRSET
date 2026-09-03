@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { IconChevronUp } from '@/components/ui/icons';
 import { projectToAnchor, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
 import { useUiStore } from '@/store/ui';
 import { useActiveWorkout, useChrono } from '@/store/active-workout';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
@@ -74,6 +75,6 @@ export function MinimisedWorkoutBanner() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, borderTopWidth: StyleSheet.hairlineWidth, justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, height: 56 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, height: 56 },
+  dot: { width: 8, height: 8, borderRadius: radius.pill },
 });

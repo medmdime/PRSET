@@ -9,7 +9,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { Card } from '@/components/ui/Card';
 import { useTheme } from '@/theme/ThemeProvider';
-import { SUPERSET } from '@/theme/tokens';
+import { SUPERSET, radius, space } from '@/theme/tokens';
 import type { ExerciseView } from '@/catalog/types';
 import type { WorkoutSet } from '@/db/schema';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -99,10 +99,10 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
 });
 
 const styles = StyleSheet.create({
-  card: { padding: 16, gap: 12 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  thumb: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  card: { padding: space.lg, gap: space.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  thumb: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   headerTexts: { flex: 1, gap: 2 },
-  supersetPill: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
+  supersetPill: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.xs },
   addSet: { marginTop: 4 },
 });

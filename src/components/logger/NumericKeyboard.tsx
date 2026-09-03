@@ -19,6 +19,7 @@ import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
 import { usePlateBridge } from '@/store/plate-bridge';
@@ -411,18 +412,18 @@ export function NumericKeyboard() {
 
 const styles = StyleSheet.create({
   container: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden' },
-  handleWrap: { alignItems: 'center', paddingVertical: 8, height: 20 },
-  handle: { width: 36, height: 4, borderRadius: 2 },
-  toolbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  handleWrap: { alignItems: 'center', paddingVertical: space.sm, height: 20 },
+  handle: { width: 36, height: 4, borderRadius: radius.pill },
+  toolbar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderBottomWidth: StyleSheet.hairlineWidth },
   plateBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  chipBtn: { paddingHorizontal: 12, height: 32, borderWidth: 1, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  popover: { padding: 12, gap: 8, borderWidth: 1, borderRadius: 12, width: 260 },
+  chipBtn: { paddingHorizontal: space.md, height: 32, borderWidth: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 260 },
   rpeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  rpeChip: { width: 48, height: 36, borderWidth: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8, gap: 12 },
-  stepBtn: { width: 56, height: 56, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  rpeChip: { width: 48, height: 36, borderWidth: 1, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.md },
+  stepBtn: { width: 56, height: 56, borderWidth: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   stepValue: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  keys: { gap: 8, padding: 12, paddingTop: 4 },
-  keyRow: { flexDirection: 'row', gap: 8 },
-  key: { flex: 1, height: 56, minWidth: 72, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  keys: { gap: space.sm, padding: space.md, paddingTop: space.xs },
+  keyRow: { flexDirection: 'row', gap: space.sm },
+  key: { flex: 1, height: 56, minWidth: 72, borderWidth: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 });

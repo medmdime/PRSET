@@ -11,6 +11,7 @@ import {
 
 import { Card } from '@/components/ui/Card';
 import { useTheme } from '@/theme/ThemeProvider';
+import { radius } from '@/theme/tokens';
 
 /** Minimal shape of victory-native's `chartPressState` we rely on. */
 export interface PressCursorState {
@@ -95,7 +96,7 @@ export function Tooltip({ children }: { children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center' },
-  card: { borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
+  card: { borderRadius: radius.row, paddingHorizontal: 10, paddingVertical: 6 },
   arrow: {
     width: 0,
     height: 0,

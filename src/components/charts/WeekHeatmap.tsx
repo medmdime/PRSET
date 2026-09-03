@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { withAlpha } from '@/theme/tokens';
+import { radius, withAlpha } from '@/theme/tokens';
 
 export interface HeatmapWeek {
   key: string;
@@ -40,7 +40,7 @@ export function WeekHeatmap({ weeks, onPress, columns = 20 }: WeekHeatmapProps) 
               accessibilityState={{ disabled: !onPress }}
               hitSlop={6}
               onPress={() => onPress?.(w.key)}
-              style={[styles.cell, { backgroundColor: withAlpha(c.t1, OPACITIES[w.level]), borderRadius: 3 }]}
+              style={[styles.cell, { backgroundColor: withAlpha(c.t1, OPACITIES[w.level]), borderRadius: radius.xs }]}
             />
           ))}
         </View>

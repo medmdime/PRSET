@@ -12,6 +12,7 @@ import { moveRoutine } from '@/db/repo/routines';
 import { useRoutines } from '@/store/routines-query';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
 
 export interface MoveRoutineSheetHandle {
   present: (routineId: string) => void;
@@ -73,6 +74,6 @@ export const MoveRoutineSheet = forwardRef<MoveRoutineSheetHandle, { onNewFolder
 });
 
 const styles = StyleSheet.create({
-  content: { gap: 8 },
-  row: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12 },
+  content: { gap: space.sm },
+  row: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.md, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md },
 });

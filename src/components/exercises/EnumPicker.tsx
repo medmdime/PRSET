@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
 import { IconCheck } from '@/components/ui/icons'
+import { radius, space } from '@/theme/tokens'
 
 export function EnumPicker<T extends string>({
   title,
@@ -56,7 +57,7 @@ export function EnumPicker<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  trigger: { padding: 12, borderWidth: 1, borderRadius: 8 },
-  content: { gap: 8, padding: 16 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  trigger: { padding: space.md, borderWidth: 1, borderRadius: radius.sm },
+  content: { gap: space.sm, padding: space.lg },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: space.md, borderBottomWidth: StyleSheet.hairlineWidth },
 })

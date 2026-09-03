@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { IconMoreHorizontal } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts } from '@/theme/tokens';
+import { fonts, radius, space } from '@/theme/tokens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function LoggerHeader({
@@ -99,6 +99,6 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   centre: { flex: 1, gap: 2, minWidth: 0 },
-  input: { fontSize: 17, borderWidth: 1, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 8 },
+  input: { fontSize: 17, borderWidth: 1, borderRadius: radius.sm, paddingVertical: 4, paddingHorizontal: space.sm },
   edge: { height: 24, marginBottom: -24, zIndex: 5 },
 });

@@ -21,6 +21,7 @@ import { exercises } from '@/db/schema'
 import { eq } from 'drizzle-orm'
 import { useTheme } from '@/theme/ThemeProvider'
 import { hasDuplicateName, pickExercisePhoto, useBeforeRemoveGuard } from '@/hooks/use-exercise-edit'
+import { radius, space } from '@/theme/tokens'
 
 export default function ExerciseEditScreen() {
   const { t } = useTranslation()
@@ -135,8 +136,8 @@ export default function ExerciseEditScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { gap: 12, padding: 16 },
-  photoRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  photo: { width: 64, height: 64, borderRadius: 8 },
-  photoPlaceholder: { width: 64, height: 64, borderRadius: 8 },
+  content: { gap: space.md, padding: space.lg },
+  photoRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
+  photo: { width: 64, height: 64, borderRadius: radius.sm },
+  photoPlaceholder: { width: 64, height: 64, borderRadius: radius.sm },
 })

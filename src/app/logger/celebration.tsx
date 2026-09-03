@@ -11,7 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { CelebrationConfetti } from '@/components/logger/CelebrationConfetti';
 import { CelebrationRecordList } from '@/components/logger/CelebrationRecordList';
 import { GoldDisc } from '@/components/logger/GoldDisc';
-import { GLOW } from '@/theme/tokens';
+import { GLOW, radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spring } from '@/theme/motion';
 import { haptics } from '@/lib/haptics';
@@ -129,7 +129,7 @@ export default function CelebrationScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   glow: { position: 'absolute', top: 0, left: 0, right: 0, height: '60%', borderBottomLeftRadius: 999, borderBottomRightRadius: 999 },
-  glow2: { position: 'absolute', top: 40, left: 40, right: 40, height: 200, borderRadius: 999, opacity: 0.3 },
+  glow2: { position: 'absolute', top: 40, left: 40, right: 40, height: 200, borderRadius: radius.pill, opacity: 0.3 },
   scroll: { flex: 1 },
   content: { alignItems: 'center', gap: 12, padding: 24, paddingTop: 60 },
   discWrap: { marginTop: 20 },

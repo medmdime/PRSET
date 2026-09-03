@@ -15,6 +15,7 @@ import { dateCaption } from '@/lib/date-caption'
 import type { Workout } from '@/db/schema'
 import type { WorkoutCardPreview } from '@/db/repo/workouts'
 import { useSettings } from '@/store/settings'
+import { radius, space } from '@/theme/tokens'
 
 export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, onMenu }: { workout: Workout; preview?: WorkoutCardPreview; onMenu: () => void }) {
   const { t } = useTranslation()
@@ -52,9 +53,9 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
 })
 
 const styles = StyleSheet.create({
-  card: { gap: 8, padding: 12 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  card: { gap: space.sm, padding: space.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   title: { flex: 1 },
-  chips: { flexDirection: 'row', gap: 8 },
-  photo: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
+  chips: { flexDirection: 'row', gap: space.sm },
+  photo: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.md },
 })
