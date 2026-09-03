@@ -58,4 +58,12 @@ describe('measurements', () => {
     measurementsRepo.deleteProgressPhoto(db, list[0]!.id);
     expect(measurementsRepo.listProgressPhotos(db).length).toBe(1);
   });
+
+  test('updateProgressPhoto edits pose, date and uri', () => {
+    const db = createTestDb();
+    const photo = measurementsRepo.addProgressPhoto(db, { uri: 'file://tmp.jpg', takenAt: 1000, pose: 'front' });
+    measurementsRepo.updateProgressPhoto(db, photo.id, { pose: 'side', takenAt: 2000, uri: 'file://stored.jpg' });
+    const list = measurementsRepo.listProgressPhotos(db);
+    expect(list[0]).toMatchObject({ pose: 'side', takenAt: 2000, uri: 'file://stored.jpg' });
+  });
 });

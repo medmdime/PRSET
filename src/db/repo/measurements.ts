@@ -108,6 +108,15 @@ export function deleteProgressPhoto(db: AppDb, id: string) {
   db.update(progressPhotos).set(stampDelete() as never).where(eq(progressPhotos.id, id)).run();
 }
 
+/** Viewer edits (pose/date) and the post-copy URI update after `copyToDocuments`. */
+export function updateProgressPhoto(db: AppDb, id: string, patch: Partial<{ uri: string; takenAt: number; pose: PhotoPose }>) {
+  const upd: Record<string, unknown> = { ...stampUpdate() };
+  if (patch.uri !== undefined) upd['uri'] = patch.uri;
+  if (patch.takenAt !== undefined) upd['takenAt'] = patch.takenAt;
+  if (patch.pose !== undefined) upd['pose'] = patch.pose;
+  db.update(progressPhotos).set(upd as never).where(eq(progressPhotos.id, id)).run();
+}
+
 export function listProgressPhotos(db: AppDb): (typeof progressPhotos.$inferSelect)[] {
   return db
     .select()
