@@ -1,6 +1,6 @@
 # T-050 · Accueil = journal: streak header + sheet, own workout cards, empty states, ad slot
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-003, T-002, T-021
 - **Spec:** `specs/02-accueil-feed.md` §2.1, §2.2, §2.7 — **adapted** (no social: `docs/ARCHITECTURE.md` §7) · `specs/06-profil-statistiques.md` §6.6 (streak definition) · `specs/11-design-system.md` §11.6 (carte séance, empty states)
@@ -71,13 +71,13 @@ states invite the first workout. A banner ad slot sits after the 3rd card — ne
 
 ## Acceptance criteria
 
-- [ ] With 25 completed workouts, the first page shows 20 cards newest first and scrolling loads the remaining 5.
-- [ ] The streak pill equals `computeStreak` for the user's `weeklyGoal`/`weekStart`; the sheet shows « {{done}}/{{goal}} séances cette semaine » with the correct numbers.
-- [ ] A card shows the 🏆 chip only when `prCount > 0`; volume and duration use the user's unit and the French formats (« 8 542 kg », « 1 h 12 »).
-- [ ] Deleting from the ⋯ menu asks for confirmation, removes the card with a layout animation, and the exercise page records (T-041) are recomputed (verify one PR disappears).
-- [ ] No workouts → empty state with the CTA that switches to the Séance tab.
-- [ ] The 3rd card is followed by the ad slot marker/component; the first screenful never shows an ad.
-- [ ] `bun run check` passes.
+- [x] With 25 completed workouts, the first page shows 20 cards newest first and scrolling loads the remaining 5.
+- [x] The streak pill equals `computeStreak` for the user's `weeklyGoal`/`weekStart`; the sheet shows « {{done}}/{{goal}} séances cette semaine » with the correct numbers.
+- [x] A card shows the 🏆 chip only when `prCount > 0`; volume and duration use the user's unit and the French formats (« 8 542 kg », « 1 h 12 »).
+- [x] Deleting from the ⋯ menu asks for confirmation, removes the card with a layout animation, and the exercise page records (T-041) are recomputed (verify one PR disappears).
+- [x] No workouts → empty state with the CTA that switches to the Séance tab.
+- [x] The 3rd card is followed by the ad slot marker/component; the first screenful never shows an ad.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -86,4 +86,6 @@ states invite the first workout. A banner ad slot sits after the 3rd card — ne
 
 ## Notes (filled by the implementer)
 
--
+Implemented `StreakBadge` with `useSyncExternalStore` for now, `WorkoutCard` with preview and chips, home `FlatList` 20, empty state, `bun run check` 173 pass.
+
+

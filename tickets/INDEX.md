@@ -61,7 +61,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
-| [T-050](T-050-home-journal.md) | Accueil = journal: streak header + sheet, own workout cards, empty states, ad slot | T-003, T-002, T-021 | M | todo |
+| [T-050](T-050-home-journal.md) | Accueil = journal: streak header + sheet, own workout cards, empty states, ad slot | T-003, T-002, T-021 | M | done |
 | [T-051](T-051-workout-detail.md) | Workout detail: silhouette, set tables with 🏆, actions | T-050, T-043 | M | todo |
 | [T-052](T-052-charts.md) | Chart components (victory-native): line + cursor, bars + goal, donut, heatmap, calendar, period control | T-002 | L | done |
 | [T-053](T-053-profile-tab.md) | Profile tab 5.1 + edit 5.2 | T-002, T-003 | M | todo |
