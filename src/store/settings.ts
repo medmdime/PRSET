@@ -85,6 +85,10 @@ export interface Settings {
   driveBackupFileId: string | null;
   driveBackupEtag: string | null;
   syncEnabled: boolean;
+  /** Upload photo binaries on cellular data (default false: Wi-Fi only, T-083). */
+  photoSyncCellular: boolean;
+  /** User-paused photo binaries sync (uploads and deletes wait, T-083). */
+  photoSyncPaused: boolean;
 
   // Integrations
   stravaAutoPublish: boolean;
@@ -190,6 +194,8 @@ export const DEFAULT_SETTINGS: Settings = {
   driveBackupFileId: null,
   driveBackupEtag: null,
   syncEnabled: true,
+  photoSyncCellular: false,
+  photoSyncPaused: false,
 
   stravaAutoPublish: false,
   stravaConnected: false,
@@ -234,7 +240,7 @@ export const useSettings = create<SettingsStore>()(
     {
       name: 'settings',
       storage: createJSONStorage(() => mmkvStorage),
-      version: 9,
+      version: 10,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<Settings>;
         if (version < 2) {
@@ -263,6 +269,10 @@ export const useSettings = create<SettingsStore>()(
           state.syncEnabled ??= true;
           state.stravaImportEnabled ??= false;
           state.stravaLastImportAt ??= null;
+        }
+        if (version < 10) {
+          state.photoSyncCellular ??= false;
+          state.photoSyncPaused ??= false;
         }
         return state as Settings;
       },

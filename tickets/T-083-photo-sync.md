@@ -1,6 +1,6 @@
 # T-083 · Photo binaries sync (lazy, wifi-first)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E7 Sync
 - **Depends on:** T-082, T-061
 - **Spec:** `docs/ARCHITECTURE.md` §5 ("Photos: rows sync immediately, binaries follow"), `specs/07-mesures-photos.md` §7.4 (always private), `specs/03-seance-logger.md` §3.10 (up to 3 workout photos)

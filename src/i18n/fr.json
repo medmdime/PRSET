@@ -729,6 +729,9 @@
     "never": "Jamais",
     "restored": "Sauvegarde restaurée : {{count}} séances",
     "nothingFound": "Aucune sauvegarde trouvée sur ce compte",
+    "photosCellular": "Photos via données mobiles",
+    "photosPending": "Photos en attente : {{count}}",
+    "photosSendNow": "Envoyer maintenant",
     "error": {
       "auth": "connexion Google expirée",
       "network": "hors ligne",

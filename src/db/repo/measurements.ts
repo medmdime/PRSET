@@ -1,7 +1,7 @@
 // Measurements repository — body_measurements and progress_photos.
 // Auto-links weightKg on photo via weightOnDay (same local day).
 
-import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 
 import type { MeasurementKind, PhotoPose } from '@/domain/enums';
 import { dayKey } from '@/domain/streak';
@@ -124,6 +124,63 @@ export function listProgressPhotos(db: AppDb): (typeof progressPhotos.$inferSele
     .where(isNull(progressPhotos.deletedAt))
     .orderBy(desc(progressPhotos.takenAt))
     .all() as (typeof progressPhotos.$inferSelect)[];
+}
+
+/** One live progress photo row (for the lazy photo-binary sync, T-083). */
+export function getProgressPhoto(db: AppDb, id: string): (typeof progressPhotos.$inferSelect) | null {
+  const row = db.select().from(progressPhotos).where(eq(progressPhotos.id, id)).get() as typeof progressPhotos.$inferSelect | undefined;
+  return row ?? null;
+}
+
+/**
+ * Live progress photos whose JPEG was never uploaded (`driveFileId IS NULL`):
+ * the upload queue of `syncPhotos` (T-083).
+ */
+export function listPhotosMissingDriveId(db: AppDb): (typeof progressPhotos.$inferSelect)[] {
+  return db
+    .select()
+    .from(progressPhotos)
+    .where(and(isNull(progressPhotos.deletedAt), isNull(progressPhotos.driveFileId)))
+    .all() as (typeof progressPhotos.$inferSelect)[];
+}
+
+/**
+ * Live progress photos already backed up (`driveFileId NOT NULL`): candidates
+ * for a lazy download. Whether the local file is actually missing is checked
+ * by the caller with `File.exists` (T-083) — SQLite cannot know it.
+ */
+export function listPhotosMissingLocalFile(db: AppDb): (typeof progressPhotos.$inferSelect)[] {
+  return db
+    .select()
+    .from(progressPhotos)
+    .where(and(isNull(progressPhotos.deletedAt), isNotNull(progressPhotos.driveFileId)))
+    .all() as (typeof progressPhotos.$inferSelect)[];
+}
+
+/**
+ * Soft-deleted progress photos whose Drive binary still exists: `syncPhotos`
+ * deletes the Drive file, then clears `driveFileId` (T-083).
+ */
+export function listPhotosDeletedWithDriveId(db: AppDb): (typeof progressPhotos.$inferSelect)[] {
+  return db
+    .select()
+    .from(progressPhotos)
+    .where(and(isNotNull(progressPhotos.deletedAt), isNotNull(progressPhotos.driveFileId)))
+    .all() as (typeof progressPhotos.$inferSelect)[];
+}
+
+/** Store (or clear with `null`) the Drive file id of a progress photo row. */
+export function setPhotoDriveId(
+  db: AppDb,
+  table: 'workout_photos' | 'progress_photos',
+  id: string,
+  driveFileId: string | null,
+) {
+  if (table !== 'progress_photos') return;
+  db.update(progressPhotos)
+    .set({ driveFileId, ...stampUpdate() } as never)
+    .where(eq(progressPhotos.id, id))
+    .run();
 }
 
 /**
