@@ -1,0 +1,71 @@
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AccessibilityInfo, Linking } from 'react-native';
+
+import { Row } from '@/components/settings/Row';
+import { Section } from '@/components/settings/Section';
+import { SegmentedRow } from '@/components/settings/SegmentedRow';
+import { SettingsBack } from '@/components/settings/SettingsBack';
+import { Button } from '@/components/ui/Button';
+import { Screen } from '@/components/ui/Screen';
+import { Text } from '@/components/ui/Text';
+import { useSettings, type ThemeSetting } from '@/store/settings';
+
+function useA11yFlag(get: () => Promise<boolean>): boolean {
+  const [value, setValue] = useState(false);
+  useEffect(() => {
+    let live = true;
+    get()
+      .then((v) => {
+        if (live) setValue(v);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [get]);
+  return value;
+}
+
+const getReduceMotion = () => AccessibilityInfo.isReduceMotionEnabled();
+const getReduceTransparency = () => AccessibilityInfo.isReduceTransparencyEnabled();
+const getHighContrast = () => AccessibilityInfo.isHighTextContrastEnabled?.() ?? Promise.resolve(false);
+
+/** S4 · Apparence (screen spec 08). A11y rows mirror the OS settings (read-only). */
+export default function AppearanceScreen() {
+  const { t } = useTranslation();
+  const theme = useSettings((s) => s.theme);
+  const set = useSettings((s) => s.set);
+  const reduceMotion = useA11yFlag(getReduceMotion);
+  const reduceTransparency = useA11yFlag(getReduceTransparency);
+  const highContrast = useA11yFlag(getHighContrast);
+  const on = t('common.on');
+  const off = t('common.off');
+
+  return (
+    <Screen title={t('settings.appearance')} accessory={<SettingsBack />}>
+      <Section>
+        <SegmentedRow
+          label={t('settings.pages.appearance.theme')}
+          caption={t('settings.pages.appearance.themeHint')}
+          options={[
+            { key: 'dark', label: t('theme.dark') },
+            { key: 'light', label: t('theme.light') },
+            { key: 'system', label: t('theme.system') },
+          ]}
+          value={theme}
+          onChange={(k) => set({ theme: k as ThemeSetting })}
+        />
+      </Section>
+      <Section title={t('settings.pages.appearance.accessibility')}>
+        <Row label={t('settings.pages.appearance.reduceMotion')} value={t('settings.pages.appearance.system', { state: reduceMotion ? on : off })} />
+        <Row label={t('settings.pages.appearance.reduceTransparency')} value={t('settings.pages.appearance.system', { state: reduceTransparency ? on : off })} />
+        <Row label={t('settings.pages.appearance.increaseContrast')} value={t('settings.pages.appearance.system', { state: highContrast ? on : off })} />
+      </Section>
+      <Text variant="caption" tone="t3">
+        {t('settings.pages.appearance.followsPhone')}
+      </Text>
+      <Button title={t('settings.pages.appearance.openSystem')} variant="ghost" size="sm" onPress={() => void Linking.openSettings()} />
+    </Screen>
+  );
+}
