@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native'
-import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/Button'
@@ -9,7 +9,6 @@ import { Screen } from '@/components/ui/Screen'
 import { Text } from '@/components/ui/Text'
 import { EnumPicker } from '@/components/exercises/EnumPicker'
 import { Stepper } from '@/components/ui/Stepper'
-import { catalog } from '@/catalog/index'
 import { db } from '@/db/client'
 import { archiveCustomExercise, createCustomExercise, updateCustomExercise } from '@/db/repo/exercises'
 import { useSettings } from '@/store/settings'
@@ -19,13 +18,13 @@ import { newId } from '@/lib/ids'
 import type { Equipment, MeasureType, Muscle } from '@/domain/enums'
 import { EQUIPMENT, MEASURE_TYPES, MUSCLES } from '@/domain/enums'
 import { exercises } from '@/db/schema'
-import { eq, isNull } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { useTheme } from '@/theme/ThemeProvider'
+import { hasDuplicateName, pickExercisePhoto, useBeforeRemoveGuard } from '@/hooks/use-exercise-edit'
 
 export default function ExerciseEditScreen() {
   const { t } = useTranslation()
   const router = useRouter()
-  const navigation = useNavigation()
   const params = useLocalSearchParams<{ id?: string; name?: string }>()
   const barDefault = useSettings((s) => s.barKg)
   const { c } = useTheme()
@@ -61,41 +60,14 @@ export default function ExerciseEditScreen() {
     secondaryMuscles.length !== snapshot.secondaryMuscles.length ||
     secondaryMuscles.some((m, i) => m !== snapshot.secondaryMuscles[i])
   const [saved, setSaved] = useState(false)
+  useBeforeRemoveGuard(dirty, saved)
 
-  useEffect(() => {
-    const unsub = navigation.addListener('beforeRemove', (e) => {
-      if (!dirty || saved) return
-      e.preventDefault()
-      confirm({ title: t('exercises.form.discardTitle'), body: t('exercises.form.discardBody'), confirmLabel: t('exercises.form.discard'), cancelLabel: t('common.cancel') }).then((ok) => {
-        if (ok) navigation.dispatch(e.data.action)
-      })
+  const duplicate = hasDuplicateName(name, params.id)
+
+  const onPickPhoto = (fromCamera: boolean) => {
+    void pickExercisePhoto(params.id ?? newId(), fromCamera).then((uri) => {
+      if (uri) setPhotoUri(uri)
     })
-    return unsub
-  }, [navigation, dirty, saved, t])
-
-  const duplicate = (() => {
-    const n = name.trim().toLowerCase()
-    if (!n) return false
-    if (catalog.exercises.some((e) => e.fr.toLowerCase() === n || e.en.toLowerCase() === n)) return true
-    const rows = db.select().from(exercises).where(isNull(exercises.deletedAt)).all() as typeof exercises.$inferSelect[]
-    return rows.some((e) => e.id !== params.id && e.name.toLowerCase() === n)
-  })()
-
-  const onPickPhoto = async (fromCamera: boolean) => {
-    const picker = await import('expo-image-picker')
-    const res = fromCamera ? await picker.launchCameraAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.8 }) : await picker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 })
-    if (res.canceled) return
-    const uri = res.assets[0]!.uri
-    try {
-      const { File, Directory, Paths } = await import('expo-file-system')
-      const dir = new Directory(Paths.document, 'exercises')
-      if (!dir.exists) dir.create()
-      const dest = new File(dir, `${params.id ?? newId()}.jpg`)
-      new File(uri).copy(dest)
-      setPhotoUri(dest.uri)
-    } catch {
-      setPhotoUri(uri)
-    }
   }
 
   const onSave = () => {
