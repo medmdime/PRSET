@@ -24,6 +24,7 @@ import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import { useUiStore } from '@/store/ui';
 import { configureGoogle, isGoogleConfigured, signInSilently } from '@/sync/google';
+import { useSyncTriggers } from '@/sync/triggers';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { useAppFonts } from '@/theme/fonts';
 import { WorkoutPresentationProvider } from '@/components/logger/WorkoutPresentationProvider';
@@ -61,6 +62,7 @@ function Root() {
   const { ready: fontsReady } = useAppFonts();
   const dbReady = useUiStore((s) => s.dbReady);
   useRemindersOnLaunch();
+  useSyncTriggers();
   useEffect(() => {
     configureHandler();
     // Google Sign-In warm-up (T-080): configure once, then silent re-auth in

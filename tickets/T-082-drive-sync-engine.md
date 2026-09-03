@@ -1,6 +1,6 @@
 # T-082 · Drive client (appDataFolder, etag) + triggers + status + restore on fresh install
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E7 Sync
 - **Depends on:** T-080, T-081
 - **Spec:** `docs/ARCHITECTURE.md` §5 (file layout, algorithm, triggers), `specs/01-onboarding-auth.md` §0.1 (splash checks a "session" → now: nothing; restore is explicit), `specs/09-reglages.md` › Compte (adapted)

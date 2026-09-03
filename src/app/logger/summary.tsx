@@ -35,6 +35,7 @@ import { useLocale } from '@/lib/locale';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
+import { notifyWorkoutSaved } from '@/sync/triggers';
 import { space } from '@/theme/tokens';
 
 type SheetState = { name: string; diffs: { exerciseId: string; name: string; from: string; to: string }[]; routineId: string; workoutId: string };
@@ -102,6 +103,8 @@ export default function SummaryScreen() {
       return;
     }
     const res = await finish({ title: draft.title, description: draft.description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
+    // Drive backup follows ~30 s later, off the critical path (T-082).
+    notifyWorkoutSaved();
     for (const uri of draft.photos) { try { workoutsRepo.addWorkoutPhoto(db, res.workout.id, uri); } catch { /* photo skipped */ } }
     const rid = workout.routineId;
     if (rid) {

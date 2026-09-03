@@ -8,7 +8,6 @@ import { SettingsBack } from '@/components/settings/SettingsBack';
 import { VersionFooter } from '@/components/settings/VersionFooter';
 import { Screen } from '@/components/ui/Screen';
 import { useSettings } from '@/store/settings';
-import { showToast } from '@/store/toast';
 
 /** S0 · Réglages (screen spec 08). Every row opens its sub-screen or holds the control. */
 export default function SettingsIndex() {
@@ -21,17 +20,24 @@ export default function SettingsIndex() {
   const notifWorkoutReminders = useSettings((s) => s.notifWorkoutReminders);
   const notifWeighIn = useSettings((s) => s.notifWeighIn);
   const stravaConnected = useSettings((s) => s.stravaConnected);
+  const googleAccountEmail = useSettings((s) => s.googleAccountEmail);
+  const lastSyncError = useSettings((s) => s.lastSyncError);
+  const backupValue = !googleAccountEmail
+    ? t('settings.pages.backup.stateOff')
+    : lastSyncError
+      ? t('settings.pages.backup.stateError')
+      : t('settings.pages.backup.stateOn');
   const weightLabel = weightUnit === 'kg' ? t('units.kg') : t('units.lb');
   const lengthLabel = lengthUnit === 'cm' ? t('units.cm') : t('units.in');
   const themeLabel = theme === 'dark' ? t('theme.dark') : theme === 'light' ? t('theme.light') : t('theme.system');
   const visibilityLabel =
     defaultVisibility === 'public' ? t('visibility.public') : defaultVisibility === 'followers' ? t('visibility.followers') : t('visibility.private');
-  const soon = () => showToast({ message: t('common.soon') });
+
 
   return (
     <Screen title={t('settings.title')} accessory={<SettingsBack />}>
       <Section>
-        <Row label={t('settings.backup')} value={t('settings.pages.backup.stateOff')} chevron onPress={soon} />
+        <Row label={t('settings.backup')} value={backupValue} chevron onPress={() => router.push('/(tabs)/profile')} />
       </Section>
       <Section title={t('settings.sections.preferences')}>
         <Row label={t('settings.units')} value={`${weightLabel} · ${lengthLabel}`} chevron onPress={() => router.push('/settings/units')} />
