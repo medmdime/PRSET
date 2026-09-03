@@ -1,6 +1,6 @@
 # T-056 · All records screen (filter by exercise / type)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-053
 - **Spec:** `specs/06-profil-statistiques.md` §6.3 (7) « Tous mes records » · `specs/05-exercices.md` §5.2 d · `specs/03-seance-logger.md` §3.13 (record kinds)
