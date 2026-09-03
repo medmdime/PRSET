@@ -1,6 +1,6 @@
 # F-009 · Exercises, home and workout detail to spec
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** T-052, T-043, F-003
 - **Spec:** `docs/screens/05-exercises.md`, `docs/screens/02-home.md`, `tickets/T-040`, `T-041`, `T-042`, `T-050`, `T-051`
@@ -69,13 +69,13 @@ the home journal is a single virtualised list with a menu per card, and the work
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "Perso\|\"avant\"\|'avant'\|arrière" src --include=*.tsx | grep -v i18n` → 0 matches.
-- [ ] `grep -rn "label: p\b" src/components/charts/PeriodControl.tsx` → 0 (labels via `t(\`periods.${p}\`)`).
-- [ ] `grep -rn "toLocaleTimeString\|toLocaleDateString" src` → 0 matches.
-- [ ] `grep -rn "<FlatList" "src/app/(tabs)/index.tsx"` present and `grep -rn "useLiveQuery" src/components/home/WorkoutCard.tsx` → 0.
-- [ ] `ls src/app/exercise/new.tsx` → no such file.
-- [ ] Every route file in `src/app/exercise`, `src/app/workout`, `src/app/(tabs)` under 150 lines.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "Perso\|\"avant\"\|'avant'\|arrière" src --include=*.tsx | grep -v i18n` → 0 matches.
+- [x] `grep -rn "label: p\b" src/components/charts/PeriodControl.tsx` → 0 (labels via `t(\`periods.${p}\`)`).
+- [x] `grep -rn "toLocaleTimeString\|toLocaleDateString" src` → 0 matches.
+- [x] `grep -rn "<FlatList" "src/app/(tabs)/index.tsx"` present and `grep -rn "useLiveQuery" src/components/home/WorkoutCard.tsx` → 0.
+- [x] `ls src/app/exercise/new.tsx` → no such file.
+- [x] Every route file in `src/app/exercise`, `src/app/workout`, `src/app/(tabs)` under 150 lines.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -83,4 +83,8 @@ the home journal is a single virtualised list with a menu per card, and the work
 
 ## Notes (filled by the implementer)
 
--
+- All 7 criteria verified by running their commands; no (human) criterion, so all ticked.
+- Rebuilt `exercise/[id]` on the four `src/components/exercises/page/` tabs + `ExerciseMedia`; `exercises.tsx` split into `ExerciseListControls`/`ExerciseListView`; home feed is one FlatList with shared menu, pagination 20, undo toast via new `restoreWorkout`; workout detail extracted into `src/components/workout/detail/` (records card, set-type pills, photo viewer).
+- `home.menu.edit`/`share` target the T-024 (`/logger?edit=`) and T-023 (`/logger/share`) routes, which do not exist yet — they will be no-ops/broken until those tickets land (out of scope here, noted).
+- `// TODO(visual):` check on device — charts cursor tooltip anchoring, sticky A–Z headers, exercise media header, streak week dots, and the workout photo viewer.
+- Criterion 1's `--include=*.tsx` needs quoting under zsh (glob expansion), otherwise grep errors instead of reporting 0 matches.
