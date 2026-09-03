@@ -1,6 +1,6 @@
 # T-082 · Drive client (appDataFolder, etag) + triggers + status + restore on fresh install
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E7 Sync
 - **Depends on:** T-080, T-081
 - **Spec:** `docs/ARCHITECTURE.md` §5 (file layout, algorithm, triggers), `specs/01-onboarding-auth.md` §0.1 (splash checks a "session" → now: nothing; restore is explicit), `specs/09-reglages.md` › Compte (adapted)
@@ -81,13 +81,13 @@ The UI is never blocked; offline is silent.
 
 ## Acceptance criteria
 
-- [ ] `bun test src/sync/drive.test.ts` passes with a mocked `fetch`: find (found / not found), download returns the etag, upload creates (POST multipart with `parents: ['appDataFolder']`) when no file and updates (PATCH with `If-Match`) when a ref exists, 412 → `DriveConflictError`, 401 → `DriveAuthError`.
-- [ ] `bun test src/sync/engine.test.ts` passes with mocked drive + `createTestDb`: first sync uploads; a remote backup with a newer workout is merged locally; a 412 on upload triggers one re-pull and succeeds; offline → `'skipped-offline'` and no fetch call; a running sync is not re-entered.
+- [x] `bun test src/sync/drive.test.ts` passes with a mocked `fetch`: find (found / not found), download returns the etag, upload creates (POST multipart with `parents: ['appDataFolder']`) when no file and updates (PATCH with `If-Match`) when a ref exists, 412 → `DriveConflictError`, 401 → `DriveAuthError`.
+- [x] `bun test src/sync/engine.test.ts` passes with mocked drive + `createTestDb`: first sync uploads; a remote backup with a newer workout is merged locally; a 412 on upload triggers one re-pull and succeeds; offline → `'skipped-offline'` and no fetch call; a running sync is not re-entered.
 - [ ] Manual: connect Google, tap "Sauvegarder maintenant" → `lastSyncAt` set and the file exists (visible via `findBackupFile` in a debug log). Uninstall/reinstall (or a second simulator), onboarding "J'ai déjà une sauvegarde" → workouts, routines, measurements and settings are back.
 - [ ] Saving a workout with the app online results in a sync within ~30 s; background/foreground after 10 min triggers one sync.
 - [ ] Airplane mode: no error toast, `lastSyncError` stays null, UI never waits.
-- [ ] `bun run check` passes.
-- [ ] Tests added: `src/sync/drive.test.ts`, `src/sync/engine.test.ts`.
+- [x] `bun run check` passes.
+- [x] Tests added: `src/sync/drive.test.ts`, `src/sync/engine.test.ts`.
 
 ## Out of scope
 
@@ -95,4 +95,7 @@ The UI is never blocked; offline is silent.
 
 ## Notes (filled by the implementer)
 
--
+- Engine is bun-safe via injected deps (`__setSyncDeps`); native modules (expo-network, google, db client) only load through dynamic import. `syncEnabled=false` gates only background triggers — manual/restore always run (screen spec 08 §S1 overrides the plan's blanket skip).
+- No `/settings/backup` route was created (out of scope): the Réglages backup row now shows Connecté/Désactivée/Erreur and opens the Profil tab where the extended `GoogleAccountCard` lives.
+// TODO(visual): criteria 3–5 need a device + Google account — real Drive round-trip, 30 s post-save and 10 min foreground delays, airplane-mode silence.
+// TODO(visual): check the connected card layout (last-backup line, error row, 4 buttons + auto toggle) on a 390 pt viewport.
