@@ -1019,6 +1019,10 @@
       "explorePrograms": "Explore programs"
     }
   },
+  "links": {
+    "unknown": "This link leads nowhere.",
+    "openingRoutine": "Opening routine…"
+  },
   "import": {
     "title": "Import from {{source}}",
     "ready": "Your history is ready to move.",

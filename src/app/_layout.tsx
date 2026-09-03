@@ -17,6 +17,7 @@ import { ToastHost } from '@/components/ui/Toast';
 import * as dbClient from '@/db/client';
 import { initI18n } from '@/i18n';
 import { configureHandler } from '@/lib/notifications';
+import { useDeepLinks } from '@/lib/use-deep-links';
 import { useRemindersOnLaunch } from '@/lib/use-reminders-on-launch';
 import { configurePurchases } from '@/monetisation/support/purchases';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -60,6 +61,7 @@ function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsRe
 function Root() {
   const { ready: fontsReady } = useAppFonts();
   const dbReady = useUiStore((s) => s.dbReady);
+  useDeepLinks();
   useRemindersOnLaunch();
   useEffect(() => {
     configureHandler();
