@@ -1,0 +1,28 @@
+title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_kg,reps,distance_km,duration_seconds,rpe
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Bench Press (Barbell),,Bar touch chest,0,warmup,60,10,,,8
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Bench Press (Barbell),,Bar touch chest,1,normal,80,8,,,9
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Bench Press (Barbell),,Bar touch chest,2,normal,80,7,,,9.5
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Bench Press (Barbell),,Bar touch chest,3,failure,80,5,,,10
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Incline Dumbbell Bench Press,,,0,normal,24,10,,,8
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Incline Dumbbell Bench Press,,,1,normal,24,9,,,9
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Incline Dumbbell Bench Press,,,2,dropset,20,12,,,9
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Cable Woodchopper,,,0,normal,15,12,,,
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Cable Woodchopper,,,1,normal,15,12,,,
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Sandbag Carry,,,0,normal,,,,60,
+Push Day,"10 Aug 2026, 18:32","10 Aug 2026, 19:44",First imported session,Sandbag Carry,,,1,normal,,,,60,
+Pull Day,"12 Aug 2026, 18:05","12 Aug 2026, 19:10",,Pull-Up,,,0,normal,,10,,,
+Pull Day,"12 Aug 2026, 18:05","12 Aug 2026, 19:10",,Pull-Up,,,1,normal,,8,,,
+Pull Day,"12 Aug 2026, 18:05","12 Aug 2026, 19:10",,Pull-Up,,,2,normal,,7,,,
+Pull Day,"12 Aug 2026, 18:05","12 Aug 2026, 19:10",,Seated Cable Row,,,0,normal,55,12,,,
+Pull Day,"12 Aug 2026, 18:05","12 Aug 2026, 19:10",,Seated Cable Row,,,1,normal,55,11,,,
+Pull Day,"12 Aug 2026, 18:05","12 Aug 2026, 19:10",,Seated Cable Row,,,2,normal,55,10,,,
+Pull Day,"12 Aug 2026, 18:05","12 Aug 2026, 19:10",,Bicep Curl (Dumbbell),1,,0,normal,14,12,,,
+Pull Day,"12 Aug 2026, 18:05","12 Aug 2026, 19:10",,Bicep Curl (Dumbbell),1,,1,normal,14,10,,,
+Pull Day,"12 Aug 2026, 18:05","12 Aug 2026, 19:10",,Triceps Pushdown (Cable),1,,0,normal,25,12,,,
+Pull Day,"12 Aug 2026, 18:05","12 Aug 2026, 19:10",,Triceps Pushdown (Cable),1,,1,normal,25,10,,,
+Leg Day,"14 Aug 2026, 17:40","14 Aug 2026, 18:50",,Back Squat,,,0,warmup,60,8,,,
+Leg Day,"14 Aug 2026, 17:40","14 Aug 2026, 18:50",,Back Squat,,,1,normal,100,5,,,
+Leg Day,"14 Aug 2026, 17:40","14 Aug 2026, 18:50",,Back Squat,,,2,normal,100,5,,,
+Leg Day,"14 Aug 2026, 17:40","14 Aug 2026, 18:50",,Romanian Deadlift,,,0,normal,60,10,,,
+Leg Day,"14 Aug 2026, 17:40","14 Aug 2026, 18:50",,Romanian Deadlift,,,1,normal,"62,5",10,,,
+Leg Day,"14 Aug 2026, 17:40","14 Aug 2026, 18:50",,Running (Treadmill),,,0,normal,,,2,600,

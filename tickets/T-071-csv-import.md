@@ -1,6 +1,6 @@
 # T-071 · Hevy / Strong CSV import: parsers (tested on fixtures), preview, auto-map, manual mapping, background import
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E6 Onboarding/Import
 - **Depends on:** T-003, T-002, T-070
 - **Spec:** `specs/01-onboarding-auth.md` §0.10, `specs/15-catalogue-exercices.md` §15.3 d and §15.10, `specs/09-reglages.md` › Données, `specs/00-vision-navigation.md` §8 parcours 5
