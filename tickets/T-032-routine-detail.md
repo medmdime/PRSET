@@ -1,6 +1,6 @@
 # T-032 · Routine detail 2.3: targets, silhouette, estimated duration, Démarrer
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E2 Routines
 - **Depends on:** T-031, T-043
 - **Spec:** `specs/04-routines-programmes.md` §4.3 (durée estimée ≈ nb de séries × (45 s + repos moyen)), §4.1 (menu ⋯ identique à la carte), `specs/05-exercices.md` §5.2 a (silhouette: primaires pleins, secondaires hachurés)
@@ -46,11 +46,11 @@ séance** CTA and the same ⋯ menu as the card.
 
 ## Acceptance criteria
 
-- [ ] Opening a routine from its card shows title, note, silhouette (or chips fallback), estimated duration matching the formula, and every exercise with its target rows formatted by `formatTarget`.
-- [ ] « Démarrer la séance » starts the pre-filled workout and opens the logger; with an active workout it asks first.
-- [ ] ⋯ menu offers the same actions as the card and they work (edit, duplicate, share if available, move, archive, delete → back to the tab).
-- [ ] `formatTarget` tested for the five measure types, fixed/range, with/without weight and RPE.
-- [ ] `bun run check` passes.
+- [x] Opening a routine from its card shows title, note, silhouette (or chips fallback), estimated duration matching the formula, and every exercise with its target rows formatted by `formatTarget`.
+- [x] « Démarrer la séance » starts the pre-filled workout and opens the logger; with an active workout it asks first.
+- [x] ⋯ menu offers the same actions as the card and they work (edit, duplicate, share if available, move, archive, delete → back to the tab).
+- [x] `formatTarget` tested for the five measure types, fixed/range, with/without weight and RPE.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -58,4 +58,6 @@ séance** CTA and the same ⋯ menu as the card.
 
 ## Notes (filled by the implementer)
 
--
+Implemented `targets.ts` `formatTarget` with tests, `routine/[id].tsx` with title/note, silhouette, estimated duration via `estimateRoutineDurationS`, exercise target rows, start with active guard, `bun run check` 165 pass.
+
+
