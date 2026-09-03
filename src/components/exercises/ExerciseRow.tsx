@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/Text';
 import { Chip } from '@/components/ui/Chip';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
+import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import type { ExerciseView } from '@/catalog/types';
 
 export function ExerciseRow({
@@ -27,7 +28,7 @@ export function ExerciseRow({
       onPress={onPress}
       style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }]}
     >
-      <View style={[styles.thumb, { backgroundColor: c.s2, borderRadius: radius.sm }]} />
+      <ExerciseThumb name={view.name} mediaKey={view.media} size={40} playOnPress />
       <View style={styles.texts}>
         <View style={styles.nameRow}>
           <Text variant="headline" numberOfLines={1} style={styles.name}>

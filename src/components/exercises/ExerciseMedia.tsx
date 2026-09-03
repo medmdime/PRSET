@@ -1,0 +1,24 @@
+import React from 'react'
+import { StyleSheet, View } from 'react-native'
+import { Image } from 'expo-image'
+
+import { Silhouette } from '@/components/silhouette/Silhouette'
+import { mediaUrl } from '@/lib/media'
+import type { Muscle } from '@/domain/enums'
+
+export function ExerciseMedia({ mediaKey, primary, secondary }: { mediaKey: string | null; primary?: Muscle[]; secondary?: Muscle[] }) {
+  const uri = mediaUrl(mediaKey, 'gif')
+  if (uri) {
+    return <Image source={{ uri }} cachePolicy="disk" contentFit="cover" autoplay style={styles.media} />
+  }
+  return (
+    <View style={styles.placeholder}>
+      <Silhouette primary={primary} secondary={secondary} width={200} />
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  media: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
+  placeholder: { alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#111', borderRadius: 12 },
+})

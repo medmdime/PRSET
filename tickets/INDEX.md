@@ -55,7 +55,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 | [T-042](T-042-custom-exercise-form.md) | Create/edit custom exercise 4.3 (closed dropdowns, photo, archive) | T-040 | M | done |
 | [T-043](T-043-silhouette.md) | Anatomical silhouette SVG (front/back, 16 regions, primary/secondary, heatmap) | — | M | done |
 | [T-044](T-044-catalog-data.md) | Catalogue data: ≥ 300 exercises, aliases, instructions for the 150 core, programs.json | — | L | done |
-| [T-045](T-045-exercise-media.md) | Exercise media loader (CDN key → URL, disk cache, placeholder) | T-040 | S | todo |
+| [T-045](T-045-exercise-media.md) | Exercise media loader (CDN key → URL, disk cache, placeholder) | T-040 | S | done |
 
 ## E4 · Home, stats, profile (spec 02 adapted, 06)
 
