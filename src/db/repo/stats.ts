@@ -1,6 +1,7 @@
 // Stats repository (spec 06.3, 03.13, 07.3). Pure reads over completed workouts.
 // Only `status = 'completed'` and `deleted_at IS NULL` workouts count.
 // Volume/reps = working sets only: `completed` and `set_type != 'W'` (spec 03.13).
+// Calendar 5.4 + History 5.5 (T-055) read the stored `volumeKg` aggregates.
 
 import { isNull } from 'drizzle-orm';
 
@@ -10,7 +11,7 @@ import { MUSCLE_GROUPS } from '@/domain/enums';
 import { bucketByWeek, dayKey, weekKey, type WeekStart } from '@/domain/streak';
 import { measureTypeOf } from '@/db/repo/exercises';
 import { listMeasurements } from '@/db/repo/measurements';
-import { workoutExercises, workoutSets, workouts, type Workout } from '@/db/schema';
+import { workoutExercises, workoutSets, workouts } from '@/db/schema';
 import type { AppDb } from '@/db/types';
 
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[Muscle];
@@ -62,20 +63,6 @@ function workingSets(db: AppDb, since?: number): WorkingSetInfo[] {
     out.push({ workoutId: w.id, startedAt: w.startedAt, exerciseId: we.exerciseId, weightKg: s.weightKg, reps: s.reps });
   }
   return out;
-}
-
-function volumeOf(db: AppDb, sets: Pick<WorkingSetInfo, 'exerciseId' | 'weightKg' | 'reps'>[]): number {
-  const mtCache = new Map<string, ReturnType<typeof measureTypeOf>>();
-  let total = 0;
-  for (const s of sets) {
-    let mt = mtCache.get(s.exerciseId);
-    if (!mt) {
-      mt = measureTypeOf(db, s.exerciseId);
-      mtCache.set(s.exerciseId, mt);
-    }
-    total += setVolumeKg({ setType: 'N', completed: true, weightKg: s.weightKg, reps: s.reps }, mt);
-  }
-  return total;
 }
 
 /** Per-week sessions/duration/volume/reps over the last `weeks` weeks (oldest first). */
@@ -188,78 +175,60 @@ export interface CalendarDay {
   volumeKg: number;
 }
 
-/** Per-day workout counts + working-set volume over [from, to] (inclusive). */
+/** Completed, non-deleted workouts grouped by local day in [from, to] (spec 06.4). */
 export function calendarDays(db: AppDb, opts: { from: number; to: number }): CalendarDay[] {
-  const wRows = completedWorkouts(db).filter((w) => w.startedAt >= opts.from && w.startedAt <= opts.to);
-  const sets = workingSets(db);
-  // Volumes need measure types; recompute per workout with the cache helper.
-  const byWorkoutSets = new Map<string, Pick<WorkingSetInfo, 'exerciseId' | 'weightKg' | 'reps'>[]>();
-  for (const s of sets) {
-    const arr = byWorkoutSets.get(s.workoutId) ?? [];
-    arr.push(s);
-    byWorkoutSets.set(s.workoutId, arr);
-  }
-  const volCache = new Map<string, number>();
-  for (const [wid, arr] of byWorkoutSets) volCache.set(wid, volumeOf(db, arr));
-
+  const rows = db.select().from(workouts).where(isNull(workouts.deletedAt)).all() as (typeof workouts.$inferSelect)[];
   const byDay = new Map<string, { workouts: number; volumeKg: number }>();
-  for (const w of wRows) {
-    const day = dayKey(w.startedAt);
-    const cur = byDay.get(day) ?? { workouts: 0, volumeKg: 0 };
+  for (const w of rows) {
+    if (w.status !== 'completed') continue;
+    if (w.startedAt < opts.from || w.startedAt > opts.to) continue;
+    const key = dayKey(w.startedAt);
+    const cur = byDay.get(key) ?? { workouts: 0, volumeKg: 0 };
     cur.workouts += 1;
-    cur.volumeKg += volCache.get(w.id) ?? 0;
-    byDay.set(day, cur);
+    cur.volumeKg += w.volumeKg ?? 0;
+    byDay.set(key, cur);
   }
-  const out: CalendarDay[] = [];
-  const cursor = new Date(opts.from);
-  cursor.setHours(0, 0, 0, 0);
-  const end = new Date(opts.to);
-  end.setHours(0, 0, 0, 0);
-  for (let d = new Date(cursor); d.getTime() <= end.getTime(); d.setDate(d.getDate() + 1)) {
-    const day = dayKey(d);
-    const cur = byDay.get(day);
-    out.push({ day, workouts: cur?.workouts ?? 0, volumeKg: cur?.volumeKg ?? 0 });
-  }
-  return out;
+  return [...byDay.entries()]
+    .map(([day, v]) => ({ day, workouts: v.workouts, volumeKg: v.volumeKg }))
+    .sort((a, b) => (a.day < b.day ? -1 : 1));
 }
 
-export interface MonthHistory {
+export interface HistoryMonth {
   month: string;
   sessions: number;
   volumeKg: number;
-  workouts: Workout[];
+  workouts: (typeof workouts.$inferSelect)[];
 }
 
-/** Months newest-first with totals (for History 5.5, paginated by month). */
-export function historyByMonth(db: AppDb, opts: { limit?: number; before?: number } = {}): MonthHistory[] {
-  let wRows = completedWorkouts(db);
-  if (opts.before != null) wRows = wRows.filter((w) => w.startedAt < opts.before!);
-  wRows.sort((a, b) => b.startedAt - a.startedAt);
-  const sets = workingSets(db);
-  const byWorkoutSets = new Map<string, Pick<WorkingSetInfo, 'exerciseId' | 'weightKg' | 'reps'>[]>();
-  for (const s of sets) {
-    const arr = byWorkoutSets.get(s.workoutId) ?? [];
-    arr.push(s);
-    byWorkoutSets.set(s.workoutId, arr);
-  }
-  const volCache = new Map<string, number>();
-  for (const [wid, arr] of byWorkoutSets) volCache.set(wid, volumeOf(db, arr));
+function monthKey(t: number): string {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
 
-  const months = new Map<string, MonthHistory>();
-  for (const w of wRows) {
-    const d = new Date(w.startedAt);
-    const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    let m = months.get(month);
-    if (!m) {
-      m = { month, sessions: 0, volumeKg: 0, workouts: [] };
-      months.set(month, m);
-    }
-    m.sessions += 1;
-    m.volumeKg += volCache.get(w.id) ?? 0;
-    m.workouts.push(w as Workout);
+/**
+ * Completed, non-deleted workouts grouped by month, newest month first,
+ * paginated by `before` (a startedAt timestamp: only months whose first
+ * workout is older are returned). (spec 06.5, T-054 signature)
+ */
+export function historyByMonth(db: AppDb, opts: { limit?: number; before?: number } = {}): HistoryMonth[] {
+  const limit = opts.limit ?? 6;
+  let rows = db.select().from(workouts).where(isNull(workouts.deletedAt)).all() as (typeof workouts.$inferSelect)[];
+  rows = rows.filter((w) => w.status === 'completed');
+  if (opts.before != null) rows = rows.filter((w) => w.startedAt < opts.before!);
+  rows.sort((a, b) => b.startedAt - a.startedAt);
+  const groups = new Map<string, (typeof workouts.$inferSelect)[]>();
+  for (const w of rows) {
+    const key = monthKey(w.startedAt);
+    const list = groups.get(key);
+    if (list) list.push(w);
+    else groups.set(key, [w]);
   }
-  const ordered = [...months.values()].sort((a, b) => (a.month < b.month ? 1 : -1));
-  return opts.limit != null ? ordered.slice(0, opts.limit) : ordered;
+  return [...groups.entries()].slice(0, limit).map(([month, list]) => ({
+    month,
+    sessions: list.length,
+    volumeKg: list.reduce((acc, w) => acc + (w.volumeKg ?? 0), 0),
+    workouts: list,
+  }));
 }
 
 export function totals(db: AppDb): { workouts: number; volumeKg: number; durationS: number } {

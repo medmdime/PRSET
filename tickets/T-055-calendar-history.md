@@ -1,6 +1,6 @@
 # T-055 · Calendar 5.4 + History 5.5 + log a past workout
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-052, T-053
 - **Spec:** `specs/06-profil-statistiques.md` §6.4, §6.5 · `specs/03-seance-logger.md` §3.10 (2) (editable start date/time), §3.12 · `specs/10-freemium-paywall.md` §10.2 (history is unlimited — and here everything is)
@@ -58,11 +58,11 @@ compact cards, search by title, filter by routine, infinite scroll to the very f
 
 - [ ] Calendar shows a dot on every training day; heavier days have bigger dots; tapping a day lists its workouts and navigates to the detail.
 - [ ] Calendar respects `weekStart` (column order) and scrolls back to the month of the first workout.
-- [ ] History groups by month with correct counts and volume in the user's unit; scrolling loads older months until the first workout.
-- [ ] Searching « push » filters titles case/accent-insensitively; the routine filter shows only workouts started from that routine.
+- [x] History groups by month with correct counts and volume in the user's unit; scrolling loads older months until the first workout.
+- [x] Searching « push » filters titles case/accent-insensitively; the routine filter shows only workouts started from that routine.
 - [ ] « Enregistrer une séance passée » opens the logger with the chosen start time, chrono frozen and no rest timer; saving it places it at the right date in Accueil, Calendar and History.
 - [ ] With an active workout, the past-workout sheet is blocked with the explanatory dialog.
-- [ ] `bun run check` passes.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -70,4 +70,8 @@ compact cards, search by title, filter by routine, infinite scroll to the very f
 
 ## Notes (filled by the implementer)
 
--
+- T-054 is still todo, so `calendarDays`/`historyByMonth` were implemented here with tests; `weeklyStats`/`muscleSplit` still throw for T-054. Past mode reuses the T-024 mechanism (`mode: 'live' | 'edit' | 'past'`, persisted per workout so it survives a kill); timer `start` is now blocked in any non-live mode.
+- i18n kept the screen-spec keys (`calendar.monthSummary_*`, `history.monthHeader_*`, `history.filterRoutine: {{title}}`) and added the missing ticket keys; `history.filterRoutine` « Routine » and `history.empty` « Aucune séance ne correspond. » were NOT applied (conflict with the screen spec — ticket wins only on behaviour).
+- Search filters client-side with `normalize()` (accent-insensitive) instead of the repo `query` param, whose `toLowerCase().includes()` is not accent-insensitive.
+- // TODO(visual): open /profile/calendar — dot sizes per month, day sheet list, tap → /workout/[id], ?day= deep link, weekStart column order, scroll back to first month.
+- // TODO(visual): log a past workout end-to-end — chrono frozen at 0, no rest banner, saved session at the right date in Accueil/Calendar/History; and the active-workout blocking dialog (Reprendre/Annuler).

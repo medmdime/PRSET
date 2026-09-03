@@ -1,0 +1,106 @@
+import React, { useCallback, useEffect, useRef } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { format } from 'date-fns';
+import { enUS, fr } from 'date-fns/locale';
+
+import { useCalendarMonths } from './use-calendar-months';
+import { CalendarDaySheet, type CalendarDaySheetHandle } from '@/components/calendar/CalendarDaySheet';
+import { MonthCalendar } from '@/components/charts/MonthCalendar';
+import { Button } from '@/components/ui/Button';
+import { Screen } from '@/components/ui/Screen';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Text } from '@/components/ui/Text';
+import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet';
+import { formatWeight } from '@/domain/calc';
+import { useLocale } from '@/lib/locale';
+import { useSettings } from '@/store/settings';
+import { space } from '@/theme/tokens';
+
+/** Calendrier 5.4 (spec 06.4): months stacked, dots sized by volume, day sheet. */
+export default function CalendarScreen() {
+  const { t } = useTranslation();
+  const locale = useLocale() === 'en' ? enUS : fr;
+  const router = useRouter();
+  const params = useLocalSearchParams<{ day?: string }>();
+  const weekStart = useSettings((s) => s.weekStart);
+  const weightUnit = useSettings((s) => s.weightUnit);
+  const { months, dayToWorkouts, isReady, hasAny } = useCalendarMonths();
+  const listRef = useRef<FlatList>(null);
+  const daySheet = useRef<CalendarDaySheetHandle>(null);
+  const pastSheet = useRef<LogPastWorkoutSheetHandle>(null);
+
+  const resolve = useCallback((day: string) => dayToWorkouts.get(day) ?? [], [dayToWorkouts]);
+
+  useEffect(() => {
+    const day = typeof params.day === 'string' ? params.day : null;
+    if (day && isReady) {
+      const timer = setTimeout(() => daySheet.current?.open(day), 350);
+      return () => clearTimeout(timer);
+    }
+  }, [params.day, isReady]);
+
+  if (!isReady) {
+    return (
+      <Screen title={t('calendar.title')} fixed>
+        <View style={styles.loading}>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} height={220} radius={12} />
+          ))}
+        </View>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen title={t('calendar.title')} fixed>
+      <View style={styles.topRow}>
+        <Button title={t('common.today')} variant="ghost" size="sm" onPress={() => listRef.current?.scrollToIndex({ index: 0, animated: true })} />
+      </View>
+      {!hasAny ? (
+        <Text variant="caption" tone="t3">
+          {t('calendar.emptyHint')}
+        </Text>
+      ) : null}
+      <FlatList
+        ref={listRef}
+        data={months}
+        keyExtractor={(m) => m.key}
+        contentContainerStyle={styles.list}
+        renderItem={({ item }) => (
+          <View style={styles.month}>
+            <View style={styles.monthHeader}>
+              <Text variant="hSm">{format(item.date, 'MMMM yyyy', { locale })}</Text>
+              <Text variant="caption" tone="t3">
+                {t('calendar.monthSummary', { count: item.count, volume: formatWeight(item.volumeKg, weightUnit, { tonnes: true }) })}
+              </Text>
+            </View>
+            <MonthCalendar month={item.date} days={item.days} weekStart={weekStart} onPressDay={(d) => daySheet.current?.open(d)} />
+          </View>
+        )}
+      />
+      <View style={styles.footer}>
+        <Button title={t('calendar.logPast')} variant="secondary" size="md" onPress={() => pastSheet.current?.open()} />
+        <Button title={t('common.back')} variant="ghost" size="sm" onPress={() => router.back()} />
+      </View>
+      <CalendarDaySheet
+        ref={daySheet}
+        resolve={resolve}
+        onLogDay={(d) => {
+          pastSheet.current?.open(d);
+        }}
+      />
+      <LogPastWorkoutSheet ref={pastSheet} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  topRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.lg },
+  loading: { gap: space.md, paddingHorizontal: space.lg },
+  list: { gap: space.xl, paddingHorizontal: space.lg, paddingBottom: space.xl },
+  month: { gap: space.sm },
+  monthHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  footer: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm },
+});

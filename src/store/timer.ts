@@ -95,6 +95,8 @@ export const useTimer = create<TimerState>((set, get) => ({
     set({ active });
   },
   start: async ({ workoutExerciseId, exerciseId, setNumber, totalS, exerciseName }) => {
+    // Past mode (T-055, spec 03.12): rest timer disabled, like edit mode.
+    if (useActiveWorkout.getState().mode !== 'live') return;
     const { active } = get();
     if (active?.notifId) await cancel(active.notifId);
     const now = Date.now();
@@ -146,8 +148,8 @@ export const useTimer = create<TimerState>((set, get) => ({
   onSetCompleted: async (workoutExerciseId, setNumber) => {
     const settings = getSettings();
     if (!settings.restAutoStart) return;
-    // Edit mode (T-024): rest timer disabled, chrono frozen.
-    if (useActiveWorkout.getState().mode === 'edit') return;
+    // Edit (T-024) and past (T-055, spec 03.12) modes: rest timer disabled.
+    if (useActiveWorkout.getState().mode !== 'live') return;
     const workout = useActiveWorkout.getState().workout;
     if (!workout) return;
     const we = workout.exercises.find((e) => e.id === workoutExerciseId);

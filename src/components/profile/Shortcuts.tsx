@@ -12,10 +12,10 @@ export function Shortcuts() {
   const { t } = useTranslation();
   const router = useRouter();
   const items = [
-    { label: t('profile.calendar'), icon: '📅', route: null as string | null },
-    { label: t('profile.history'), icon: '🗂', route: null as string | null },
+    { label: t('profile.calendar'), icon: '📅', route: '/profile/calendar' as string | null },
+    { label: t('profile.history'), icon: '🗂', route: '/profile/history' as string | null },
     { label: t('profile.measures'), icon: '📏', route: '/body' as string | null },
-    { label: t('profile.records'), icon: '🏆', route: null as string | null },
+    { label: t('profile.records'), icon: '🏆', route: '/profile/records' as string | null },
   ];
   return (
     <View style={styles.row}>
