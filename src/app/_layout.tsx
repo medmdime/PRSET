@@ -17,6 +17,7 @@ import { ToastHost } from '@/components/ui/Toast';
 import * as dbClient from '@/db/client';
 import { db } from '@/db/client';
 import { initI18n } from '@/i18n';
+import { pullWeightIfNeeded } from '@/integrations/health/sync';
 import { processQueue } from '@/integrations/strava/queue';
 import { configureHandler } from '@/lib/notifications';
 import { useRemindersOnLaunch } from '@/lib/use-reminders-on-launch';
@@ -92,9 +93,13 @@ function Root() {
     if (!dbReady) return;
     // Strava publish queue (T-101, spec 16.4): drain on foreground so a
     // workout saved offline goes out on the next opening. Never throws.
+    // Health weight pull (T-113, spec 07.5): import the latest Health weight
+    // when the source of truth is Santé. Same foreground trigger, same
+    // never-throw contract.
     const drain = () => {
       try {
         void processQueue(db).catch(() => {});
+        void pullWeightIfNeeded(db).catch(() => {});
       } catch {
         // Never block the UI on network.
       }

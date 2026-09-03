@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { epley1RM, formatChrono, formatDurationHuman, formatNumber, formatSetShort, formatWeight, kgToLb, lbToKg, setVolumeKg, workoutVolumeKg } from './calc';
+import { epley1RM, estimateKcal, formatChrono, formatDurationHuman, formatNumber, formatSetShort, formatWeight, kgToLb, lbToKg, setVolumeKg, shouldImportHealthWeight, workoutVolumeKg } from './calc';
 
 describe('units', () => {
   test('kg ↔ lb round trip', () => {
@@ -75,5 +75,26 @@ describe('formatting', () => {
     expect(formatSetShort({ weightKg: 15, reps: 8 }, 'assisted')).toBe('−15 × 8');
     expect(formatSetShort({ weightKg: null, reps: null, durationS: 90 }, 'duration')).toBe('1:30');
     expect(formatSetShort({ weightKg: null, reps: null, durationS: 1500, distanceM: 5000 }, 'cardio')).toBe('5 km · 25:00');
+  });
+});
+
+describe('health energy estimate (spec 09, T-113)', () => {
+  test('kcal = 6 MET × weightKg × hours', () => {
+    expect(estimateKcal(75, 3600)).toBe(450);
+    expect(estimateKcal(80, 1800)).toBeCloseTo(240, 6);
+    expect(estimateKcal(75, 0)).toBe(0);
+    expect(estimateKcal(0, 3600)).toBe(0);
+  });
+});
+
+describe('health weight no-loop rule (spec 07.5, T-113)', () => {
+  test('import only strictly newer remote weights', () => {
+    expect(shouldImportHealthWeight(null, { kg: 80, at: 2000 })).toBe(true);
+    expect(shouldImportHealthWeight({ kg: 80, at: 2000 }, null)).toBe(false);
+    expect(shouldImportHealthWeight({ kg: 80, at: 2000 }, { kg: 79, at: 3000 })).toBe(true);
+    // A weight PRSET just wrote back (same timestamp) is never re-imported.
+    expect(shouldImportHealthWeight({ kg: 80, at: 2000 }, { kg: 80, at: 2000 })).toBe(false);
+    expect(shouldImportHealthWeight({ kg: 80, at: 2000 }, { kg: 81, at: 1000 })).toBe(false);
+    expect(shouldImportHealthWeight({ kg: 80, at: 2000 }, { kg: 0, at: 3000 })).toBe(false);
   });
 });

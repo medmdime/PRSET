@@ -1,6 +1,6 @@
 # T-113 · Apple Health / Health Connect (V1.1)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E10 Settings/Polish
 - **Depends on:** T-060, T-110
 - **Spec:** `specs/07-mesures-photos.md` §7.5 (weight sync both ways, source of truth), `specs/09-reglages.md` › Intégrations (write workouts with duration and estimated calories; read/write weight), `specs/01-onboarding-auth.md` §0.9 (permission proposed but deferrable — we never ask during onboarding)

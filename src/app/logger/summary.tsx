@@ -27,6 +27,7 @@ import { getBests } from '@/db/repo/records';
 import * as routinesRepo from '@/db/repo/routines';
 import * as workoutsRepo from '@/db/repo/workouts';
 import { enqueueWorkout, processQueue, updateActivity } from '@/integrations/strava/queue';
+import { onWorkoutSaved } from '@/integrations/health/sync';
 import { formatChrono, formatNumber, kgToUnit, workoutDurationS, workoutVolumeKg } from '@/domain/calc';
 import { detectRecords, musclesOf } from '@/domain/records';
 import type { Muscle, PrKind, Visibility } from '@/domain/enums';
@@ -113,6 +114,9 @@ export default function SummaryScreen() {
       await enqueueWorkout(db, res.workout.id, draft.publishToStrava);
       void processQueue(db).catch(() => {});
     } catch { /* offline now: the AppState trigger retries on foreground */ }
+    // Health write (T-113): strength session with duration + estimated kcal.
+    // Fire-and-forget: Health never fails the save flow.
+    void onWorkoutSaved(db, res.workout.id).catch(() => {});
     const rid = workout.routineId;
     if (rid) {
       try {

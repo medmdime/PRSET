@@ -1129,6 +1129,25 @@
       "revoked": "Accès Strava révoqué"
     }
   },
+  "health": {
+    "titleIos": "Apple Health",
+    "titleAndroid": "Health Connect",
+    "explain": "Chaque séance enregistrée est écrite comme une séance de musculation, avec sa durée et une énergie estimée. Ton poids se synchronise dans le sens que tu choisis. Tout est optionnel : sans autorisation, l'app fonctionne normalement.",
+    "connect": "Connecter",
+    "writeWorkouts": "Écrire mes séances",
+    "weightSource": "Source de vérité du poids",
+    "weightSourcePrset": "PRSET",
+    "weightSourceHealth": "Santé",
+    "weightSourceHint": "PRSET écrit tes pesées vers Santé ; Santé importe tes pesées dans PRSET. Un seul sens à la fois.",
+    "lastWeightSync": "Dernière synchro du poids : {{date}}",
+    "lastWeightSyncNever": "Dernière synchro du poids : jamais",
+    "disconnect": "Déconnecter",
+    "revokeHint": "Les autorisations se révoquent dans l'app Santé du téléphone, pas ici.",
+    "kcalCaption": "Énergie estimée : 6 MET × poids × durée",
+    "denied": "Accès refusé",
+    "deniedHint": "Active l'accès dans l'app Santé du téléphone, puis reconnecte.",
+    "openSettings": "Ouvrir les réglages"
+  },
   "workoutDetail": {
     "saveAsRoutine": "Enregistrer comme routine",
     "savedAsRoutineToast": "Routine créée",

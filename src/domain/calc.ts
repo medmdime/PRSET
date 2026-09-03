@@ -127,3 +127,37 @@ export const formatSetShort = (s: { weightKg: number | null; reps: number | null
 
 /** Estimated routine duration ≈ sets × (45 s + average rest) (spec 04.3). */
 export const estimateRoutineDurationS = (setCount: number, avgRestS: number) => Math.round(setCount * (45 + avgRestS));
+
+/** MET value used for the Health strength-training energy estimate (spec 09 › Intégrations, T-113). */
+export const HEALTH_STRENGTH_MET = 6;
+
+/** Fallback body weight (kg) when no weigh-in exists yet (T-113). */
+export const HEALTH_FALLBACK_WEIGHT_KG = 75;
+
+/**
+ * Estimated workout energy: `kcal = 6 MET × weightKg × hours` (spec 09 › Intégrations).
+ * Stated verbatim in the Health card caption (`health.kcalCaption`).
+ */
+export const estimateKcal = (weightKg: number, durationS: number): number => {
+  if (!(weightKg > 0) || !(durationS > 0)) return 0;
+  return (HEALTH_STRENGTH_MET * weightKg * durationS) / 3600;
+};
+
+export interface HealthWeightPoint {
+  kg: number;
+  at: number;
+}
+
+/**
+ * No-loop import rule (spec 07.5, T-113): a weight read from Health is
+ * imported only when it is strictly newer than the last local weigh-in AND
+ * differs from it. A weight PRSET just wrote back shares the local timestamp
+ * (or value within the same minute), so it is never re-imported.
+ */
+export const shouldImportHealthWeight = (local: HealthWeightPoint | null, remote: HealthWeightPoint | null): boolean => {
+  if (remote == null || !(remote.kg > 0)) return false;
+  if (local == null) return true;
+  if (remote.at <= local.at) return false;
+  if (Math.abs(remote.at - local.at) < 60_000 && Math.abs(remote.kg - local.kg) < 0.05) return false;
+  return true;
+};

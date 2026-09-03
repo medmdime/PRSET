@@ -17,6 +17,7 @@ import { addMeasurement, deleteMeasurement, restoreMeasurement, updateMeasuremen
 import type { BodyMeasurement } from '@/db/schema';
 import { formatNumber } from '@/domain/calc';
 import { MEASUREMENT_KINDS, type MeasurementKind } from '@/domain/enums';
+import { onWeightAdded } from '@/integrations/health/sync';
 import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
 import { confirm } from '@/store/dialog';
@@ -120,8 +121,12 @@ export const MeasurementEntrySheet = forwardRef<MeasurementEntrySheetHandle, { o
       updateMeasurement(db, editingId, { kind, value: canonical, measuredAt: Math.min(dateMs, Date.now()), note: trimmedNote || null, photoUri: photoUri ? null : photoRemoved ? null : undefined });
       void savePhoto(editingId);
     } else {
-      const row = addMeasurement(db, { kind, value: canonical, measuredAt: Math.min(dateMs, Date.now()), note: trimmedNote || null });
+      const at = Math.min(dateMs, Date.now());
+      const row = addMeasurement(db, { kind, value: canonical, measuredAt: at, note: trimmedNote || null });
       void savePhoto(row.id);
+      // Health mirror (T-113): a weigh-in flows to Health when the source of
+      // truth is PRSET. Fire-and-forget: Health never fails the save.
+      if (kind === 'weight') void onWeightAdded(canonical, at).catch(() => {});
     }
     haptics.light();
     showToast({ message: t('body.saved') });

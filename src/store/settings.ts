@@ -86,6 +86,14 @@ export interface Settings {
   stravaConnectedAt: number | null;
   stravaPromptShown: boolean; // "Publier aussi sur Strava ?" asked once (spec 16.9)
   healthWeightSource: 'prset' | 'health' | null;
+  /** Apple Health / Health Connect opt-in state (spec 09 › Intégrations, T-113). */
+  healthConnected: boolean;
+  /** Write each saved workout to Health when connected (default true on connect). */
+  healthWriteWorkouts: boolean;
+  /** Last `requestPermissions` ended denied: card shows the denied state. */
+  healthPermissionDenied: boolean;
+  /** Last time a weight crossed PRSET ↔ Health in either direction. */
+  healthLastWeightSyncAt: number | null;
 
   // Support (open-source model, no ads: one-time support at 3 levels, like Yuka)
   supporterSince: number | null;
@@ -182,6 +190,10 @@ export const DEFAULT_SETTINGS: Settings = {
   stravaConnectedAt: null,
   stravaPromptShown: false,
   healthWeightSource: null,
+  healthConnected: false,
+  healthWriteWorkouts: true,
+  healthPermissionDenied: false,
+  healthLastWeightSyncAt: null,
 
   supporterSince: null,
   supporterTier: null,
@@ -217,7 +229,7 @@ export const useSettings = create<SettingsStore>()(
     {
       name: 'settings',
       storage: createJSONStorage(() => mmkvStorage),
-      version: 6,
+      version: 7,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<Settings>;
         if (version < 2) {
@@ -239,6 +251,12 @@ export const useSettings = create<SettingsStore>()(
         if (version < 6) {
           state.a11yHighContrast ??= false;
           state.a11yReduceTransparency ??= false;
+        }
+        if (version < 7) {
+          state.healthConnected ??= false;
+          state.healthWriteWorkouts ??= true;
+          state.healthPermissionDenied ??= false;
+          state.healthLastWeightSyncAt ??= null;
         }
         return state as Settings;
       },
