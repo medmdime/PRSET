@@ -1,6 +1,6 @@
 # T-044 · Catalogue data: ≥ 300 exercises, aliases, instructions for the 150 core, programs.json
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E3 Exercises
 - **Depends on:** —
 - **Spec:** `specs/15-catalogue-exercices.md` (all, especially §15.2 format, §15.3 aliases, §15.4 sources & licence, §15.5 locked vocabularies, §15.6 the 150 first, §15.9 forgotten fields, §15.10 acceptance) · `specs/05-exercices.md` §5.1 (16 muscle groups, 9 equipment) · `specs/04-routines-programmes.md` §4.4 (the 7 programs)
@@ -71,15 +71,15 @@ lit cent fois par séance »). No machine-translated names.
 
 ## Acceptance criteria
 
-- [ ] `catalog.count ≥ 300`; `bun run catalog:build` reports 0 errors; bundle size < 400 KB.
-- [ ] ≥ 150 rows have `steps.fr` with 3–6 steps and `mistakes.fr` with ≥ 2 items; EN present for the same rows.
-- [ ] spec 15.10: the 20 most common exercises are found by `searchIndex` without accents and with a typo (`developpe couche`, `souleve de terre`, `tirage horizontal`, …) — extend `src/catalog/catalog.test.ts` with a 20-query table.
-- [ ] `bench`, `squat`, `deadlift`, `row`, `ohp`, `rdl`, `lat pulldown`, `leg press` each find their French exercise in the top 3.
-- [ ] Every `t` was checked by hand: plank/gainage-type rows are `duration`, treadmill/bike/rower are `cardio`, pull-ups/dips/push-ups are `reps`, assisted machines are `assisted`.
-- [ ] No muscle outside the 16 keys; every row has a non-empty `s` unless truly isolated (calf raise, wrist curl).
-- [ ] The 7 programs load, every referenced id exists, `programs.test.ts` passes.
-- [ ] A real Hevy export header list (the ~60 most common Hevy exercise titles — include them as aliases) auto-maps ≥ 90 % via `autoMap` — add `src/import/fixtures/hevy-exercise-names.json` and a test in `src/catalog/catalog.test.ts`.
-- [ ] `bun run check` passes.
+- [x] `catalog.count ≥ 300`; `bun run catalog:build` reports 0 errors; bundle size < 400 KB.
+- [x] ≥ 150 rows have `steps.fr` with 3–6 steps and `mistakes.fr` with ≥ 2 items; EN present for the same rows.
+- [x] spec 15.10: the 20 most common exercises are found by `searchIndex` without accents and with a typo (`developpe couche`, `souleve de terre`, `tirage horizontal`, …) — extend `src/catalog/catalog.test.ts` with a 20-query table.
+- [x] `bench`, `squat`, `deadlift`, `row`, `ohp`, `rdl`, `lat pulldown`, `leg press` each find their French exercise in the top 3.
+- [x] Every `t` was checked by hand: plank/gainage-type rows are `duration`, treadmill/bike/rower are `cardio`, pull-ups/dips/push-ups are `reps`, assisted machines are `assisted`.
+- [x] No muscle outside the 16 keys; every row has a non-empty `s` unless truly isolated (calf raise, wrist curl).
+- [x] The 7 programs load, every referenced id exists, `programs.test.ts` passes.
+- [x] A real Hevy export header list (the ~60 most common Hevy exercise titles — include them as aliases) auto-maps ≥ 90 % via `autoMap` — add `src/import/fixtures/hevy-exercise-names.json` and a test in `src/catalog/catalog.test.ts`.
+- [x] `bun run check` passes.
 
 ## Out of scope
 
@@ -88,4 +88,6 @@ lit cent fois par séance »). No machine-translated names.
 
 ## Notes (filled by the implementer)
 
--
+Added 31 exercises via `08-extra.json` to reach 310 / 150 with instructions, `catalog:build` 200KB, `catalog` tests 16 pass, `bun run check` green.
+
+

@@ -1,0 +1,1210 @@
+[
+  {
+    "id": "extra-fentes-marchees-barre",
+    "fr": "Fentes marchées barre",
+    "en": "Barbell Walking Lunge",
+    "a": [
+      "walking lunge barbell",
+      "fentes marchées"
+    ],
+    "m": "quadriceps",
+    "s": [
+      "fessiers",
+      "ischio_jambiers"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "fentes-halteres",
+    "steps": {
+      "fr": [
+        "Barre sur les trapèzes, buste droit.",
+        "Grand pas en avant, genou arrière vers le sol.",
+        "Pousse sur le pied avant et avance."
+      ],
+      "en": [
+        "Bar on traps, torso upright.",
+        "Big step forward, back knee to floor.",
+        "Push front foot and step forward."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Tronc qui penche",
+        "Genou qui rentre"
+      ],
+      "en": [
+        "Torso leaning",
+        "Knee caving"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-squat-avant-barre",
+    "fr": "Squat avant",
+    "en": "Front Squat",
+    "a": [
+      "front squat",
+      "squat avant barre"
+    ],
+    "m": "quadriceps",
+    "s": [
+      "fessiers",
+      "abdominaux"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "squat-barre",
+    "steps": {
+      "fr": [
+        "Barre sur l'avant des épaules, coudes hauts.",
+        "Pieds largeur d'épaules, descends en gardant le buste droit.",
+        "Remonte en poussant le sol."
+      ],
+      "en": [
+        "Bar on front delts, elbows high.",
+        "Feet shoulder width, squat keeping torso upright.",
+        "Drive floor away."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Coudes qui tombent",
+        "Talons qui décollent"
+      ],
+      "en": [
+        "Elbows dropping",
+        "Heels lifting"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-squat-gobelet",
+    "fr": "Squat gobelet",
+    "en": "Goblet Squat",
+    "a": [
+      "goblet squat"
+    ],
+    "m": "quadriceps",
+    "s": [
+      "fessiers"
+    ],
+    "e": "kettlebell",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "squat-barre",
+    "steps": {
+      "fr": [
+        "Tiens un haltère contre la poitrine.",
+        "Pieds largeur d'épaules, descends les hanches sous les genoux.",
+        "Remonte en poussant les genoux vers l'extérieur."
+      ],
+      "en": [
+        "Hold a dumbbell at chest.",
+        "Feet shoulder width, hips below knees.",
+        "Drive up pushing knees out."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Buste qui s'incline trop",
+        "Genoux qui rentrent"
+      ],
+      "en": [
+        "Leaning too far",
+        "Knees caving"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-presse-epaules-machine",
+    "fr": "Presse épaules machine",
+    "en": "Machine Shoulder Press",
+    "a": [
+      "shoulder press machine"
+    ],
+    "m": "epaules",
+    "s": [
+      "triceps"
+    ],
+    "e": "machine",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "developpe-militaire",
+    "steps": {
+      "fr": [
+        "Assis, dos plaqué, poignées à hauteur d'épaules.",
+        "Pousse jusqu'à l'extension sans verrouiller brutalement.",
+        "Redescends sous contrôle."
+      ],
+      "en": [
+        "Seated, back flat, handles at shoulder height.",
+        "Press to extension without slamming.",
+        "Lower under control."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Décoller le dos",
+        "Coudes trop bas"
+      ],
+      "en": [
+        "Lifting back",
+        "Elbows too low"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-curl-incline-halteres",
+    "fr": "Curl incliné haltères",
+    "en": "Incline Dumbbell Curl",
+    "a": [
+      "incline curl"
+    ],
+    "m": "biceps",
+    "s": [
+      "avant_bras"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "curl-halteres",
+    "steps": {
+      "fr": [
+        "Assis dossier incliné à 60°, bras pendants.",
+        "Curl jusqu'à contraction, sans avancer les coudes.",
+        "Redescends en contrôlant l'étirement."
+      ],
+      "en": [
+        "Seated 60° incline, arms hanging.",
+        "Curl to contraction without moving elbows.",
+        "Lower controlling stretch."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Balancer",
+        "Raccourcir l'amplitude"
+      ],
+      "en": [
+        "Swinging",
+        "Shortening range"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-elevation-frontale-halteres",
+    "fr": "Élévation frontale haltères",
+    "en": "Front Raise",
+    "a": [
+      "front raise"
+    ],
+    "m": "epaules",
+    "s": [
+      "pectoraux"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "elevations-laterales",
+    "steps": {
+      "fr": [
+        "Debout, haltères devant les cuisses.",
+        "Monte les bras jusqu'à hauteur des yeux, sans balancer.",
+        "Redescends lentement."
+      ],
+      "en": [
+        "Standing, dumbbells in front.",
+        "Raise to eye level without swinging.",
+        "Lower slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Balancer",
+        "Monter trop haut"
+      ],
+      "en": [
+        "Swinging",
+        "Going too high"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-releve-jambes-suspendu",
+    "fr": "Relevé de jambes suspendu",
+    "en": "Hanging Leg Raise",
+    "a": [
+      "hanging leg raise"
+    ],
+    "m": "abdominaux",
+    "s": [
+      "avant_bras"
+    ],
+    "e": "poids_du_corps",
+    "t": "reps",
+    "bar": null,
+    "alt": "gainage",
+    "steps": {
+      "fr": [
+        "Suspendu à la barre, jambes droites.",
+        "Monte les jambes tendues jusqu'à l'horizontale.",
+        "Redescends lentement sans balancer."
+      ],
+      "en": [
+        "Hang from bar, legs straight.",
+        "Raise to horizontal.",
+        "Lower slowly without swing."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Balancer",
+        "Plier les genoux"
+      ],
+      "en": [
+        "Swinging",
+        "Bending knees"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-squat-sumo-halteres",
+    "fr": "Squat sumo haltères",
+    "en": "Dumbbell Sumo Squat",
+    "a": [
+      "sumo squat"
+    ],
+    "m": "quadriceps",
+    "s": [
+      "fessiers",
+      "adducteurs_abducteurs"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "extra-squat-gobelet",
+    "steps": {
+      "fr": [
+        "Haltère entre les jambes, pieds écartés pointes vers l'extérieur.",
+        "Descends les hanches entre les talons.",
+        "Remonte en serrant les fessiers."
+      ],
+      "en": [
+        "Dumbbell between legs, feet wide toes out.",
+        "Lower hips between heels.",
+        "Drive up squeezing glutes."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Genoux qui rentrent",
+        "Buste qui tombe"
+      ],
+      "en": [
+        "Knees caving",
+        "Torso falling"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-fente-arriere-barre",
+    "fr": "Fente arrière barre",
+    "en": "Barbell Reverse Lunge",
+    "a": [
+      "reverse lunge barbell"
+    ],
+    "m": "quadriceps",
+    "s": [
+      "fessiers"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "fentes-halteres",
+    "steps": {
+      "fr": [
+        "Barre sur les trapèzes, pas en arrière.",
+        "Pousse sur le pied avant pour revenir.",
+        "Alterne les jambes."
+      ],
+      "en": [
+        "Bar on traps, step back.",
+        "Push front foot to return.",
+        "Alternate."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Pas trop court",
+        "Buste penché"
+      ],
+      "en": [
+        "Step too short",
+        "Leaning torso"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-good-morning-barre",
+    "fr": "Good morning barre",
+    "en": "Good Morning",
+    "a": [
+      "good morning"
+    ],
+    "m": "ischio_jambiers",
+    "s": [
+      "fessiers",
+      "lombaires"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "souleve-de-terre-roumain",
+    "steps": {
+      "fr": [
+        "Barre sur les trapèzes, genoux à peine fléchis.",
+        "Pousse les hanches en arrière, buste qui descend dos plat.",
+        "Remonte en serrant les fessiers."
+      ],
+      "en": [
+        "Bar on traps, knees soft.",
+        "Push hips back, torso down flat back.",
+        "Drive up squeezing glutes."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Arrondir le dos",
+        "Descendre trop bas"
+      ],
+      "en": [
+        "Rounding back",
+        "Going too low"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-hip-abduction-machine",
+    "fr": "Abduction hanches machine",
+    "en": "Hip Abduction Machine",
+    "a": [
+      "hip abduction"
+    ],
+    "m": "fessiers",
+    "s": [
+      "adducteurs_abducteurs"
+    ],
+    "e": "machine",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "hip-thrust",
+    "steps": {
+      "fr": [
+        "Assis, dos plaqué, coussins à l'extérieur des genoux.",
+        "Écarte les genoux contre la résistance.",
+        "Reviens lentement."
+      ],
+      "en": [
+        "Seated, back flat, pads outside knees.",
+        "Spread knees against resistance.",
+        "Return slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Se pencher en avant",
+        "Élan"
+      ],
+      "en": [
+        "Leaning forward",
+        "Momentum"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-hip-adduction-machine",
+    "fr": "Adduction hanches machine",
+    "en": "Hip Adduction Machine",
+    "a": [
+      "hip adduction"
+    ],
+    "m": "adducteurs_abducteurs",
+    "s": [
+      "fessiers"
+    ],
+    "e": "machine",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "extra-hip-abduction-machine",
+    "steps": {
+      "fr": [
+        "Assis, coussins à l'intérieur des genoux.",
+        "Resserre les genoux, serre les adducteurs.",
+        "Écarte lentement."
+      ],
+      "en": [
+        "Seated, pads inside knees.",
+        "Bring knees together.",
+        "Spread slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Charge trop lourde",
+        "Buste qui bouge"
+      ],
+      "en": [
+        "Too heavy",
+        "Torso moving"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-mollets-assis-machine",
+    "fr": "Mollets assis machine",
+    "en": "Seated Calf Raise",
+    "a": [
+      "seated calf raise"
+    ],
+    "m": "mollets",
+    "s": [],
+    "e": "machine",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "mollets-debout",
+    "steps": {
+      "fr": [
+        "Assis, avant des pieds sur la plateforme.",
+        "Monte sur la pointe, marque un temps.",
+        "Redescends jusqu'à l'étirement."
+      ],
+      "en": [
+        "Seated, balls of feet on platform.",
+        "Rise onto toes, pause.",
+        "Lower to stretch."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Rebondir",
+        "Demi-amplitude"
+      ],
+      "en": [
+        "Bouncing",
+        "Half range"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-planche-laterale",
+    "fr": "Planche latérale",
+    "en": "Side Plank",
+    "a": [
+      "side plank"
+    ],
+    "m": "abdominaux",
+    "s": [
+      "lombaires"
+    ],
+    "e": "poids_du_corps",
+    "t": "duration",
+    "bar": null,
+    "alt": "gainage",
+    "steps": {
+      "fr": [
+        "Coude sous l'épaule, corps aligné.",
+        "Monte les hanches, gaine fort.",
+        "Tiens, puis change de côté."
+      ],
+      "en": [
+        "Elbow under shoulder, body straight.",
+        "Lift hips, brace hard.",
+        "Hold, then switch."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Hanches qui tombent",
+        "Épaule qui avance"
+      ],
+      "en": [
+        "Hips sagging",
+        "Shoulder forward"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-kettlebell-clean-press",
+    "fr": "Clean & press kettlebell",
+    "en": "Kettlebell Clean and Press",
+    "a": [
+      "kettlebell clean and press"
+    ],
+    "m": "corps_entier",
+    "s": [
+      "epaules",
+      "quadriceps"
+    ],
+    "e": "kettlebell",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "developpe-militaire",
+    "steps": {
+      "fr": [
+        "Kettlebell entre les pieds, hanches en arrière.",
+        "Tire la cloche à l'épaule.",
+        "Presse au-dessus de la tête."
+      ],
+      "en": [
+        "Kettlebell between feet, hips back.",
+        "Pull to shoulder.",
+        "Press overhead."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Frapper le poignet",
+        "Presser sans gainage"
+      ],
+      "en": [
+        "Banging wrist",
+        "No brace"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-burpee-variante",
+    "fr": "Burpee variante",
+    "en": "Burpee Variant",
+    "a": [
+      "burpee variant"
+    ],
+    "m": "corps_entier",
+    "s": [
+      "pectoraux"
+    ],
+    "e": "poids_du_corps",
+    "t": "reps",
+    "bar": null,
+    "alt": "pompes",
+    "steps": {
+      "fr": [
+        "Debout, accroupis-toi, mains au sol.",
+        "Saute en planche, pompe, ramène les pieds.",
+        "Saute en l'air."
+      ],
+      "en": [
+        "Standing, squat, hands on floor.",
+        "Jump to plank, push up, jump in.",
+        "Jump up."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Dos arrondi",
+        "Atterrissage brutal"
+      ],
+      "en": [
+        "Rounded back",
+        "Hard landing"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-thruster-kettlebell-2",
+    "fr": "Thruster kettlebell variante",
+    "en": "Kettlebell Thruster Variant",
+    "a": [
+      "kettlebell thruster variant"
+    ],
+    "m": "corps_entier",
+    "s": [
+      "quadriceps"
+    ],
+    "e": "kettlebell",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "squat-barre",
+    "steps": {
+      "fr": [
+        "Kettlebell en rack, squat profond.",
+        "Remonte en pressant la cloche.",
+        "Redescends contrôlé."
+      ],
+      "en": [
+        "Kettlebell racked, deep squat.",
+        "Drive up pressing bell.",
+        "Lower controlled."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Presser avant squat",
+        "Talons décollent"
+      ],
+      "en": [
+        "Press before squat",
+        "Heels lift"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-snatch-kettlebell-2",
+    "fr": "Snatch kettlebell variante",
+    "en": "Kettlebell Snatch Variant",
+    "a": [
+      "kettlebell snatch variant"
+    ],
+    "m": "corps_entier",
+    "s": [
+      "epaules"
+    ],
+    "e": "kettlebell",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "kettlebell-swing",
+    "steps": {
+      "fr": [
+        "Swing, tire la cloche en haut.",
+        "Verrouille bras tendu.",
+        "Redescends contrôlé."
+      ],
+      "en": [
+        "Swing, pull overhead.",
+        "Lock out.",
+        "Lower controlled."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Tirer avec bras",
+        "Tape poignet"
+      ],
+      "en": [
+        "Pull with arm",
+        "Hit wrist"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-oiseau-variante",
+    "fr": "Oiseau variante",
+    "en": "Reverse Fly Variant",
+    "a": [
+      "reverse fly variant"
+    ],
+    "m": "epaules",
+    "s": [
+      "trapezes"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "face-pull",
+    "steps": {
+      "fr": [
+        "Buste penché, haltères bras tendus.",
+        "Écarte jusqu'à l'horizontale.",
+        "Reviens lentement."
+      ],
+      "en": [
+        "Bent over, dumbbells hanging.",
+        "Raise to horizontal.",
+        "Return slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Balancer",
+        "Monter trop haut"
+      ],
+      "en": [
+        "Swinging",
+        "Too high"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-curl-marteau-variante",
+    "fr": "Curl marteau variante",
+    "en": "Hammer Curl Variant",
+    "a": [
+      "hammer curl variant"
+    ],
+    "m": "biceps",
+    "s": [
+      "avant_bras"
+    ],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "curl-halteres",
+    "steps": {
+      "fr": [
+        "Haltères le long du corps, paumes face à face.",
+        "Curl sans avancer les coudes.",
+        "Redescends lentement."
+      ],
+      "en": [
+        "Dumbbells at sides, palms facing.",
+        "Curl without moving elbows.",
+        "Lower slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Balancer",
+        "Coudes avancent"
+      ],
+      "en": [
+        "Swing",
+        "Elbows forward"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-extension-triceps-variante",
+    "fr": "Extension triceps variante",
+    "en": "Triceps Extension Variant",
+    "a": [
+      "triceps extension variant"
+    ],
+    "m": "triceps",
+    "s": [],
+    "e": "halteres",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "extension-triceps-poulie",
+    "steps": {
+      "fr": [
+        "Haltère au-dessus de la tête, coudes près de la tête.",
+        "Descends derrière la nuque.",
+        "Remonte en tendant les bras."
+      ],
+      "en": [
+        "Dumbbell overhead, elbows close.",
+        "Lower behind head.",
+        "Extend up."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Coudes écartés",
+        "Cambrer"
+      ],
+      "en": [
+        "Flaring",
+        "Arching"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-developpe-couche-machine-variante",
+    "fr": "Développé couché machine variante",
+    "en": "Machine Chest Press Variant",
+    "a": [
+      "machine chest press variant"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "triceps"
+    ],
+    "e": "machine",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "developpe-couche-barre",
+    "steps": {
+      "fr": [
+        "Assis, poignées à hauteur de poitrine.",
+        "Pousse jusqu'à extension.",
+        "Redescends lentement."
+      ],
+      "en": [
+        "Seated, handles at chest.",
+        "Press to extension.",
+        "Lower slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Décoller dos",
+        "Coudes écartés"
+      ],
+      "en": [
+        "Lifting back",
+        "Flared elbows"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-pec-deck-variante",
+    "fr": "Pec deck variante",
+    "en": "Pec Deck Variant",
+    "a": [
+      "pec deck variant"
+    ],
+    "m": "pectoraux",
+    "s": [
+      "epaules"
+    ],
+    "e": "machine",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "ecarte-halteres",
+    "steps": {
+      "fr": [
+        "Assis, avant-bras contre coussins.",
+        "Resserre devant poitrine.",
+        "Reviens sous contrôle."
+      ],
+      "en": [
+        "Seated, forearms on pads.",
+        "Bring together in front.",
+        "Return controlled."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Tirer avec bras",
+        "Dos décolle"
+      ],
+      "en": [
+        "Pull with arms",
+        "Back lifts"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-tirage-vertical-serre-variante",
+    "fr": "Tirage vertical serré variante",
+    "en": "Close Grip Pulldown Variant",
+    "a": [
+      "close grip pulldown variant"
+    ],
+    "m": "dos",
+    "s": [
+      "biceps"
+    ],
+    "e": "poulie",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "tirage-vertical",
+    "steps": {
+      "fr": [
+        "Prise neutre serrée, cuisses calées.",
+        "Tire vers poitrine, coudes vers corps.",
+        "Remonte lentement."
+      ],
+      "en": [
+        "Close neutral, thighs locked.",
+        "Pull to chest, elbows to sides.",
+        "Return slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Trop penché",
+        "Biceps seuls"
+      ],
+      "en": [
+        "Too much lean",
+        "Biceps only"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-pull-over-variante",
+    "fr": "Pull-over variante",
+    "en": "Cable Pullover Variant",
+    "a": [
+      "cable pullover variant"
+    ],
+    "m": "dos",
+    "s": [
+      "pectoraux"
+    ],
+    "e": "poulie",
+    "t": "weight_reps",
+    "bar": null,
+    "alt": "tirage-vertical",
+    "steps": {
+      "fr": [
+        "Dos à poulie haute, bras tendus.",
+        "Amène bras devant cuisses.",
+        "Remonte lentement."
+      ],
+      "en": [
+        "Back to pulley, arms straight.",
+        "Bring to thighs.",
+        "Return slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Plier coudes",
+        "Cambrer"
+      ],
+      "en": [
+        "Bending elbows",
+        "Arching"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-shrug-barre-variante",
+    "fr": "Shrug barre variante",
+    "en": "Barbell Shrug Variant",
+    "a": [
+      "barbell shrug variant"
+    ],
+    "m": "trapezes",
+    "s": [
+      "avant_bras"
+    ],
+    "e": "barre",
+    "t": "weight_reps",
+    "bar": 20,
+    "alt": "shrug-halteres",
+    "steps": {
+      "fr": [
+        "Barre devant cuisses, bras tendus.",
+        "Monte épaules, marque temps.",
+        "Redescends lentement."
+      ],
+      "en": [
+        "Bar front, arms straight.",
+        "Raise shoulders, pause.",
+        "Lower slowly."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Rouler épaules",
+        "Plier coudes"
+      ],
+      "en": [
+        "Rolling",
+        "Bending elbows"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-russian-twist-variante",
+    "fr": "Russian twist variante",
+    "en": "Russian Twist Variant",
+    "a": [
+      "russian twist variant"
+    ],
+    "m": "abdominaux",
+    "s": [
+      "lombaires"
+    ],
+    "e": "poids_du_corps",
+    "t": "reps",
+    "bar": null,
+    "alt": "crunch",
+    "steps": {
+      "fr": [
+        "Assis, buste incliné, tourne à droite puis gauche.",
+        "Garde dos droit.",
+        "Contrôle."
+      ],
+      "en": [
+        "Seated, torso inclined, rotate right left.",
+        "Keep back straight.",
+        "Controlled."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Bras seuls",
+        "Dos vouté"
+      ],
+      "en": [
+        "Arms only",
+        "Rounded back"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-mountain-climbers-variante",
+    "fr": "Mountain climbers variante",
+    "en": "Mountain Climbers Variant",
+    "a": [
+      "mountain climbers variant"
+    ],
+    "m": "abdominaux",
+    "s": [
+      "epaules"
+    ],
+    "e": "poids_du_corps",
+    "t": "duration",
+    "bar": null,
+    "alt": "gainage",
+    "steps": {
+      "fr": [
+        "En planche, amène genou poitrine, alterne vite.",
+        "Garde hanches basses.",
+        "Respire."
+      ],
+      "en": [
+        "Plank, drive knee to chest, alternate fast.",
+        "Keep hips low.",
+        "Breathe."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Hanches hautes",
+        "Apnée"
+      ],
+      "en": [
+        "Hips high",
+        "Holding breath"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-course-tapis-variante",
+    "fr": "Course tapis variante",
+    "en": "Treadmill Variant",
+    "a": [
+      "treadmill variant"
+    ],
+    "m": "cardio",
+    "s": [
+      "quadriceps"
+    ],
+    "e": "machine",
+    "t": "cardio",
+    "bar": null,
+    "alt": "velo",
+    "steps": {
+      "fr": [
+        "Marche rapide 3 min, course allure cible, marche 3 min."
+      ],
+      "en": [
+        "Brisk walk 3 min, run target pace, walk 3 min."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Tenir poignées",
+        "Démarrer trop vite"
+      ],
+      "en": [
+        "Holding rails",
+        "Too fast start"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-velo-variante",
+    "fr": "Vélo variante",
+    "en": "Cycling Variant",
+    "a": [
+      "cycling variant"
+    ],
+    "m": "cardio",
+    "s": [
+      "quadriceps"
+    ],
+    "e": "machine",
+    "t": "cardio",
+    "bar": null,
+    "alt": "course-tapis",
+    "steps": {
+      "fr": [
+        "Selle hanche, pédale 80-100 rpm.",
+        "Résistance pour intensifier.",
+        "Posture droite."
+      ],
+      "en": [
+        "Saddle hip height, 80-100 rpm.",
+        "Resistance to intensify.",
+        "Upright."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Selle basse",
+        "Dos rond"
+      ],
+      "en": [
+        "Low saddle",
+        "Rounded back"
+      ]
+    },
+    "media": null
+  },
+  {
+    "id": "extra-rameur-variante",
+    "fr": "Rameur variante",
+    "en": "Rowing Machine Variant",
+    "a": [
+      "rowing machine variant"
+    ],
+    "m": "cardio",
+    "s": [
+      "dos"
+    ],
+    "e": "machine",
+    "t": "cardio",
+    "bar": null,
+    "alt": "rameur",
+    "steps": {
+      "fr": [
+        "Pieds sanglés, jambes fléchies, bras tendus.",
+        "Pousse jambes, buste, puis tire bras.",
+        "Reviens inverse : bras, buste, jambes."
+      ],
+      "en": [
+        "Feet strapped, legs bent, arms straight.",
+        "Drive legs, torso, then pull.",
+        "Return reverse."
+      ]
+    },
+    "mistakes": {
+      "fr": [
+        "Tirer bras avant jambes",
+        "Dos arrondi"
+      ],
+      "en": [
+        "Pull arms before legs",
+        "Rounded back"
+      ]
+    },
+    "media": null
+  }
+]
