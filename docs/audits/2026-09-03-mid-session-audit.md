@@ -204,3 +204,19 @@ cta 8 / ghost 4 / control 12, make `secondary` a veil with an inset hairline, se
 to 84 with the centre disc raised 30 and shadowed, collapse `LoggerHeader` to the one-row layout, and move the rest
 banner into the list. Then paste this table into `docs/DESIGN.md` under "Anatomy references" so the numbers exist
 where the model reads them.
+
+## 10. Outcome (2026-09-04, 00:40)
+
+Orchestrated run after this audit: F-001 → F-012 and the reopened T-052/T-043 were executed one by one
+(OpenCode, tester-verified), then the remaining 27 feature tickets in parallel worktrees (three at a time,
+Muse Spark 1.3 on the Go plan), each merged into `main` only after `bun run check` passed on the merge.
+
+- Tickets: 69 done, 3 blocked with a written reason (T-113 iOS HealthKit: `react-native-health` is
+  incompatible with RN 0.86 New Architecture, Android Health Connect kept; T-114 Live Activity: needs a
+  native widget and a new dependency, pure fallback shipped; T-115: EAS builds need credentials, docs
+  and policy site delivered).
+- `main`: 525 tests, 0 lint warnings, typecheck green, 179 commits ahead of GitHub, 36 merge commits.
+- Verified on the simulator: hub, exercises tab, exercise page with the anatomical silhouette, charts,
+  profile, onboarding intro. Everything marked `// TODO(visual)` in the tickets still needs a device.
+- Known leftovers: `package.json` keeps an `expo.doctor` exclude for the removed `react-native-health`;
+  `T-053` shortcuts and dashboard drag were fixed in F-012 but not re-screenshotted.
