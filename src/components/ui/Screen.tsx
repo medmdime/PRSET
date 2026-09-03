@@ -9,7 +9,8 @@ import { useBottomInset } from '@/components/navigation/BannerSlot';
 import { Text } from './Text';
 
 export interface ScreenProps extends ScrollViewProps {
-  title?: string;
+  /** Plain titles render in the board screen-title style; pass a node (e.g. `Wordmark`) for branded headers. */
+  title?: string | React.ReactNode;
   accessory?: React.ReactNode;
   fixed?: boolean;
   children?: React.ReactNode;
@@ -21,7 +22,7 @@ export function Screen({ title, accessory, fixed, children, contentContainerStyl
   const bottomInset = useBottomInset();
   const header = title ? (
     <View style={styles.titleRow}>
-      <Text variant="screenTitle">{title}</Text>
+      {typeof title === 'string' ? <Text variant="screenTitle">{title}</Text> : title}
       {accessory}
     </View>
   ) : null;

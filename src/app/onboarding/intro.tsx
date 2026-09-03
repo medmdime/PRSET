@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Wordmark } from '@/components/brand/Wordmark';
 import { Text } from '@/components/ui/Text';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -77,6 +78,9 @@ export default function IntroScreen() {
 
   return (
     <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 24 }]}>
+      <View style={styles.wordmarkWrap}>
+        <Wordmark size={40} />
+      </View>
       <FlatList
         ref={listRef}
         data={SLIDES}
@@ -143,6 +147,7 @@ export default function IntroScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  wordmarkWrap: { alignItems: 'center', marginBottom: space.lg },
   title: { marginTop: space.lg },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingVertical: space.lg },
   dotHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
