@@ -707,6 +707,25 @@
       "unknown": "Could not connect to Google"
     }
   },
+  "sync": {
+    "now": "Back up now",
+    "restore": "Restore from Drive",
+    "restoreConfirm": "Overwrite this phone with the Drive backup? Newer local data is kept when it is more recent.",
+    "deleteBackup": "Delete the Drive backup",
+    "deleteConfirm": "Permanently delete the backup from your Drive? This phone keeps its data.",
+    "auto": "Automatic backup",
+    "lastAt": "Last backup: {{when}}",
+    "never": "Never",
+    "restored": "Backup restored: {{count}} workouts",
+    "nothingFound": "No backup found on this account",
+    "error": {
+      "auth": "Google sign-in expired",
+      "network": "offline",
+      "conflict": "version conflict, try again",
+      "format": "unreadable backup",
+      "unknown": "unknown error"
+    }
+  },
   "settings": {
     "title": "Settings",
     "account": "Account",
@@ -1027,6 +1046,10 @@
       "startWorkout": "Start a workout",
       "explorePrograms": "Explore programs"
     }
+  },
+  "links": {
+    "unknown": "This link leads nowhere.",
+    "openingRoutine": "Opening routine…"
   },
   "import": {
     "title": "Import from {{source}}",

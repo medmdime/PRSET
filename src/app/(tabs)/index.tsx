@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Screen } from '@/components/ui/Screen'
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { Wordmark } from '@/components/brand/Wordmark'
 import { StreakBadge } from '@/components/home/StreakBadge'
 import { SupportCard } from '@/components/home/SupportCard'
 import { WorkoutCard } from '@/components/home/WorkoutCard'
@@ -114,7 +115,7 @@ export default function HomeScreen() {
   ) : null
 
   return (
-    <Screen title="PRSET" accessory={<StreakBadge />} fixed>
+    <Screen title={<Wordmark size={34} />} accessory={<StreakBadge />} fixed>
       {!isReady ? (
         <View style={styles.skeletons}>
           {Array.from({ length: 6 }).map((_, i) => (

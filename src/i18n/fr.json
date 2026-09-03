@@ -707,6 +707,25 @@
       "unknown": "Connexion Google impossible"
     }
   },
+  "sync": {
+    "now": "Sauvegarder maintenant",
+    "restore": "Restaurer depuis Drive",
+    "restoreConfirm": "Écraser ce téléphone avec la sauvegarde Drive ? Tes données locales plus récentes seront conservées quand elles sont plus récentes.",
+    "deleteBackup": "Supprimer la sauvegarde Drive",
+    "deleteConfirm": "Supprimer définitivement la sauvegarde de ton Drive ? Ce téléphone garde ses données.",
+    "auto": "Sauvegarde automatique",
+    "lastAt": "Dernière sauvegarde : {{when}}",
+    "never": "Jamais",
+    "restored": "Sauvegarde restaurée : {{count}} séances",
+    "nothingFound": "Aucune sauvegarde trouvée sur ce compte",
+    "error": {
+      "auth": "connexion Google expirée",
+      "network": "hors ligne",
+      "conflict": "conflit de version, réessaie",
+      "format": "sauvegarde illisible",
+      "unknown": "erreur inconnue"
+    }
+  },
   "settings": {
     "title": "Réglages",
     "account": "Compte",
@@ -1027,6 +1046,10 @@
       "startWorkout": "Commencer une séance",
       "explorePrograms": "Explorer les programmes"
     }
+  },
+  "links": {
+    "unknown": "Ce lien ne mène nulle part.",
+    "openingRoutine": "Ouverture de la routine…"
   },
   "import": {
     "title": "Importer depuis {{source}}",
