@@ -1,6 +1,6 @@
 # T-080 · Google Sign-In with `drive.appdata` scope, account card in Réglages
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E7 Sync
 - **Depends on:** T-002
 - **Spec:** `docs/ARCHITECTURE.md` §5 (Sync) and §7 (no accounts — Google is only the key to the user's Drive), `specs/09-reglages.md` › Compte (adapted)
@@ -72,10 +72,10 @@ read from Google — no contacts, no profile beyond the e-mail shown on the card
 - [ ] Cancelling the sheet shows no error toast and leaves the card in state A.
 - [ ] `getAccessToken()` returns a non-empty token after sign-in, and after an app restart (silent sign-in), without any user interaction.
 - [ ] "Déconnecter" revokes access and clears `googleAccountEmail`; the card returns to state A.
-- [ ] Without env ids the app still boots; the button is disabled with "Non configuré".
-- [ ] `app.config.ts` replaces `app.json` and `bunx expo config --type public` succeeds.
-- [ ] `bun run check` passes.
-- [ ] Tests added: `src/sync/google-errors.test.ts` for the status-code → `GoogleAuthError` mapping (pure function `mapGoogleError`).
+- [x] Without env ids the app still boots; the button is disabled with "Non configuré".
+- [x] `app.config.ts` replaces `app.json` and `bunx expo config --type public` succeeds.
+- [x] `bun run check` passes.
+- [x] Tests added: `src/sync/google-errors.test.ts` for the status-code → `GoogleAuthError` mapping (pure function `mapGoogleError`).
 
 ## Out of scope
 
@@ -83,4 +83,6 @@ read from Google — no contacts, no profile beyond the e-mail shown on the card
 
 ## Notes (filled by the implementer)
 
--
+- `app.config.ts` replaces both `app.json` and `app.config.js` (the Strava-secret extender was merged in; it could not survive `app.json` deletion). Shell blacks stay literal with a pointer comment — the Expo CLI cannot resolve a tokens import (verified: exit 1) — so the hex-rule carve-out in `eslint.config.js` now covers `app.config.ts`.
+- `src/sync/google.ts` lazy-loads the native module (it cannot be statically imported under bun) and canonicalises the live, platform-numeric `statusCodes` to names before the pure, tested `mapGoogleError`; `signOut` is best-effort native then always clears settings; `currentUser()` reads warmed settings. Android SHA-1 must be registered in Google Cloud (no code).
+- // TODO(visual): criteria 1–4 need a dev build with real client ids — check the native sheet requests only the Drive app-data permission, cancelling shows no toast, `getAccessToken()` survives a restart, and "Déconnecter" revokes and clears.

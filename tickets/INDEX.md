@@ -75,7 +75,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 |---|---|---|---|---|
 | [T-060](T-060-measurements.md) | Measurements home 5.6, entry sheet 7.2, detail 5.7 (MA7, goal) | T-052, T-053 | L | done |
 | [T-061](T-061-progress-photos.md) | Progress photos 5.8: gallery, add, comparator slider, export | T-060 | M | done |
-| [T-062](T-062-reminders.md) | Weigh-in + workout reminders (settings + scheduling) | T-005, T-110 | S | todo |
+| [T-062](T-062-reminders.md) | Weigh-in + workout reminders (settings + scheduling) | T-005, T-110 | S | done |
 
 ## E6 · Onboarding & import (spec 01)
 
@@ -83,13 +83,13 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 |---|---|---|---|---|
 | [T-070](T-070-onboarding.md) | Onboarding 0.1–0.11 (no auth): intro, username/avatar, questionnaire, permissions, import question, backup proposal, end | T-002, T-005 | L | done |
 | [T-071](T-071-csv-import.md) | Hevy / Strong CSV import: parsers (tested on fixtures), preview, auto-map, manual mapping, background import | T-003, T-002, T-070 | L | todo |
-| [T-072](T-072-export.md) | Export CSV + JSON backup via share sheet; clear media cache | T-003 | S | todo |
+| [T-072](T-072-export.md) | Export CSV + JSON backup via share sheet; clear media cache | T-003 | S | done |
 
 ## E7 · Sync to Google Drive (docs/ARCHITECTURE §5)
 
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
-| [T-080](T-080-google-signin.md) | Google Sign-In with `drive.appdata` scope, account card in Réglages | T-002 | M | todo |
+| [T-080](T-080-google-signin.md) | Google Sign-In with `drive.appdata` scope, account card in Réglages | T-002 | M | done |
 | [T-081](T-081-backup-format-and-merge.md) | Backup file format + row-LWW merge engine + apply (pure, tested) | T-003 | L | done |
 | [T-082](T-082-drive-sync-engine.md) | Drive client (appDataFolder, etag) + triggers + status + restore on fresh install | T-080, T-081 | L | todo |
 | [T-083](T-083-photo-sync.md) | Photo binaries sync (lazy, wifi-first) | T-082, T-061 | M | todo |

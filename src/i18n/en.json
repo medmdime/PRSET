@@ -695,6 +695,18 @@
       "advanced": "Advanced"
     }
   },
+  "google": {
+    "connect": "Connect Google",
+    "disconnect": "Disconnect",
+    "notConfigured": "Not configured",
+    "explain": "Your backup lives in a private folder of YOUR Google Drive. PRSET reads nothing else.",
+    "error": {
+      "cancelled": "Connection cancelled",
+      "playServices": "Google Play services unavailable",
+      "network": "No connection",
+      "unknown": "Could not connect to Google"
+    }
+  },
   "settings": {
     "title": "Settings",
     "account": "Account",
@@ -709,7 +721,14 @@
     "support": "Support PRSET",
     "sharing": "Sharing",
     "danger": "Danger zone",
+    "exportWorkouts": "Export workouts (CSV)",
+    "exportMeasurements": "Export measurements (CSV)",
+    "exportBackup": "Export the full backup (JSON)",
+    "exportCaption": "Weights in kg, dates in local time. Re-importable into PRSET.",
+    "clearCache": "Clear the local cache (media)",
+    "cacheCleared": "Cache cleared",
     "version": "PRSET {{version}} ({{build}})",
+    "lastBackup": "Last backup: {{ago}}",
     "debugOn": "Debug mode on",
     "debugOff": "Debug mode off",
     "sections": {
@@ -804,7 +823,11 @@
         "streak": "Streak",
         "streakHint": "“One more workout this week”",
         "timer": "Rest timer end",
-        "timerAlways": "Always on"
+        "timerAlways": "Always on",
+        "days": "Days",
+        "time": "Time",
+        "explain": "For your training reminders and the end of the rest timer.",
+        "permissionDenied": "Notifications denied — turn them on in system settings."
       },
       "sharing": {
         "defaultVisibility": "Default workout visibility",
@@ -1524,6 +1547,20 @@
     "workoutReminder": "It's {{routine}} day 💪",
     "weighIn": "Time to weigh in 📏",
     "streak": "One more workout to keep your streak 🔥"
+  },
+  "notif": {
+    "workout": {
+      "title": "It's workout day 💪",
+      "body": "Your next routine is waiting."
+    },
+    "weighin": {
+      "title": "Time to weigh in 📏",
+      "body": "10 seconds to track your progress."
+    },
+    "streak": {
+      "title": "🔥 One workout left",
+      "body": "You have {{count}} workout left to keep your streak this week."
+    }
   },
   "relative": {
     "today": "today",

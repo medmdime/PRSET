@@ -19,11 +19,13 @@ import { db } from '@/db/client';
 import { initI18n } from '@/i18n';
 import { processQueue } from '@/integrations/strava/queue';
 import { configureHandler } from '@/lib/notifications';
+import { useRemindersOnLaunch } from '@/lib/use-reminders-on-launch';
 import { configurePurchases } from '@/monetisation/support/purchases';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import { useUiStore } from '@/store/ui';
+import { configureGoogle, isGoogleConfigured, signInSilently } from '@/sync/google';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { useAppFonts } from '@/theme/fonts';
 import { WorkoutPresentationProvider } from '@/components/logger/WorkoutPresentationProvider';
@@ -60,8 +62,15 @@ function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsRe
 function Root() {
   const { ready: fontsReady } = useAppFonts();
   const dbReady = useUiStore((s) => s.dbReady);
+  useRemindersOnLaunch();
   useEffect(() => {
     configureHandler();
+    // Google Sign-In warm-up (T-080): configure once, then silent re-auth in
+    // the background so `currentUser()` is warm. No-ops without env ids.
+    if (isGoogleConfigured()) {
+      configureGoogle();
+      signInSilently().catch(() => {});
+    }
     // First launch stamp (T-110): set once, kept across restarts.
     if (useSettings.getState().installedAt == null) {
       useSettings.getState().set({ installedAt: Date.now() });

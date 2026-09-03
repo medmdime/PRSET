@@ -16,6 +16,7 @@ import {
 import type { AppDb } from '@/db/types';
 import { stampCreate, stampDelete, stampUpdate } from '@/db/repo/_util';
 import { selectCompletedExerciseSets } from '@/db/repo/_history';
+import type { ExportRow } from '@/export/csv';
 import { newId, now } from '@/lib/ids';
 import { deviceId } from '@/lib/device';
 import { getExercisePrefs, measureTypeOf } from '@/db/repo/exercises';
@@ -684,6 +685,45 @@ export function listStravaFailed(db: AppDb): (typeof workouts.$inferSelect)[] {
     .orderBy(desc(workouts.startedAt))
     .all() as (typeof workouts.$inferSelect)[];
   return rows;
+}
+
+// ── export (T-072) ───────────────────────────────────────────────────────
+
+/**
+ * One joined row per set for the CSV export (spec 09 › Données): a single
+ * query over workouts ⋈ workout_exercises ⋈ workout_sets, soft-deleted rows
+ * excluded, ordered by started_at then position (ticket T-072).
+ */
+export function exportRows(db: AppDb): ExportRow[] {
+  return db
+    .select({
+      workoutTitle: workouts.title,
+      startedAt: workouts.startedAt,
+      endedAt: workouts.endedAt,
+      workoutDescription: workouts.description,
+      exerciseId: workoutExercises.exerciseId,
+      supersetGroup: workoutExercises.supersetGroup,
+      exerciseNote: workoutExercises.note,
+      setIndex: workoutSets.position,
+      setType: workoutSets.setType,
+      weightKg: workoutSets.weightKg,
+      reps: workoutSets.reps,
+      distanceM: workoutSets.distanceM,
+      durationS: workoutSets.durationS,
+      rpe: workoutSets.rpe,
+    })
+    .from(workouts)
+    .innerJoin(workoutExercises, eq(workoutExercises.workoutId, workouts.id))
+    .innerJoin(workoutSets, eq(workoutSets.workoutExerciseId, workoutExercises.id))
+    .where(
+      and(
+        isNull(workouts.deletedAt),
+        isNull(workoutExercises.deletedAt),
+        isNull(workoutSets.deletedAt),
+      ),
+    )
+    .orderBy(asc(workouts.startedAt), asc(workoutExercises.position), asc(workoutSets.position))
+    .all();
 }
 
 // ── home cards preview ────────────────────────────────────────────────

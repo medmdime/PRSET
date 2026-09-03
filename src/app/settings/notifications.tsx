@@ -3,23 +3,23 @@ import { useTranslation } from 'react-i18next';
 import { Linking } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 
+import { ReminderRow } from '@/components/settings/ReminderRow';
 import { Row } from '@/components/settings/Row';
 import { Section } from '@/components/settings/Section';
 import { SettingsBack } from '@/components/settings/SettingsBack';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Toggle } from '@/components/ui/Toggle';
+import { db } from '@/db/client';
 import { cancelKind, getPermissionStatus, requestPermission } from '@/lib/notifications';
+import { applyStreakReminder } from '@/lib/reminders';
 import { useSettings } from '@/store/settings';
-import { showToast } from '@/store/toast';
 
 type Perm = 'granted' | 'denied' | 'undetermined';
 
-/** S5 · Notifications (screen spec 08). Day/hour pickers belong to T-062. */
+/** S5 · Notifications (screen spec 08). Day/hour pickers: T-062 ReminderRow. */
 export default function NotificationsScreen() {
   const { t } = useTranslation();
-  const notifWorkoutReminders = useSettings((s) => s.notifWorkoutReminders);
-  const notifWeighIn = useSettings((s) => s.notifWeighIn);
   const notifStreak = useSettings((s) => s.notifStreak);
   const set = useSettings((s) => s.set);
   const [perm, setPerm] = useState<Perm>('undetermined');
@@ -29,7 +29,6 @@ export default function NotificationsScreen() {
   }, []);
   useFocusEffect(refresh);
 
-  const soon = () => showToast({ message: t('common.soon') });
   const masterOn = perm === 'granted';
   const onMaster = async (v: boolean) => {
     if (v) {
@@ -48,6 +47,18 @@ export default function NotificationsScreen() {
     }
   };
 
+  const onStreak = (v: boolean) => {
+    set({ notifStreak: v });
+    if (!v) {
+      void cancelKind('streak');
+      return;
+    }
+    void applyStreakReminder(db, useSettings.getState(), {
+      title: t('notif.streak.title'),
+      body: t('notif.streak.body'),
+    });
+  };
+
   return (
     <Screen title={t('settings.notifications')} accessory={<SettingsBack />}>
       <Section>
@@ -57,21 +68,13 @@ export default function NotificationsScreen() {
         ) : null}
       </Section>
       <Section title={t('settings.pages.notifications.reminders')}>
-        <Row
-          label={t('settings.pages.notifications.workoutReminders')}
-          value={notifWorkoutReminders ? t('common.on') : t('body.reminderOff')}
-          chevron
-          onPress={soon}
-        />
-        <Row label={t('settings.pages.notifications.weighIn')} value={notifWeighIn ? t('common.on') : t('body.reminderOff')} chevron onPress={soon} />
+        <ReminderRow kind="workout" />
+        <ReminderRow kind="weighin" />
         <Toggle
           label={t('settings.pages.notifications.streak')}
           description={t('settings.pages.notifications.streakHint')}
           value={notifStreak}
-          onValueChange={(v) => {
-            set({ notifStreak: v });
-            if (!v) void cancelKind('streak');
-          }}
+          onValueChange={onStreak}
         />
         <Row label={t('settings.pages.notifications.timer')} value={t('settings.pages.notifications.timerAlways')} />
       </Section>
