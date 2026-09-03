@@ -804,7 +804,11 @@
         "streak": "Streak",
         "streakHint": "“One more workout this week”",
         "timer": "Rest timer end",
-        "timerAlways": "Always on"
+        "timerAlways": "Always on",
+        "days": "Days",
+        "time": "Time",
+        "explain": "For your training reminders and the end of the rest timer.",
+        "permissionDenied": "Notifications denied — turn them on in system settings."
       },
       "sharing": {
         "defaultVisibility": "Default workout visibility",
@@ -1516,6 +1520,20 @@
     "workoutReminder": "It's {{routine}} day 💪",
     "weighIn": "Time to weigh in 📏",
     "streak": "One more workout to keep your streak 🔥"
+  },
+  "notif": {
+    "workout": {
+      "title": "It's workout day 💪",
+      "body": "Your next routine is waiting."
+    },
+    "weighin": {
+      "title": "Time to weigh in 📏",
+      "body": "10 seconds to track your progress."
+    },
+    "streak": {
+      "title": "🔥 One workout left",
+      "body": "You have {{count}} workout left to keep your streak this week."
+    }
   },
   "relative": {
     "today": "today",

@@ -75,7 +75,7 @@ Estimates: S ≈ 1–2 h · M ≈ 2–4 h · L ≈ 4–8 h for a focused agent.
 |---|---|---|---|---|
 | [T-060](T-060-measurements.md) | Measurements home 5.6, entry sheet 7.2, detail 5.7 (MA7, goal) | T-052, T-053 | L | done |
 | [T-061](T-061-progress-photos.md) | Progress photos 5.8: gallery, add, comparator slider, export | T-060 | M | done |
-| [T-062](T-062-reminders.md) | Weigh-in + workout reminders (settings + scheduling) | T-005, T-110 | S | todo |
+| [T-062](T-062-reminders.md) | Weigh-in + workout reminders (settings + scheduling) | T-005, T-110 | S | done |
 
 ## E6 · Onboarding & import (spec 01)
 
