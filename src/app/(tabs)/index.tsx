@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
@@ -6,52 +6,122 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Screen } from '@/components/ui/Screen'
-import { Text } from '@/components/ui/Text'
+import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { StreakBadge } from '@/components/home/StreakBadge'
 import { WorkoutCard } from '@/components/home/WorkoutCard'
 import { db } from '@/db/client'
-import { workouts } from '@/db/schema'
+import { workouts, type Workout } from '@/db/schema'
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { useBottomInset } from '@/components/navigation/BannerSlot'
+import { deleteWorkout, listWorkouts, restoreWorkout, workoutCardPreviews } from '@/db/repo/workouts'
+import { confirm } from '@/store/dialog'
+import { showToast } from '@/store/toast'
+
+const PAGE = 20
+const CARD_H = 96
 
 export default function HomeScreen() {
   const { t } = useTranslation()
   const router = useRouter()
   const bottomInset = useBottomInset()
-  const { data: rows } = useLiveQuery(db.select().from(workouts).where(and(eq(workouts.status, 'completed'), isNull(workouts.deletedAt))).orderBy(desc(workouts.startedAt)).limit(20))
-  const list = (rows as unknown as typeof workouts.$inferSelect[]) ?? []
+  const { data: rows } = useLiveQuery(
+    db.select().from(workouts).where(and(eq(workouts.status, 'completed'), isNull(workouts.deletedAt))).orderBy(desc(workouts.startedAt)).limit(PAGE),
+  )
+  const [extra, setExtra] = useState<Workout[]>([])
+  const [hasMore, setHasMore] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [menuFor, setMenuFor] = useState<Workout | null>(null)
+  const menuRef = useRef<SheetHandle>(null)
+  const isReady = rows !== undefined
 
-  if (list.length === 0) {
-    return (
-      <Screen title="PRSET">
-        <View style={styles.header}>
-          <Text variant="hLg">PRSET</Text>
-          <StreakBadge />
-        </View>
-        <EmptyState title={t('home.emptyTitle')} body={t('home.emptyBody')} cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout' as never) }} />
-        <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push('/(tabs)/workout' as never)} />
-      </Screen>
-    )
+  const list = useMemo(() => [...((rows as unknown as Workout[]) ?? []), ...extra], [rows, extra])
+  const previews = useMemo(() => {
+    try {
+      return workoutCardPreviews(db, list.map((w) => w.id))
+    } catch {
+      return {} as ReturnType<typeof workoutCardPreviews>
+    }
+  }, [list])
+
+  const loadMore = () => {
+    if (!hasMore || list.length === 0) return
+    const before = list[list.length - 1]!.startedAt
+    const page = listWorkouts(db, { limit: PAGE, before }).filter((w) => w.status === 'completed')
+    setExtra((prev) => [...prev, ...page.filter((w) => !prev.some((p) => p.id === w.id))])
+    if (page.length < PAGE) setHasMore(false)
   }
 
+  const onRefresh = () => {
+    setRefreshing(true)
+    setExtra([])
+    setHasMore(true)
+    requestAnimationFrame(() => setRefreshing(false))
+  }
+
+  const onDelete = async () => {
+    if (!menuFor) return
+    menuRef.current?.dismiss()
+    const ok = await confirm({ title: t('home.delete.title'), body: t('home.delete.body'), confirmLabel: t('common.delete'), destructive: true })
+    if (ok) {
+      deleteWorkout(db, menuFor.id)
+      showToast({ message: t('home.deletedToast'), action: { label: t('common.undo'), onPress: () => restoreWorkout(db, menuFor.id) } })
+    }
+  }
+
+  const empty = isReady && list.length === 0 ? (
+    <>
+      <EmptyState title={t('home.emptyTitle')} body={t('home.emptyBody')} cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout' as never) }} />
+      <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push('/(tabs)/workout' as never)} />
+    </>
+  ) : null
+
   return (
-    <Screen title="PRSET">
-      <View style={styles.header}>
-        <Text variant="hLg">PRSET</Text>
-        <StreakBadge />
-      </View>
-      <FlatList
-        data={list}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
-        renderItem={({ item }) => <WorkoutCard workout={item} />}
-      />
+    <Screen title="PRSET" accessory={<StreakBadge />} fixed>
+      {!isReady ? (
+        <View style={styles.skeletons}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} height={CARD_H} radius={12} />
+          ))}
+        </View>
+      ) : empty ? (
+        empty
+      ) : (
+        <FlatList
+          data={list}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
+          renderItem={({ item }) => (
+            <WorkoutCard
+              workout={item}
+              preview={previews[item.id]}
+              onMenu={() => {
+                setMenuFor(item)
+                menuRef.current?.present()
+              }}
+            />
+          )}
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          ListFooterComponent={
+            hasMore && list.length >= PAGE ? <Button title={t('common.loadMore')} variant="ghost" size="md" onPress={loadMore} /> : null
+          }
+        />
+      )}
+      <Sheet ref={menuRef} snapPoints={['34%']}>
+        <View style={styles.menu}>
+          <Button title={t('home.menu.share')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push(`/logger/share?workoutId=${menuFor?.id}` as never) }} />
+          <Button title={t('home.menu.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push({ pathname: '/logger', params: { edit: menuFor?.id } } as never) }} />
+          <Button title={t('home.menu.delete')} variant="ghost" onPress={onDelete} />
+        </View>
+      </Sheet>
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  list: { gap: 12, padding: 16 },
+  list: { gap: 12, paddingHorizontal: 16 },
+  skeletons: { gap: 12, paddingHorizontal: 16 },
+  menu: { gap: 8 },
 })

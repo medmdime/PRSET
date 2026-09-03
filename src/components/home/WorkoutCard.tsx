@@ -2,8 +2,7 @@ import React from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useRouter } from 'expo-router'
-import { formatDistanceToNowStrict } from 'date-fns'
-import { fr } from 'date-fns/locale/fr'
+import { Image } from 'expo-image'
 
 import { Card } from '@/components/ui/Card'
 import { Chip } from '@/components/ui/Chip'
@@ -12,94 +11,50 @@ import { IconDumbbell, IconTimer } from '@/components/ui/icons'
 import { Text } from '@/components/ui/Text'
 import { formatDurationHuman, formatWeight } from '@/domain/calc'
 import { useLocale } from '@/lib/locale'
-import { resolveExercise } from '@/catalog/index'
-import { db } from '@/db/client'
-import { exercises, workoutExercises, workoutSets } from '@/db/schema'
-import { and, asc, eq, isNull } from 'drizzle-orm'
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
+import { dateCaption } from '@/lib/date-caption'
 import type { Workout } from '@/db/schema'
+import type { WorkoutCardPreview } from '@/db/repo/workouts'
 import { useSettings } from '@/store/settings'
-import { deleteWorkout } from '@/db/repo/workouts'
-import { confirm } from '@/store/dialog'
-import { showToast } from '@/store/toast'
-import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
-import { Button } from '@/components/ui/Button'
 
-export function WorkoutCard({ workout }: { workout: Workout }) {
+export function WorkoutCard({ workout, preview, onMenu }: { workout: Workout; preview?: WorkoutCardPreview; onMenu: () => void }) {
   const { t } = useTranslation()
   const locale = useLocale()
   const router = useRouter()
   const weightUnit = useSettings((s) => s.weightUnit)
-  const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)))
-  const menuRef = React.useRef<SheetHandle>(null)
-  const preview = React.useMemo(() => {
-    try {
-      const exRows = db.select().from(workoutExercises).where(and(eq(workoutExercises.workoutId, workout.id), isNull(workoutExercises.deletedAt))).orderBy(asc(workoutExercises.position)).all() as typeof workoutExercises.$inferSelect[]
-      return exRows.slice(0, 3).map((we) => {
-        const view = resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale)
-        const sets = db.select().from(workoutSets).where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt))).all() as typeof workoutSets.$inferSelect[]
-        return { name: view?.name ?? we.exerciseId, sets: sets.length }
-      })
-    } catch {
-      return []
-    }
-  }, [workout.id, custom, locale])
-  const relative = React.useMemo(() => {
-    try {
-      return formatDistanceToNowStrict(new Date(workout.startedAt), { addSuffix: true, locale: locale === 'en' ? undefined : fr })
-    } catch {
-      return new Date(workout.startedAt).toLocaleDateString()
-    }
-  }, [workout.startedAt, locale])
+  const photo = preview?.photoUri ?? null
+
   return (
-    <>
-      <Pressable onPress={() => router.push(`/workout/${workout.id}` as never)}>
-        <Card style={styles.card}>
-          <View style={styles.header}>
-            <Text variant="headline">{workout.title}</Text>
-            <Text variant="caption" tone="t3">
-              {relative}
-            </Text>
-            <IconButton icon="more-horizontal" label={t('common.moreActions')} size={36} onPress={() => menuRef.current?.present()} />
-          </View>
-          <View style={styles.chips}>
-            <Chip label={formatDurationHuman((workout.endedAt ?? workout.startedAt) - workout.startedAt)} leading={<IconTimer size={14} />} />
-            <Chip label={formatWeight(workout.volumeKg, weightUnit as never)} leading={<IconDumbbell size={14} />} />
-            {workout.prCount > 0 ? <Chip label={`🏆 ${workout.prCount}`} /> : null}
-          </View>
-          {preview.map((p, i) => (
-            <Text key={i} variant="bodySm">
-              {p.sets} × {p.name}
-            </Text>
-          ))}
-          {workout.volumeKg === 0 ? null : null}
-        </Card>
-      </Pressable>
-      <Sheet ref={menuRef} snapPoints={['30%']}>
-        <View style={styles.menu}>
-          <Button title={t('home.menu.share')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push(`/logger/share?workoutId=${workout.id}` as never) }} />
-          <Button title={t('home.menu.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push({ pathname: '/logger', params: { edit: workout.id } } as never) }} />
-          <Button
-            title={t('home.menu.delete')}
-            variant="ghost"
-            onPress={async () => {
-              const ok = await confirm({ title: t('home.delete.title'), body: t('home.delete.body'), confirmLabel: t('common.delete'), destructive: true })
-              if (ok) {
-                deleteWorkout(db, workout.id)
-                showToast({ message: t('home.deleted') })
-                menuRef.current?.dismiss()
-              }
-            }}
-          />
+    <Pressable accessibilityRole="button" accessibilityLabel={t('home.cardA11y', { title: workout.title, date: dateCaption(workout.startedAt, locale, t), volume: formatWeight(workout.volumeKg, weightUnit), records: workout.prCount })} onPress={() => router.push(`/workout/${workout.id}` as never)}>
+      <Card style={styles.card}>
+        <View style={styles.header}>
+          <Text variant="headline" numberOfLines={1} style={styles.title}>
+            {workout.title}
+          </Text>
+          <Text variant="caption" tone="t3">
+            {dateCaption(workout.startedAt, locale, t)}
+          </Text>
+          <IconButton icon="more-horizontal" label={t('common.moreActions')} size={36} onPress={onMenu} />
         </View>
-      </Sheet>
-    </>
+        <View style={styles.chips}>
+          <Chip label={formatDurationHuman((workout.endedAt ?? workout.startedAt) - workout.startedAt, locale)} leading={<IconTimer size={14} />} />
+          <Chip label={formatWeight(workout.volumeKg, weightUnit)} leading={<IconDumbbell size={14} />} />
+          {workout.prCount > 0 ? <Chip label={`🏆 ${workout.prCount}`} /> : null}
+        </View>
+        {photo ? <Image source={{ uri: photo }} cachePolicy="disk" contentFit="cover" transition={150} style={styles.photo} /> : null}
+        {preview && preview.exerciseCount > 0 ? (
+          <Text variant="caption" tone="t3">
+            {t('home.seeAllExercises', { count: preview.exerciseCount })}
+          </Text>
+        ) : null}
+      </Card>
+    </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
   card: { gap: 8, padding: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  title: { flex: 1 },
   chips: { flexDirection: 'row', gap: 8 },
-  menu: { gap: 8, padding: 16 },
+  photo: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
 })
