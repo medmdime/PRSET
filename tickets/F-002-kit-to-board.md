@@ -1,6 +1,6 @@
 # F-002 · Kit realignment to the board: screen title, radii, buttons, cards, margins
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** F-001
 - **Spec:** `docs/DESIGN.md` §"Board values (2026-09-03)" — the table is the contract; `docs/audits/2026-09-03-mid-session-audit.md` §9
@@ -57,12 +57,12 @@ secondary button with an inset hairline, cards with 12-pt corners, 20-pt margins
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "variant=\"screenTitle\"" src/components/ui/Screen.tsx` matches; `grep -rn "fonts.display" src/theme/tokens.ts` shows it used by `screenTitle`.
-- [ ] `Button`: a test-free check — `grep -n "radius\." src/components/ui/Button.tsx` shows `radius.cta`, `radius.ghost`, `radius.control` and no `radius.lg`.
-- [ ] `Card` uses `radius.card`; `grep -rn "radius.lg" src/components/ui` → 0 matches.
-- [ ] `screenMargin` is 20; the logger list uses `loggerMargin` 16 (`src/app/logger/index.tsx`).
+- [x] `grep -rn "variant=\"screenTitle\"" src/components/ui/Screen.tsx` matches; `grep -rn "fonts.display" src/theme/tokens.ts` shows it used by `screenTitle`.
+- [x] `Button`: a test-free check — `grep -n "radius\." src/components/ui/Button.tsx` shows `radius.cta`, `radius.ghost`, `radius.control` and no `radius.lg`.
+- [x] `Card` uses `radius.card`; `grep -rn "radius.lg" src/components/ui` → 0 matches.
+- [x] `screenMargin` is 20; the logger list uses `loggerMargin` 16 (`src/app/logger/index.tsx`).
 - [ ] The hub screenshot (human, simulator) matches the board 3.1: title in Cabinet Grotesk, CTA corners visibly squarer than before, "Répéter" is a veil not an outline. `// TODO(visual)` note in Notes.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -70,4 +70,7 @@ secondary button with an inset hairline, cards with 12-pt corners, 20-pt margins
 
 ## Notes (filled by the implementer)
 
--
+- Tokens now carry the board contract (screenTitle/cta/button/timer, radii cta/ghost/card/control/row, screenMargin 20, loggerMargin 16, tabBar); Button/Screen/Card read only those, hub changed to lg primary + secondary md Répéter and hSm routine titles.
+// TODO(visual): human check on simulator that hub 3.1 matches the board — Cabinet Grotesk 34 title, squarer white CTA (r8), Répéter as veil + hairline, cards r12, margins 20.
+- ConfirmDialog radius.lg → radius.card (kept outside ticket scope minimal) so `radius.lg` is 0 in ui; InProgressCard hardcoded r16 → radius.card. No screen restyled beyond the hub reference.
+- Unticked: hub screenshot (human) — cannot see the simulator.

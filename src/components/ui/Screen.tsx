@@ -21,14 +21,16 @@ export function Screen({ title, accessory, fixed, children, contentContainerStyl
   const bottomInset = useBottomInset();
   const header = title ? (
     <View style={styles.titleRow}>
-      <Text variant="title">{title}</Text>
+      <Text variant="screenTitle">{title}</Text>
       {accessory}
     </View>
   ) : null;
 
   if (fixed) {
     return (
-      <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + space.sm, paddingBottom: bottomInset + space.xl }, style as object]}>
+      <View
+        style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
+      >
         {header ? <View style={styles.margins}>{header}</View> : null}
         {children}
       </View>
@@ -38,7 +40,7 @@ export function Screen({ title, accessory, fixed, children, contentContainerStyl
     <ScrollView
       {...rest}
       style={[styles.fill, { backgroundColor: c.bg }, style]}
-      contentContainerStyle={[styles.margins, { paddingTop: insets.top + space.sm, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
+      contentContainerStyle={[styles.margins, { paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
       contentInsetAdjustmentBehavior="never"
       keyboardShouldPersistTaps="handled"
     >
@@ -51,5 +53,5 @@ export function Screen({ title, accessory, fixed, children, contentContainerStyl
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   margins: { paddingHorizontal: screenMargin, gap: space.md },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: space.sm },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 14 },
 });

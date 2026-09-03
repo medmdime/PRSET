@@ -28,7 +28,7 @@ export function RoutineCard({ routine, onStart }: { routine: RoutineTree; onStar
   return (
     <Card>
       <Pressable onPress={() => router.push(`/routine/${routine.id}` as never)}>
-        <Text variant="headline">{routine.title}</Text>
+        <Text variant="hSm">{routine.title}</Text>
         <Text variant="caption" tone="t3" numberOfLines={1}>
           {names.join(' · ')}
           {more}

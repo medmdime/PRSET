@@ -42,6 +42,8 @@ export const DARK = {
   warm: '#FFAE00', // warm-up (excluded from volume — rule 03.13)
   fail: '#FF5A5F', // failure
   drop: '#7B8FE8', // drop set
+
+  tabBar: 'rgba(18,18,20,0.9)',
 } as const;
 
 /** Light register — same system, inverted values. Secondary register. */
@@ -69,6 +71,8 @@ export const LIGHT = {
   warm: '#7A5200',
   fail: '#D91F26',
   drop: '#001666',
+
+  tabBar: 'rgba(255,255,255,0.9)',
 } as const;
 
 export type Palette = { [K in keyof typeof DARK]: string };
@@ -119,18 +123,29 @@ export const type = {
   numLg: { fontFamily: fonts.sansExtraBold, fontSize: 30, lineHeight: 34, letterSpacing: -0.6, fontVariant: ['tabular-nums'] as const },
   /** 48 / 0.9 — the big value (chrono, load) */
   numXl: { fontFamily: fonts.sansExtraBold, fontSize: 48, lineHeight: 43, letterSpacing: -1.44, fontVariant: ['tabular-nums'] as const },
+  /** 34 / 36 / -2% — screen titles, Cabinet Grotesk (board 3.1) */
+  screenTitle: { fontFamily: fonts.display, fontSize: 34, lineHeight: 36, letterSpacing: -0.68 },
+  /** 17 / 22 / -4% — primary CTA label */
+  cta: { fontFamily: fonts.sansBold, fontSize: 17, lineHeight: 22, letterSpacing: -0.68 },
+  /** 15 / 20 — small button label */
+  button: { fontFamily: fonts.sansSemiBold, fontSize: 15, lineHeight: 20, letterSpacing: -0.3 },
+  /** 22 / 26 — rest banner time, tabular */
+  timer: { fontFamily: fonts.sansBold, fontSize: 22, lineHeight: 26, letterSpacing: -0.44, fontVariant: ['tabular-nums'] as const },
 } as const;
 
 // ── Grid & shapes ────────────────────────────────────────────────────
 
-/** Radii: cards 16 · inputs 12 · pills 999 · sheets 24 (top) — spec 11.4 */
-export const radius = { xs: 4, sm: 8, md: 12, lg: 16, sheet: 24, pill: 999 } as const;
+/** Radii: board contract — CTA 8 · ghost 4 · card 12 · control 12 · row 10 (legacy keys kept) */
+export const radius = { xs: 4, sm: 8, md: 12, lg: 16, sheet: 24, pill: 999, cta: 8, ghost: 4, card: 12, control: 12, row: 10 } as const;
 
 /** 4-pt grid. Intermediate values are not invented. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 40 } as const;
 
-/** Screen margins */
-export const screenMargin = 16;
+/** Screen margins — board: 20; logger list: 16 */
+export const screenMargin = 20;
+
+/** Logger list margin (board 3.2) */
+export const loggerMargin = 16;
 
 /** Touch targets: 44 everywhere, 48 in the logger (spec 11.4) */
 export const touch = { min: 44, logger: 48 } as const;

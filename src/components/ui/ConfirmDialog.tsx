@@ -91,7 +91,7 @@ export function DialogHost() {
 const styles = StyleSheet.create({
   overlay: { justifyContent: 'center', alignItems: 'center' },
   cardWrap: {},
-  card: { padding: space.xl, gap: space.md, borderRadius: radius.lg },
+  card: { padding: space.xl, gap: space.md, borderRadius: radius.card },
   body: { marginTop: space.xs },
   buttons: { gap: space.sm, marginTop: space.md },
 });

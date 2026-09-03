@@ -17,6 +17,7 @@ import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationP
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, withSpring, runOnJS } from 'react-native-reanimated';
 import { spring, projectToAnchor, DRAG_HYSTERESIS_PT } from '@/theme/motion';
+import { loggerMargin } from '@/theme/tokens';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
@@ -237,6 +238,6 @@ export default function LoggerScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   timerSlot: { height: 0 },
-  list: { gap: 16, padding: 16 },
-  footer: { gap: 8, padding: 16 },
+  list: { gap: 16, padding: loggerMargin },
+  footer: { gap: 8, padding: loggerMargin },
 });

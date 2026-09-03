@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { useActiveWorkout, useChrono } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { useTheme } from '@/theme/ThemeProvider';
+import { radius } from '@/theme/tokens';
 
 export function InProgressCard() {
   const { t } = useTranslation();
@@ -43,6 +44,6 @@ export function InProgressCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 8, padding: 16, borderRadius: 16 },
+  card: { gap: 8, padding: 16, borderRadius: radius.card },
   row: { flexDirection: 'row', gap: 12, marginTop: 8 },
 });

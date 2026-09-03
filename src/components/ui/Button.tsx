@@ -1,11 +1,11 @@
-import * as Haptics from 'expo-haptics';
 import React from 'react';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { PRESS_SCALE, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, touch } from '@/theme/tokens';
+import { radius } from '@/theme/tokens';
+import { haptics } from '@/lib/haptics';
 
 import { Text } from './Text';
 
@@ -26,14 +26,14 @@ export interface ButtonProps {
   leading?: React.ReactNode;
 }
 
-const HEIGHTS: Record<ButtonSize, number> = { lg: 56, md: touch.min, sm: 36 };
+const HEIGHTS: Record<ButtonSize, number> = { lg: 56, md: 48, sm: 36 };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /**
- * Primary = white on black (dark) / black on white (light). Secondary = veil.
- * Ghost = hairline edge. Destructive = ghost with fail tone. Success = the
- * green "Terminer" of the logger.
+ * Primary = white on black (dark) / black on white (light). Secondary = veil
+ * with inset hairline. Ghost = hairline edge. Destructive = ghost with fail
+ * tone. Success = the green "Terminer" of the logger.
  */
 export function Button({ title, onPress, variant = 'primary', size = 'md', disabled, haptic = 'light', style, accessibilityLabel, testID, leading }: ButtonProps) {
   const { c } = useTheme();
@@ -41,9 +41,11 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', disab
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   const bg = variant === 'primary' ? c.primary : variant === 'secondary' ? c.s1 : variant === 'success' ? c.success : 'transparent';
-  const border = variant === 'ghost' ? c.edge : variant === 'destructive' ? c.fail : 'transparent';
+  const border = variant === 'ghost' ? c.edge : variant === 'destructive' ? c.fail : variant === 'secondary' ? c.line : 'transparent';
   const tone = variant === 'primary' ? 'ink' : variant === 'destructive' ? 'fail' : variant === 'success' ? 'ink' : 't1';
   const height = HEIGHTS[size];
+  const borderRadius = variant === 'ghost' || variant === 'destructive' ? radius.ghost : size === 'sm' ? radius.control : radius.cta;
+  const textVariant = size === 'lg' ? 'cta' : size === 'sm' ? 'button' : 'headline';
 
   return (
     <AnimatedPressable
@@ -54,10 +56,10 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', disab
       disabled={disabled}
       onPressIn={() => {
         // Reanimated 4: use .set()/.get() on shared values (React-Compiler friendly, see CONVENTIONS)
-        scale.set(withSpring(PRESS_SCALE, spring('ui', { duration: 100 })));
-        if (haptic !== 'none') {
-          void Haptics.impactAsync(haptic === 'light' ? Haptics.ImpactFeedbackStyle.Light : haptic === 'medium' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Rigid);
-        }
+        scale.set(withSpring(PRESS_SCALE, spring('ui')));
+        if (haptic === 'light') haptics.light();
+        else if (haptic === 'medium') haptics.medium();
+        else if (haptic === 'rigid') haptics.rigid();
       }}
       onPressOut={() => {
         scale.set(withSpring(1, spring('ui')));
@@ -65,13 +67,13 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', disab
       onPress={onPress}
       style={[
         styles.base,
-        { height, backgroundColor: bg, borderColor: border, borderWidth: border === 'transparent' ? 0 : StyleSheet.hairlineWidth * 2, opacity: disabled ? 0.4 : 1, borderRadius: size === 'sm' ? radius.md : radius.lg },
+        { height, backgroundColor: bg, borderColor: border, borderWidth: border === 'transparent' ? 0 : StyleSheet.hairlineWidth, opacity: disabled ? 0.4 : 1, borderRadius },
         animated,
         style,
       ]}
     >
       {leading}
-      <Text variant={size === 'sm' ? 'caption' : 'headline'} tone={tone}>
+      <Text variant={textVariant} tone={tone}>
         {title}
       </Text>
     </AnimatedPressable>

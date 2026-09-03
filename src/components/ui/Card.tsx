@@ -30,6 +30,6 @@ export function Card({ level = 1, padded = true, style, ...rest }: CardProps) {
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  base: { borderRadius: radius.card, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   lightShadow: { shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
 });

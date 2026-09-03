@@ -128,7 +128,7 @@ export default function WorkoutHubScreen() {
     return (
       <Screen title={t('workout.hubTitle')}>
         <InProgressCard />
-        <Button title={t('workout.repeatLast')} variant="ghost" onPress={handleRepeat} disabled={!hasHistory} />
+        <Button title={t('workout.repeatLast')} variant="secondary" size="md" onPress={handleRepeat} disabled={!hasHistory} />
         <Text variant="micro" tone="t3">
           {t('workout.myRoutines')}
         </Text>
@@ -140,7 +140,7 @@ export default function WorkoutHubScreen() {
   return (
     <Screen title={t('workout.hubTitle')}>
       <Button title={t('workout.startEmpty')} size="lg" onPress={handleStartEmpty} />
-      <Button title={t('workout.repeatLast')} variant="ghost" onPress={handleRepeat} disabled={!hasHistory} />
+      <Button title={t('workout.repeatLast')} variant="secondary" size="md" onPress={handleRepeat} disabled={!hasHistory} />
       <Text variant="micro" tone="t3">
         {t('workout.myRoutines')}
       </Text>
