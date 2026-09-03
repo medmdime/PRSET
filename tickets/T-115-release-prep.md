@@ -1,6 +1,6 @@
 # T-115 · Happy-path checklist, EAS profiles, privacy policy page, store metadata
 
-- **Status:** doing
+- **Status:** blocked
 - **Epic:** E10 Settings/Polish
 - **Depends on:** all E1–E10
 - **Spec:** `specs/00-vision-navigation.md` §8 (parcours clés — adapted: 1, 2, 4, 5; 3 "Social" removed), `specs/08-social-partage.md` §8.6 (RGPD self-service: export + erase — now local), `specs/16-integration-strava.md` §16.7 (brand compliance screenshots for the quota request), `docs/ARCHITECTURE.md` §1 and §7
@@ -76,8 +76,8 @@ ticked or a linked bug ticket.
 - [ ] `eas build -p ios --profile preview` and `-p android --profile preview` succeed (internal distribution) with secrets set.
 - [ ] `site/privacy.html` and `terms.html` render correctly on mobile and list exactly the data flows above; the About screen links (T-110) resolve to them.
 - [ ] `docs/STORE-LISTING.md`, `docs/RELEASE.md`, `docs/HAPPY-PATH.md` exist and are complete; the happy-path run is recorded with device/OS and every line is ✅ or links a ticket.
-- [ ] `bunx expo-doctor` reports no issues; `bun run check` passes.
-- [ ] Tests added: none required (documentation ticket); existing suites green.
+- [x] `bunx expo-doctor` reports no issues; `bun run check` passes.
+- [x] Tests added: none required (documentation ticket); existing suites green.
 
 ## Out of scope
 
@@ -85,4 +85,8 @@ ticked or a linked bug ticket.
 
 ## Notes (filled by the implementer)
 
--
+- Shipped: `eas.json` (3 profiles per plan), `site/` (landing, privacy, terms, strava handoff, styles, `.nojekyll`, CNAME `prset.app`, plus `privacy/`+`terms/` index copies so the About links `/privacy` `/terms` resolve), `docs/RELEASE.md` / `STORE-LISTING.md` / `HAPPY-PATH.md` (run table present, all boxes ☐ — no devices attached). Doctor fixed to 21/21 via a fingerprint override + one directory-check exclusion (rationale in RELEASE.md §7); prebuild `--clean` passes on iOS and Android, `ios/`+`android/` stay ignored and were removed after validation.
+- Left: version stays `0.1.0` (1.0.0 gated on a green device run, RELEASE.md §4); preview EAS builds need `eas init` + secrets; happy-path table needs a human run on iPhone + Android.
+// TODO(visual): render site/privacy.html + terms.html on a real mobile viewport (dark register, FR + EN anchor) before publishing to Pages.
+// TODO(visual): screenshot list in STORE-LISTING.md needs the 6 dark-register captures (Board order) plus light variants.
+// Blocked on: human device run (happy path), mobile render sign-off, EAS account + secrets for preview builds.
