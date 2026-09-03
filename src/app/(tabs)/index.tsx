@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { StreakBadge } from '@/components/home/StreakBadge'
 import { WorkoutCard } from '@/components/home/WorkoutCard'
 import { SaveRoutineSheet, type SaveRoutineSheetHandle } from '@/components/workout/SaveRoutineSheet'
+import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet'
 import { db } from '@/db/client'
 import { workouts, type Workout } from '@/db/schema'
 import { and, desc, eq, isNull } from 'drizzle-orm'
@@ -38,6 +39,7 @@ export default function HomeScreen() {
   const [menuFor, setMenuFor] = useState<Workout | null>(null)
   const menuRef = useRef<SheetHandle>(null)
   const saveRoutineRef = useRef<SaveRoutineSheetHandle>(null)
+  const logPastRef = useRef<LogPastWorkoutSheetHandle>(null)
   const { editWorkout, repeatWorkout } = useWorkoutActions()
   const isReady = rows !== undefined
 
@@ -99,7 +101,7 @@ export default function HomeScreen() {
   const empty = isReady && list.length === 0 ? (
     <>
       <EmptyState title={t('home.emptyTitle')} body={t('home.emptyBody')} cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout' as never) }} />
-      <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push('/(tabs)/workout' as never)} />
+      <Button title={t('home.logPast')} variant="ghost" onPress={() => logPastRef.current?.open()} />
     </>
   ) : null
 
@@ -144,6 +146,7 @@ export default function HomeScreen() {
         </View>
       </Sheet>
       <SaveRoutineSheet ref={saveRoutineRef} />
+      <LogPastWorkoutSheet ref={logPastRef} />
     </Screen>
   )
 }

@@ -53,7 +53,10 @@ function editRowStamps() {
   return { createdAt: t, updatedAt: t, deletedAt: null, deviceId: deviceId() };
 }
 
-export type WorkoutMode = 'live' | 'edit';
+/** 'past' = a new workout with a user-chosen past startedAt (T-055): a real live
+ * SQLite row, but the chrono stays frozen at 0 and the rest timer is disabled
+ * (spec 03.12), like edit mode. */
+export type WorkoutMode = 'live' | 'edit' | 'past';
 
 type TargetSet = WorkoutTargetSet;
 
@@ -86,6 +89,7 @@ interface ActiveWorkoutState {
   finish: (opts?: { title?: string; description?: string | null; visibility?: import('@/domain/enums').Visibility; startedAt?: number; endedAt?: number; dropUncompleted?: boolean; completeAll?: boolean }) => Promise<{ workout: import('@/db/schema').Workout; records: unknown[] }>;
   hydrate: () => Promise<void>;
   startEmpty: () => Promise<WorkoutTree>;
+  startPast: (opts: { title: string; startedAt: number }) => Promise<WorkoutTree>;
   startFromRoutine: (routineId: string) => Promise<WorkoutTree>;
   repeatLast: () => Promise<WorkoutTree | null>;
   repeatWorkout: (sourceId: string) => Promise<WorkoutTree>;
@@ -143,6 +147,26 @@ function saveTargets(workoutId: string, targets: Record<string, TargetSet[]>): v
 
 function loadRest(workoutId: string): Record<string, number> {
   return kvGetJSON<Record<string, number>>(restKey(workoutId), {});
+}
+
+function modeKey(workoutId: string): string {
+  return `activeWorkout.mode.${workoutId}`;
+}
+
+function loadMode(workoutId: string): WorkoutMode {
+  return kvGetJSON<WorkoutMode>(modeKey(workoutId), 'live');
+}
+
+function saveMode(workoutId: string, mode: WorkoutMode): void {
+  kvSetJSON(modeKey(workoutId), mode);
+}
+
+function clearMode(workoutId: string): void {
+  try {
+    const store = kv() as unknown as { delete: (k: string) => void; remove: (k: string) => void };
+    const del = store.remove ?? store.delete;
+    del(modeKey(workoutId));
+  } catch {}
 }
 
 /** In-memory stash of removed blocks for the 5 s undo window (never user data loss). */
@@ -210,6 +234,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       del(targetsKey(workout.id));
       del(restKey(workout.id));
     } catch {}
+    clearMode(workout.id);
     try {
       const { useTimer } = await import('@/store/timer');
       await useTimer.getState().skip();
@@ -227,7 +252,9 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     }
     const targets = loadTargets(workout.id);
     const restOverrides = loadRest(workout.id);
-    set({ workout, hydrated: true, targets, restOverrides });
+    // A past workout (T-055) survives a kill as past: frozen chrono, no timer.
+    const mode = loadMode(workout.id);
+    set({ workout, hydrated: true, mode, targets, restOverrides, frozenDurationS: 0 });
   },
   startEmpty: async () => {
     const existing = workoutsRepo.getActiveWorkout(db);
@@ -240,6 +267,18 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     saveTargets(tree.id, {});
     saveRest(tree.id, {});
     set({ workout: tree, mode: 'live', editWorkoutId: null, targets: {}, restOverrides: {} });
+    return tree;
+  },
+  startPast: async ({ title, startedAt }) => {
+    const existing = workoutsRepo.getActiveWorkout(db);
+    if (existing) throw new workoutsRepo.ActiveWorkoutExistsError();
+    workoutsRepo.startWorkout(db, { title, startedAt });
+    const tree = workoutsRepo.getActiveWorkout(db);
+    if (!tree) throw new Error('Failed to start workout');
+    saveTargets(tree.id, {});
+    saveRest(tree.id, {});
+    saveMode(tree.id, 'past');
+    set({ workout: tree, mode: 'past', editWorkoutId: null, frozenDurationS: 0, targets: {}, restOverrides: {} });
     return tree;
   },
   startFromRoutine: async (routineId) => {
@@ -721,6 +760,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       del(targetsKey(workout.id));
       del(restKey(workout.id));
     } catch {}
+    clearMode(workout.id);
     try {
       const { useTimer } = await import('@/store/timer');
       await useTimer.getState().skip();
@@ -740,6 +780,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
         del(targetsKey(workout.id));
         del(restKey(workout.id));
       } catch {}
+      clearMode(workout.id);
     }
     set({ workout: null, targets: {}, restOverrides: {} });
   },
@@ -816,13 +857,15 @@ export function useChrono(): string {
   const frozenDurationS = useActiveWorkout((s) => s.frozenDurationS);
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
-    if (!workout || mode === 'edit') return;
+    if (!workout || mode === 'edit' || mode === 'past') return;
     const id = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(id);
   }, [workout, mode]);
   if (!workout) return formatChrono(0);
   // Edit mode: frozen chrono (endedAt − startedAt), never ticks.
   if (mode === 'edit') return formatChrono(frozenDurationS);
+  // Past mode (spec 03.12): chrono frozen at 0, never ticks.
+  if (mode === 'past') return formatChrono(0);
   const elapsed = Math.max(0, Math.floor((nowMs - workout.startedAt) / 1000));
   return formatChrono(elapsed);
 }

@@ -1149,8 +1149,11 @@
     }
   },
   "calendar": {
+    "title": "Calendrier",
     "monthSummary_one": "{{count}} séance · {{volume}}",
     "monthSummary_other": "{{count}} séances · {{volume}}",
+    "dayWorkouts": "{{date}}",
+    "empty": "Aucune séance ce jour-là.",
     "logPast": "Enregistrer une séance passée",
     "emptyDay": "Aucune séance ce jour",
     "logThisDay": "Enregistrer une séance ce jour",
@@ -1160,14 +1163,27 @@
     "dayA11yEmpty": "{{date}}, aucune séance"
   },
   "history": {
+    "title": "Historique",
     "searchPlaceholder": "Rechercher une séance",
     "filterAll": "Routine : toutes",
     "filterRoutine": "Routine : {{title}}",
     "filterNone": "Sans routine",
+    "allRoutines": "Toutes",
+    "monthHeader": "{{month}} — {{count}} séances · {{volume}}",
     "monthHeader_one": "{{month}} — {{count}} séance · {{volume}}",
     "monthHeader_other": "{{month}} — {{count}} séances · {{volume}}",
     "empty": "Aucune séance trouvée",
-    "emptySearch": "Rien pour « {{query}} »"
+    "emptySearch": "Rien pour « {{query}} »",
+    "logPast": "Enregistrer une séance passée",
+    "activeBlock": "Termine ta séance en cours d'abord",
+    "pastSheet": {
+      "title": "Séance passée",
+      "date": "Date",
+      "time": "Heure de début",
+      "start": "Ouvrir le logger",
+      "resume": "Reprendre",
+      "cancel": "Annuler"
+    }
   },
   "records": {
     "kind": {

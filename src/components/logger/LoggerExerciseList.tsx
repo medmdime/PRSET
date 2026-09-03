@@ -93,9 +93,9 @@ export function LoggerExerciseList({
               {t('workout.edit.banner')}
             </Text>
           </Card>
-        ) : (
+        ) : mode === 'live' ? (
           <RestTimerBanner />
-        )
+        ) : null
       }
       contentContainerStyle={[styles.list, { paddingBottom: keyboardVisible ? panelHeight : insets.bottom + 16 }]}
       keyboardShouldPersistTaps="always"

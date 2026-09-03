@@ -1149,8 +1149,11 @@
     }
   },
   "calendar": {
+    "title": "Calendar",
     "monthSummary_one": "{{count}} workout · {{volume}}",
     "monthSummary_other": "{{count}} workouts · {{volume}}",
+    "dayWorkouts": "{{date}}",
+    "empty": "No workout that day.",
     "logPast": "Log a past workout",
     "emptyDay": "No workout that day",
     "logThisDay": "Log a workout on this day",
@@ -1160,14 +1163,27 @@
     "dayA11yEmpty": "{{date}}, no workout"
   },
   "history": {
+    "title": "History",
     "searchPlaceholder": "Search a workout",
     "filterAll": "Routine: all",
     "filterRoutine": "Routine: {{title}}",
     "filterNone": "No routine",
+    "allRoutines": "All",
+    "monthHeader": "{{month}} — {{count}} workouts · {{volume}}",
     "monthHeader_one": "{{month}} — {{count}} workout · {{volume}}",
     "monthHeader_other": "{{month}} — {{count}} workouts · {{volume}}",
     "empty": "No workout found",
-    "emptySearch": "Nothing for “{{query}}”"
+    "emptySearch": "Nothing for “{{query}}”",
+    "logPast": "Log a past workout",
+    "activeBlock": "Finish your current workout first",
+    "pastSheet": {
+      "title": "Past workout",
+      "date": "Date",
+      "time": "Start time",
+      "start": "Open the logger",
+      "resume": "Resume",
+      "cancel": "Cancel"
+    }
   },
   "records": {
     "kind": {

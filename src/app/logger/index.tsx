@@ -75,8 +75,9 @@ export default function LoggerScreen() {
 
   useEffect(() => {
     if (!workout) return;
-    // Edit mode: frozen chrono, no 8 h prompt, no rest timer.
-    if (isEdit) return;
+    // Edit mode: frozen chrono, no 8 h prompt, no rest timer. Past mode
+    // (T-055): same — the start date is old by design.
+    if (isEdit || mode === 'past') return;
     // Persisted dismissal: once "still training" is tapped for this workout,
     // the sheet does not re-present on every foreground.
     if (staleDismissedAt != null && staleDismissedAt > workout.startedAt) return;
@@ -85,7 +86,7 @@ export default function LoggerScreen() {
       if (state === 'active' && Date.now() - workout.startedAt > 8 * 3600000) staleRef.current?.present();
     });
     return () => sub.remove();
-  }, [workout, staleDismissedAt, isEdit]);
+  }, [workout, staleDismissedAt, isEdit, mode]);
 
   useEffect(() => {
     if (!workout) router.back();

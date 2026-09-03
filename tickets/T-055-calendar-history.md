@@ -1,6 +1,6 @@
 # T-055 · Calendar 5.4 + History 5.5 + log a past workout
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E4 Home, stats, profile
 - **Depends on:** T-052, T-053
 - **Spec:** `specs/06-profil-statistiques.md` §6.4, §6.5 · `specs/03-seance-logger.md` §3.10 (2) (editable start date/time), §3.12 · `specs/10-freemium-paywall.md` §10.2 (history is unlimited — and here everything is)
