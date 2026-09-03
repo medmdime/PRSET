@@ -21,7 +21,7 @@ import { db } from '@/db/client';
 import { getSettings, useSettings } from '@/store/settings';
 import { groupColourIndex, groupLabel } from '@/domain/supersets';
 
-export function ExerciseBlock({
+export const ExerciseBlock = React.memo(function ExerciseBlock({
   view,
   sets,
   note,
@@ -96,7 +96,7 @@ export function ExerciseBlock({
       <Button title={t('workout.addSet')} variant="ghost" size="sm" onPress={onAddSet} style={styles.addSet} />
     </Card>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: { padding: 16, gap: 12 },

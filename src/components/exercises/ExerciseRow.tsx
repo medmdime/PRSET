@@ -9,7 +9,7 @@ import { radius } from '@/theme/tokens';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import type { ExerciseView } from '@/catalog/types';
 
-export function ExerciseRow({
+export const ExerciseRow = React.memo(function ExerciseRow({
   view,
   selectedOrder,
   onPress,
@@ -59,7 +59,7 @@ export function ExerciseRow({
       </View>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   row: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderWidth: 1, borderRadius: 12 },

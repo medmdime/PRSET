@@ -16,7 +16,7 @@ import type { Workout } from '@/db/schema'
 import type { WorkoutCardPreview } from '@/db/repo/workouts'
 import { useSettings } from '@/store/settings'
 
-export function WorkoutCard({ workout, preview, onMenu }: { workout: Workout; preview?: WorkoutCardPreview; onMenu: () => void }) {
+export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, onMenu }: { workout: Workout; preview?: WorkoutCardPreview; onMenu: () => void }) {
   const { t } = useTranslation()
   const locale = useLocale()
   const router = useRouter()
@@ -49,7 +49,7 @@ export function WorkoutCard({ workout, preview, onMenu }: { workout: Workout; pr
       </Card>
     </Pressable>
   )
-}
+})
 
 const styles = StyleSheet.create({
   card: { gap: 8, padding: 12 },

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, View, BackHandler , Dimensions , AppState } from 'react-native';
 import { useRouter , useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -133,6 +133,41 @@ export default function LoggerScreen() {
     return () => clearTimeout(timer);
   }, [focusedField, workout]);
 
+  const views = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof resolveExercise>>();
+    const customRows = (custom as unknown as typeof exercises.$inferSelect[]) ?? [];
+    for (const we of workout?.exercises ?? []) map.set(we.id, resolveExercise(we.exerciseId, customRows, locale));
+    return map;
+  }, [workout?.exercises, custom, locale]);
+  const renderItem = useCallback(
+    ({ item }: { item: NonNullable<typeof workout>['exercises'][number] }) => (
+      <ExerciseBlock
+        view={views.get(item.id) ?? null}
+        sets={item.sets}
+        note={item.note}
+        supersetGroup={item.supersetGroup}
+        workoutExerciseId={item.id}
+        onMenu={() => {
+          setActiveExId(item.id);
+          exMenuRef.current?.present();
+        }}
+        onAddSet={async () => {
+          const total = (workout?.exercises ?? []).flatMap((e) => e.sets).length;
+          if (total >= 150) {
+            showToast({ message: t('workout.setLimit') });
+            return;
+          }
+          try {
+            await addSet(item.id);
+          } catch {
+            showToast({ message: t('workout.setLimit') });
+          }
+        }}
+      />
+    ),
+    [views, workout?.exercises, addSet, t],
+  );
+
   if (!workout) return null;
 
   const onFinish = async () => {
@@ -170,34 +205,7 @@ export default function LoggerScreen() {
         onScrollBeginDrag={() => {
           // do not blur automatically; only after large scroll could blur but keep parallel panel behavior
         }}
-        renderItem={({ item }) => {
-          const view = resolveExercise(item.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
-          return (
-            <ExerciseBlock
-              view={view}
-              sets={item.sets}
-              note={item.note}
-              supersetGroup={item.supersetGroup}
-              workoutExerciseId={item.id}
-              onMenu={() => {
-                setActiveExId(item.id);
-                exMenuRef.current?.present();
-              }}
-              onAddSet={async () => {
-                const total = workout.exercises.flatMap((e) => e.sets).length;
-                if (total >= 150) {
-                  showToast({ message: t('workout.setLimit') });
-                  return;
-                }
-                try {
-                  await addSet(item.id);
-                } catch {
-                  showToast({ message: t('workout.setLimit') });
-                }
-              }}
-            />
-          );
-        }}
+        renderItem={renderItem}
       />
       <View style={styles.footer}>
         <Button title={t('workout.addExercise')} variant="secondary" onPress={() => router.push('/logger/pick-exercise?mode=add' as never)} />

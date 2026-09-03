@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useCallback, useMemo, useState, useEffect } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -59,14 +59,14 @@ export function ExercisePicker({
     return searchIndex(sorted, debounced, { ...opts, limit: 200 });
   }, [sorted, debounced, frequency, recency, sort]);
 
-  const toggle = (id: string) => {
+  const toggle = useCallback((id: string) => {
     haptics.selection();
     setSelected((prev) => {
       if (mode === 'replace') return [id];
       if (prev.includes(id)) return prev.filter((x) => x !== id);
       return [...prev, id];
     });
-  };
+  }, [mode]);
 
   const onConfirm = async (superset: boolean) => {
     if (selected.length === 0) return;
@@ -85,6 +85,14 @@ export function ExercisePicker({
     }
     router.back();
   };
+
+  const renderRow = useCallback(
+    ({ item }: { item: (typeof searched)[number] }) => {
+      const order = selected.indexOf(item.id) >= 0 ? selected.indexOf(item.id) + 1 : null;
+      return <ExerciseRow view={item} selectedOrder={order} onPress={() => toggle(item.id)} />;
+    },
+    [selected, toggle],
+  );
 
   return (
     <View style={styles.container}>
@@ -133,10 +141,7 @@ export function ExercisePicker({
         <FlatList
           data={searched}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => {
-            const order = selected.indexOf(item.id) >= 0 ? selected.indexOf(item.id) + 1 : null;
-            return <ExerciseRow view={item} selectedOrder={order} onPress={() => toggle(item.id)} />;
-          }}
+          renderItem={renderRow}
           getItemLayout={(_, index) => ({ length: 56, offset: 56 * index, index })}
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
