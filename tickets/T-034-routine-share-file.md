@@ -1,6 +1,6 @@
 # T-034 · Routine export/import as `.prset-routine.json` + deep link "Ajouter à mes routines"
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E2 Routines
 - **Depends on:** T-031, T-112
 - **Spec:** `specs/04-routines-programmes.md` §4.5 (lien `prset://routine/{id}` → « Ajouter à mes routines », copie indépendante), `specs/00-vision-navigation.md` §5 (deep links), `docs/ARCHITECTURE.md` §7 (no web preview: sharing is a file / link that opens the app)
