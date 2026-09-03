@@ -1,15 +1,15 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
-import { Button } from '@/components/ui/Button';
 import { TimerRing } from '@/components/logger/TimerRing';
 import { formatChrono } from '@/domain/calc';
 import { resolveExercise } from '@/catalog/index';
 import { haptics } from '@/lib/haptics';
 import { spring } from '@/theme/motion';
+import { fonts, radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useTimer, useTimerRemaining } from '@/store/timer';
 import { RestQuickSetSheet, type RestQuickSetHandle } from '@/components/logger/RestQuickSetSheet';
@@ -22,17 +22,16 @@ export function RestTimerBanner() {
   const skip = useTimer((s) => s.skip);
   const onEnded = useTimer((s) => s.onEnded);
   const remaining = useTimerRemaining();
-  const height = useSharedValue(active ? 64 : 0);
-  const opacity = useSharedValue(active ? 1 : 0);
-  const scale = useSharedValue(active ? 1 : 0.96);
+  const height = useSharedValue(0);
+  const opacity = useSharedValue(0);
+  const contentHeight = useSharedValue(0);
   const sheetRef = useRef<RestQuickSetHandle>(null);
   const endedRef = useRef(false);
 
   useEffect(() => {
-    height.set(withSpring(active ? 64 : 0, spring('sheet')));
+    height.set(withSpring(active ? contentHeight.get() : 0, spring('sheet')));
     opacity.set(withSpring(active ? 1 : 0, spring('sheet')));
-    scale.set(withSpring(active ? 1 : 0.96, spring('sheet')));
-  }, [active, height, opacity, scale]);
+  }, [active, height, opacity, contentHeight]);
 
   useEffect(() => {
     if (remaining === 0 && active && !endedRef.current) {
@@ -47,10 +46,18 @@ export function RestTimerBanner() {
     if (remaining !== 0) endedRef.current = false;
   }, [remaining, active, onEnded]);
 
+  const onContentLayout = (e: LayoutChangeEvent) => {
+    const h = e.nativeEvent.layout.height;
+    if (h > 0) {
+      contentHeight.set(h);
+      if (active) height.set(withSpring(h, spring('sheet')));
+      else height.set(0);
+    }
+  };
+
   const animatedStyle = useAnimatedStyle(() => ({
     height: height.get(),
     opacity: opacity.get(),
-    transform: [{ scale: scale.get() }],
     overflow: 'hidden' as const,
   }));
 
@@ -65,9 +72,9 @@ export function RestTimerBanner() {
 
   const label = useMemo(() => {
     if (!active) return '';
-    if (view) return `${view.name} · série ${active.setNumber}`;
-    return `série ${active.setNumber}`;
-  }, [view, active]);
+    const exercise = view?.name ?? active.exerciseId;
+    return t('workout.timer.label', { exercise, n: active.setNumber });
+  }, [view, active, t]);
 
   const remainingText = useMemo(() => {
     if (!active) return '';
@@ -75,40 +82,86 @@ export function RestTimerBanner() {
     return formatChrono(active.totalS);
   }, [remaining, active]);
 
-  if (!active) {
-    return <Animated.View style={[styles.slot, animatedStyle, { backgroundColor: c.s2, borderColor: c.line }]} />;
-  }
-
   return (
     <>
-      <Animated.View style={[styles.container, animatedStyle, { backgroundColor: c.s2, borderColor: c.line }]}>
-        <TimerRing remainingS={remaining ?? 0} totalS={active.totalS} size={40} />
-        <Pressable onPress={() => sheetRef.current?.present()} accessibilityLabel={t('workout.timer.remainingA11y', { time: remainingText })}>
-          <Text variant="num" tabular>
-            {remainingText}
-          </Text>
-        </Pressable>
-        <Text variant="caption" tone="t3" style={{ flex: 1 }} numberOfLines={1}>
-          {label}
-        </Text>
-        <Button title={t('workout.timer.minus15')} variant="ghost" size="sm" onPress={() => adjust(-15)} style={styles.btn} />
-        <Button title={t('workout.timer.plus15')} variant="ghost" size="sm" onPress={() => adjust(15)} style={styles.btn} />
-        <Button title={t('workout.timer.skip')} variant="ghost" size="sm" onPress={() => skip()} style={styles.btn} />
+      <Animated.View
+        style={[
+          styles.card,
+          animatedStyle,
+          { backgroundColor: c.s2, borderColor: c.line, marginBottom: active ? 4 : 0 },
+        ]}
+      >
+        {active ? (
+          <View style={styles.row} onLayout={onContentLayout}>
+            <TimerRing remainingS={remaining ?? 0} totalS={active.totalS} size={40} />
+            <View style={styles.middle}>
+              <Text variant="micro" tone="t3" numberOfLines={1}>
+                {label}
+              </Text>
+              <Pressable
+                onPress={() => sheetRef.current?.present()}
+                accessibilityLabel={t('workout.timer.remainingA11y', { time: remainingText })}
+              >
+                <Text variant="timer" tabular>
+                  {remainingText}
+                </Text>
+              </Pressable>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('workout.timer.minus15')}
+              onPress={() => adjust(-15)}
+              style={[styles.action, { backgroundColor: c.s1 }]}
+            >
+              <Text style={styles.actionLabel}>{t('workout.timer.minus15')}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('workout.timer.plus15')}
+              onPress={() => adjust(15)}
+              style={[styles.action, { backgroundColor: c.s1 }]}
+            >
+              <Text style={styles.actionLabel}>{t('workout.timer.plus15')}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('workout.timer.skip')}
+              onPress={() => skip()}
+              style={[styles.action, { backgroundColor: c.s1 }]}
+            >
+              <Text style={styles.actionLabel}>{t('workout.timer.skip')}</Text>
+            </Pressable>
+          </View>
+        ) : null}
       </Animated.View>
-      <RestQuickSetSheet ref={sheetRef} workoutExerciseId={active.workoutExerciseId} exerciseId={active.exerciseId} currentTotal={active.totalS} />
+      {active ? (
+        <RestQuickSetSheet ref={sheetRef} workoutExerciseId={active.workoutExerciseId} exerciseId={active.exerciseId} currentTotal={active.totalS} />
+      ) : null}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  slot: { height: 0, borderBottomWidth: StyleSheet.hairlineWidth },
-  container: {
-    height: 64,
+  card: {
+    marginHorizontal: 12,
+    marginTop: 0,
+    borderRadius: radius.control,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     paddingHorizontal: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 10,
   },
-  btn: { minWidth: 56 },
+  middle: { flex: 1, minWidth: 0, gap: 2 },
+  action: {
+    height: 32,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+  },
+  actionLabel: { fontFamily: fonts.sansBold, fontSize: 12, lineHeight: 16 },
 });

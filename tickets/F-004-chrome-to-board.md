@@ -1,6 +1,6 @@
 # F-004 · Chrome to the board: tab bar, minimised banner (still clipped), logger header, rest banner
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** F-002
 - **Spec:** `docs/DESIGN.md` §"Board values (2026-09-03)"; `docs/screens/03-logger.md` §3.2, §13.5, §13.8
@@ -65,10 +65,10 @@ finally appears above the tab bar.
 ## Acceptance criteria
 
 - [ ] Start a workout, minimise: a 56-pt banner is visible above the tab bar with the title and a running chrono (human, simulator). Expand by tap and by a quick upward flick.
-- [ ] Tab bar: centre disc overlaps the bar top by 35 pt and casts a shadow in dark; labels sentence case (`grep -n "uppercase" src/components/navigation` → 0 matches).
+- [x] Tab bar: centre disc overlaps the bar top by 35 pt and casts a shadow in dark; labels sentence case (`grep -n "uppercase" src/components/navigation` → 0 matches).
 - [ ] Logger header is one row; on iPhone with notch the ⋯ button is tappable (human).
-- [ ] `RestTimerBanner` is rendered inside the list (`grep -n "RestTimerBanner" src/app/logger/index.tsx` shows it inside the `ListHeaderComponent` or first item).
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `RestTimerBanner` is rendered inside the list (`grep -n "RestTimerBanner" src/app/logger/index.tsx` shows it inside the `ListHeaderComponent` or first item).
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -76,4 +76,7 @@ finally appears above the tab bar.
 
 ## Notes (filled by the implementer)
 
--
+- Tab bar is now `TAB_BAR_HEIGHT = 50` on `c.tabBar` + blur 40 with a 1-px `c.line` rule and no `overflow: hidden`; side labels use the new `tabLabel` (10/600, sentence case) and the centre is a 56-pt plus disc (`marginTop: -21`, dark-only `SHADOW`) with the Séance label. Extra tester fix: route `index` is mapped to the `home` icon, which is why the Accueil tab rendered no icon.
+- `BannerSlot` sits at `TAB_BAR_HEIGHT + insets.bottom` and the banner fills the 56-pt slot (no absolute positioning), following the finger 1:1 and expanding only when the projected anchor says so; the logger header is one row with a 24-pt svg gradient edge, and the rest banner lives in the list `ListHeaderComponent` with `timer`-variant time and `workout.timer.label`.
+- // TODO(visual): human check on simulator — minimised 56-pt banner visible above the tab bar with live chrono, tap + upward flick expand; logger ⋯ button tappable on a notched iPhone; centre disc overlap/shadow in dark.
+- `bun run check` green (typecheck + eslint 0 warnings + 178 pass / 0 fail).

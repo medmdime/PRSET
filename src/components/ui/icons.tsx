@@ -3,7 +3,7 @@ import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 
 import { useTheme } from '@/theme/ThemeProvider';
 
-export type IconProps = { size?: number; color?: string };
+export type IconProps = { size?: number; color?: string; strokeWidth?: number };
 
 function useIconColor(passed?: string): string {
   const { c } = useTheme();
@@ -43,10 +43,10 @@ export function IconChevronRight({ size = 24, color }: IconProps) {
     </Svg>
   );
 }
-export function IconPlus({ size = 24, color }: IconProps) {
+export function IconPlus({ size = 24, color, strokeWidth = 1.8 }: IconProps) {
   const stroke = useIconColor(color);
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={stroke} strokeWidth={1.8} fill="none" strokeLinecap="round">
+    <Svg width={size} height={size} viewBox="0 0 24 24" stroke={stroke} strokeWidth={strokeWidth} fill="none" strokeLinecap="round">
       <Line x1="12" y1="5" x2="12" y2="19" />
       <Line x1="5" y1="12" x2="19" y2="12" />
     </Svg>

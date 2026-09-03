@@ -10,4 +10,4 @@ export const useUiStore = create<UiState>((set) => ({
   setBannerHeight: (h) => set({ bannerHeight: h }),
 }));
 
-export const TAB_BAR_HEIGHT = 56;
+export const TAB_BAR_HEIGHT = 50;

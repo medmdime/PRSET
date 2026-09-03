@@ -83,7 +83,7 @@ export interface IconButtonProps {
   onPressIn?: () => void;
   onPressOut?: () => void;
   label: string;
-  size?: 44 | 36;
+  size?: 44 | 40 | 36;
   variant?: 'ghost' | 'veil';
   disabled?: boolean;
   style?: ViewStyle;

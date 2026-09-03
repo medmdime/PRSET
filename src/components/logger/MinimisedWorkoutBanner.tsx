@@ -2,11 +2,12 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, withSpring, runOnJS } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, runOnJS } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
-import { DRAG_HYSTERESIS_PT, projectToAnchor, spring } from '@/theme/motion';
+import { IconChevronUp } from '@/components/ui/icons';
+import { projectToAnchor, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useUiStore } from '@/store/ui';
 import { useActiveWorkout, useChrono } from '@/store/active-workout';
@@ -17,8 +18,9 @@ export function MinimisedWorkoutBanner() {
   const { c, scheme } = useTheme();
   const workout = useActiveWorkout((s) => s.workout);
   const chrono = useChrono();
-  const { expand, progress } = useWorkoutPresentation();
+  const { expand } = useWorkoutPresentation();
   const setBannerHeight = useUiStore((s) => s.setBannerHeight);
+  const dragY = useSharedValue(0);
 
   React.useEffect(() => {
     if (workout) setBannerHeight(56);
@@ -26,22 +28,25 @@ export function MinimisedWorkoutBanner() {
   }, [workout, setBannerHeight]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -progress.get() * 20 }],
-    opacity: 1 - progress.get() * 0.5,
+    transform: [{ translateY: dragY.get() }],
   }));
 
   if (!workout) return null;
 
   const pan = Gesture.Pan()
-    .activeOffsetY([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
+    .activeOffsetY(-10)
+    .failOffsetX([-20, 20])
     .onUpdate((e) => {
-      const p = Math.max(0, Math.min(1, -e.translationY / 300));
-      progress.set(p);
+      dragY.set(Math.min(0, e.translationY));
     })
     .onEnd((e) => {
-      const target = projectToAnchor(progress.get() * 300, -e.velocityY, [0, 300]) === 0 ? 0 : 1;
-      progress.set(withSpring(target, spring('workoutBanner')));
-      if (target === 1) runOnJS(expand)();
+      const target = projectToAnchor(dragY.get(), e.velocityY, [0, -300]);
+      if (target === -300) {
+        dragY.set(withSpring(0, spring('workoutBanner')));
+        runOnJS(expand)();
+      } else {
+        dragY.set(withSpring(0, spring('workoutBanner')));
+      }
     });
 
   const tap = Gesture.Tap().onEnd(() => runOnJS(expand)());
@@ -51,16 +56,16 @@ export function MinimisedWorkoutBanner() {
   return (
     <GestureDetector gesture={composed}>
       <Animated.View style={[styles.container, { height: 56, backgroundColor: c.chrome, borderTopColor: c.line }, animatedStyle]}>
-        <BlurView intensity={20} tint={scheme === 'light' ? 'light' : 'dark'} style={StyleSheet.absoluteFill} />
+        <BlurView intensity={24} tint={scheme === 'light' ? 'light' : 'dark'} style={StyleSheet.absoluteFill} />
         <Pressable accessibilityRole="button" accessibilityLabel={t('workout.banner.a11y', { title: workout.title, time: chrono })} style={styles.row} onPress={expand}>
           <View style={[styles.dot, { backgroundColor: c.success }]} />
           <Text variant="headline" numberOfLines={1} style={{ flex: 1 }}>
             {workout.title}
           </Text>
-          <Text variant="num" tabular>
+          <Text variant="num" tabular tone="t3">
             {chrono}
           </Text>
-          <Text tone="t3">▲</Text>
+          <IconChevronUp size={16} color={c.t3} />
         </Pressable>
       </Animated.View>
     </GestureDetector>
@@ -68,7 +73,7 @@ export function MinimisedWorkoutBanner() {
 }
 
 const styles = StyleSheet.create({
-  container: { position: 'absolute', left: 0, right: 0, bottom: 56, borderTopWidth: StyleSheet.hairlineWidth, justifyContent: 'center', zIndex: 10 },
+  container: { flex: 1, borderTopWidth: StyleSheet.hairlineWidth, justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, height: 56 },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

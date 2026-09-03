@@ -34,8 +34,8 @@ export function TabItem({
       onPress={onPress}
       style={[styles.item, animated]}
     >
-      <TabIcon name={iconName} color={focused ? c.nav : c.t3} size={24} />
-      <Text variant="micro" tone={focused ? 'nav' : 't3'} style={styles.label}>
+      <TabIcon name={iconName} color={focused ? c.nav : c.t3} size={24} strokeWidth={1.9} />
+      <Text variant="tabLabel" tone={focused ? 'nav' : 't3'} style={styles.label}>
         {label}
       </Text>
     </AnimatedPressable>

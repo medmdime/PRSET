@@ -131,6 +131,8 @@ export const type = {
   button: { fontFamily: fonts.sansSemiBold, fontSize: 15, lineHeight: 20, letterSpacing: -0.3 },
   /** 22 / 26 — rest banner time, tabular */
   timer: { fontFamily: fonts.sansBold, fontSize: 22, lineHeight: 26, letterSpacing: -0.44, fontVariant: ['tabular-nums'] as const },
+  /** 10 / 12 / 600 — tab bar labels, sentence case (never uppercase) */
+  tabLabel: { fontFamily: fonts.sansSemiBold, fontSize: 10, lineHeight: 12, letterSpacing: 0 },
 } as const;
 
 // ── Grid & shapes ────────────────────────────────────────────────────
@@ -205,8 +207,11 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
- /** Gold of the PR badge / celebration disc. */
+  /** Gold of the PR badge / celebration disc. */
 export const GOLD = '#F2B92C';
+
+/** Shadow colour for the raised centre tab disc (dark only). */
+export const SHADOW = '#000000';
 
 /** Superset cycle — group identifiers brought to a common lightness so none
  *  jumps out more than the others. */

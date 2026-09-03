@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { ExerciseBlock } from '@/components/logger/ExerciseBlock';
 import { ExerciseMenu } from '@/components/logger/ExerciseMenu';
-import { LoggerHeader } from '@/components/logger/LoggerHeader';
+import { LoggerHeader, LoggerScrollEdge } from '@/components/logger/LoggerHeader';
 import { WorkoutMenu } from '@/components/logger/WorkoutMenu';
 import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
 import { resolveExercise } from '@/catalog/index';
@@ -29,7 +29,6 @@ import { useTimer } from '@/store/timer';
 import { RestTimerBanner } from '@/components/logger/RestTimerBanner';
 import { PlateCalculatorSheet } from '@/components/logger/PlateCalculatorSheet';
 import { StaleWorkoutSheet } from '@/components/logger/StaleWorkoutSheet';
-import { useBottomInset } from '@/components/navigation/BannerSlot';
 import { showToast } from '@/store/toast';
 
 export default function LoggerScreen() {
@@ -52,11 +51,9 @@ export default function LoggerScreen() {
     }, [keepAwake, workout]),
   );
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
-  const bottomInset = useBottomInset();
   const insets = useSafeAreaInsets();
   const focusedField = useLoggerUi((s) => s.focusedField);
   const blur = useLoggerUi((s) => s.blur);
-  const timerActive = useTimer((s) => s.active);
   const timerHydrate = useTimer((s) => s.hydrate);
   const { progress, minimise } = useWorkoutPresentation();
   const menuRef = useRef<SheetHandle>(null);
@@ -147,30 +144,20 @@ export default function LoggerScreen() {
   const keyboardVisible = focusedField != null;
   const panelHeight = 280 + insets.bottom;
 
-  const headerSubtitle = (() => {
-    if (!timerActive) return null;
-    try {
-      const view = resolveExercise(timerActive.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr');
-      const name = view?.name ?? timerActive.exerciseId;
-      return `${name} · série ${timerActive.setNumber}`;
-    } catch {
-      return `série ${timerActive.setNumber}`;
-    }
-  })();
-
   return (
     <Animated.View style={[styles.container, animatedContainer]}>
       <GestureDetector gesture={headerPan}>
         <View>
-          <LoggerHeader title={workout.title} onTitleChange={setTitle} chrono={chrono} subtitle={headerSubtitle} onClose={minimise} onFinish={onFinish} onMenu={() => menuRef.current?.present()} />
+          <LoggerHeader title={workout.title} onTitleChange={setTitle} chrono={chrono} onClose={minimise} onFinish={onFinish} onMenu={() => menuRef.current?.present()} />
+          <LoggerScrollEdge />
         </View>
       </GestureDetector>
-      <RestTimerBanner />
       <FlatList
         ref={listRef}
         data={workout.exercises}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={[styles.list, { paddingBottom: keyboardVisible ? bottomInset + panelHeight + 16 : bottomInset + 16 }]}
+        ListHeaderComponent={<RestTimerBanner />}
+        contentContainerStyle={[styles.list, { paddingBottom: keyboardVisible ? panelHeight : insets.bottom + 16 }]}
         keyboardShouldPersistTaps="always"
         onScrollBeginDrag={() => {
           // do not blur automatically; only after large scroll could blur but keep parallel panel behavior

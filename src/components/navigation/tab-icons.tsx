@@ -4,8 +4,8 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type TabIconName = 'home' | 'routines' | 'workout' | 'exercises' | 'profile';
 
-export function TabIcon({ name, color, size = 24 }: { name: TabIconName; color: ColorValue; size?: number }) {
-  const p = { stroke: color as string, strokeWidth: 1.8, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+export function TabIcon({ name, color, size = 24, strokeWidth = 1.9 }: { name: TabIconName; color: ColorValue; size?: number; strokeWidth?: number }) {
+  const p = { stroke: color as string, strokeWidth, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   switch (name) {
     case 'home':
       return (
