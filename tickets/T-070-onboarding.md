@@ -1,6 +1,6 @@
 # T-070 · Onboarding 0.1–0.11 (no auth): intro, username/avatar, questionnaire, permissions, import question, backup proposal, end
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E6 Onboarding/Import
 - **Depends on:** T-002, T-005
 - **Spec:** `specs/01-onboarding-auth.md` (all sections, **adapted**: no §0.3–0.7 auth), `specs/00-vision-navigation.md` §8 parcours 1, `specs/06-profil-statistiques.md` §6.6 (weekly goal → streak)

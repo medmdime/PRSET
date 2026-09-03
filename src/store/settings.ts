@@ -16,9 +16,14 @@ export type Experience = 'beginner' | 'intermediate' | 'advanced';
 export type Goal = 'muscle' | 'strength' | 'fat_loss' | 'fitness';
 export type WeightIncrement = 1 | 1.25 | 2.5 | 5;
 
+/** Onboarding resume point (ticket T-070): written at every step so a killed app resumes there. */
+export type OnboardingStep = 'intro' | 'profile' | 'questionnaire' | 'permissions' | 'import' | 'backup' | 'done';
+
 export interface Settings {
   // Onboarding / profile (spec 01, 06.2)
   onboardingDone: boolean;
+  onboardingStep: OnboardingStep | null;
+  questionnaireStep: 1 | 2 | 3 | 4;
   username: string;
   displayName: string;
   bio: string;
@@ -78,6 +83,8 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   onboardingDone: false,
+  onboardingStep: null,
+  questionnaireStep: 1,
   username: '',
   displayName: '',
   bio: '',
@@ -145,7 +152,19 @@ export const useSettings = create<SettingsStore>()(
       set: (patch) => set(patch),
       reset: () => set(DEFAULT_SETTINGS),
     }),
-    { name: 'settings', storage: createJSONStorage(() => mmkvStorage), version: 1 },
+    {
+      name: 'settings',
+      storage: createJSONStorage(() => mmkvStorage),
+      version: 2,
+      migrate: (persisted, version) => {
+        const state = (persisted ?? {}) as Partial<Settings>;
+        if (version < 2) {
+          state.onboardingStep ??= null;
+          state.questionnaireStep ??= 1;
+        }
+        return state as Settings;
+      },
+    },
   ),
 );
 
