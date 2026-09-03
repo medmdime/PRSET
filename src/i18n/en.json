@@ -599,6 +599,7 @@
       "duplicateHint": "A catalogue exercise has this name; yours will be shown first.",
       "discardTitle": "Discard changes?",
       "discardBody": "What you changed will not be saved.",
+      "discard": "Discard",
       "private": "Custom exercise — visible only to you"
     },
     "empty": "No exercise matches.",

@@ -91,7 +91,7 @@ export function ExercisePicker({
       <View style={styles.header}>
         <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />
         <Text variant="title">{t('exercises.pickTitle')}</Text>
-        <Button title={t('exercises.create')} variant="ghost" size="sm" onPress={() => router.push(`/exercise/new?name=${encodeURIComponent(query)}` as never)} />
+        <Button title={t('exercises.create')} variant="ghost" size="sm" onPress={() => router.push(`/exercise/edit?name=${encodeURIComponent(query)}` as never)} />
       </View>
       <Field
         value={query}
@@ -127,7 +127,7 @@ export function ExercisePicker({
       {searched.length === 0 ? (
         <EmptyState
           title={t('exercises.noResult', { query: debounced })}
-          cta={{ title: t('exercises.createNamed', { query: debounced }), onPress: () => router.push(`/exercise/new?name=${encodeURIComponent(debounced)}` as never) }}
+          cta={{ title: t('exercises.createNamed', { query: debounced }), onPress: () => router.push(`/exercise/edit?name=${encodeURIComponent(debounced)}` as never) }}
         />
       ) : (
         <FlatList

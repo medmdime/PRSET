@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/Button'
@@ -9,6 +9,7 @@ import { Screen } from '@/components/ui/Screen'
 import { Text } from '@/components/ui/Text'
 import { EnumPicker } from '@/components/exercises/EnumPicker'
 import { Stepper } from '@/components/ui/Stepper'
+import { catalog } from '@/catalog/index'
 import { db } from '@/db/client'
 import { archiveCustomExercise, createCustomExercise, updateCustomExercise } from '@/db/repo/exercises'
 import { useSettings } from '@/store/settings'
@@ -18,12 +19,13 @@ import { newId } from '@/lib/ids'
 import type { Equipment, MeasureType, Muscle } from '@/domain/enums'
 import { EQUIPMENT, MEASURE_TYPES, MUSCLES } from '@/domain/enums'
 import { exercises } from '@/db/schema'
-import { eq } from 'drizzle-orm'
+import { eq, isNull } from 'drizzle-orm'
 import { useTheme } from '@/theme/ThemeProvider'
 
 export default function ExerciseEditScreen() {
   const { t } = useTranslation()
   const router = useRouter()
+  const navigation = useNavigation()
   const params = useLocalSearchParams<{ id?: string; name?: string }>()
   const barDefault = useSettings((s) => s.barKg)
   const { c } = useTheme()
@@ -37,6 +39,47 @@ export default function ExerciseEditScreen() {
   const [barKg, setBarKg] = useState(existing?.barKg ?? barDefault)
   const [photoUri, setPhotoUri] = useState(existing?.mediaUri ?? null)
   const [error, setError] = useState<string | null>(null)
+
+  const [snapshot] = useState({
+    name: existing?.name ?? (params.name as string) ?? '',
+    nameEn: existing?.nameEn ?? '',
+    measureType: (existing?.measureType as MeasureType) ?? 'weight_reps',
+    primaryMuscle: (existing?.primaryMuscle as Muscle) ?? 'pectoraux',
+    secondaryMuscles: (existing?.secondaryMuscles as Muscle[]) ?? [],
+    equipment: (existing?.equipment as Equipment) ?? 'barre',
+    barKg: existing?.barKg ?? barDefault,
+    photoUri: existing?.mediaUri ?? null,
+  })
+  const dirty =
+    name !== snapshot.name ||
+    nameEn !== snapshot.nameEn ||
+    measureType !== snapshot.measureType ||
+    primaryMuscle !== snapshot.primaryMuscle ||
+    equipment !== snapshot.equipment ||
+    barKg !== snapshot.barKg ||
+    photoUri !== snapshot.photoUri ||
+    secondaryMuscles.length !== snapshot.secondaryMuscles.length ||
+    secondaryMuscles.some((m, i) => m !== snapshot.secondaryMuscles[i])
+  const [saved, setSaved] = useState(false)
+
+  useEffect(() => {
+    const unsub = navigation.addListener('beforeRemove', (e) => {
+      if (!dirty || saved) return
+      e.preventDefault()
+      confirm({ title: t('exercises.form.discardTitle'), body: t('exercises.form.discardBody'), confirmLabel: t('exercises.form.discard'), cancelLabel: t('common.cancel') }).then((ok) => {
+        if (ok) navigation.dispatch(e.data.action)
+      })
+    })
+    return unsub
+  }, [navigation, dirty, saved, t])
+
+  const duplicate = (() => {
+    const n = name.trim().toLowerCase()
+    if (!n) return false
+    if (catalog.exercises.some((e) => e.fr.toLowerCase() === n || e.en.toLowerCase() === n)) return true
+    const rows = db.select().from(exercises).where(isNull(exercises.deletedAt)).all() as typeof exercises.$inferSelect[]
+    return rows.some((e) => e.id !== params.id && e.name.toLowerCase() === n)
+  })()
 
   const onPickPhoto = async (fromCamera: boolean) => {
     const picker = await import('expo-image-picker')
@@ -65,6 +108,7 @@ export default function ExerciseEditScreen() {
     } else {
       createCustomExercise(db, { id: newId(), name: name.trim(), nameEn: nameEn || null, measureType, primaryMuscle, secondaryMuscles, equipment, barKg: equipment === 'barre' || equipment === 'smith' ? barKg : null, mediaUri: photoUri })
     }
+    setSaved(true)
     showToast({ message: t('exercises.form.toastSaved') })
     router.back()
   }
@@ -78,6 +122,11 @@ export default function ExerciseEditScreen() {
     }
   }
 
+  const onPrimaryChange = (v: Muscle) => {
+    setPrimaryMuscle(v)
+    setSecondaryMuscles((prev) => prev.filter((m) => m !== v))
+  }
+
   return (
     <Screen title={params.id ? t('exercises.form.editTitle') : t('exercises.form.newTitle')}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
@@ -87,10 +136,15 @@ export default function ExerciseEditScreen() {
           </Text>
           <Field label={t('exercises.form.name')} value={name} onChangeText={setName} placeholder={t('exercises.form.namePlaceholder')} />
           {error ? <Text variant="caption" tone="fail">{error}</Text> : null}
+          {duplicate ? (
+            <Text variant="caption" tone="t3">
+              {t('exercises.form.duplicateHint')}
+            </Text>
+          ) : null}
           <Field label={t('exercises.form.nameEn')} value={nameEn} onChangeText={setNameEn} placeholder={t('exercises.form.nameEn')} />
           <EnumPicker title={t('exercises.form.measureType')} options={[...MEASURE_TYPES]} labels={(v) => t(`measureTypes.${v}`)} value={measureType} onChange={(v) => setMeasureType(v as MeasureType)} />
-          <EnumPicker title={t('exercises.form.primaryMuscle')} options={[...MUSCLES]} labels={(v) => t(`muscles.${v}`)} value={primaryMuscle} onChange={(v) => setPrimaryMuscle(v as Muscle)} />
-          <EnumPicker title={t('exercises.form.secondaryMuscles')} options={[...MUSCLES]} labels={(v) => t(`muscles.${v}`)} value={secondaryMuscles} multi onChange={(v) => setSecondaryMuscles(v as Muscle[])} />
+          <EnumPicker title={t('exercises.form.primaryMuscle')} options={[...MUSCLES]} labels={(v) => t(`muscles.${v}`)} value={primaryMuscle} onChange={(v) => onPrimaryChange(v as Muscle)} />
+          <EnumPicker title={t('exercises.form.secondaryMuscles')} options={MUSCLES.filter((m) => m !== primaryMuscle)} labels={(v) => t(`muscles.${v}`)} value={secondaryMuscles} multi onChange={(v) => setSecondaryMuscles(v as Muscle[])} />
           <EnumPicker title={t('exercises.form.equipment')} options={[...EQUIPMENT]} labels={(v) => t(`equipment.${v}`)} value={equipment} onChange={(v) => setEquipment(v as Equipment)} />
           {(equipment === 'barre' || equipment === 'smith') && <Stepper value={barKg} onChange={setBarKg} step={2.5} min={5} max={30} format={(n) => `${n} kg`} />}
           <View style={styles.photoRow}>

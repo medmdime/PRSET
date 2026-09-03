@@ -599,6 +599,7 @@
       "duplicateHint": "Un exercice du catalogue porte ce nom ; le tien sera affiché en premier.",
       "discardTitle": "Abandonner les modifications ?",
       "discardBody": "Ce que tu as changé ne sera pas enregistré.",
+      "discard": "Abandonner",
       "private": "Exercice perso — visible uniquement par toi"
     },
     "empty": "Aucun exercice ne correspond.",
