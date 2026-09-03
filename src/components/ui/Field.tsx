@@ -84,8 +84,8 @@ export function NumberDisplayField({ value, placeholder, focused, onPress, width
         styles.numberWrap,
         {
           width,
-          height: 48,
-          backgroundColor: c.s1,
+          height: 40,
+          backgroundColor: c.s2,
           borderColor: focused ? c.edge : c.line,
           borderWidth: focused ? 1 : StyleSheet.hairlineWidth,
           borderRadius: radius.md,

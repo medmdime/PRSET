@@ -16,6 +16,7 @@ import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
 import { estimateRoutineDurationS, formatChrono } from '@/domain/calc';
 import { formatTarget } from '@/domain/targets';
+import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
 import { useActiveWorkout } from '@/store/active-workout';
 import { showToast } from '@/store/toast';
@@ -24,6 +25,7 @@ import type { Muscle } from '@/domain/enums';
 
 export default function RoutineDetailScreen() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
   const id = params.id as string;
@@ -52,7 +54,7 @@ export default function RoutineDetailScreen() {
   const primaries: Muscle[] = [];
   const secondaries: Muscle[] = [];
   for (const re of routine.exercises) {
-    const view = resolveExercise(re.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr');
+    const view = resolveExercise(re.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
     if (view) {
       if (!primaries.includes(view.primaryMuscle as Muscle)) primaries.push(view.primaryMuscle as Muscle);
       for (const m of (view.secondaryMuscles as Muscle[]) ?? []) if (!secondaries.includes(m) && !primaries.includes(m)) secondaries.push(m);
@@ -89,7 +91,7 @@ export default function RoutineDetailScreen() {
           </Card>
         </View>
         {routine.exercises.map((re) => {
-          const view = resolveExercise(re.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr');
+          const view = resolveExercise(re.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
           return (
             <Card key={re.id} style={styles.exerciseCard}>
               <Text variant="headline">{view?.name ?? re.exerciseId}</Text>

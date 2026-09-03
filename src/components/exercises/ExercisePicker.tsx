@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -60,6 +60,7 @@ export function ExercisePicker({
   }, [sorted, debounced, frequency, recency, sort]);
 
   const toggle = (id: string) => {
+    haptics.selection();
     setSelected((prev) => {
       if (mode === 'replace') return [id];
       if (prev.includes(id)) return prev.filter((x) => x !== id);
@@ -86,10 +87,31 @@ export function ExercisePicker({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
+        <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />
         <Text variant="title">{t('exercises.pickTitle')}</Text>
         <Button title={t('exercises.create')} variant="ghost" size="sm" onPress={() => router.push(`/exercise/new?name=${encodeURIComponent(query)}` as never)} />
       </View>
-      <Field value={query} onChangeText={setQuery} placeholder={t('exercises.searchPlaceholder')} />
+      <Field
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t('exercises.searchPlaceholder')}
+        autoFocus
+        right={
+          query ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.clear')}
+              onPress={() => setQuery('')}
+              hitSlop={8}
+              style={styles.clearBtn}
+            >
+              <Text variant="headline" tone="t3">
+                {'✕'}
+              </Text>
+            </Pressable>
+          ) : null
+        }
+      />
       <SegmentedControl
         options={[
           { key: 'az', label: t('exercises.sort.az') },
@@ -118,16 +140,18 @@ export function ExercisePicker({
           keyboardShouldPersistTaps="handled"
         />
       )}
-      <View style={styles.footer}>
-        {mode === 'replace' ? (
-          <Button title={t('exercises.replace')} onPress={() => onConfirm(false)} disabled={selected.length === 0} />
-        ) : (
-          <>
-            <Button title={t('exercises.addCount', { count: selected.length })} onPress={() => onConfirm(false)} disabled={selected.length === 0} />
-            {selected.length >= 2 ? <Button title={t('exercises.addSuperset')} variant="ghost" onPress={() => onConfirm(true)} /> : null}
-          </>
-        )}
-      </View>
+      {selected.length > 0 ? (
+        <View style={styles.footer}>
+          {mode === 'replace' ? (
+            <Button title={t('exercises.replace')} onPress={() => onConfirm(false)} />
+          ) : (
+            <>
+              <Button title={t('exercises.addCount', { count: selected.length })} onPress={() => onConfirm(false)} />
+              {selected.length >= 2 ? <Button title={t('exercises.addSuperset')} variant="ghost" onPress={() => onConfirm(true)} /> : null}
+            </>
+          )}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -135,6 +159,7 @@ export function ExercisePicker({
 const styles = StyleSheet.create({
   container: { flex: 1, gap: 12, padding: 16 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  clearBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   list: { gap: 8, paddingBottom: 16 },
   footer: { gap: 8, paddingTop: 8 },
 });

@@ -9,10 +9,17 @@ import { Text } from '@/components/ui/Text';
 import { showToast } from '@/store/toast';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useRouter } from 'expo-router';
-import { setExercisePrefs } from '@/db/repo/exercises';
+import { getExercisePrefs, setExercisePrefs } from '@/db/repo/exercises';
+import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
+import { exercises } from '@/db/schema';
+import { isNull } from 'drizzle-orm';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { Stepper } from '@/components/ui/Stepper';
-import { IconCheck, IconCircle } from '@/components/ui/icons';
+import { IconCheck } from '@/components/ui/icons';
+import { RestQuickSetSheet, type RestQuickSetHandle } from '@/components/logger/RestQuickSetSheet';
+import { useLocale } from '@/lib/locale';
+import { getSettings, useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export function ExerciseMenu({
@@ -27,11 +34,23 @@ export function ExerciseMenu({
   const { t } = useTranslation();
   const { c } = useTheme();
   const router = useRouter();
+  const locale = useLocale();
   const setExerciseNote = useActiveWorkout((s) => s.setExerciseNote);
   const removeExercise = useActiveWorkout((s) => s.removeExercise);
+  const restoreLastRemovedExercise = useActiveWorkout((s) => s.restoreLastRemovedExercise);
+  const restDefaultS = useSettings((s) => s.restDefaultS);
   const noteRef = useRef<SheetHandle>(null);
   const barRef = useRef<SheetHandle>(null);
   const supersetRef = useRef<SheetHandle>(null);
+  const restRef = useRef<RestQuickSetHandle>(null);
+  const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
+  const restCurrent = (() => {
+    try {
+      return getExercisePrefs(db, exerciseId)?.restSeconds ?? getSettings().restDefaultS;
+    } catch {
+      return restDefaultS;
+    }
+  })();
   const [noteDraft, setNoteDraft] = useState('');
   const [barKg, setBarKg] = useState(20);
   const workout = useActiveWorkout((s) => s.workout);
@@ -57,7 +76,7 @@ export function ExerciseMenu({
       )}
       <Button title={t('workout.block.replace')} variant="ghost" onPress={() => router.push(`/logger/pick-exercise?mode=replace&workoutExerciseId=${workoutExerciseId}` as never)} />
       <Button title={t('workout.reorder.title')} variant="ghost" onPress={() => { onClose(); router.push('/logger/reorder' as never); }} />
-      <Button title={t('workout.block.restTimer')} variant="ghost" onPress={() => showToast({ message: t('common.soon') })} />
+      <Button title={t('workout.block.restTimer')} variant="ghost" onPress={() => restRef.current?.present()} />
       <Button title={t('workout.block.barWeight')} variant="ghost" onPress={() => barRef.current?.present()} />
       <Button
         title={t('workout.block.remove')}
@@ -65,6 +84,7 @@ export function ExerciseMenu({
         onPress={async () => {
           onClose();
           await removeExercise(workoutExerciseId);
+          showToast({ message: t('workout.block.removedToast'), action: { label: t('common.undo'), onPress: () => restoreLastRemovedExercise() } });
         }}
       />
       <Sheet ref={noteRef} snapPoints={['40%']}>
@@ -93,10 +113,15 @@ export function ExerciseMenu({
           .filter((e) => e.id !== workoutExerciseId)
           .map((e) => {
             const selected = picked.includes(e.id);
+            const name = resolveExercise(e.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale)?.name ?? e.exerciseId;
             return (
               <Pressable key={e.id} onPress={() => setPicked((prev) => (selected ? prev.filter((x) => x !== e.id) : [...prev, e.id]))} style={[styles.pickRow, { borderColor: selected ? c.edge : c.line }]}>
-                <Text variant="bodySm">{e.exerciseId}</Text>
-                {selected ? <IconCheck size={16} /> : <IconCircle size={16} />}
+                <Text variant="bodySm" style={{ flex: 1 }}>
+                  {name}
+                </Text>
+                <View style={[styles.checkbox, { borderColor: selected ? c.primary : c.line, backgroundColor: selected ? c.primary : 'transparent' }]}>
+                  {selected ? <IconCheck size={14} color={c.bg} /> : null}
+                </View>
               </Pressable>
             );
           })}
@@ -111,6 +136,7 @@ export function ExerciseMenu({
           }}
         />
       </Sheet>
+      <RestQuickSetSheet ref={restRef} workoutExerciseId={workoutExerciseId} exerciseId={exerciseId} currentTotal={restCurrent} />
     </View>
   );
 }
@@ -118,4 +144,5 @@ export function ExerciseMenu({
 const styles = StyleSheet.create({
   container: { gap: 8, padding: 16 },
   pickRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderWidth: 1, borderRadius: 8 },
+  checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

@@ -7,15 +7,17 @@ import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { useActiveWorkout } from '@/store/active-workout';
+import { useLoggerUi } from '@/store/logger-ui';
 import { useRouter } from 'expo-router';
 
 export const StaleWorkoutSheet = React.forwardRef<SheetHandle, { startedAt: number }>((props, ref) => {
   const { t } = useTranslation();
   const router = useRouter();
+  const dismissStale = useLoggerUi((s) => s.dismissStale);
   const [endedAt, setEndedAt] = useState(() => props.startedAt + 90 * 60 * 1000);
   const hours = Math.floor((Date.now() - props.startedAt) / 3600000);
   return (
-    <Sheet ref={ref as React.Ref<SheetHandle>} snapPoints={['50%']}>
+    <Sheet ref={ref as React.Ref<SheetHandle>} snapPoints={['50%']} scrim={false}>
       <View style={styles.content}>
         <Text variant="headline">{t('workout.longWorkout.title')}</Text>
         <Text variant="bodySm" tone="t2">
@@ -33,7 +35,15 @@ export const StaleWorkoutSheet = React.forwardRef<SheetHandle, { startedAt: numb
             router.push('/logger/summary' as never);
           }}
         />
-        <Button title={t('workout.longWorkout.stillTraining')} variant="ghost" size="md" onPress={() => (ref as React.RefObject<SheetHandle>).current?.dismiss()} />
+        <Button
+          title={t('workout.longWorkout.stillTraining')}
+          variant="ghost"
+          size="md"
+          onPress={() => {
+            dismissStale();
+            (ref as React.RefObject<SheetHandle>).current?.dismiss();
+          }}
+        />
       </View>
     </Sheet>
   );

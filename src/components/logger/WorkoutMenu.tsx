@@ -23,9 +23,9 @@ export function WorkoutMenu({ onClose }: { onClose: () => void }) {
       <Button title={t('workout.menu.settings')} variant="ghost" onPress={() => settingsRef.current?.present()} />
       <Button
         title={t('workout.menu.abandon')}
-        variant="ghost"
+        variant="destructive"
         onPress={async () => {
-          const ok = await confirm({ title: t('workout.abandonDialog.title'), body: t('workout.abandonDialog.body'), confirmLabel: t('common.delete'), destructive: true });
+          const ok = await confirm({ title: t('workout.abandonDialog.title'), body: t('workout.abandonDialog.body'), confirmLabel: t('workout.abandonDialog.confirm'), cancelLabel: t('workout.abandonDialog.cancel'), destructive: true });
           if (ok) {
             await abandon();
             onClose();

@@ -60,6 +60,8 @@
     "takePhoto": "Take a photo",
     "validate": "Confirm",
     "view": "View",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
     "soon": "Soon"
   },
   "home": {
@@ -258,7 +260,9 @@
     },
     "abandonDialog": {
       "title": "Discard this workout?",
-      "body": "Nothing will be saved."
+      "body": "Nothing will be saved.",
+      "confirm": "Abandon",
+      "cancel": "Continue workout"
     },
     "longWorkout": {
       "title": "Forgotten workout?",

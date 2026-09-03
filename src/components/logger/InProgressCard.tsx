@@ -34,7 +34,7 @@ export function InProgressCard() {
           title={t('workout.abandon')}
           variant="ghost"
           onPress={async () => {
-            const ok = await confirm({ title: t('workout.abandonDialog.title'), body: t('workout.abandonDialog.body'), confirmLabel: t('common.delete'), destructive: true });
+            const ok = await confirm({ title: t('workout.abandonDialog.title'), body: t('workout.abandonDialog.body'), confirmLabel: t('workout.abandonDialog.confirm'), cancelLabel: t('workout.abandonDialog.cancel'), destructive: true });
             if (ok) await abandon();
           }}
         />

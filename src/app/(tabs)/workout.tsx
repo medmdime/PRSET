@@ -61,6 +61,19 @@ export default function WorkoutHubScreen() {
   };
 
   const handleRepeat = async () => {
+    if (workout) {
+      const ok = await confirm({
+        title: t('workout.alreadyActiveTitle'),
+        body: t('workout.inProgressHint'),
+        confirmLabel: t('workout.alreadyActiveReplace'),
+        cancelLabel: t('workout.alreadyActiveResume'),
+      });
+      if (!ok) {
+        router.push('/logger' as never);
+        return;
+      }
+      await useActiveWorkout.getState().abandon();
+    }
     try {
       const res = await repeatLast();
       if (!res) return;
@@ -128,7 +141,7 @@ export default function WorkoutHubScreen() {
     return (
       <Screen title={t('workout.hubTitle')}>
         <InProgressCard />
-        <Button title={t('workout.repeatLast')} variant="secondary" size="md" onPress={handleRepeat} disabled={!hasHistory} />
+        <Button title={t('workout.repeatLast')} variant="secondary" size="md" onPress={handleRepeat} disabled />
         <Text variant="micro" tone="t3">
           {t('workout.myRoutines')}
         </Text>

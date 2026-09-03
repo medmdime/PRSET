@@ -23,6 +23,7 @@ import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
 import { useActiveWorkout, useChrono } from '@/store/active-workout';
+import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
 import { useLoggerUi } from '@/store/logger-ui';
 import { useTimer } from '@/store/timer';
@@ -33,6 +34,7 @@ import { showToast } from '@/store/toast';
 
 export default function LoggerScreen() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const router = useRouter();
   const workout = useActiveWorkout((s) => s.workout);
   const addSet = useActiveWorkout((s) => s.addSet);
@@ -40,7 +42,7 @@ export default function LoggerScreen() {
   const chrono = useChrono();
   const keepAwake = useSettings((s) => s.keepAwake);
   const staleRef = useRef<SheetHandle>(null);
-  const [staleDismissed] = useState(false);
+  const staleDismissedAt = useLoggerUi((s) => s.staleDismissedAt);
   useFocusEffect(
     React.useCallback(() => {
       if (keepAwake && workout) {
@@ -70,13 +72,16 @@ export default function LoggerScreen() {
   }, [progress]);
 
   useEffect(() => {
-    if (!workout || staleDismissed) return;
+    if (!workout) return;
+    // Persisted dismissal: once "still training" is tapped for this workout,
+    // the sheet does not re-present on every foreground.
+    if (staleDismissedAt != null && staleDismissedAt > workout.startedAt) return;
     if (Date.now() - workout.startedAt > 8 * 3600000) staleRef.current?.present();
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active' && Date.now() - workout.startedAt > 8 * 3600000 && !staleDismissed) staleRef.current?.present();
+      if (state === 'active' && Date.now() - workout.startedAt > 8 * 3600000) staleRef.current?.present();
     });
     return () => sub.remove();
-  }, [workout, staleDismissed]);
+  }, [workout, staleDismissedAt]);
 
   useEffect(() => {
     if (!workout) router.back();
@@ -101,16 +106,19 @@ export default function LoggerScreen() {
     borderTopRightRadius: (1 - progress.get()) * 24,
     overflow: 'hidden' as const,
   }));
+  // The header follows the finger 1:1 (translateY = dy in pt); on release the
+  // velocity decides the anchor via projectToAnchor.
   const headerPan = Gesture.Pan()
     .activeOffsetY([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
     .onUpdate((e) => {
-      const p = Math.max(0, Math.min(1, 1 - e.translationY / 300));
-      progress.set(p);
+      const dy = Math.max(0, e.translationY);
+      progress.set(1 - dy / SCREEN_H);
     })
     .onEnd((e) => {
-      const target = projectToAnchor(progress.get() * 300, -e.velocityY, [0, 300]) === 0 ? 0 : 1;
-      progress.set(withSpring(target, spring('workoutBanner')));
-      if (target === 0) runOnJS(minimise)();
+      const dy = Math.max(0, (1 - progress.get()) * SCREEN_H);
+      const target = projectToAnchor(dy, e.velocityY, [0, SCREEN_H]);
+      if (target === SCREEN_H) runOnJS(minimise)();
+      else progress.set(withSpring(1, spring('workoutBanner')));
     });
 
   useEffect(() => {
@@ -163,7 +171,7 @@ export default function LoggerScreen() {
           // do not blur automatically; only after large scroll could blur but keep parallel panel behavior
         }}
         renderItem={({ item }) => {
-          const view = resolveExercise(item.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr');
+          const view = resolveExercise(item.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
           return (
             <ExerciseBlock
               view={view}
@@ -187,7 +195,6 @@ export default function LoggerScreen() {
                   showToast({ message: t('workout.setLimit') });
                 }
               }}
-              onReplace={() => router.push(`/logger/pick-exercise?mode=replace&workoutExerciseId=${item.id}` as never)}
             />
           );
         }}
@@ -196,10 +203,10 @@ export default function LoggerScreen() {
         <Button title={t('workout.addExercise')} variant="secondary" onPress={() => router.push('/logger/pick-exercise?mode=add' as never)} />
         <Button
           title={t('workout.cancelWorkout')}
-          variant="ghost"
+          variant="destructive"
           onPress={async () => {
             const { confirm } = await import('@/store/dialog');
-            const ok = await confirm({ title: t('workout.abandonDialog.title'), body: t('workout.abandonDialog.body'), confirmLabel: t('common.delete'), destructive: true });
+            const ok = await confirm({ title: t('workout.abandonDialog.title'), body: t('workout.abandonDialog.body'), confirmLabel: t('workout.abandonDialog.confirm'), cancelLabel: t('workout.abandonDialog.cancel'), destructive: true });
             if (ok) {
               await useActiveWorkout.getState().abandon();
               router.back();

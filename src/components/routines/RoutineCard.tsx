@@ -12,19 +12,21 @@ import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
 import type { RoutineTree } from '@/db/repo/routines';
+import { useLocale } from '@/lib/locale';
 import { relativeDays } from '@/lib/relative-time';
 
 export function RoutineCard({ routine, onStart }: { routine: RoutineTree; onStart: () => void }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const locale = useLocale();
   const router = useRouter();
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const [now] = React.useState(() => Date.now());
   const names = routine.exercises.slice(0, 3).map((re) => {
-    const view = resolveExercise(re.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], i18n.language === 'en' ? 'en' : 'fr');
+    const view = resolveExercise(re.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
     return view?.name ?? re.exerciseId;
   });
   const more = routine.exercises.length > 3 ? ' · …' : '';
-  const last = routine.lastUsedAt ? relativeDays(routine.lastUsedAt, now, i18n.language === 'en' ? 'en' : 'fr') : t('routines.card.neverUsed');
+  const last = routine.lastUsedAt ? relativeDays(routine.lastUsedAt, now, locale) : t('routines.card.neverUsed');
   return (
     <Card>
       <Pressable onPress={() => router.push(`/routine/${routine.id}` as never)}>

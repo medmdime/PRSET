@@ -21,6 +21,7 @@ import { isNull } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { resolveExercise } from '@/catalog/index';
 import { useActiveWorkout } from '@/store/active-workout';
+import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
 import * as routinesRepo from '@/db/repo/routines';
 import * as workoutsRepo from '@/db/repo/workouts';
@@ -31,6 +32,7 @@ import { showToast } from '@/store/toast';
 
 export default function SummaryScreen() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const router = useRouter();
   const { c } = useTheme();
   const workout = useActiveWorkout((s) => s.workout);
@@ -52,7 +54,7 @@ export default function SummaryScreen() {
     for (const we of workout.exercises) {
       const mt = (() => {
         try {
-          return resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr')?.measureType ?? 'weight_reps';
+          return resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale)?.measureType ?? 'weight_reps';
         } catch {
           return 'weight_reps';
         }
@@ -65,7 +67,7 @@ export default function SummaryScreen() {
       } catch {}
     }
     return all;
-  }, [workout, custom]);
+  }, [workout, custom, locale]);
 
   useEffect(() => {
     if (!workout && !saving && !showRoutineSheet && !finishedWorkoutId) router.back();
@@ -80,7 +82,7 @@ export default function SummaryScreen() {
   const volumeSets = (effectiveWorkout?.exercises ?? []).flatMap((we) => {
     const mt = (() => {
       try {
-        return resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr')?.measureType ?? 'weight_reps';
+        return resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale)?.measureType ?? 'weight_reps';
       } catch {
         return 'weight_reps';
       }
@@ -133,7 +135,7 @@ export default function SummaryScreen() {
           const mapped = diffs.map((d) => {
             const name = (() => {
               try {
-                return resolveExercise(d.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr')?.name ?? d.exerciseId;
+                return resolveExercise(d.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale)?.name ?? d.exerciseId;
               } catch {
                 return d.exerciseId;
               }

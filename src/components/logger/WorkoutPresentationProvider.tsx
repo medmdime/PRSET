@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useCallback } from 'react';
 import { useRouter } from 'expo-router';
-import { useSharedValue, withSpring } from 'react-native-reanimated';
+import { runOnJS, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { spring } from '@/theme/motion';
 
@@ -22,8 +22,12 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
   }, [progress, router]);
 
   const minimise = useCallback(() => {
-    progress.set(withSpring(0, spring('workoutBanner')));
-    router.back();
+    // router.back() runs after the spring settles so the exit is a single gesture.
+    progress.set(
+      withSpring(0, spring('workoutBanner'), (finished) => {
+        if (finished) runOnJS(() => router.back())();
+      }),
+    );
   }, [progress, router]);
 
   return (

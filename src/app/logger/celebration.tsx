@@ -11,18 +11,19 @@ import { GLOW, GOLD } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spring } from '@/theme/motion';
 import { haptics } from '@/lib/haptics';
+import { useLocale } from '@/lib/locale';
 import { db } from '@/db/client';
 import { listRecords } from '@/db/repo/records';
 import { resolveExercise } from '@/catalog/index';
 import { formatWeight } from '@/domain/calc';
 import { useSettings } from '@/store/settings';
-import { showToast } from '@/store/toast';
 
 export default function CelebrationScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{ workoutId: string }>();
   const workoutId = params.workoutId as string;
+  const locale = useLocale();
   const weightUnit = useSettings((s) => s.weightUnit);
   const { c } = useTheme();
   const reduceMotion = useReducedMotion();
@@ -67,9 +68,6 @@ export default function CelebrationScreen() {
   const handleLater = useCallback(() => {
     router.replace('/(tabs)/workout' as never);
   }, [router]);
-  const handleShare = () => {
-    showToast({ message: t('common.soon') });
-  };
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -89,7 +87,7 @@ export default function CelebrationScreen() {
 
   const exerciseName = (() => {
     try {
-      return resolveExercise(first.exerciseId, [], 'fr')?.name ?? first.exerciseId;
+      return resolveExercise(first.exerciseId, [], locale)?.name ?? first.exerciseId;
     } catch {
       return first.exerciseId;
     }
@@ -129,7 +127,7 @@ export default function CelebrationScreen() {
             {rest.map((r) => {
               const nm = (() => {
                 try {
-                  return resolveExercise(r.exerciseId, [], 'fr')?.name ?? r.exerciseId;
+                  return resolveExercise(r.exerciseId, [], locale)?.name ?? r.exerciseId;
                 } catch {
                   return r.exerciseId;
                 }
@@ -145,7 +143,7 @@ export default function CelebrationScreen() {
           </View>
         ) : null}
         <View style={styles.buttons}>
-          <Button title={t('workout.celebration.share')} variant="primary" size="lg" onPress={handleShare} />
+          {/* Share image lands with T-023 (out of scope): hidden until then. */}
           <Button title={t('common.later')} variant="ghost" size="md" onPress={handleLater} />
         </View>
       </ScrollView>

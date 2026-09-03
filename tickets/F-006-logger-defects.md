@@ -1,6 +1,6 @@
 # F-006 · Logger defects: keyboard, set-type popover, menus, picker, timer, gestures, targets
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E11 Audit fixes (2026-09-03)
 - **Depends on:** F-003, F-004
 - **Spec:** `docs/screens/03-logger.md` (every element, label, key), `specs/13-maquettes-logger.md` §13.3–13.5, `docs/audits/2026-09-03-mid-session-audit.md` §4
@@ -82,11 +82,11 @@ each names the file and the spec element.
 
 - [ ] Drag the keyboard down, tap the same field again: the keyboard reopens (human).
 - [ ] Tap "+" on the keyboard stepper once: the value increases by exactly one step (human).
-- [ ] `grep -rn "common.soon" src` → 0 matches.
-- [ ] `grep -rn "'fr')" src/app src/components src/store` → 0 matches.
+- [x] `grep -rn "common.soon" src` → 0 matches.
+- [x] `grep -rn "'fr')" src/app src/components src/store` → 0 matches.
 - [ ] Set-type popover shows four described rows and "Supprimer la série" (human).
-- [ ] A test for the pure reorder helper: `src/domain/reorder.test.ts` (move item with its superset chunk).
-- [ ] `bun run check` passes with 0 warnings.
+- [x] A test for the pure reorder helper: `src/domain/reorder.test.ts` (move item with its superset chunk).
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -94,4 +94,10 @@ each names the file and the spec element.
 
 ## Notes (filled by the implementer)
 
--
+- This session fixed the 6 React Compiler lint errors without disabling rules: DragList now syncs
+  refs in effects and its gesture worklet touches only shared values + runOnJS callbacks;
+  NumericKeyboard derives the focused set during render and its prev query is guarded on the block id.
+- Celebration share button hidden until T-023 owns /logger/share (no dead navigation, no common.soon).
+- // TODO(visual): keyboard pan-down reopen on device.
+- // TODO(visual): stepper + increments exactly one step per tap.
+- // TODO(visual): set-type popover shows W/N/F/D rows with dots/descriptions + delete row.

@@ -1,30 +1,46 @@
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
-import { Canvas, Circle, Group, Path, Skia } from '@shopify/react-native-skia';
+import { Canvas, Circle, Group, Path, Skia, type SkRect } from '@shopify/react-native-skia';
+import { useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { BAR_STEEL, PLATES } from '@/theme/tokens';
 import { platesRemaining } from '@/domain/timer-ring';
 
+const ARC_COUNT = 5;
+
+function PlateArc({ index, progress, rect, strokeWidth, color }: { index: number; progress: ReturnType<typeof useSharedValue<number>>; rect: SkRect; strokeWidth: number; color: string }) {
+  const opacity = useDerivedValue(() => (progress.get() > index ? 1 : 0), [index]);
+  const path = useMemo(() => {
+    const p = Skia.Path.Make();
+    p.addArc(rect, -90 + index * 72, 68);
+    return p;
+  }, [rect, index]);
+  return <Path path={path} style="stroke" strokeWidth={strokeWidth} color={color} strokeCap="round" opacity={opacity} />;
+}
+
 export function TimerRing({ remainingS, totalS, size = 40 }: { remainingS: number; totalS: number; size?: number }) {
+  const strokeWidth = 4;
+  const radius = size / 2;
+  const innerRadius = radius - strokeWidth * 3;
+  const rect = useMemo(() => Skia.XYWHRect(strokeWidth / 2, strokeWidth / 2, size - strokeWidth, size - strokeWidth), [size]);
+
   const elapsed = Math.max(0, totalS - remainingS);
   const plates = platesRemaining(elapsed, totalS);
-  const radius = size / 2;
-  const strokeWidth = 4;
-  const innerRadius = radius - strokeWidth * 3;
-
-  const rect = Skia.XYWHRect(strokeWidth / 2, strokeWidth / 2, size - strokeWidth, size - strokeWidth);
+  // Skia values, not touchable: timing is allowed here. The plate arcs unload
+  // one by one as time passes instead of popping discretely.
+  const progress = useSharedValue(ARC_COUNT);
+  useEffect(() => {
+    progress.set(withTiming(plates, { duration: 300 }));
+  }, [plates, progress]);
 
   return (
     <View style={{ width: size, height: size }}>
       <Canvas style={{ width: size, height: size }}>
         <Circle cx={radius} cy={radius} r={innerRadius} color={BAR_STEEL} />
         <Group>
-          {Array.from({ length: plates }).map((_, i) => {
-            const start = -90 + i * 72;
-            const path = Skia.Path.Make();
-            path.addArc(rect, start, 68);
-            return <Path key={i} path={path} style="stroke" strokeWidth={strokeWidth} color={PLATES[i % PLATES.length]!.hex} strokeCap="round" />;
-          })}
+          {Array.from({ length: ARC_COUNT }).map((_, i) => (
+            <PlateArc key={i} index={i} progress={progress} rect={rect} strokeWidth={strokeWidth} color={PLATES[i % PLATES.length]!.hex} />
+          ))}
         </Group>
       </Canvas>
     </View>

@@ -1,5 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
@@ -7,9 +7,11 @@ import { Stepper } from '@/components/ui/Stepper';
 import { Toggle } from '@/components/ui/Toggle';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
+import { WorkoutSettingsSheet } from '@/components/logger/WorkoutSettingsSheet';
 import { formatChrono } from '@/domain/calc';
 import { db } from '@/db/client';
 import { getExercisePrefs, setExercisePrefs } from '@/db/repo/exercises';
+import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -23,9 +25,11 @@ export const RestQuickSetSheet = forwardRef<RestQuickSetHandle, { workoutExercis
     const { t } = useTranslation();
     const { c } = useTheme();
     const sheetRef = useRef<SheetHandle>(null);
+    const settingsRef = useRef<SheetHandle>(null);
     const [value, setValue] = useState(currentTotal);
     const adjust = useTimer((s) => s.adjust);
     const active = useTimer((s) => s.active);
+    const globalS = useSettings((s) => s.restDefaultS);
 
     useImperativeHandle(ref, () => ({
       present: () => {
@@ -69,10 +73,20 @@ export const RestQuickSetSheet = forwardRef<RestQuickSetHandle, { workoutExercis
             </Text>
             <Toggle value={isDefault} onValueChange={toggleDefault} />
           </View>
-          <Text variant="caption" tone="t3">
-            {t('workout.timer.globalDefault', { time: formatChrono(value) })}
-          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('workout.timer.globalDefault', { time: formatChrono(globalS) })}
+            onPress={() => {
+              sheetRef.current?.dismiss();
+              setTimeout(() => settingsRef.current?.present(), 250);
+            }}
+          >
+            <Text variant="caption" tone="t3">
+              {t('workout.timer.globalDefault', { time: formatChrono(globalS) })}
+            </Text>
+          </Pressable>
           <Button title={t('common.done')} variant="primary" size="md" onPress={() => sheetRef.current?.dismiss()} />
+          <WorkoutSettingsSheet ref={settingsRef} />
         </View>
       </Sheet>
     );

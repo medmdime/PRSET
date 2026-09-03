@@ -2,6 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { useRouter } from 'expo-router';
+
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
@@ -27,7 +29,6 @@ export function ExerciseBlock({
   workoutExerciseId,
   onMenu,
   onAddSet,
-  onReplace,
 }: {
   view: ExerciseView | null;
   sets: WorkoutSet[];
@@ -36,10 +37,10 @@ export function ExerciseBlock({
   workoutExerciseId: string;
   onMenu: () => void;
   onAddSet: () => void;
-  onReplace: () => void;
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
+  const router = useRouter();
   const targets = useActiveWorkout((s) => s.targets);
   const restAutoStart = useSettings((s) => s.restAutoStart);
   const barColor = supersetGroup != null ? SUPERSET[groupColourIndex(supersetGroup) % SUPERSET.length] : undefined;
@@ -67,7 +68,7 @@ export function ExerciseBlock({
           <Text variant="caption">{view?.name?.[0] ?? '?'}</Text>
         </View>
         <View style={styles.headerTexts}>
-          <Pressable onPress={onReplace}>
+          <Pressable onPress={() => view && router.push(`/exercise/${view.id}` as never)}>
             <Text variant="headline">{view?.name ?? 'Exercice'}</Text>
           </Pressable>
           <Text variant="caption" tone="t3">

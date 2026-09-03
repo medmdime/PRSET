@@ -60,6 +60,8 @@
     "takePhoto": "Prendre une photo",
     "validate": "Valider",
     "view": "Voir",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
     "soon": "Bientôt"
   },
   "home": {
@@ -258,7 +260,9 @@
     },
     "abandonDialog": {
       "title": "Abandonner la séance ?",
-      "body": "Rien ne sera enregistré."
+      "body": "Rien ne sera enregistré.",
+      "confirm": "Abandonner",
+      "cancel": "Continuer la séance"
     },
     "longWorkout": {
       "title": "Séance oubliée ?",

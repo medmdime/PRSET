@@ -131,7 +131,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | [F-003](F-003-kit-defects.md) | Kit defects: Stepper, Segmented, Sheet, Field, Toggle, own Toast, icons, hit slop, light theme | F-002 | L | done |
 | [F-004](F-004-chrome-to-board.md) | Chrome to the board: tab bar, minimised banner (still clipped), logger header, rest banner | F-002 | M | done |
 | [F-005](F-005-data-hardening.md) | Data hardening: transactions, joins, edit-path recompute, typed `db`, single migration source | F-001 | L | done |
-| [F-006](F-006-logger-defects.md) | Logger defects: keyboard, set-type popover, menus, picker, timer, gestures, targets | F-003, F-004 | L | todo |
+| [F-006](F-006-logger-defects.md) | Logger defects: keyboard, set-type popover, menus, picker, timer, gestures, targets | F-003, F-004 | L | done |
 | [F-007](F-007-summary-and-celebration.md) | Summary and celebration to spec | F-005, F-006 | M | todo |
 | [F-008](F-008-routines-to-spec.md) | Routines to spec: editor blocks and targets, folders, menus, programs, detail | F-003, F-006 | L | todo |
 | [F-009](F-009-exercises-home-detail.md) | Exercises, home and workout detail to spec | T-052, T-043, F-003 | L | todo |

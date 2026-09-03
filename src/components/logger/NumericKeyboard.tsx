@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -16,6 +16,7 @@ import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { previousPerformance } from '@/db/repo/workouts';
 import { haptics } from '@/lib/haptics';
+import { useLocale } from '@/lib/locale';
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -69,30 +70,32 @@ export function NumericKeyboard() {
         .onEnd((e) => {
           if (e.translationY > 80 || e.velocityY > 600) {
             translateY.set(withSpring(height, spring('sheet')));
+            // Pan-down dismiss clears focus so the panel is not stuck hidden.
+            runOnJS(blur)();
           } else {
             translateY.set(withSpring(0, spring('sheet')));
           }
-          if (e.translationY > 80 || e.velocityY > 600) {
-            // blur on JS thread after gesture
-          }
         }),
-    [height, translateY],
+    [height, translateY, blur],
   );
 
-  const focusedSet = useMemo(() => {
+  // Derived during render (React Compiler memoizes): the focused set and block.
+  const focusedSet = (() => {
     if (!focusedField || !workout) return null;
     for (const we of workout.exercises) {
       const s = we.sets.find((x) => x.id === focusedField.setId);
       if (s) return { we, set: s };
     }
     return null;
-  }, [focusedField, workout]);
+  })();
+
+  const locale = useLocale();
 
   const measureType = useMemo(() => {
     if (!focusedSet) return 'weight_reps' as const;
-    const view = resolveExercise(focusedSet.we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr');
+    const view = resolveExercise(focusedSet.we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
     return (view?.measureType ?? 'weight_reps') as string;
-  }, [focusedSet, custom]);
+  }, [focusedSet, custom, locale]);
 
   const columns = useMemo(() => {
     if (measureType === 'duration') return [{ key: 'duration' }];
@@ -100,18 +103,33 @@ export function NumericKeyboard() {
     return [{ key: 'weight' }, { key: 'reps' }];
   }, [measureType]);
 
-  const placeholder = useMemo(() => {
-    if (!focusedField || !focusedSet || !workout) return null;
-    const idx = focusedSet.we.sets.findIndex((s) => s.id === focusedField.setId);
-    const tarList = targets[focusedSet.we.id] ?? [];
-    const tar = tarList[idx] ?? null;
-    let prev: import('@/db/schema').WorkoutSet | null = null;
+  // Index of the focused set inside its block — the previous-performance
+  // query below runs once per focused set, not on every render.
+  const focusedIndex = useMemo(() => {
+    if (!focusedField || !focusedSet) return -1;
+    return focusedSet.we.sets.findIndex((s) => s.id === focusedField.setId);
+  }, [focusedField, focusedSet]);
+
+  const focusedWeId = focusedSet?.we.id;
+  const focusedExerciseId = focusedSet?.we.exerciseId;
+  const workoutId = workout?.id;
+  const prevList = useMemo(() => {
+    if (!focusedWeId || !focusedExerciseId || !workoutId || focusedIndex < 0) return [];
     try {
-      const list = previousPerformance(db, focusedSet.we.exerciseId, { excludeWorkoutId: workout.id });
-      prev = (list[idx] as unknown as import('@/db/schema').WorkoutSet) ?? null;
-    } catch {}
+      return previousPerformance(db, focusedExerciseId, { excludeWorkoutId: workoutId });
+    } catch {
+      return [];
+    }
+    // Keyed by (workoutExerciseId, setIndex): one query per focused set.
+  }, [focusedWeId, focusedExerciseId, focusedIndex, workoutId]);
+
+  const placeholder = useMemo(() => {
+    if (!focusedField || !focusedSet || !workout || focusedIndex < 0) return null;
+    const tarList = targets[focusedSet.we.id] ?? [];
+    const tar = tarList[focusedIndex] ?? null;
+    const prev = (prevList[focusedIndex] as unknown as import('@/db/schema').WorkoutSet) ?? null;
     return placeholderFor(focusedField.field as unknown as 'weight' | 'reps' | 'duration' | 'distance' | 'rpe', tar as never, prev, previousAsPlaceholder);
-  }, [focusedField, focusedSet, workout, targets, previousAsPlaceholder]);
+  }, [focusedField, focusedSet, workout, focusedIndex, prevList, targets, previousAsPlaceholder]);
 
   const isLastField = useMemo(() => {
     if (!focusedField) return false;
@@ -239,11 +257,7 @@ export function NumericKeyboard() {
     const idx = focusedSet.we.sets.findIndex((s) => s.id === focusedField.setId);
     const tarList = targets[focusedSet.we.id] ?? [];
     const tar = tarList[idx] ?? null;
-    let prev: import('@/db/schema').WorkoutSet | null = null;
-    try {
-      const list = previousPerformance(db, focusedSet.we.exerciseId, { excludeWorkoutId: workout.id });
-      prev = (list[idx] as unknown as import('@/db/schema').WorkoutSet) ?? null;
-    } catch {}
+    const prev = (prevList[idx] as unknown as import('@/db/schema').WorkoutSet) ?? null;
     const patch: Record<string, number | null> = {};
     const wPh = placeholderFor('weight', tar as never, prev, previousAsPlaceholder);
     const rPh = placeholderFor('reps', tar as never, prev, previousAsPlaceholder);
@@ -260,7 +274,7 @@ export function NumericKeyboard() {
     toggleSet(focusedField.setId, patch as unknown as Partial<import('@/db/schema').WorkoutSet>).then((res) => {
       if (res === 'completed') void useTimer.getState().onSetCompleted(focusedSet.we.id, setNumber);
       if (nextFlat) {
-        const nextView = resolveExercise(workout.exercises.find((e) => e.id === nextFlat.weId)!.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr');
+        const nextView = resolveExercise(workout.exercises.find((e) => e.id === nextFlat.weId)!.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
         const mt = nextView?.measureType ?? 'weight_reps';
         const nextCols = mt === 'duration' ? ['duration'] : mt === 'cardio' ? ['distance'] : ['weight'];
         useLoggerUi.getState().setFocus({ setId: nextFlat.s.id, field: nextCols[0] as never });
@@ -292,9 +306,11 @@ export function NumericKeyboard() {
         </View>
       </GestureDetector>
       <View style={[styles.toolbar, { height: TOOLBAR_H, borderBottomColor: c.line }]}>
-        <Pressable onPress={() => focusedField && openPlate(focusedField.setId)} accessibilityLabel={t('workout.keyboard.plates')} style={styles.plateBtn} hitSlop={8}>
-          <Text variant="caption">🧮</Text>
-        </Pressable>
+        {focusedField?.field === 'weight' ? (
+          <Pressable onPress={() => focusedField && openPlate(focusedField.setId)} accessibilityLabel={t('workout.keyboard.plates')} style={styles.plateBtn} hitSlop={8}>
+            <Text variant="caption">🧮</Text>
+          </Pressable>
+        ) : null}
         <PopoverPrimitive.Root>
           <PopoverPrimitive.Trigger asChild>
             <Pressable style={[styles.chipBtn, { borderColor: c.line }]} hitSlop={8}>
@@ -323,7 +339,7 @@ export function NumericKeyboard() {
                 <Text variant="caption">{t('workout.keyboard.rpeTitle')}</Text>
                 <View style={styles.rpeRow}>
                   {[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map((v) => (
-                    <Pressable key={v} onPress={() => focusedField && updateSet(focusedField.setId, { rpe: v } as unknown as never)} style={[styles.rpeChip, { borderColor: c.line, backgroundColor: focusedSet?.set.rpe === v ? c.primary : 'transparent' }]}>
+                    <Pressable key={v} onPress={() => focusedField && updateSet(focusedField.setId, { rpe: v } as unknown as never)} hitSlop={8} style={[styles.rpeChip, { borderColor: c.line, backgroundColor: focusedSet?.set.rpe === v ? c.primary : 'transparent' }]}>
                       <Text variant="caption" tone={focusedSet?.set.rpe === v ? 'ink' : 't1'}>
                         {String(v).replace('.', ',')}
                       </Text>
@@ -339,7 +355,7 @@ export function NumericKeyboard() {
         <Button title={isLastField ? t('workout.keyboard.validate') : t('common.next')} variant={isLastField ? 'success' : 'secondary'} size="sm" onPress={handleNext} accessibilityLabel={isLastField ? t('workout.keyboard.validate') : t('common.next')} />
       </View>
       <View style={styles.stepper}>
-        <Pressable onPress={() => stepDir(-1)} onPressIn={() => startLong(-1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityLabel={t('workout.keyboard.decrement')}>
+        <Pressable onPressIn={() => startLong(-1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityLabel={t('workout.keyboard.decrement')}>
           <Text variant="headline">−</Text>
         </Pressable>
         <View style={styles.stepValue}>
@@ -348,7 +364,7 @@ export function NumericKeyboard() {
           </Text>
           {placeholderDisplay && draft ? null : null}
         </View>
-        <Pressable onPress={() => stepDir(1)} onPressIn={() => startLong(1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityLabel={t('workout.keyboard.increment')}>
+        <Pressable onPressIn={() => startLong(1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityLabel={t('workout.keyboard.increment')}>
           <Text variant="headline">+</Text>
         </Pressable>
       </View>
@@ -402,7 +418,7 @@ const styles = StyleSheet.create({
   chipBtn: { paddingHorizontal: 12, height: 32, borderWidth: 1, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   popover: { padding: 12, gap: 8, borderWidth: 1, borderRadius: 12, width: 260 },
   rpeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  rpeChip: { width: 48, height: 32, borderWidth: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  rpeChip: { width: 48, height: 36, borderWidth: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8, gap: 12 },
   stepBtn: { width: 56, height: 56, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   stepValue: { flex: 1, alignItems: 'center', justifyContent: 'center' },

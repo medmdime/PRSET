@@ -50,6 +50,9 @@ interface ActiveWorkoutState {
   addExercises: (exerciseIds: string[], opts?: { superset?: boolean }) => Promise<void>;
   replaceExercise: (workoutExerciseId: string, exerciseId: string) => Promise<void>;
   removeExercise: (workoutExerciseId: string) => Promise<void>;
+  /** Snapshot of the last removed block kept 5 s for the undo toast (F-006 §3). */
+  lastRemovedExerciseId: string | null;
+  restoreLastRemovedExercise: () => Promise<boolean>;
   reorder: (orderedWorkoutExerciseIds: string[]) => Promise<void>;
   setSuperset: (workoutExerciseIds: string[], group: number | null) => Promise<void>;
   createSuperset: (workoutExerciseIds: string[]) => Promise<void>;
@@ -91,6 +94,9 @@ function saveTargets(workoutId: string, targets: Record<string, TargetSet[]>): v
 function loadRest(workoutId: string): Record<string, number> {
   return kvGetJSON<Record<string, number>>(restKey(workoutId), {});
 }
+
+/** In-memory stash of removed blocks for the 5 s undo window (never user data loss). */
+const lastRemovedCache: Record<string, Record<string, { targets: TargetSet[]; rest: number | null }>> = {};
 
 function saveRest(workoutId: string, rest: Record<string, number>): void {
   kvSetJSON(restKey(workoutId), rest);
@@ -291,10 +297,38 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
+  lastRemovedExerciseId: null,
+  restoreLastRemovedExercise: async () => {
+    const { workout, lastRemovedExerciseId } = get();
+    if (!workout || !lastRemovedExerciseId) return false;
+    const saved = lastRemovedCache[workout.id]?.[lastRemovedExerciseId];
+    workoutsRepo.restoreWorkoutExercise(db, lastRemovedExerciseId);
+    const tree = workoutsRepo.getActiveWorkout(db);
+    if (tree && saved) {
+      const t = { ...get().targets, [lastRemovedExerciseId]: saved.targets };
+      saveTargets(tree.id, t);
+      const r = { ...get().restOverrides };
+      if (saved.rest != null) r[lastRemovedExerciseId] = saved.rest;
+      saveRest(tree.id, r);
+      set({ workout: tree, targets: t, restOverrides: r, lastRemovedExerciseId: null });
+    } else {
+      set({ workout: tree, lastRemovedExerciseId: null });
+    }
+    return true;
+  },
   removeExercise: async (workoutExerciseId) => {
+    const { workout } = get();
+    if (workout) {
+      const stash = lastRemovedCache[workout.id] ?? {};
+      stash[workoutExerciseId] = {
+        targets: get().targets[workoutExerciseId] ?? [],
+        rest: get().restOverrides[workoutExerciseId] ?? null,
+      };
+      lastRemovedCache[workout.id] = stash;
+    }
     workoutsRepo.removeWorkoutExercise(db, workoutExerciseId);
     const tree = workoutsRepo.getActiveWorkout(db);
-    set({ workout: tree });
+    set({ workout: tree, lastRemovedExerciseId: workoutExerciseId });
     if (tree) {
       const t = { ...get().targets };
       delete t[workoutExerciseId];
@@ -305,6 +339,12 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       saveRest(tree.id, r);
       set({ restOverrides: r });
     }
+    // The undo window closes after 5 s.
+    const wid = tree?.id ?? workout?.id;
+    setTimeout(() => {
+      if (get().lastRemovedExerciseId === workoutExerciseId) set({ lastRemovedExerciseId: null });
+      if (wid) delete lastRemovedCache[wid]?.[workoutExerciseId];
+    }, 5000);
   },
   reorder: async (orderedIds) => {
     const { workout } = get();

@@ -8,14 +8,20 @@ import { Text } from '@/components/ui/Text';
 import { DragList } from '@/components/ui/DragList';
 import { useActiveWorkout } from '@/store/active-workout';
 import { resolveExercise } from '@/catalog/index';
+import { groupColourIndex } from '@/domain/supersets';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
+import { useLocale } from '@/lib/locale';
+import { useTheme } from '@/theme/ThemeProvider';
+import { SUPERSET } from '@/theme/tokens';
 
 export default function ReorderScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const locale = useLocale();
+  const { c } = useTheme();
   const workout = useActiveWorkout((s) => s.workout);
   const reorder = useActiveWorkout((s) => s.reorder);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
@@ -41,12 +47,17 @@ export default function ReorderScreen() {
         onReorder={setOrdered}
         chunkOf={(item) => (item.supersetGroup != null ? `g${item.supersetGroup}` : item.id)}
         renderItem={({ item }) => {
-          const view = resolveExercise(item.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], 'fr');
+          const view = resolveExercise(item.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
+          const name = view?.name ?? item.exerciseId;
+          const bar = item.supersetGroup != null ? SUPERSET[groupColourIndex(item.supersetGroup) % SUPERSET.length] : null;
           return (
-            <View style={styles.row}>
-              <Text variant="bodySm">≡</Text>
+            <View style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }]}>
+              {bar ? <View style={[styles.groupBar, { backgroundColor: bar }]} /> : null}
+              <Text variant="bodySm" accessibilityRole="button" accessibilityLabel={t('workout.reorder.handleA11y', { name })}>
+                ≡
+              </Text>
               <View style={{ flex: 1 }}>
-                <Text variant="headline">{view?.name ?? item.exerciseId}</Text>
+                <Text variant="headline">{name}</Text>
                 <Text variant="caption" tone="t3">
                   {item.sets.length} sets
                 </Text>
@@ -62,5 +73,6 @@ export default function ReorderScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, gap: 16 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 64, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8 },
+  groupBar: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
 });

@@ -8,6 +8,7 @@ import { TimerRing } from '@/components/logger/TimerRing';
 import { formatChrono } from '@/domain/calc';
 import { resolveExercise } from '@/catalog/index';
 import { haptics } from '@/lib/haptics';
+import { useLocale } from '@/lib/locale';
 import { spring } from '@/theme/motion';
 import { fonts, radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -16,6 +17,7 @@ import { RestQuickSetSheet, type RestQuickSetHandle } from '@/components/logger/
 
 export function RestTimerBanner() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const { c } = useTheme();
   const active = useTimer((s) => s.active);
   const adjust = useTimer((s) => s.adjust);
@@ -64,11 +66,11 @@ export function RestTimerBanner() {
   const view = useMemo(() => {
     if (!active) return null;
     try {
-      return resolveExercise(active.exerciseId, [], 'fr');
+      return resolveExercise(active.exerciseId, [], locale);
     } catch {
       return null;
     }
-  }, [active]);
+  }, [active, locale]);
 
   const label = useMemo(() => {
     if (!active) return '';

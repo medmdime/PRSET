@@ -3,19 +3,22 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
-import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
 import { Stepper } from '@/components/ui/Stepper';
-import { formatChrono } from '@/domain/calc';
+import { formatChrono, formatWeight } from '@/domain/calc';
+import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
-import { showToast } from '@/store/toast';
 
 export const WorkoutSettingsSheet = React.forwardRef<SheetHandle, object>((_props, ref) => {
   const { t } = useTranslation();
+  const locale = useLocale();
   const restDefaultS = useSettings((s) => s.restDefaultS);
-  const showRpe = useSettings((s) => s.showRpe);
+  const restAutoStart = useSettings((s) => s.restAutoStart);
+  const supersetRestAfterLastOnly = useSettings((s) => s.supersetRestAfterLastOnly);
   const keepAwake = useSettings((s) => s.keepAwake);
+  const barKg = useSettings((s) => s.barKg);
+  const weightUnit = useSettings((s) => s.weightUnit);
   const set = useSettings((s) => s.set);
 
   return (
@@ -30,9 +33,15 @@ export const WorkoutSettingsSheet = React.forwardRef<SheetHandle, object>((_prop
         </View>
         <View style={styles.row}>
           <Text variant="bodySm" style={{ flex: 1 }}>
-            {t('workout.settingsSheet.showRpe')}
+            {t('workout.settingsSheet.restAutoStart')}
           </Text>
-          <Toggle value={showRpe} onValueChange={(v) => set({ showRpe: v })} />
+          <Toggle value={restAutoStart} onValueChange={(v) => set({ restAutoStart: v })} />
+        </View>
+        <View style={styles.row}>
+          <Text variant="bodySm" style={{ flex: 1 }}>
+            {t('workout.settingsSheet.supersetRest')}
+          </Text>
+          <Toggle value={supersetRestAfterLastOnly} onValueChange={(v) => set({ supersetRestAfterLastOnly: v })} />
         </View>
         <View style={styles.row}>
           <Text variant="bodySm" style={{ flex: 1 }}>
@@ -40,7 +49,12 @@ export const WorkoutSettingsSheet = React.forwardRef<SheetHandle, object>((_prop
           </Text>
           <Toggle value={keepAwake} onValueChange={(v) => set({ keepAwake: v })} />
         </View>
-        <Button title={t('workout.settingsSheet.allSettings')} variant="ghost" size="sm" onPress={() => showToast({ message: t('common.soon') })} />
+        <View style={styles.row}>
+          <Text variant="bodySm" style={{ flex: 1 }}>
+            {t('workout.block.barWeight')}
+          </Text>
+          <Stepper value={barKg} onChange={(v) => set({ barKg: v })} step={2.5} min={5} max={30} format={(n) => formatWeight(n, weightUnit, { locale })} />
+        </View>
       </View>
     </Sheet>
   );

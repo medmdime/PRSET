@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
@@ -20,7 +20,7 @@ import { useTimer } from '@/store/timer';
 import type { WorkoutSet } from '@/db/schema';
 import type { MeasureType } from '@/domain/enums';
 import * as PopoverPrimitive from '@rn-primitives/popover';
-import { Button } from '@/components/ui/Button';
+import type { TriggerRef } from '@rn-primitives/popover';
 
 export function SetRow({
   set,
@@ -58,34 +58,45 @@ export function SetRow({
   const deleteSet = useActiveWorkout((s) => s.deleteSet);
   const restoreSet = useActiveWorkout((s) => s.restoreSet);
   const translateX = useSharedValue(0);
+  const engagedSv = useSharedValue(false);
   const [engaged, setEngaged] = useState(false);
+  const typeTriggerRef = useRef<TriggerRef>(null);
   const rowBg = useSharedValue(0);
 
-  const onDelete = () => {
+  const onDelete = useCallback(() => {
     deleteSet(set.id);
     showToast({ message: t('workout.setDeleted'), action: { label: t('common.undo'), onPress: () => restoreSet(set.id) } });
     haptics.rigid();
-  };
+  }, [deleteSet, restoreSet, set.id, t]);
 
-  const pan = Gesture.Pan()
-    .activeOffsetX([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
-    .failOffsetY([-10, 10])
-    .onUpdate((e) => {
-      const x = Math.min(0, Math.max(-160, e.translationX));
-      translateX.set(x);
-      if (Math.abs(x) > SWIPE_DELETE_THRESHOLD_PT && !engaged) runOnJS(setEngaged)(true);
-      if (Math.abs(x) <= SWIPE_DELETE_THRESHOLD_PT && engaged) runOnJS(setEngaged)(false);
-    })
-    .onEnd((e) => {
-      const shouldDelete = (Math.abs(e.velocityX) > 200 && e.velocityX < 0) || (Math.abs(e.velocityX) <= 200 && translateX.get() < -SWIPE_DELETE_THRESHOLD_PT);
-      const shouldCancel = (Math.abs(e.velocityX) > 200 && e.velocityX > 0) || !shouldDelete;
-      if (shouldDelete) {
-        translateX.set(withSpring(-300, spring('ui')));
-        runOnJS(onDelete)();
-      } else if (shouldCancel) {
-        translateX.set(withSpring(0, spring('ui')));
-      }
-    });
+  // Created once: the worklet only touches shared values and crosses to React
+  // state through runOnJS — never reads React state directly.
+  const pan = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
+        .failOffsetY([-10, 10])
+        .onUpdate((e) => {
+          const x = Math.min(0, Math.max(-160, e.translationX));
+          translateX.set(x);
+          const next = Math.abs(x) > SWIPE_DELETE_THRESHOLD_PT;
+          if (next !== engagedSv.get()) {
+            engagedSv.set(next);
+            runOnJS(setEngaged)(next);
+          }
+        })
+        .onEnd((e) => {
+          const shouldDelete = (Math.abs(e.velocityX) > 200 && e.velocityX < 0) || (Math.abs(e.velocityX) <= 200 && translateX.get() < -SWIPE_DELETE_THRESHOLD_PT);
+          const shouldCancel = (Math.abs(e.velocityX) > 200 && e.velocityX > 0) || !shouldDelete;
+          if (shouldDelete) {
+            translateX.set(withSpring(-300, spring('ui')));
+            runOnJS(onDelete)();
+          } else if (shouldCancel) {
+            translateX.set(withSpring(0, spring('ui')));
+          }
+        }),
+    [translateX, engagedSv, onDelete],
+  );
 
   const animatedRow = useAnimatedStyle(() => ({ transform: [{ translateX: translateX.get() }] }));
   const animatedHighlight = useAnimatedStyle(() => ({ opacity: rowBg.get() }));
@@ -109,8 +120,14 @@ export function SetRow({
   const distancePlace = distancePlaceholder != null ? formatNumber((distancePlaceholder as number) / 1000, 'fr', 2) : null;
   const rpePlace = rpePlaceholder != null ? String(rpePlaceholder).replace('.', ',') : null;
 
-  const isWarm = set.setType === 'W';
-  const tone = set.setType === 'W' ? 'warm' : set.setType === 'F' ? 'fail' : set.setType === 'D' ? 'drop' : 't1';
+  const typeColor = set.setType === 'W' ? c.warm : set.setType === 'F' ? c.fail : set.setType === 'D' ? c.drop : null;
+  const shortLabel = set.setType === 'W' ? t('setTypes.short.W') : set.setType === 'F' ? t('setTypes.short.F') : set.setType === 'D' ? t('setTypes.short.D') : '—';
+  const typeRows = [
+    { key: 'W' as const, letter: t('setTypes.short.W'), name: t('workout.setTypes.W'), desc: t('workout.setTypes.WDesc'), dot: c.warm },
+    { key: 'N' as const, letter: '—', name: t('workout.setTypes.N'), desc: t('workout.setTypes.NDesc'), dot: null as string | null },
+    { key: 'F' as const, letter: t('setTypes.short.F'), name: t('workout.setTypes.F'), desc: t('workout.setTypes.FDesc'), dot: c.fail },
+    { key: 'D' as const, letter: t('setTypes.short.D'), name: t('workout.setTypes.D'), desc: t('workout.setTypes.DDesc'), dot: c.drop },
+  ];
 
   const commitPlaceholders = () => {
     const patch: Record<string, number | null> = {};
@@ -180,19 +197,51 @@ export function SetRow({
         <Animated.View style={[styles.row, animatedRow, { backgroundColor: set.completed ? c.s1 : 'transparent' }]}>
           <Animated.View pointerEvents="none" style={[styles.pressHighlight, { backgroundColor: withAlpha(c.success, 0.08) }, animatedHighlight]} />
           <PopoverPrimitive.Root>
-            <PopoverPrimitive.Trigger asChild>
-              <Pressable hitSlop={8} style={[styles.pill, { borderColor: c.line, backgroundColor: isWarm ? c.warm : 'transparent' }]}>
-                <Text variant="caption" tone={isWarm ? 'ink' : (tone as unknown as import('@/components/ui/Text').TextTone)}>
-                  {String(displayIndex)}
+            <PopoverPrimitive.Trigger ref={typeTriggerRef} asChild>
+              <Pressable hitSlop={10} style={[styles.pill, { borderColor: c.line, backgroundColor: typeColor ?? 'transparent' }]}>
+                <Text variant="caption" tone={typeColor ? 'ink' : 't1'}>
+                  {shortLabel}
                 </Text>
               </Pressable>
             </PopoverPrimitive.Trigger>
             <PopoverPrimitive.Portal>
               <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill as unknown as Record<string, unknown> as never} />
               <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line } as unknown as never}>
-                {(['W', 'N', 'F', 'D'] as const).map((k) => (
-                  <Button key={k} title={`${k} — ${t(`workout.setTypes.${k}`)}`} variant={set.setType === k ? 'primary' : 'ghost'} size="sm" onPress={() => updateSet(set.id, { setType: k } as unknown as Partial<WorkoutSet>)} />
+                <Text variant="headline">{t('workout.setTypeSheetTitle')}</Text>
+                {typeRows.map((row) => (
+                  <Pressable
+                    key={row.key}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${row.letter} — ${row.name}`}
+                    onPress={() => {
+                      updateSet(set.id, { setType: row.key } as unknown as Partial<WorkoutSet>);
+                      typeTriggerRef.current?.close();
+                    }}
+                    style={[styles.typeRow, { borderColor: set.setType === row.key ? c.edge : c.line }]}
+                  >
+                    <View style={[styles.typeDot, { backgroundColor: row.dot ?? 'transparent', borderColor: c.line }]} />
+                    <Text variant="headline">{row.letter}</Text>
+                    <View style={styles.typeTexts}>
+                      <Text variant="bodySm">{row.name}</Text>
+                      <Text variant="caption" tone="t3">
+                        {row.desc}
+                      </Text>
+                    </View>
+                  </Pressable>
                 ))}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('workout.deleteSet')}
+                  onPress={() => {
+                    typeTriggerRef.current?.close();
+                    onDelete();
+                  }}
+                  style={[styles.typeRow, { borderColor: c.fail }]}
+                >
+                  <Text variant="bodySm" tone="fail">
+                    {t('workout.deleteSet')}
+                  </Text>
+                </Pressable>
               </PopoverPrimitive.Content>
             </PopoverPrimitive.Portal>
           </PopoverPrimitive.Root>
@@ -210,7 +259,7 @@ export function SetRow({
             accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: String(set.weightKg ?? ''), reps: String(set.reps ?? ''), status: set.completed ? t('workout.setDone') : t('workout.setTodo') })}
             onPressIn={handlePressIn}
             onPressOut={handlePressOut}
-            hitSlop={8}
+            hitSlop={10}
             style={[styles.check, { backgroundColor: set.completed ? c.success : 'transparent', borderColor: c.line }]}
           >
             <IconCheck size={16} color={set.completed ? c.ink : c.t1} />
@@ -234,7 +283,10 @@ const styles = StyleSheet.create({
   row: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, gap: 4 },
   pressHighlight: { ...StyleSheet.absoluteFill },
   pill: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  popover: { padding: 8, gap: 4, borderWidth: 1, borderRadius: 12, width: 220 },
+  popover: { padding: 12, gap: 8, borderWidth: 1, borderRadius: 12, width: 280 },
+  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderWidth: 1, borderRadius: 10 },
+  typeDot: { width: 10, height: 10, borderRadius: 5, borderWidth: StyleSheet.hairlineWidth },
+  typeTexts: { flex: 1, gap: 2 },
   check: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   badge: { width: 28, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
 });

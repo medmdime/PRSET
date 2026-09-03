@@ -261,6 +261,22 @@ export function removeWorkoutExercise(db: AppDb, workoutExerciseId: string) {
   }
 }
 
+export function restoreWorkoutExercise(db: AppDb, workoutExerciseId: string) {
+  db.update(workoutExercises)
+    .set({ deletedAt: null, ...stampUpdate() } as never)
+    .where(eq(workoutExercises.id, workoutExerciseId))
+    .run();
+  const sets = db.select().from(workoutSets).where(eq(workoutSets.workoutExerciseId, workoutExerciseId)).all() as (typeof workoutSets.$inferSelect)[];
+  for (const s of sets) {
+    if (s.deletedAt != null) {
+      db.update(workoutSets)
+        .set({ deletedAt: null, ...stampUpdate() } as never)
+        .where(eq(workoutSets.id, s.id))
+        .run();
+    }
+  }
+}
+
 export function reorderWorkoutExercises(db: AppDb, workoutId: string, orderedIds: string[]) {
   orderedIds.forEach((id, idx) => {
     db.update(workoutExercises)

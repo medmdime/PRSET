@@ -11,6 +11,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { IconDumbbell, IconTimer } from '@/components/ui/icons'
 import { Text } from '@/components/ui/Text'
 import { formatDurationHuman, formatWeight } from '@/domain/calc'
+import { useLocale } from '@/lib/locale'
 import { resolveExercise } from '@/catalog/index'
 import { db } from '@/db/client'
 import { exercises, workoutExercises, workoutSets } from '@/db/schema'
@@ -25,7 +26,8 @@ import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Button } from '@/components/ui/Button'
 
 export function WorkoutCard({ workout }: { workout: Workout }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const locale = useLocale()
   const router = useRouter()
   const weightUnit = useSettings((s) => s.weightUnit)
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)))
@@ -34,21 +36,21 @@ export function WorkoutCard({ workout }: { workout: Workout }) {
     try {
       const exRows = db.select().from(workoutExercises).where(and(eq(workoutExercises.workoutId, workout.id), isNull(workoutExercises.deletedAt))).orderBy(asc(workoutExercises.position)).all() as typeof workoutExercises.$inferSelect[]
       return exRows.slice(0, 3).map((we) => {
-        const view = resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], i18n.language === 'en' ? 'en' : 'fr')
+        const view = resolveExercise(we.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale)
         const sets = db.select().from(workoutSets).where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt))).all() as typeof workoutSets.$inferSelect[]
         return { name: view?.name ?? we.exerciseId, sets: sets.length }
       })
     } catch {
       return []
     }
-  }, [workout.id, custom, i18n.language])
+  }, [workout.id, custom, locale])
   const relative = React.useMemo(() => {
     try {
-      return formatDistanceToNowStrict(new Date(workout.startedAt), { addSuffix: true, locale: i18n.language === 'en' ? undefined : fr })
+      return formatDistanceToNowStrict(new Date(workout.startedAt), { addSuffix: true, locale: locale === 'en' ? undefined : fr })
     } catch {
       return new Date(workout.startedAt).toLocaleDateString()
     }
-  }, [workout.startedAt, i18n.language])
+  }, [workout.startedAt, locale])
   return (
     <>
       <Pressable onPress={() => router.push(`/workout/${workout.id}` as never)}>
@@ -75,7 +77,7 @@ export function WorkoutCard({ workout }: { workout: Workout }) {
       </Pressable>
       <Sheet ref={menuRef} snapPoints={['30%']}>
         <View style={styles.menu}>
-          <Button title={t('home.menu.share')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); showToast({ message: t('common.soon') }) }} />
+          <Button title={t('home.menu.share')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push(`/logger/share?workoutId=${workout.id}` as never) }} />
           <Button title={t('home.menu.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push({ pathname: '/logger', params: { edit: workout.id } } as never) }} />
           <Button
             title={t('home.menu.delete')}
