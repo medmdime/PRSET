@@ -1,6 +1,6 @@
 # T-110 · Settings (spec 09 adapted): every section bound to `useSettings`, plates inventory, danger zone
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E10 Settings/Polish
 - **Depends on:** T-002
 - **Spec:** `specs/09-reglages.md` (all sections, **adapted** per `docs/ARCHITECTURE.md` §7: no Compte/e-mail/password/pseudo-change, no Abonnement, no social privacy, no app icons paywall), `specs/03-seance-logger.md` §3.6/3.9 (bar & plates, timer), `specs/11-design-system.md` §11.10 (a11y copy rules)
