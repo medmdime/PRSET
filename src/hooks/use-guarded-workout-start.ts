@@ -10,7 +10,6 @@ import { showToast } from '@/store/toast';
 export function useGuardedWorkoutStart() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { startEmpty, startFromRoutine, repeatLast } = useActiveWorkout();
 
   const resumeOrReplace = async (): Promise<boolean> => {
     if (useActiveWorkout.getState().workout) {
@@ -36,7 +35,7 @@ export function useGuardedWorkoutStart() {
   const handleStartEmpty = async () => {
     if (!(await resumeOrReplace())) return;
     try {
-      await startEmpty();
+      await useActiveWorkout.getState().startEmpty();
       router.push('/logger' as never);
     } catch (e) {
       report(e);
@@ -45,7 +44,7 @@ export function useGuardedWorkoutStart() {
   const handleRepeat = async () => {
     if (!(await resumeOrReplace())) return;
     try {
-      const res = await repeatLast();
+      const res = await useActiveWorkout.getState().repeatLast();
       if (!res) return;
       router.push('/logger' as never);
     } catch (e) {
@@ -55,7 +54,7 @@ export function useGuardedWorkoutStart() {
   const handleStartRoutine = async (routineId: string) => {
     if (!(await resumeOrReplace())) return;
     try {
-      await startFromRoutine(routineId);
+      await useActiveWorkout.getState().startFromRoutine(routineId);
       router.push('/logger' as never);
     } catch (e) {
       report(e);

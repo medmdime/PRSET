@@ -57,6 +57,15 @@ export function proposeMappings(
 }
 
 /**
+ * Chips under the suggestion line (screen spec I4): the chosen suggestion is
+ * excluded (it is already shown on the suggestion line), at most `limit`
+ * (2) shown.
+ */
+export function visibleChips<T extends { id: string }>(suggestions: T[], chosenId: string | null, limit = 2): T[] {
+  return suggestions.filter((s) => s.id !== chosenId).slice(0, limit);
+}
+
+/**
  * Guess the measure type for "Créer comme exercice perso" (screen spec I4):
  * reps only → `reps`, a duration → `duration`, a distance → `cardio`,
  * anything loaded → `weight_reps`.

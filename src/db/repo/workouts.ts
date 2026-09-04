@@ -60,15 +60,25 @@ function assembleTree(
     .orderBy(asc(workoutExercises.position))
     .all() as (typeof workoutExercises.$inferSelect)[];
 
-  const exercises = exRows.map((we) => {
-    const sets = db
+  const ids = exRows.map((we) => we.id);
+  // G-057: one inArray query for ALL sets of the tree, grouped in JS
+  // (pattern of workoutCardPreviews) instead of one select per exercise.
+  const setsByExercise = new Map<string, (typeof workoutSets.$inferSelect)[]>();
+  if (ids.length > 0) {
+    const allSets = db
       .select()
       .from(workoutSets)
-      .where(and(eq(workoutSets.workoutExerciseId, we.id), isNull(workoutSets.deletedAt)))
+      .where(and(inArray(workoutSets.workoutExerciseId, ids), isNull(workoutSets.deletedAt)))
       .orderBy(asc(workoutSets.position))
       .all() as (typeof workoutSets.$inferSelect)[];
-    return { ...we, sets };
-  });
+    for (const s of allSets) {
+      const list = setsByExercise.get(s.workoutExerciseId);
+      if (list) list.push(s);
+      else setsByExercise.set(s.workoutExerciseId, [s]);
+    }
+  }
+
+  const exercises = exRows.map((we) => ({ ...we, sets: setsByExercise.get(we.id) ?? [] }));
 
   const photos = db
     .select()

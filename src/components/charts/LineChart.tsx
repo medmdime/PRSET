@@ -18,6 +18,7 @@ import {
   AnimatedPath,
   CartesianChart,
   Line as ChartLine,
+  Scatter,
   useAreaPath,
   useChartPressState,
   type ChartBounds,
@@ -182,7 +183,7 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
           {({ points }) => (
             <>
               <ChartLine points={points.v} curveType="natural" strokeWidth={2} strokeCap="round" strokeJoin="round" color={c.t1} animate={animate} />
-              {showMovingAverage ? <ChartLine points={points.raw} curveType="natural" strokeWidth={2} strokeCap="round" color={withAlpha(c.t1, 0.35)} animate={animate} /> : null}
+              {showMovingAverage ? <Scatter points={points.raw} radius={3} color={withAlpha(c.t4, 0.4)} animate={animate} /> : null}
             </>
           )}
         </CartesianChart>
@@ -214,10 +215,10 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
         >
           {({ points, chartBounds, yScale }) => (
             <>
-              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} color={c.t2} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
+              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} color={c.t3} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
               <AreaGradient points={points.v} chartBounds={chartBounds} color={c.t1} animate={animate} />
               <ChartLine points={points.v} curveType="natural" strokeWidth={2.5} strokeCap="round" strokeJoin="round" color={c.t1} animate={animate} />
-              {showMovingAverage ? <ChartLine points={points.raw} curveType="natural" strokeWidth={2.5} strokeCap="round" color={withAlpha(c.t1, 0.35)} animate={animate} /> : null}
+              {showMovingAverage ? <Scatter points={points.raw} radius={3} color={withAlpha(c.t4, 0.4)} animate={animate} /> : null}
               <ChartCursor state={state} bounds={tooltip.bounds} color={c.t1} guideColor={withAlpha(c.t2, 0.6)} />
             </>
           )}

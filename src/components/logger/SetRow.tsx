@@ -15,6 +15,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { formatChrono, formatNumber, kgToUnit } from '@/domain/calc';
 import { useActiveWorkout } from '@/store/active-workout';
 import { showToast } from '@/store/toast';
+import { useLoggerUi } from '@/store/logger-ui';
 import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import type { WorkoutSet } from '@/db/schema';
@@ -32,7 +33,6 @@ export function SetRow({
   isRecord,
   showRpe,
   onFocus,
-  focused,
   workoutExerciseId,
   setNumber,
 }: {
@@ -44,13 +44,15 @@ export function SetRow({
   target: { weightKg?: number | null; repsMin?: number | null; repsMax?: number | null; durationS?: number | null; distanceM?: number | null; rpe?: number | null } | null;
   isRecord: boolean;
   showRpe: boolean;
-  focused: { setId: string; field: string } | null;
   onFocus: (field: 'weight' | 'reps' | 'duration' | 'distance' | 'rpe') => void;
   workoutExerciseId: string;
   setNumber: number;
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
+  // G-058: per-row focus slice — rows whose set is not focused get null on
+  // every focus change and therefore do not re-render.
+  const focused = useLoggerUi((s) => (s.focusedField?.setId === set.id ? s.focusedField : null));
   const weightUnit = useSettings((s) => s.weightUnit);
   const previousAsPlaceholder = useSettings((s) => s.previousAsPlaceholder);
   const updateSet = useActiveWorkout((s) => s.updateSet);
