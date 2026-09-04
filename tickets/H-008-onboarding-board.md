@@ -1,6 +1,6 @@
 # H-008 · Onboarding to the board: intro slide mock, frequency chips and preview, app bar with step counter, cloud icon
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-005, G-008, G-071, G-075
 - **Spec:** `design/PRSET-Planche.dc.html` (search "Ton carnet d\x27entraînement", "Combien de séances par semaine", "Aperçu de ton graphique", "4/4"), `docs/screens/01-onboarding.md`

@@ -987,7 +987,7 @@
     "start": "Commencer",
     "haveAccount": "J'ai déjà une sauvegarde",
     "letsGo": "C'est parti 💪",
-    "slide1Body": "Chaque série validée en un geste, même sans réseau.",
+    "slide1Body": "Les charges de la dernière fois sont déjà là. Un tap sur ✓ et la série est dans l'histoire.",
     "slide2Body": "1RM estimé, volume, records par répétitions : tout est calculé pour toi.",
     "slide3Body": "Tout reste sur ton téléphone. Sauvegarde dans ton propre Drive, export en un tap.",
     "slideOf": "Diapositive {{n}} sur {{total}}",
@@ -1034,7 +1034,8 @@
         "unit_other": "séances par semaine",
         "previewTitle": "Aperçu de ton graphique",
         "previewLegend": "Ligne pointillée = ton objectif. Barres sous l'objectif atténuées.",
-        "a11y": "Objectif : {{count}} séances par semaine"
+        "a11y": "Objectif : {{count}} séances par semaine",
+        "subtitle": "C'est l'objectif de ton graphique « Séances par semaine » — et la base de ton streak. Modifiable à tout moment."
       }
     },
     "permissions": {

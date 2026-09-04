@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { LineChart } from '@/components/charts/LineChart';
+import { IntroMockSetTable } from '@/components/onboarding/IntroMockSetTable';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
@@ -14,7 +15,7 @@ import { haptics } from '@/lib/haptics';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spring } from '@/theme/motion';
-import { radius, screenMargin, space, withAlpha } from '@/theme/tokens';
+import { radius, screenMargin, space, fonts } from '@/theme/tokens';
 
 const SLIDES = [
   { title: 'onboarding.slide1', body: 'onboarding.slide1Body' },
@@ -34,27 +35,12 @@ const INTRO_CURVE = [
   { t: 8, v: 75 },
 ];
 
-/** Card mocks: slide 1 = SetRow-like 3-line table, slide 2 = static line-curve mock,
+/** Card mocks: slide 1 = board set-table mock, slide 2 = static line-curve mock,
  * slide 3 = phone + cloud + file-text icon composition. */
 function SlideVisual({ index }: { index: number }) {
   const { c } = useTheme();
   if (index === 0) {
-    return (
-      <Card style={styles.visualCard}>
-        <View style={styles.setRowCenter}>
-          {[0, 1, 2].map((r) => (
-            <View
-              key={r}
-              style={[styles.setRow, r === 1 ? { backgroundColor: withAlpha(c.success, 0.08) } : null]}
-            >
-              <View style={[styles.dot, { backgroundColor: r === 1 ? c.success : c.t4 }]} />
-              <View style={[styles.fakeLine, { backgroundColor: c.s2 }]} />
-              <View style={[styles.fakeLineShort, { backgroundColor: c.s2 }]} />
-            </View>
-          ))}
-        </View>
-      </Card>
-    );
+    return <IntroMockSetTable />;
   }
   if (index === 1) {
     return (
@@ -103,7 +89,14 @@ function PageDot({ active, label, onGo }: { active: boolean; label: string; onGo
       onPress={onGo}
       style={styles.dotHit}
     >
-      <Animated.View style={[styles.dotPage, { backgroundColor: active ? c.t1 : c.t4 }, animated]} />
+      <Animated.View
+        style={[
+          styles.dotPage,
+          active ? styles.dotActive : styles.dotIdle,
+          { backgroundColor: c.t1, opacity: active ? 1 : 0.3 },
+          animated,
+        ]}
+      />
     </Pressable>
   );
 }
@@ -155,7 +148,7 @@ export default function IntroScreen() {
                   accessibilityLabel={t('onboarding.slideOf', { n: i + 1, total: SLIDES.length })}
                 >
                   <SlideVisual index={i} />
-                  <Text variant="hLg" style={styles.title}>
+                  <Text variant="hLg" style={styles.slideTitle}>
                     {t(item.title)}
                   </Text>
                   <Text variant="body" tone="t2" numberOfLines={2}>
@@ -202,10 +195,12 @@ export default function IntroScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  title: { marginTop: space.lg },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingVertical: space.lg },
+  slideTitle: { marginTop: space.lg, fontFamily: fonts.display, fontSize: 40, lineHeight: 40, letterSpacing: -0.8 },
+  dots: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.s6, paddingVertical: space.lg },
   dotHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  dotPage: { width: 8, height: 8, borderRadius: radius.pill },
+  dotPage: { borderRadius: radius.pill },
+  dotActive: { width: 22, height: 6 },
+  dotIdle: { width: 6, height: 6 },
   dock: {
     position: 'absolute',
     left: 0,
@@ -215,11 +210,6 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   visualCard: { height: 360, justifyContent: 'center' },
-  setRowCenter: { gap: space.sm },
-  setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 48, borderRadius: radius.row, paddingHorizontal: space.sm },
-  dot: { width: 12, height: 12, borderRadius: radius.pill },
-  fakeLine: { flex: 1, height: 12, borderRadius: radius.pill },
-  fakeLineShort: { width: 48, height: 12, borderRadius: radius.pill },
   chartWrap: { justifyContent: 'center' },
   phoneWrap: { alignItems: 'center', gap: space.lg },
   phoneCircle: { width: 96, height: 96, borderRadius: radius.avatar, alignItems: 'center', justifyContent: 'center' },
