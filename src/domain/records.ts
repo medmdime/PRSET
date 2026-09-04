@@ -106,6 +106,21 @@ export function detectRecords(currentSets: SetLike[], measureType: MeasureType, 
   return hits;
 }
 
+/**
+ * Celebration hero order (spec 03 §3.11): e1rm > max_weight >
+ * reps_at_weight > session_volume. Unknown kinds sort last.
+ */
+export const RECORD_KIND_PRIORITY: readonly PrKind[] = ['e1rm', 'max_weight', 'reps_at_weight', 'session_volume'];
+
+/** Comparator for celebration records: lower rank (higher priority) first. Stable for equal kinds. */
+export function compareRecordKinds(a: { kind: string }, b: { kind: string }): number {
+  const rank = (kind: string): number => {
+    const i = (RECORD_KIND_PRIORITY as readonly string[]).indexOf(kind);
+    return i < 0 ? RECORD_KIND_PRIORITY.length : i;
+  };
+  return rank(a.kind) - rank(b.kind);
+}
+
 /** Keep only the LAST hit per (exerciseId, kind, weightKg) — that is the value to persist. */
 export function finalRecords(hits: (RecordHit & { exerciseId?: string })[]): (RecordHit & { exerciseId?: string })[] {
   const map = new Map<string, RecordHit & { exerciseId?: string }>();
