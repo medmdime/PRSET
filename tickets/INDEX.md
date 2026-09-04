@@ -224,7 +224,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
 | H-001 | Home card ⋯ menu crashes (maximum update depth) — rebuild the anchored menu | G-010, G-066 | S | done |
-| H-002 | Remove the Warm Sand accent: active tab and every GOLD usage become ink/paper | — | XS | todo |
+| H-002 | Remove the Warm Sand accent: active tab and every GOLD usage become ink/paper | — | XS | done |
 | H-003 | Seed data with real names and an invisible marker | G-056, G-066 | XS | done |
 | H-004 | Remove the profile photo: local-only app, initials avatar only | — | XS | done |
 | H-005 | Exercise media pipeline: free-exercise-db frames as thumbnails and animated page header | G-023, G-025, G-060 | M | done |
@@ -246,6 +246,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | H-021 | Content too low under native large titles (double inset); stale profile-photo label | H-013, H-004 | XS | done |
 | H-022 | Onboarding done screen never shown; wipe leaves the in-progress workout alive | G-063, H-008 | XS | done |
 | H-023 | Glow like the board (radial blobs), large title collapses on glow screens, counters on one line | H-018, H-021 | S | done |
+| H-024 | Settings root has no way back; weekday chips truncated/overlapping in the weigh-in sheet | H-013 | XS | done |
 
 ## Suggested night order (a single agent)
 

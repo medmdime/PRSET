@@ -16,10 +16,12 @@ export interface ChipProps {
   leading?: React.ReactNode;
   size?: 'md' | 'sm';
   disabled?: boolean;
+  /** Half the horizontal padding — for dense rows such as the seven weekday chips (H-024). */
+  compact?: boolean;
   style?: ViewStyle;
 }
 
-export function Chip({ label, selected, onPress, leading, size = 'md', disabled, style }: ChipProps) {
+export function Chip({ label, selected, onPress, leading, size = 'md', disabled, compact, style }: ChipProps) {
   const { c } = useTheme();
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -45,7 +47,7 @@ export function Chip({ label, selected, onPress, leading, size = 'md', disabled,
             height,
             backgroundColor: selected ? c.primary : c.s2,
             borderColor: c.line,
-            paddingHorizontal: space.lg,
+            paddingHorizontal: compact ? space.sm : space.lg,
             borderRadius: radius.pill,
             opacity: disabled ? 0.4 : 1,
           },
