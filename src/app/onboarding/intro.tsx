@@ -3,13 +3,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
+import { LineChart } from '@/components/charts/LineChart';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Wordmark } from '@/components/brand/Wordmark';
 import { Text } from '@/components/ui/Text';
+import { IconCloud, IconFileText, IconPhone } from '@/components/ui/icons';
+import { haptics } from '@/lib/haptics';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
+import { spring } from '@/theme/motion';
 import { screenMargin, space, withAlpha } from '@/theme/tokens';
 
 const SLIDES = [
@@ -18,45 +22,89 @@ const SLIDES = [
   { title: 'onboarding.slide3', body: 'onboarding.slide3Body' },
 ] as const;
 
-/** Card mocks: slide 1 = SetRow-like 3-line table, slide 2 = fake line chart
- * via 4 Views, slide 3 = lock icon. No images needed (ticket T-070). */
+/** Fixed 1RM-curve mock for slide 2: static, no interaction (sparkline + reduced motion). */
+const INTRO_CURVE = [
+  { t: 1, v: 62 },
+  { t: 2, v: 64 },
+  { t: 3, v: 63 },
+  { t: 4, v: 67 },
+  { t: 5, v: 69 },
+  { t: 6, v: 68 },
+  { t: 7, v: 72 },
+  { t: 8, v: 75 },
+];
+
+/** Card mocks: slide 1 = SetRow-like 3-line table, slide 2 = static line-curve mock,
+ * slide 3 = phone + cloud + file-text icon composition. */
 function SlideVisual({ index }: { index: number }) {
   const { c } = useTheme();
   if (index === 0) {
     return (
-      <Card>
-        {[0, 1, 2].map((r) => (
-          <View
-            key={r}
-            style={[styles.setRow, r === 1 ? { backgroundColor: withAlpha(c.success, 0.08) } : null]}
-          >
-            <View style={[styles.dot, { backgroundColor: r === 1 ? c.success : c.t4 }]} />
-            <View style={[styles.fakeLine, { backgroundColor: c.s2 }]} />
-            <View style={[styles.fakeLineShort, { backgroundColor: c.s2 }]} />
-          </View>
-        ))}
-      </Card>
-    );
-  }
-  if (index === 1) {
-    return (
-      <Card>
-        <View style={styles.bars}>
-          {[38, 64, 52, 96].map((h, i) => (
-            <View key={i} style={[styles.bar, { height: h, backgroundColor: c.s2 }]} />
+      <Card style={styles.visualCard}>
+        <View style={styles.setRowCenter}>
+          {[0, 1, 2].map((r) => (
+            <View
+              key={r}
+              style={[styles.setRow, r === 1 ? { backgroundColor: withAlpha(c.success, 0.08) } : null]}
+            >
+              <View style={[styles.dot, { backgroundColor: r === 1 ? c.success : c.t4 }]} />
+              <View style={[styles.fakeLine, { backgroundColor: c.s2 }]} />
+              <View style={[styles.fakeLineShort, { backgroundColor: c.s2 }]} />
+            </View>
           ))}
         </View>
       </Card>
     );
   }
+  if (index === 1) {
+    return (
+      <Card style={styles.visualCard}>
+        <View pointerEvents="none" style={styles.chartWrap}>
+          <LineChart data={INTRO_CURVE} height={240} sparkline reducedMotion />
+        </View>
+      </Card>
+    );
+  }
   return (
-    <Card>
-      <View style={styles.lockWrap}>
-        <View style={[styles.lockCircle, { backgroundColor: c.s1 }]}>
-          <Text variant="hLg">🔒</Text>
+    <Card style={styles.visualCard}>
+      <View style={styles.phoneWrap}>
+        <View style={[styles.phoneCircle, { backgroundColor: c.s1 }]}>
+          <IconPhone size={64} color={c.t1} />
+        </View>
+        <View style={styles.phoneRow}>
+          <View style={[styles.phoneChip, { backgroundColor: c.s1 }]}>
+            <IconCloud size={32} color={c.t1} />
+          </View>
+          <View style={[styles.phoneChip, { backgroundColor: c.s1 }]}>
+            <IconFileText size={32} color={c.t1} />
+          </View>
         </View>
       </View>
     </Card>
+  );
+}
+
+function PageDot({ active, label, onGo }: { active: boolean; label: string; onGo: () => void }) {
+  const { c } = useTheme();
+  const scale = useSharedValue(1);
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active }}
+      hitSlop={12}
+      onPressIn={() => {
+        scale.set(withSpring(0.8, spring('ui')));
+      }}
+      onPressOut={() => {
+        scale.set(withSpring(1, spring('ui')));
+      }}
+      onPress={onGo}
+      style={styles.dotHit}
+    >
+      <Animated.View style={[styles.dotPage, { backgroundColor: active ? c.t1 : c.t4 }, animated]} />
+    </Pressable>
   );
 }
 
@@ -70,17 +118,20 @@ export default function IntroScreen() {
   const [index, setIndex] = useState(0);
   const listRef = useRef<FlatList>(null);
   const set = useSettings((s) => s.set);
-  const pageWidth = width - screenMargin * 2;
 
   useEffect(() => {
     set({ onboardingStep: 'intro' });
   }, [set]);
 
+  const goTo = (i: number) => {
+    const next = Math.max(0, Math.min(SLIDES.length - 1, i));
+    haptics.selection();
+    setIndex(next);
+    listRef.current?.scrollToOffset({ offset: next * width, animated: true });
+  };
+
   return (
     <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 24 }]}>
-      <View style={styles.wordmarkWrap}>
-        <Wordmark size={40} />
-      </View>
       <FlatList
         ref={listRef}
         data={SLIDES}
@@ -88,44 +139,48 @@ export default function IntroScreen() {
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / pageWidth))}
+        getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+        onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
         renderItem={({ item, index: i }) => (
-          <View style={{ width: pageWidth, marginHorizontal: screenMargin }}>
-            <View
-              accessible
-              accessibilityRole="summary"
-              accessibilityLabel={t('onboarding.slideOf', { n: i + 1, total: SLIDES.length })}
-            >
-              <SlideVisual index={i} />
-              <Text variant="hLg" style={styles.title}>
-                {t(item.title)}
-              </Text>
-              <Text variant="body" tone="t2" numberOfLines={2}>
-                {t(item.body)}
-              </Text>
+          <View style={{ width }}>
+            <View style={{ paddingHorizontal: screenMargin }}>
+              <Pressable
+                onPress={(e) => {
+                  if (e.nativeEvent.locationX > width / 2 && i < SLIDES.length - 1) goTo(i + 1);
+                }}
+              >
+                <View
+                  accessible
+                  accessibilityRole="summary"
+                  accessibilityLabel={t('onboarding.slideOf', { n: i + 1, total: SLIDES.length })}
+                >
+                  <SlideVisual index={i} />
+                  <Text variant="hLg" style={styles.title}>
+                    {t(item.title)}
+                  </Text>
+                  <Text variant="body" tone="t2" numberOfLines={2}>
+                    {t(item.body)}
+                  </Text>
+                </View>
+              </Pressable>
             </View>
           </View>
         )}
       />
-      <View style={styles.dots} accessibilityRole="tablist">
+      <View
+        style={[styles.dots, { marginBottom: insets.bottom + 16 + 56 + space.sm + 48 }]}
+        accessibilityRole="tablist"
+      >
         {SLIDES.map((s, i) => (
-          <Pressable
+          <PageDot
             key={s.title}
-            accessibilityRole="tab"
-            accessibilityLabel={t('onboarding.slideOf', { n: i + 1, total: SLIDES.length })}
-            accessibilityState={{ selected: i === index }}
-            hitSlop={12}
-            onPress={() => {
-              setIndex(i);
-              listRef.current?.scrollToOffset({ offset: i * pageWidth });
-            }}
-            style={styles.dotHit}
-          >
-            <View style={[styles.dotPage, { backgroundColor: i === index ? c.t1 : c.t4 }]} />
-          </Pressable>
+            active={i === index}
+            label={t('onboarding.slideOf', { n: i + 1, total: SLIDES.length })}
+            onGo={() => goTo(i)}
+          />
         ))}
       </View>
-      <View style={[styles.dock, { paddingBottom: insets.bottom + space.lg }]}>
+      <View style={[styles.dock, { paddingBottom: insets.bottom + 16 }]}>
         <Button
           title={t('onboarding.start')}
           size="lg"
@@ -147,18 +202,27 @@ export default function IntroScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  wordmarkWrap: { alignItems: 'center', marginBottom: space.lg },
   title: { marginTop: space.lg },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingVertical: space.lg },
   dotHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   dotPage: { width: 8, height: 8, borderRadius: 4 },
-  dock: { paddingHorizontal: screenMargin, gap: space.sm },
+  dock: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: space.lg,
+    gap: space.sm,
+  },
+  visualCard: { height: 360, justifyContent: 'center' },
+  setRowCenter: { gap: space.sm },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 48, borderRadius: 10, paddingHorizontal: space.sm },
   dot: { width: 12, height: 12, borderRadius: 6 },
   fakeLine: { flex: 1, height: 12, borderRadius: 6 },
   fakeLineShort: { width: 48, height: 12, borderRadius: 6 },
-  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, height: 120 },
-  bar: { flex: 1, borderRadius: 4 },
-  lockWrap: { alignItems: 'center', paddingVertical: space.xl },
-  lockCircle: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
+  chartWrap: { justifyContent: 'center' },
+  phoneWrap: { alignItems: 'center', gap: space.lg },
+  phoneCircle: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
+  phoneRow: { flexDirection: 'row', gap: space.lg },
+  phoneChip: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
 });
