@@ -94,7 +94,7 @@ export default function BackupScreen() {
             if (outcome === 'restored') {
               set({ onboardingDone: true });
               showToast({ message: t('onboarding.restore.doneToast') });
-              router.replace('/(tabs)/workout');
+              router.replace('/(tabs)/(workout)/workout');
             } else {
               showToast({ message: t('onboarding.backup.enabledToast') });
               goProfile();

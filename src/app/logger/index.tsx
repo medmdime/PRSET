@@ -98,7 +98,7 @@ export default function LoggerScreen() {
   // black screen on the simulator). Skipped for a past-log request: the
   // date sheet owns that empty state instead.
   useEffect(() => {
-    if (!workout && !isPastRequest) router.replace('/(tabs)/workout');
+    if (!workout && !isPastRequest) router.replace('/(tabs)/(workout)/workout');
   }, [workout, router, isPastRequest]);
 
   // Past-log entry (G-065): no active workout + `?pastDate=1` presents the
@@ -110,7 +110,7 @@ export default function LoggerScreen() {
   }, [isPastRequest, workout]);
 
   const onPastSheetDismiss = () => {
-    if (!useActiveWorkout.getState().workout) router.replace('/(tabs)');
+    if (!useActiveWorkout.getState().workout) router.replace('/(tabs)/(home)');
   };
 
   // Edit mode (T-024): ✕ becomes « Annuler » — a true cancel, the DB rows

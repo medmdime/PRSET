@@ -35,10 +35,10 @@ export default function DoneScreen() {
     <OnboardingShell
       showBack={false}
       primaryTitle={t('onboarding.done.startWorkout')}
-      onPrimary={() => router.replace('/(tabs)/workout')}
+      onPrimary={() => router.replace('/(tabs)/(workout)/workout')}
       secondaryTitle={t('onboarding.done.explorePrograms')}
       onSecondary={() => {
-        router.replace('/(tabs)/routines');
+        router.replace('/(tabs)/(routines)/routines');
         router.push('/routine/programs');
       }}
     >

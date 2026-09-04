@@ -13,7 +13,7 @@ export default function Index() {
   const target = resolveOnboardingTarget({ onboardingDone, onboardingStep, questionnaireStep });
   switch (target.route) {
     case 'workout':
-      return <Redirect href="/(tabs)/workout" />;
+      return <Redirect href="/(tabs)/(workout)/workout" />;
     case 'profile':
       return <Redirect href="/onboarding/profile" />;
     case 'questionnaire':

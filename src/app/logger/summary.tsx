@@ -104,7 +104,7 @@ export default function SummaryScreen() {
     const dest = summaryDestination(list, wid ?? doneId ?? sheet?.workoutId ?? null);
     if (dest.route === 'celebration') router.replace({ pathname: '/logger/celebration', params: { workoutId: dest.workoutId } });
     else if (dest.route === 'detail') { router.dismissAll(); router.replace({ pathname: '/workout/[id]', params: { id: dest.workoutId } }); }
-    else { router.dismissAll(); router.replace('/(tabs)/workout'); }
+    else { router.dismissAll(); router.replace('/(tabs)/(workout)/workout'); }
     showToast({ message: t('workout.summary.savedToast') });
   };
   const onSave = async () => {

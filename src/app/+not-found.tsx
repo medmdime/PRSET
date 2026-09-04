@@ -13,7 +13,7 @@ export default function NotFoundScreen() {
   const router = useRouter();
   return (
     <Screen>
-      <EmptyState title={t('links.unknown')} cta={{ title: t('tabs.workout'), onPress: () => router.replace('/(tabs)/workout') }} />
+      <EmptyState title={t('links.unknown')} cta={{ title: t('tabs.workout'), onPress: () => router.replace('/(tabs)/(workout)/workout') }} />
     </Screen>
   );
 }

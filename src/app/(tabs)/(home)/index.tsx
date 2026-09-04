@@ -156,7 +156,7 @@ export default function HomeScreen() {
       <EmptyState
         title={t('home.emptyTitle')}
         body={t('home.emptyBody')}
-        cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout'), size: 'lg' }}
+        cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/(workout)/workout'), size: 'lg' }}
       />
       <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push({ pathname: '/logger', params: { pastDate: '1' } })} />
     </>
