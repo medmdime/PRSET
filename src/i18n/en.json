@@ -660,7 +660,7 @@
     "title": "Profile",
     "dashboard": "Statistics",
     "calendar": "Calendar",
-    "history": "Workout history",
+    "history": "History",
     "measures": "Measurements",
     "records": "All my records",
     "settings": "Settings",
@@ -1359,7 +1359,7 @@
     "filterExerciseAll": "Exercise: all",
     "filterExerciseNamed": "Exercise: {{name}}",
     "filterKindAll": "Type: all",
-    "empty": "No records yet. Finish a workout!"
+    "empty": "No records yet — every completed set could be one."
   },
   "muscles": {
     "pectoraux": "Chest",
