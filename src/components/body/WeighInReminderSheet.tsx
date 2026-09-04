@@ -142,6 +142,7 @@ export const WeighInReminderSheet = forwardRef<WeighInReminderSheetHandle>(funct
                     label={t(`weekdays.short.${d.short}`)}
                     selected={days.includes(d.day)}
                     onPress={() => toggleDay(d.day)}
+                    compact
                     style={styles.chip}
                   />
                 </View>
@@ -191,7 +192,7 @@ const styles = StyleSheet.create({
   content: { gap: space.md },
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
   open: { gap: space.sm },
-  days: { flexDirection: 'row', gap: space.xs },
+  days: { flexDirection: 'row', gap: space.xs, height: 32 },
   day: { flex: 1 },
   chip: { flex: 1 },
   timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },

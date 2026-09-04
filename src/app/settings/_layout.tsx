@@ -1,21 +1,30 @@
-import { Stack } from 'expo-router';
-import React from 'react';
+import { Stack, useRouter } from 'expo-router';
+import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { IconButton } from '@/components/ui/IconButton';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 import { headerBlur } from '@/components/navigation/native-header';
 
 /**
  * Settings stack (H-013): native headers with large titles everywhere; the
- * native back chevron replaces the custom `Screen back` buttons (deep-link
- * edge: landing directly on a sub-screen shows no back affordance — TODO).
+ * native back chevron replaces the custom `Screen back` buttons. The stack
+ * root is pushed from the Profil tab by the parent stack, so it has no
+ * previous route of its own: H-024 gives it an explicit chevron that pops
+ * the parent (same pattern as import/index.tsx). Deep-link edge: landing
+ * directly on a sub-screen still shows no back affordance — TODO.
  */
 export const unstable_settings = { anchor: 'index' };
 
 export default function SettingsLayout() {
   const { c, scheme } = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
+  const goBack = useCallback(() => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/(profile)/profile');
+  }, [router]);
   return (
     <Stack
       screenOptions={{
@@ -30,7 +39,13 @@ export default function SettingsLayout() {
         contentStyle: { backgroundColor: c.bg },
       }}
     >
-      <Stack.Screen name="index" options={{ title: t('settings.title') }} />
+      <Stack.Screen
+        name="index"
+        options={{
+          title: t('settings.title'),
+          headerLeft: () => <IconButton icon="chevron-left" label={t('common.back')} size={36} onPress={goBack} />,
+        }}
+      />
       <Stack.Screen name="backup" options={{ title: t('settings.pages.backup.title') }} />
       <Stack.Screen name="backup/restore" options={{ title: t('backup.restoreTitle') }} />
       <Stack.Screen name="units" options={{ title: t('settings.units') }} />

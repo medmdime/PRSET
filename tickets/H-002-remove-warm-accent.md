@@ -1,6 +1,6 @@
 # H-002 · Remove the Warm Sand accent: active tab and every GOLD usage become ink/paper
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** —
 - **Spec:** `docs/DESIGN.md` §palette, board table (Tab bar labels `t3` / `nav` active)
@@ -23,9 +23,10 @@ The user wants the orange/gold accent gone: the active tab reads in black (light
 ## Acceptance criteria
 
 - [ ] `grep -rn "GOLD\|#D9C58B\|#8A6D1F\|#F2B92C" src` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Delivered inside H-019 (the OpenCode run for this ticket died at start on "database is locked" and its empty branch was merged as a no-op). `nav` = t1 in both palettes, `GOLD` deleted, disc / PR badge / confetti are ink-paper.
+- Criterion 1 stays unticked on purpose: `grep` still finds `#F2B92C` once — the 15 kg plate colour in the plate palette (IWF standard), which is a fact of the plate calculator, not an accent.
