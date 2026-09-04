@@ -28,6 +28,9 @@ import { useDashboardData } from './useDashboardData';
 import { VolumeCard } from './VolumeCard';
 import { WeightCard } from './WeightCard';
 
+/** Dashboard periods per spec 06: exactly 8S · 3M · 6M · 1A · Tout — 1M lives only on the exercise Charts tab (G-066). */
+const DASHBOARD_PERIODS: Period[] = ['8S', '3M', '6M', '1A', 'all'];
+
 /**
  * Dashboard 5.3 (spec 06.3): 8 cards under one period control.
  * Long-press a card (rigid haptic) → reorder mode: long-press drag via
@@ -120,7 +123,7 @@ export function Dashboard() {
           <Button title={t('common.done')} variant="secondary" size="sm" onPress={() => setReordering(false)} />
         ) : null}
       </View>
-      <PeriodControl value={period as Period} onChange={(p) => set({ dashboardPeriod: p as DashboardPeriod })} />
+      <PeriodControl value={period as Period} onChange={(p) => set({ dashboardPeriod: p as DashboardPeriod })} options={DASHBOARD_PERIODS} />
       {reordering ? (
         <Text variant="caption" tone="t3">
           {t('dashboard.reorderHint')}

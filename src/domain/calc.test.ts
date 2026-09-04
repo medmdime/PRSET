@@ -66,7 +66,14 @@ describe('formatting', () => {
     expect(formatWeight(12450)).toBe('12 450 kg');
     expect(formatWeight(12450, 'kg', { tonnes: true })).toBe('12,4 t'); // spec 06.3 example
     expect(formatWeight(9999, 'kg', { tonnes: true })).toBe('9 999 kg');
-    expect(formatWeight(100, 'lb')).toBe('220,46 lb');
+    expect(formatWeight(100, 'lb')).toBe('220,5 lb'); // at most 1 decimal (G-066)
+  });
+  test('compact volumes in both units (G-066)', () => {
+    expect(formatWeight(12450, 'kg', { tonnes: true })).toBe('12,4 t');
+    expect(formatWeight(8540.4, 'kg', { tonnes: true })).toBe('8 540 kg');
+    expect(formatWeight(8319.8, 'lb', { tonnes: true })).toBe('18 342 lb');
+    expect(formatWeight(32, 'lb')).toBe('70,5 lb');
+    expect(formatWeight(60)).toBe('60 kg');
   });
   test('short set formats per measure type', () => {
     expect(formatSetShort({ weightKg: 80, reps: 8 }, 'weight_reps')).toBe('80 × 8');

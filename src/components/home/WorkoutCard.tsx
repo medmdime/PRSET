@@ -6,7 +6,6 @@ import { Image } from 'expo-image'
 
 import { Card } from '@/components/ui/Card'
 import { PressableScale } from '@/components/ui/PressableScale'
-import { Chip } from '@/components/ui/Chip'
 import { IconButton } from '@/components/ui/IconButton'
 import { Text } from '@/components/ui/Text'
 import { formatDurationHuman, formatWeight } from '@/domain/calc'
@@ -16,6 +15,7 @@ import { dateCaption } from '@/lib/date-caption'
 import type { Workout } from '@/db/schema'
 import type { WorkoutCardPreview } from '@/db/repo/workouts'
 import { useSettings } from '@/store/settings'
+import { useTheme } from '@/theme/ThemeProvider'
 import { radius, space } from '@/theme/tokens'
 
 interface WorkoutCardProps {
@@ -63,9 +63,9 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
 
   const chips = (
     <View style={styles.chips}>
-      <Chip size="sm" label={t('home.chipDuration', { duration: durationHuman })} />
-      <Chip size="sm" label={t('home.chipVolume', { volume: volumeHuman })} />
-      {workout.prCount > 0 ? <Chip size="sm" selected label={t('home.chipRecords', { count: workout.prCount })} /> : null}
+      <StaticPill label={t('home.chipDuration', { duration: durationHuman })} />
+      <StaticPill label={t('home.chipVolume', { volume: volumeHuman })} />
+      {workout.prCount > 0 ? <StaticPill selected label={t('home.chipRecords', { count: workout.prCount })} /> : null}
     </View>
   )
 
@@ -92,51 +92,77 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
     )
   }
 
+  // No Pressable may nest inside the navigation Pressable: an inner pressable
+  // claims the touch responder (RN Pressability: every enabled Pressable does,
+  // even with no onPress — Chip always renders one), so the card onPress would
+  // never fire for taps landing on it. The ⋯ is a sibling, absolutely
+  // positioned over the header's reserved slot (G-066).
   return (
-    <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } })}>
-      <Card style={styles.card}>
-        <View style={styles.header}>
-          <Text variant="headline" numberOfLines={1} style={styles.title}>
-            {workout.title}
-          </Text>
-          <IconButton icon="more-horizontal" label={t('common.moreActions')} size={44} onPress={onMenu ?? (() => {})} />
-        </View>
-        <Text variant="caption" tone="t3">
-          {t('home.cardMeta', { relative: dateCaption(workout.startedAt, locale, t), duration: durationHuman })}
-        </Text>
-        {chips}
-        {preview ? (
-          <View style={styles.preview}>
-            {preview.exercises.slice(0, 3).map((e) => (
-              <Text key={e.exerciseId} variant="bodySm" tone="t2" numberOfLines={1}>
-                {t('home.exerciseLine', { count: e.setCount, name: names.get(e.exerciseId) ?? e.exerciseId })}
-              </Text>
-            ))}
+    <View style={styles.shell}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } })}>
+        <Card style={styles.card}>
+          <View style={styles.header}>
+            <Text variant="headline" numberOfLines={1} style={styles.title}>
+              {workout.title}
+            </Text>
           </View>
-        ) : null}
-        {preview && preview.exerciseCount > 3 ? (
           <Text variant="caption" tone="t3">
-            {t('home.seeAllExercises', { count: preview.exerciseCount })}
+            {t('home.cardMeta', { relative: dateCaption(workout.startedAt, locale, t), duration: durationHuman })}
           </Text>
-        ) : null}
-        {workout.importSource === 'strava' ? (
-          <Text variant="micro" tone="t3">
-            {t('strava.poweredBy')}
-          </Text>
-        ) : null}
-        {photo ? <Image source={{ uri: photo }} cachePolicy="disk" contentFit="cover" transition={150} style={styles.photo} /> : null}
-      </Card>
-    </PressableScale>
+          {chips}
+          {preview ? (
+            <View style={styles.preview}>
+              {preview.exercises.slice(0, 3).map((e) => (
+                <Text key={e.exerciseId} variant="bodySm" tone="t2" numberOfLines={1}>
+                  {t('home.exerciseLine', { count: e.setCount, name: names.get(e.exerciseId) ?? e.exerciseId })}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+          {preview && preview.exerciseCount > 3 ? (
+            <Text variant="caption" tone="t3">
+              {t('home.seeAllExercises', { count: preview.exerciseCount })}
+            </Text>
+          ) : null}
+          {workout.importSource === 'strava' ? (
+            <Text variant="micro" tone="t3">
+              {t('strava.poweredBy')}
+            </Text>
+          ) : null}
+          {photo ? <Image source={{ uri: photo }} cachePolicy="disk" contentFit="cover" transition={150} style={styles.photo} /> : null}
+        </Card>
+      </PressableScale>
+      <IconButton icon="more-horizontal" label={t('common.moreActions')} size={44} onPress={onMenu ?? (() => {})} style={styles.more} />
+    </View>
   )
 })
 
+/**
+ * Non-interactive pill with the Chip sm look (same height, padding, radius).
+ * Used inside the navigation Pressable where a real Chip — always a Pressable
+ * itself — would swallow the card tap (G-066). Shared Chip is untouched.
+ */
+function StaticPill({ label, selected }: { label: string; selected?: boolean }) {
+  const { c } = useTheme()
+  return (
+    <View style={[styles.pill, { backgroundColor: selected ? c.primary : 'transparent', borderColor: c.line }]}>
+      <Text variant="caption" tone={selected ? 'ink' : 't1'}>
+        {label}
+      </Text>
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
+  shell: { position: 'relative' },
+  more: { position: 'absolute', top: space.lg, right: space.lg },
   card: { gap: space.sm },
   compact: { gap: space.xs, minHeight: 72 },
   compactRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, paddingRight: 48 },
   title: { flex: 1 },
   chips: { flexDirection: 'row', gap: space.sm },
+  pill: { height: 28, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   preview: { gap: space.xs },
   photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md },
 })
