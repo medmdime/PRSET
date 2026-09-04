@@ -1,6 +1,6 @@
 # I-009 · Native headers on every page, native blur, iOS 26 glass buttons, compact title font
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-013, H-019, H-021
 - **Spec:** `.agents/skills/expo-router/SKILL.md` (headers), `docs/DESIGN.md` §Type (Cabinet Grotesk titles)
@@ -35,12 +35,14 @@ the circle. The compact (collapsed) title uses the display font like the large o
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "RoutineDetailAppBar" src | wc -l` = 0.
-- [ ] `grep -n "variant=\"header\"\|variant: 'header'" src/app src/components | wc -l` ≥ 4; `grep -n "26" src/components/ui/IconButton.tsx src/components/navigation/native-header.ts | wc -l` ≥ 1.
-- [ ] `grep -rn "nativeHeaderOptions\|NATIVE_HEADER" src/app --include=_layout.tsx | wc -l` ≥ 6.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "RoutineDetailAppBar" src | wc -l` = 0.
+- [x] `grep -n "variant=\"header\"\|variant: 'header'" src/app src/components | wc -l` ≥ 4; `grep -n "26" src/components/ui/IconButton.tsx src/components/navigation/native-header.ts | wc -l` ≥ 1.
+- [x] `grep -rn "nativeHeaderOptions\|NATIVE_HEADER" src/app --include=_layout.tsx | wc -l` ≥ 6.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- `IconButton variant="header"` forces a 36 pt box: icon-only on iOS ≥ 26 (native glass bubble is the chrome), ghost circle below; applied to all 10 headerLeft/headerRight IconButtons. RoutineMenu's ⋯ trigger keeps its own circle (custom MenuView view, not a bar button, so no native bubble covers it).
+- Picker: custom header row + Field search removed (native search bar owns the query, "Créer" moved to headerRight); top pad follows HeaderHeightContext. Import: custom handle/title/✕ row removed (native grabber + header). Cabinet Grotesk ships Medium only, used for both large and compact titles.
+- // TODO(visual): confirm on device below iOS 26 that header circles read well on the transparent chrome, and on iOS 26 that no double bubble appears around ⋯/＋/close; check picker search bar focus and large-title collapse on routine detail.
