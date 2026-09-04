@@ -1,6 +1,6 @@
 # G-009 · Home workout card to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/02-home.md` lines 20-70, `docs/DESIGN.md` board table (card padding 16)
@@ -25,11 +25,13 @@ Make WorkoutCard match the spec anatomy. Every numbered item is independent; do 
 
 ## Acceptance criteria
 
-- [ ] `grep -n "home.chipDuration\|home.cardMeta\|accessibilityActions" src/components/home/WorkoutCard.tsx` ≥ 3.
-- [ ] `grep -n "16 / 9\|padding: space.md" src/components/home/WorkoutCard.tsx` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "home.chipDuration\|home.cardMeta\|accessibilityActions" src/components/home/WorkoutCard.tsx` ≥ 3.
+- [x] `grep -n "16 / 9\|padding: space.md" src/components/home/WorkoutCard.tsx` → 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- All 6 items in WorkoutCard + date-caption; also fixed chips passing ms to formatDurationHuman (now seconds) and added optional onShare/onEdit/onDelete props (default to onMenu) so a11y actions can diverge from the menu later without touching callers.
+- New test src/lib/date-caption.test.ts pins today / <7d relative / ≥7d short date (fr "10 août", en "10 Aug").
+// TODO(visual): human eye needed for card padding default (16), 4:3 photo, filled records chip, and ⋯ 44pt hit area on device.
