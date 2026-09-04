@@ -1,6 +1,6 @@
 # G-069 · Simulator findings, round 4 (back affordances, period controls, chart scale, warnings banner, captions)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-038, G-039, G-043, G-063, G-066, G-067
 - **Spec:** `docs/screens/06-profile-stats.md`, `docs/screens/07-body.md`, `.agents/skills/expo-router/SKILL.md`
@@ -25,12 +25,14 @@ Defects the tester saw on the profile sub-screens and the body detail on the sim
 
 ## Acceptance criteria
 
-- [ ] `grep -n "back" src/app/profile/calendar.tsx src/app/profile/history.tsx src/app/profile/records.tsx` shows the Screen prop on all three; `grep -n "common.back" src/app/profile/calendar.tsx src/app/profile/history.tsx` → no footer button.
-- [ ] `grep -n "options" src/components/charts/PeriodControl.tsx` ≥ 1; `grep -n "'8S'" src/app/body/\[kind\].tsx src/components/exercises/page/ChartsTab.tsx` → 0.
-- [ ] `grep -n "domain\|yDomain\|min - \|pad" src/components/charts/LineChart.tsx` shows the data-driven y-domain; a test in `adapters.test.ts` or `LineChart.test.ts` covers it.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "back" src/app/profile/calendar.tsx src/app/profile/history.tsx src/app/profile/records.tsx` shows the Screen prop on all three; `grep -n "common.back" src/app/profile/calendar.tsx src/app/profile/history.tsx` → no footer button.
+- [x] `grep -n "options" src/components/charts/PeriodControl.tsx` ≥ 1; `grep -n "'8S'" src/app/body/\[kind\].tsx src/components/exercises/page/ChartsTab.tsx` → 0.
+- [x] `grep -n "domain\|yDomain\|min - \|pad" src/components/charts/LineChart.tsx` shows the data-driven y-domain; a test in `adapters.test.ts` or `LineChart.test.ts` covers it.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Items 1/2/3/5/6 done and grep/test-verified: `Screen back` on all three profile screens (calendar keeps its spec'd `calendar.logPast` footer; history's spec lists no footer CTA so its footer + now-dead `LogPastWorkoutSheet` were removed); body detail passes `BODY_PERIODS 1M·3M·6M·1A·Tout` and `ChartsTab` reuses shared `PeriodControl` (no surface shows `1M`+`8S` together); `lineYDomain` in `charts/adapters.ts` (pad = max(5 % range, 1 unit), goal included; bars untouched) is always passed to `CartesianChart`; sub-60 s durations render `< 1 min` via `formatDurationHuman`; record value has `numberOfLines={1}` + `adjustsFontSizeToFit`.
+- Item 4 (warnings banner): no simulator/Metro available in this worktree environment, so no live warning list could be captured. Static audit found no import-time sources left: `expo-notifications` loads only lazily (`lib/notifications.ts`, `lib/notify-now.ts`, `lib/reminders.ts`), no `LogBox`/`console` silencing exists, all animation goes through Reanimated, and the `localhost/strava` route is an intentional OAuth landing. No global silencing added.
+- // TODO(visual): human to confirm on simulator — (a) no LogBox banner on cold start, (b) app-bar back chevron on calendar/history/records with no footer Retour, (c) weight curve no longer pinned at zero, (d) `< 1 min` chip and unwrapped record values at font scale 1.3.
