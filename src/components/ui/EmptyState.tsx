@@ -5,13 +5,13 @@ import Svg, { Ellipse, Rect } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
-import { Button } from './Button';
+import { Button, type ButtonSize } from './Button';
 import { Text } from './Text';
 
 export interface EmptyStateProps {
   title: string;
   body?: string;
-  cta?: { title: string; onPress: () => void };
+  cta?: { title: string; onPress: () => void; size?: ButtonSize };
   illustration?: React.ReactNode;
 }
 
@@ -38,7 +38,7 @@ export function EmptyState({ title, body, cta, illustration }: EmptyStateProps) 
           {body}
         </Text>
       ) : null}
-      {cta ? <Button title={cta.title} onPress={cta.onPress} size="md" style={styles.cta} /> : null}
+      {cta ? <Button title={cta.title} onPress={cta.onPress} size={cta.size ?? 'md'} style={styles.cta} /> : null}
     </View>
   );
 }

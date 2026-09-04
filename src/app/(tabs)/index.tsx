@@ -16,7 +16,6 @@ import { Wordmark } from '@/components/brand/Wordmark'
 import { StreakBadge } from '@/components/home/StreakBadge'
 import { SupportCard } from '@/components/home/SupportCard'
 import { WorkoutCard } from '@/components/home/WorkoutCard'
-import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet'
 import { db } from '@/db/client'
 import { workouts, type Workout } from '@/db/schema'
 import { useBottomInset } from '@/components/navigation/BannerSlot'
@@ -132,7 +131,6 @@ export default function HomeScreen() {
   const [menu, setMenu] = useState<{ workout: Workout; pageX: number; pageY: number } | null>(null)
   const rowRefs = useRef(new Map<string, View>())
   const listRef = useRef<FlatList<Workout> | null>(null)
-  const logPastRef = useRef<LogPastWorkoutSheetHandle>(null)
   const isReady = rows !== undefined
 
   const list = useMemo(() => [...((rows as unknown as Workout[]) ?? []), ...extra], [rows, extra])
@@ -177,8 +175,12 @@ export default function HomeScreen() {
 
   const empty = isReady && list.length === 0 ? (
     <>
-      <EmptyState title={t('home.emptyTitle')} body={t('home.emptyBody')} cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout' as never) }} />
-      <Button title={t('home.logPast')} variant="ghost" onPress={() => logPastRef.current?.open()} />
+      <EmptyState
+        title={t('home.emptyTitle')}
+        body={t('home.emptyBody')}
+        cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout' as never), size: 'lg' }}
+      />
+      <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push('/logger?pastDate=1' as never)} />
     </>
   ) : null
 
@@ -243,7 +245,6 @@ export default function HomeScreen() {
         <CardMenuAnchor pageX={menu?.pageX} pageY={menu?.pageY} />
         {menu ? <CardMenuContent workout={menu.workout} /> : null}
       </DropdownMenu.Root>
-      <LogPastWorkoutSheet ref={logPastRef} />
     </Screen>
   )
 }
