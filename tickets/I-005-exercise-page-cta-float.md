@@ -1,6 +1,6 @@
 # I-005 · Exercise page: the bottom CTA floats above the home indicator and never covers the + button
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-011, H-013
 - **Spec:** `docs/screens/05-exercises.md` §page, `docs/DESIGN.md` §"Board values"
@@ -27,10 +27,12 @@ home indicator area. It must float: `space.lg` above the bottom safe inset, full
 
 ## Acceptance criteria
 
-- [ ] `grep -n "insets.bottom + space.lg\|bottomInset + space.lg" "src/app/exercise/[id].tsx" src/components/exercises/page/ExercisePageContent.tsx | wc -l` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "insets.bottom + space.lg\|bottomInset + space.lg" "src/app/exercise/[id].tsx" src/components/exercises/page/ExercisePageContent.tsx | wc -l` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- New `ExerciseCtaDock` (absolute, `left/right: screenMargin`, `bottom: insets.bottom + space.lg`): primary lg Button overridden to `radius.pill` with `boxShadow: shadows.tabDisc` on dark (TabCenterButton precedent) + 48-pt react-native-svg fade (transparent → `c.bg`) above it, touches pass through except the button. Scroll content padded `insets.bottom + space.lg + 56 + space.lg` in both the route and `ExercisePageContent`.
+- CTA label: `common.add` (a11y addToWorkout/addToRoutine) when a workout/routine is open, else `workout.startEmpty` which starts an empty workout, adds the exercise and toasts `addedToWorkout` (no new i18n keys, store APIs only, no logger routing touched for I-001). H-011 media header untouched.
+// TODO(visual): human eye needed on device — CTA clearance above the home indicator, fade subtlety over scrolled charts, and pill shadow in light register (dark-only per board precedent).
