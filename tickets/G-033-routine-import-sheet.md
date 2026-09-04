@@ -1,6 +1,6 @@
 # G-033 · Routine import as a sheet with the spec keys
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/04-routines.md` lines 262-290

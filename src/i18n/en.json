@@ -523,12 +523,6 @@
       "link": "Copy the link",
       "copied": "Link copied",
       "tooLarge": "Routine too large for a link — send the file instead"
-    },
-    "import": {
-      "title": "Add to my routines",
-      "add": "Add",
-      "invalid": "This routine file is invalid",
-      "added": "Routine added to your routines"
     }
   },
   "exercises": {

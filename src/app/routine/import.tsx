@@ -54,7 +54,7 @@ export default function RoutineImportScreen() {
 
   if (state.status === 'loading') {
     return (
-      <Screen title={t('routines.import.title')}>
+      <Screen title={t('routines.share.importTitle')}>
         <Text variant="body" tone="t3">
           {t('common.loading')}
         </Text>
@@ -64,9 +64,9 @@ export default function RoutineImportScreen() {
 
   if (state.status === 'invalid') {
     return (
-      <Screen title={t('routines.import.title')}>
+      <Screen title={t('routines.share.importTitle')}>
         <Text variant="body" tone="t2">
-          {t('routines.import.invalid')}
+          {t('routines.share.invalidFile')}
         </Text>
         <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} />
       </Screen>
@@ -79,7 +79,7 @@ export default function RoutineImportScreen() {
   const hidden = file.routine.exercises.length - shown.length;
 
   return (
-    <Screen title={t('routines.import.title')}>
+    <Screen title={t('routines.share.importTitle')}>
       <Card>
         <Text variant="hSm">{file.routine.title}</Text>
         {file.routine.sharedBy ? (
@@ -114,12 +114,12 @@ export default function RoutineImportScreen() {
         ) : null}
       </Card>
       <Button
-        title={t('routines.import.add')}
+        title={t('common.add')}
         variant="primary"
         size="lg"
         onPress={() => {
           const { routineId } = importRoutineFile(db, file);
-          showToast({ message: t('routines.import.added') });
+          showToast({ message: t('routines.toast.imported') });
           router.replace(`/routine/${routineId}` as never);
         }}
       />
