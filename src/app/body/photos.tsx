@@ -182,11 +182,11 @@ export default function ProgressPhotosScreen() {
 
 const styles = StyleSheet.create({
   list: { flex: 1 },
-  content: { gap: space.md, paddingHorizontal: screenMargin, paddingBottom: 96 },
+  content: { gap: space.md, paddingHorizontal: screenMargin, paddingBottom: space.s96 },
   header: { gap: space.sm },
   accessoryRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   section: { gap: space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   cell: { width: '32%' },
-  fab: { position: 'absolute', right: screenMargin, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  fab: { position: 'absolute', right: screenMargin, width: 56, height: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

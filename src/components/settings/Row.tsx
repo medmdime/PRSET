@@ -69,6 +69,6 @@ export function Row({ label, caption, value, chevron, right, leading, onPress, t
 const styles = StyleSheet.create({
   row: { minHeight: 56, justifyContent: 'center', paddingHorizontal: space.lg, paddingVertical: space.sm },
   inner: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touch.min - 16 },
-  texts: { flex: 1, gap: 2 },
+  texts: { flex: 1, gap: space.xxs },
   value: { textAlign: 'right' },
 });

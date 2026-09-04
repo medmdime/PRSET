@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 const MOCK_WEEKS = [2, 3, 4, 2, 3, 4, 3, 4];
 const MAX = 7;
@@ -61,6 +61,6 @@ export function FrequencyPreview({ goal }: { goal: number }) {
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   chart: { height: CHART_H, flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, position: 'relative' },
-  bar: { flex: 1, borderRadius: 4 },
+  bar: { flex: 1, borderRadius: radius.xs },
   goalLine: { position: 'absolute', left: 0, right: 0, borderTopWidth: 1, borderStyle: 'dashed' },
 });

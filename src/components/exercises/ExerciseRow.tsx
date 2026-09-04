@@ -88,8 +88,8 @@ export const ExerciseRow = React.memo(function ExerciseRow({
 const styles = StyleSheet.create({
   row: { height: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderWidth: 1, borderRadius: radius.md },
   thumb: { width: 40, height: 40 },
-  texts: { flex: 1, gap: 2 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  texts: { flex: 1, gap: space.xxs },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.s6 },
   name: { flexShrink: 1 },
   perso: { height: 20, paddingHorizontal: space.sm, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   box: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },

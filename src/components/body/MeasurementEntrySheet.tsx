@@ -23,7 +23,7 @@ import { getLocale, useLocale } from '@/lib/locale';
 import { confirm } from '@/store/dialog';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 export interface EntryOpen {
   kind: MeasurementKind;
@@ -229,5 +229,5 @@ const styles = StyleSheet.create({
   valueField: { minHeight: 56 },
   dateRow: { minHeight: 44, justifyContent: 'center' },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  thumb: { width: 56, height: 56, borderRadius: 12 },
+  thumb: { width: 56, height: 56, borderRadius: radius.md },
 });

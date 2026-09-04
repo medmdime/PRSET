@@ -27,7 +27,7 @@ import type { ImportSource } from '@/domain/enums';
 import { useImportStore } from '@/store/import';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 function isSource(value: string | undefined): value is ImportSource {
   return value === 'hevy' || value === 'strong';
@@ -239,6 +239,6 @@ const styles = StyleSheet.create({
   rowInner: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   rowLabel: { flex: 1 },
   step: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  pill: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  pill: { width: 24, height: 24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   stepText: { flex: 1 },
 });

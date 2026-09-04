@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { IconTrash } from '@/components/ui/icons';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 interface HistoryRowProps {
   dateLabel: string;
@@ -103,5 +103,5 @@ const styles = StyleSheet.create({
   press: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56, paddingVertical: space.xs },
   date: { width: 72 },
   note: { flex: 1 },
-  thumb: { width: 32, height: 32, borderRadius: 8 },
+  thumb: { width: 32, height: 32, borderRadius: radius.sm },
 });

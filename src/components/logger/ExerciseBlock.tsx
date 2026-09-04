@@ -143,8 +143,8 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
 const styles = StyleSheet.create({
   card: { padding: space.lg, gap: space.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  headerTexts: { flex: 1, gap: 2 },
-  supersetPill: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.xs },
+  headerTexts: { flex: 1, gap: space.xxs },
+  supersetPill: { alignSelf: 'flex-start', paddingHorizontal: space.s6, paddingVertical: space.xxs, borderRadius: radius.xs },
   pickHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   checkbox: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   addSet: { marginTop: space.xs },

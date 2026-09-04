@@ -14,7 +14,7 @@ import { formatNumber, kgToUnit } from '@/domain/calc';
 import { poseShortLabel } from '@/domain/photos';
 import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, withAlpha } from '@/theme/tokens';
+import { radius, space, withAlpha } from '@/theme/tokens';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 
@@ -74,7 +74,7 @@ export function PhotoTile({
 const styles = StyleSheet.create({
   tile: { flex: 1, aspectRatio: 1, borderRadius: radius.sm, overflow: 'hidden' },
   image: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
-  scrim: { position: 'absolute', left: 4, bottom: 4, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.sm },
-  poseChip: { position: 'absolute', top: 4, right: 4, height: 20, minWidth: 20, paddingHorizontal: 6, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  check: { position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  scrim: { position: 'absolute', left: 4, bottom: 4, paddingHorizontal: space.s6, paddingVertical: space.xxs, borderRadius: radius.sm },
+  poseChip: { position: 'absolute', top: 4, right: 4, height: 20, minWidth: 20, paddingHorizontal: space.s6, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  check: { position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
 });

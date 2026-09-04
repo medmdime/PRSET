@@ -7,8 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import type { ParseResult } from '@/import/types';
-import { useLocale } from '@/lib/locale';
 import { space } from '@/theme/tokens';
+import { useLocale } from '@/lib/locale';
 
 /** The board's 3 stat tiles: Séances / Exercices reconnus / À associer. */
 export function PreviewStats({ parsed, recognised, toMap }: { parsed: ParseResult; recognised: number; toMap: number }) {

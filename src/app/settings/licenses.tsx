@@ -44,6 +44,6 @@ export default function LicensesScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 2, marginTop: space.sm },
+  row: { gap: space.xxs, marginTop: space.sm },
   name: { flex: 1 },
 });

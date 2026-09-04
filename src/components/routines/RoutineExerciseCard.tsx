@@ -48,5 +48,5 @@ export function RoutineExerciseCard({
 const styles = StyleSheet.create({
   exerciseWrap: { flexDirection: 'row', gap: space.sm },
   supersetBar: { width: 4, borderRadius: radius.pill, alignSelf: 'stretch' },
-  exerciseCard: { flex: 1, gap: 6 },
+  exerciseCard: { flex: 1, gap: space.s6 },
 });

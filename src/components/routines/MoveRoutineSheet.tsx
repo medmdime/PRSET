@@ -90,6 +90,6 @@ export const MoveRoutineSheet = forwardRef<MoveRoutineSheetHandle, { onNewFolder
 const styles = StyleSheet.create({
   content: { gap: space.sm },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  radio: { width: 20, height: 20, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 10, height: 10, borderRadius: radius.pill },
 });

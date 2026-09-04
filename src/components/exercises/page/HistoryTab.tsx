@@ -136,7 +136,7 @@ export function HistoryTab({ exerciseId, measureType, unit }: { exerciseId: stri
 
 const styles = StyleSheet.create({
   container: { gap: space.md },
-  card: { gap: 6 },
+  card: { gap: space.s6 },
   row: { flexDirection: 'row', alignItems: 'center' },
   col: { flex: 1, textAlign: 'left' },
 });

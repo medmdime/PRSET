@@ -288,9 +288,9 @@ const styles = StyleSheet.create({
   pressHighlight: { ...StyleSheet.absoluteFill },
   pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },
-  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderWidth: 1, borderRadius: radius.row },
+  typeRow: { flexDirection: 'row', alignItems: 'center', gap: space.s10, padding: space.s10, borderWidth: 1, borderRadius: radius.row },
   typeDot: { width: 10, height: 10, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
-  typeTexts: { flex: 1, gap: 2 },
+  typeTexts: { flex: 1, gap: space.xxs },
   check: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   badge: { width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginLeft: space.xs },
 });

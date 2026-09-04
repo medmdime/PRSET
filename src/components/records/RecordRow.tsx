@@ -93,6 +93,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  main: { flex: 1, gap: 2 },
-  right: { alignItems: 'flex-end', gap: 2 },
+  main: { flex: 1, gap: space.xxs },
+  right: { alignItems: 'flex-end', gap: space.xxs },
 });

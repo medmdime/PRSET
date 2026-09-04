@@ -14,7 +14,7 @@ import { haptics } from '@/lib/haptics';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spring } from '@/theme/motion';
-import { screenMargin, space, withAlpha } from '@/theme/tokens';
+import { radius, screenMargin, space, withAlpha } from '@/theme/tokens';
 
 const SLIDES = [
   { title: 'onboarding.slide1', body: 'onboarding.slide1Body' },
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   title: { marginTop: space.lg },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingVertical: space.lg },
   dotHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  dotPage: { width: 8, height: 8, borderRadius: 4 },
+  dotPage: { width: 8, height: 8, borderRadius: radius.pill },
   dock: {
     position: 'absolute',
     left: 0,
@@ -216,13 +216,13 @@ const styles = StyleSheet.create({
   },
   visualCard: { height: 360, justifyContent: 'center' },
   setRowCenter: { gap: space.sm },
-  setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 48, borderRadius: 10, paddingHorizontal: space.sm },
-  dot: { width: 12, height: 12, borderRadius: 6 },
-  fakeLine: { flex: 1, height: 12, borderRadius: 6 },
-  fakeLineShort: { width: 48, height: 12, borderRadius: 6 },
+  setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 48, borderRadius: radius.row, paddingHorizontal: space.sm },
+  dot: { width: 12, height: 12, borderRadius: radius.pill },
+  fakeLine: { flex: 1, height: 12, borderRadius: radius.pill },
+  fakeLineShort: { width: 48, height: 12, borderRadius: radius.pill },
   chartWrap: { justifyContent: 'center' },
   phoneWrap: { alignItems: 'center', gap: space.lg },
-  phoneCircle: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
+  phoneCircle: { width: 96, height: 96, borderRadius: radius.avatar, alignItems: 'center', justifyContent: 'center' },
   phoneRow: { flexDirection: 'row', gap: space.lg },
-  phoneChip: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
+  phoneChip: { width: 64, height: 64, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

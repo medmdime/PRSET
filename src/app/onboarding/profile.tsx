@@ -13,7 +13,7 @@ import { avatarVeil, normalizeUsername, profileInitials, validateUsername } from
 import { newId } from '@/lib/ids';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 /** Copy the gallery pick into Documents/avatars/<id>.jpg; null when cancelled. */
 async function pickAvatarPhoto(): Promise<string | null> {
@@ -152,7 +152,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   avatarWrap: { alignItems: 'center', gap: space.sm, paddingVertical: space.sm },
   avatarHit: { minWidth: 96, minHeight: 96, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 96, height: 96, borderRadius: 48 },
+  avatar: { width: 96, height: 96, borderRadius: radius.avatar },
   tile: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  veil: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 48 },
+  veil: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.avatar },
 });

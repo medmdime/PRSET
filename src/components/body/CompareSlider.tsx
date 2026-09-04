@@ -14,7 +14,7 @@ import type { ProgressPhoto } from '@/db/schema';
 import { clampSlider, rubberBandSlider } from '@/domain/photos';
 import { DRAG_HYSTERESIS_PT, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 export interface CompareSliderProps {
   left: ProgressPhoto;
@@ -81,7 +81,7 @@ export const CompareSlider = forwardRef<View, CompareSliderProps>(function Compa
         setWidth(w);
         onWidth?.(w);
       }}
-      style={{ width: '100%', height: H, backgroundColor: c.s1, borderRadius: 12, overflow: 'hidden' }}
+      style={{ width: '100%', height: H, backgroundColor: c.s1, borderRadius: radius.md, overflow: 'hidden' }}
     >
       <GestureDetector gesture={pan}>
         <View
@@ -132,9 +132,9 @@ const styles = StyleSheet.create({
   rightClip: { position: 'absolute', right: 0, top: 0, bottom: 0, overflow: 'hidden' },
   handle: { position: 'absolute', top: 0, bottom: 0, left: -16, width: 32, alignItems: 'center', justifyContent: 'center' },
   line: { position: 'absolute', top: 0, bottom: 0, width: 2 },
-  grab: { width: 32, height: 32, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth },
+  grab: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   chips: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, flexDirection: 'row', justifyContent: 'space-between' },
-  chip: { paddingHorizontal: space.sm, paddingVertical: 6, borderRadius: 8 },
+  chip: { paddingHorizontal: space.sm, paddingVertical: space.s6, borderRadius: radius.sm },
   watermark: { position: 'absolute', right: space.sm, bottom: 48, opacity: 0.4 },
   watermarkText: { letterSpacing: 2 },
 });

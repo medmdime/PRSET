@@ -44,5 +44,5 @@ export function Toggle({ value, onValueChange, label, description, disabled }: T
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.lg, paddingHorizontal: space.lg, paddingVertical: space.sm },
-  texts: { flex: 1, gap: 2 },
+  texts: { flex: 1, gap: space.xxs },
 });

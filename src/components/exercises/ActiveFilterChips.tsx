@@ -49,6 +49,6 @@ export function ActiveFilterChips({ muscles, equipment, onRemoveMuscle, onRemove
 
 const styles = StyleSheet.create({
   row: { gap: space.sm, paddingRight: space.lg, alignItems: 'center' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 32, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: space.s6, paddingHorizontal: space.md, height: 32, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   clearAll: { paddingHorizontal: space.xs, paddingVertical: space.sm, minHeight: 44, justifyContent: 'center' },
 });
