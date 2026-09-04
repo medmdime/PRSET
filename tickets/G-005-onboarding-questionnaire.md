@@ -1,6 +1,6 @@
 # G-005 · Onboarding questionnaire steps to spec (frequency stepper, preview animation, cards radius)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/01-onboarding.md` lines 185-210

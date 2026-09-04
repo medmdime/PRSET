@@ -26,14 +26,11 @@ export function FrequencyStep() {
           step={1}
           min={1}
           max={7}
-          format={(n) => t('onboarding.q.frequency.a11y', { count: n })}
+          accessibilityLabel={t('onboarding.q.frequency.a11y', { count: weeklyGoal })}
         />
       </View>
-      <Text variant="numXl" tabular align="center">
-        {weeklyGoal}
-      </Text>
       <Text variant="caption" tone="t3" align="center">
-        {t('onboarding.q.frequency.unit_other')}
+        {t('onboarding.q.frequency.unit', { count: weeklyGoal })}
       </Text>
       <FrequencyPreview goal={weeklyGoal} />
     </View>
