@@ -12,12 +12,13 @@ export interface FieldProps extends Omit<TextInputProps, 'value' | 'onChangeText
   onChangeText: (t: string) => void;
   placeholder?: string;
   error?: string;
+  left?: React.ReactNode;
   right?: React.ReactNode;
   multiline?: boolean;
   maxLength?: number;
 }
 
-export function Field({ label, value, onChangeText, placeholder, error, right, multiline, maxLength, style, ...rest }: FieldProps) {
+export function Field({ label, value, onChangeText, placeholder, error, left, right, multiline, maxLength, style, ...rest }: FieldProps) {
   const { c } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
@@ -41,6 +42,7 @@ export function Field({ label, value, onChangeText, placeholder, error, right, m
           style as object,
         ]}
       >
+        {left ? <View style={styles.left}>{left}</View> : null}
         <TextInput
           value={value}
           onChangeText={onChangeText}
@@ -108,6 +110,7 @@ const styles = StyleSheet.create({
   inputWrap: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg },
   input: { flex: 1, fontSize: 16, paddingVertical: space.md },
   right: { marginLeft: space.sm },
+  left: { marginRight: space.sm },
   multiline: { minHeight: 96, alignItems: 'flex-start', paddingTop: space.sm },
   error: { marginLeft: 2 },
   numberWrap: {},

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { haptics } from '@/lib/haptics';
 
@@ -17,10 +18,12 @@ export interface StepperProps {
   min?: number;
   max?: number;
   format?: (n: number) => string;
+  accessibilityLabel?: string;
 }
 
-export function Stepper({ value, onChange, step, min, max, format }: StepperProps) {
+export function Stepper({ value, onChange, step, min, max, format, accessibilityLabel }: StepperProps) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { t } = useTranslation();
   const interval = useRef<ReturnType<typeof setInterval> | null>(null);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
@@ -67,11 +70,12 @@ export function Stepper({ value, onChange, step, min, max, format }: StepperProp
     if (interval.current) clearInterval(interval.current);
   }, []);
 
+  const visibleValue = format ? format(value) : String(value);
   return (
-    <View style={styles.row} accessibilityRole="adjustable" accessibilityLabel={format ? format(value) : String(value)}>
+    <View style={styles.row} accessibilityRole="adjustable" accessibilityLabel={accessibilityLabel ?? visibleValue}>
       <IconButton
         icon="minus"
-        label="Diminuer"
+        label={t('common.decrease')}
         size={44}
         variant="veil"
         onPress={() => tick(-1)}
@@ -79,11 +83,11 @@ export function Stepper({ value, onChange, step, min, max, format }: StepperProp
         onPressOut={stopRepeat}
       />
       <Text variant="num" style={styles.value}>
-        {format ? format(value) : String(value)}
+        {visibleValue}
       </Text>
       <IconButton
         icon="plus"
-        label="Augmenter"
+        label={t('common.increase')}
         size={44}
         variant="veil"
         onPress={() => tick(1)}

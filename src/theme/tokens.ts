@@ -207,11 +207,14 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-  /** Gold of the PR badge / celebration disc. */
+/** Gold of the PR badge / celebration disc. */
 export const GOLD = '#F2B92C';
 
 /** Shadow colour for the raised centre tab disc (dark only). */
 export const SHADOW = '#000000';
+
+/** Official Google brand colours — only for the Google sign-in mark. */
+export const BRAND = { googleBlue: '#4285F4', googleRed: '#EA4335', googleYellow: '#FBBC05', googleGreen: '#34A853' } as const;
 
 /** Superset cycle — group identifiers brought to a common lightness so none
  *  jumps out more than the others. */

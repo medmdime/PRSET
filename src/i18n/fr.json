@@ -62,7 +62,9 @@
     "view": "Voir",
     "moveUp": "Monter",
     "moveDown": "Descendre",
-    "soon": "Bientôt"
+    "soon": "Bientôt",
+    "decrease": "Diminuer",
+    "increase": "Augmenter"
   },
   "home": {
     "title": "Accueil",

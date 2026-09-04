@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { PRESS_SCALE, spring } from '@/theme/motion';
@@ -24,6 +24,8 @@ export interface ButtonProps {
   accessibilityLabel?: string;
   testID?: string;
   leading?: React.ReactNode;
+  /** When true, an ActivityIndicator replaces `leading`, the button is disabled, the title stays visible. */
+  loading?: boolean;
   /** Raw text colour override (a token, e.g. for dark-ground surfaces). Defaults to the variant tone. */
   textColor?: string;
 }
@@ -37,7 +39,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  * with inset hairline. Ghost = hairline edge. Destructive = ghost with fail
  * tone. Success = the green "Terminer" of the logger.
  */
-export function Button({ title, onPress, variant = 'primary', size = 'md', disabled, haptic = 'light', style, accessibilityLabel, testID, leading, textColor }: ButtonProps) {
+export function Button({ title, onPress, variant = 'primary', size = 'md', disabled, haptic = 'light', style, accessibilityLabel, testID, leading, loading, textColor }: ButtonProps) {
   const { c } = useTheme();
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -45,6 +47,8 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', disab
   const bg = variant === 'primary' ? c.primary : variant === 'secondary' ? c.s1 : variant === 'success' ? c.success : 'transparent';
   const border = variant === 'ghost' ? c.edge : variant === 'destructive' ? c.fail : variant === 'secondary' ? c.line : 'transparent';
   const tone = variant === 'primary' ? 'ink' : variant === 'destructive' ? 'fail' : variant === 'success' ? 'ink' : 't1';
+  const spinnerColor = textColor ?? c[tone as keyof typeof c];
+  const isDisabled = disabled || loading;
   const height = HEIGHTS[size];
   const borderRadius = variant === 'ghost' || variant === 'destructive' ? radius.ghost : size === 'sm' ? radius.control : radius.cta;
   const textVariant = size === 'lg' ? 'cta' : size === 'sm' ? 'button' : 'headline';
@@ -53,9 +57,9 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', disab
     <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityState={{ disabled: !!isDisabled }}
       testID={testID}
-      disabled={disabled}
+      disabled={isDisabled}
       onPressIn={() => {
         // Reanimated 4: use .set()/.get() on shared values (React-Compiler friendly, see CONVENTIONS)
         scale.set(withSpring(PRESS_SCALE, spring('ui')));
@@ -69,12 +73,12 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', disab
       onPress={onPress}
       style={[
         styles.base,
-        { height, backgroundColor: bg, borderColor: border, borderWidth: border === 'transparent' ? 0 : StyleSheet.hairlineWidth, opacity: disabled ? 0.4 : 1, borderRadius },
+        { height, backgroundColor: bg, borderColor: border, borderWidth: border === 'transparent' ? 0 : StyleSheet.hairlineWidth, opacity: isDisabled ? 0.4 : 1, borderRadius },
         animated,
         style,
       ]}
     >
-      {leading}
+      {loading ? <ActivityIndicator color={spinnerColor} /> : leading}
       <Text variant={textVariant} tone={tone} style={textColor ? { color: textColor } : null}>
         {title}
       </Text>

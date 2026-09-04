@@ -1,6 +1,6 @@
 # G-001 · Kit additions needed by the completeness pass (icons, Screen back, Field prefix, Button loading, Stepper a11y)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** —
 - **Spec:** `docs/DESIGN.md` §"Board values (2026-09-03)", `docs/screens/01-onboarding.md`, `docs/screens/08-settings.md`
@@ -39,11 +39,11 @@ changes behaviour. Every item is independent; do them all.
 
 ## Acceptance criteria
 
-- [ ] `grep -c "export function Icon" src/components/ui/icons.tsx` ≥ 40 and `grep -n "chevron-left\|eye-off\|file-text" src/components/ui/IconButton.tsx` shows the map entries.
-- [ ] `grep -n "BRAND" src/theme/tokens.ts src/components/ui/GoogleMark.tsx` — the mark uses only BRAND colours; `grep -n "#" src/components/ui/GoogleMark.tsx` → 0 hex literals.
-- [ ] `grep -n "back" src/components/ui/Screen.tsx` shows the prop and the `common.back` label.
-- [ ] `grep -n "left" src/components/ui/Field.tsx` shows the slot; `grep -n "loading" src/components/ui/Button.tsx` shows the prop; `grep -n "common.decrease\|common.increase" src/components/ui/Stepper.tsx` → 2 matches.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -c "export function Icon" src/components/ui/icons.tsx` ≥ 40 and `grep -n "chevron-left\|eye-off\|file-text" src/components/ui/IconButton.tsx` shows the map entries.
+- [x] `grep -n "BRAND" src/theme/tokens.ts src/components/ui/GoogleMark.tsx` — the mark uses only BRAND colours; `grep -n "#" src/components/ui/GoogleMark.tsx` → 0 hex literals.
+- [x] `grep -n "back" src/components/ui/Screen.tsx` shows the prop and the `common.back` label.
+- [x] `grep -n "left" src/components/ui/Field.tsx` shows the slot; `grep -n "loading" src/components/ui/Button.tsx` shows the prop; `grep -n "common.decrease\|common.increase" src/components/ui/Stepper.tsx` → 2 matches.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -51,4 +51,7 @@ changes behaviour. Every item is independent; do them all.
 
 ## Notes (filled by the implementer)
 
--
+- 40 icons total (15 new, stroke 1.9 round caps); Screen `back` uses IconButton `label` prop (its a11y-label API) since IconButton takes no `accessibilityLabel` prop.
+- GoogleMark paths use only BRAND fills, zero literals; Button spinner colour = text tone (`textColor ?? c[tone]`); Stepper a11y falls back to the visible value.
+- All five criteria verified by the grep commands above plus a green `bun run check` (525 pass, 0 fail). No visual (human) check possible in this environment.
+- Status: done.

@@ -1,11 +1,14 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { screenMargin, space } from '@/theme/tokens';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 
+import { IconButton } from './IconButton';
 import { Text } from './Text';
 
 export interface ScreenProps extends ScrollViewProps {
@@ -14,18 +17,32 @@ export interface ScreenProps extends ScrollViewProps {
   accessory?: React.ReactNode;
   fixed?: boolean;
   children?: React.ReactNode;
+  /** Show a back chevron at the start of the title row. `true` goes back (or home), a function is called as is. */
+  back?: boolean | (() => void);
 }
 
-export function Screen({ title, accessory, fixed, children, contentContainerStyle, style, ...rest }: ScreenProps) {
+export function Screen({ title, accessory, fixed, back, children, contentContainerStyle, style, ...rest }: ScreenProps) {
   const { c } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const header = title ? (
-    <View style={styles.titleRow}>
-      {typeof title === 'string' ? <Text variant="screenTitle">{title}</Text> : title}
-      {accessory}
-    </View>
-  ) : null;
+  const goBack = () => {
+    if (typeof back === 'function') {
+      back();
+      return;
+    }
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)');
+  };
+  const backButton = back ? <IconButton icon="chevron-left" size={44} label={t('common.back')} onPress={goBack} /> : null;
+  const header =
+    title || backButton ? (
+      <View style={styles.titleRow}>
+        {backButton}
+        <View style={styles.titleContent}>{typeof title === 'string' ? <Text variant="screenTitle">{title}</Text> : title}</View>
+        {accessory}
+      </View>
+    ) : null;
 
   if (fixed) {
     return (
@@ -55,4 +72,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   margins: { paddingHorizontal: screenMargin, gap: space.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 14 },
+  titleContent: { flex: 1 },
 });
