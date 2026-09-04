@@ -1,6 +1,6 @@
 # G-019 · Logger exercise block and settings sheet to spec
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/03-logger.md` lines 60-66 and 105-115
