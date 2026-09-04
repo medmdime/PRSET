@@ -3,6 +3,7 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import * as DropdownMenu from '@rn-primitives/dropdown-menu'
+import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated'
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 
@@ -24,10 +25,21 @@ import { useWorkoutActions } from '@/hooks/use-workout-actions'
 import { confirm } from '@/store/dialog'
 import { showToast } from '@/store/toast'
 import { useTheme } from '@/theme/ThemeProvider'
+import { spring } from '@/theme/motion'
 import { radius, screenMargin, space } from '@/theme/tokens';
 
 const PAGE = 20
 const CARD_H = 96
+
+// Deleted cards leave with a spring('ui') layout animation (spec 02-home):
+// siblings reflow with LinearTransition, the removed row fades with FadeOut.
+const uiSpring = spring('ui')
+const rowLayoutAnimation = LinearTransition.springify()
+  .dampingRatio(uiSpring.dampingRatio ?? 1)
+  .duration(uiSpring.duration ?? 320)
+const rowExitingAnimation = FadeOut.springify()
+  .dampingRatio(uiSpring.dampingRatio ?? 1)
+  .duration(uiSpring.duration ?? 320)
 
 /**
  * Positions the card menu at the measured anchor (spec 02-home: the menu is
@@ -195,8 +207,10 @@ export default function HomeScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
           renderItem={({ item, index }) => (
-            <View
-              ref={(node) => {
+            <Animated.View
+              layout={rowLayoutAnimation}
+              exiting={rowExitingAnimation}
+              ref={(node: View | null) => {
                 if (node) rowRefs.current.set(item.id, node)
                 else rowRefs.current.delete(item.id)
               }}
@@ -205,7 +219,7 @@ export default function HomeScreen() {
             >
               <WorkoutCard workout={item} preview={previews[item.id]} onMenu={() => openMenu(item)} />
               {index === 2 ? <SupportCard /> : null}
-            </View>
+            </Animated.View>
           )}
           refreshing={refreshing}
           onRefresh={onRefresh}
