@@ -11,7 +11,7 @@ import { dayKey, type WeekStart } from '@/domain/streak';
 import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { withAlpha, space } from '@/theme/tokens';
+import { radius, withAlpha, space } from '@/theme/tokens';
 
 export interface MonthCalendarProps {
   month: Date;
@@ -101,8 +101,8 @@ export function MonthCalendar({ month, days, onPressDay, weekStart = 'monday' }:
 const styles = StyleSheet.create({
   container: { gap: space.sm },
   grid: { gap: space.xs },
-  row: { flexDirection: 'row', gap: 2 },
-  col: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 44, gap: 2 },
-  today: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8 },
+  row: { flexDirection: 'row', gap: space.xxs },
+  col: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 44, gap: space.xxs },
+  today: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.sm },
   dot: { marginTop: 1 },
 });

@@ -14,6 +14,7 @@ import { Text } from '@/components/ui/Text';
 import { showToast } from '@/store/toast';
 import { useImportStore } from '@/store/import';
 import { useTheme } from '@/theme/ThemeProvider';
+import { radius } from '@/theme/tokens';
 
 export default function ProgressScreen() {
   const { t } = useTranslation();
@@ -73,6 +74,6 @@ export default function ProgressScreen() {
 }
 
 const styles = StyleSheet.create({
-  track: { height: 4, borderRadius: 2, overflow: 'hidden' },
-  fill: { height: 4, borderRadius: 2 },
+  track: { height: 4, borderRadius: radius.progress, overflow: 'hidden' },
+  fill: { height: 4, borderRadius: radius.progress },
 });

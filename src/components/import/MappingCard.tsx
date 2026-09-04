@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import type { ExerciseView } from '@/catalog/types';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 /**
  * One ambiguous foreign name (screen spec I4): the top suggestion is
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: space.md,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
   },
   actions: { flexDirection: 'row', gap: space.sm, marginTop: space.md },

@@ -26,7 +26,7 @@ import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { screenMargin, space } from '@/theme/tokens';
+import { radius, screenMargin, space } from '@/theme/tokens';
 
 type Filter = 'all' | PhotoPose;
 
@@ -152,11 +152,11 @@ export default function ProgressPhotosScreen() {
 
 const styles = StyleSheet.create({
   list: { flex: 1 },
-  content: { gap: space.md, paddingBottom: 96 },
+  content: { gap: space.md, paddingBottom: space.s96 },
   header: { gap: space.sm },
   section: { gap: space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   cell: { width: '32%' },
   compareBar: { paddingHorizontal: screenMargin, paddingVertical: space.sm },
-  fab: { position: 'absolute', right: screenMargin, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  fab: { position: 'absolute', right: screenMargin, width: 56, height: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

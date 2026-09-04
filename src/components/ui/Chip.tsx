@@ -61,5 +61,5 @@ export function Chip({ label, selected, onPress, leading, size = 'md', disabled,
 }
 
 const styles = StyleSheet.create({
-  base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: StyleSheet.hairlineWidth, minWidth: 44 },
+  base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s6, borderWidth: StyleSheet.hairlineWidth, minWidth: 44 },
 });

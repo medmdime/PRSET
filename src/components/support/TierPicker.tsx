@@ -74,5 +74,5 @@ const styles = StyleSheet.create({
   label: { marginBottom: space.sm },
   row: { flexDirection: 'row', gap: space.sm },
   cell: { flex: 1 },
-  card: { height: 120, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  card: { height: 120, alignItems: 'center', justifyContent: 'center', gap: space.xxs },
 });

@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   plateBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chipBtn: { paddingHorizontal: space.md, height: 32, borderWidth: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 260 },
-  rpeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  rpeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s6 },
   rpeChip: { width: 48, height: 36, borderWidth: 1, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48, paddingHorizontal: space.lg, gap: space.md },
   stepBtn: { width: 48, height: 48, borderWidth: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },

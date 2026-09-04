@@ -107,11 +107,11 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: space.s10,
     paddingHorizontal: space.lg,
     paddingBottom: space.md,
   },
-  centre: { flex: 1, gap: 2, minWidth: 0 },
+  centre: { flex: 1, gap: space.xxs, minWidth: 0 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   titleText: { flexShrink: 1 },
   input: { borderWidth: 1, borderRadius: radius.sm, paddingVertical: space.xs, paddingHorizontal: space.sm },

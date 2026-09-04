@@ -105,13 +105,13 @@ export function NumberDisplayField({ value, placeholder, focused, onPress, width
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 6 },
-  label: { marginLeft: 2 },
+  container: { gap: space.s6 },
+  label: { marginLeft: space.xxs },
   inputWrap: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg },
   input: { flex: 1, paddingVertical: space.md },
   right: { marginLeft: space.sm },
   left: { marginRight: space.sm },
   multiline: { minHeight: 96, alignItems: 'flex-start', paddingTop: space.sm },
-  error: { marginLeft: 2 },
+  error: { marginLeft: space.xxs },
   numberWrap: {},
 });

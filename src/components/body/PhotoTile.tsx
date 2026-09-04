@@ -68,5 +68,5 @@ const styles = StyleSheet.create({
   tile: { flex: 1, aspectRatio: 1, borderRadius: radius.card, overflow: 'hidden' },
   image: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
   overlay: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 4 },
-  check: { position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  check: { position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
 });

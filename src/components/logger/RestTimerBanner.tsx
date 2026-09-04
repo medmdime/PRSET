@@ -161,14 +161,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.sm,
     paddingHorizontal: space.md,
-    paddingVertical: 10,
+    paddingVertical: space.s10,
   },
-  middle: { flex: 1, minWidth: 0, gap: 2 },
+  middle: { flex: 1, minWidth: 0, gap: space.xxs },
   action: {
     height: 32,
     borderRadius: radius.pillSm,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: space.s10,
   },
 });

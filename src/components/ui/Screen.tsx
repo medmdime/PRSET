@@ -74,6 +74,6 @@ export function Screen({ title, accessory, fixed, back, backIcon, backLabel, chi
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   margins: { paddingHorizontal: screenMargin, gap: space.md },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 14 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: space.titleGap },
   titleContent: { flex: 1 },
 });

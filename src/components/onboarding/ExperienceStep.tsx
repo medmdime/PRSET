@@ -63,5 +63,5 @@ export function ExperienceStep() {
 const styles = StyleSheet.create({
   wrap: { gap: space.md },
   options: { gap: space.md },
-  card: { minHeight: 64, borderRadius: radius.card, padding: space.lg, gap: 2, justifyContent: 'center' },
+  card: { minHeight: 64, borderRadius: radius.card, padding: space.lg, gap: space.xxs, justifyContent: 'center' },
 });

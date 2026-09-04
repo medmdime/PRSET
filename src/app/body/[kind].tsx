@@ -207,5 +207,5 @@ const styles = StyleSheet.create({
   headlineRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm, flexWrap: 'wrap' },
   chart: { height: 220 },
   goalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, gap: space.sm },
-  goalText: { flex: 1, gap: 2 },
+  goalText: { flex: 1, gap: space.xxs },
 });
