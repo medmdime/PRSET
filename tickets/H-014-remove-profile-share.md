@@ -1,6 +1,6 @@
 # H-014 · Remove the profile share (no social layer)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** —
 - **Spec:** `docs/screens/06-profile-stats.md` §header
@@ -21,10 +21,11 @@ There is no social aspect: remove "Partager mon profil", the profile share text/
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "profile.share\|Partager mon profil" src` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "profile.share\|Partager mon profil" src` → 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Removed the share button + `Share.share` builder from `ProfileHeader` (kept single "Modifier le profil" action); deleted `profile.share`/`profile.shareText` from FR+EN together.
+- Edit form needed no code change: no "profil public" wording exists; bio/link stay (rendered in header) and Privé section covers private fields only. Updated `docs/screens/06-profile-stats.md` (ascii + table row removed).
