@@ -13,6 +13,8 @@ interface ImportState {
   status: ImportStatus;
   source: ImportSource | null;
   fileName: string | null;
+  /** CSV line count captured when the file is picked (for the PARSING state). */
+  rowCount: number | null;
   parsed: ParseResult | null;
   decisions: MappingDecisions;
   /** Where "Continuer" goes (onboarding backup step); null → back. */
@@ -22,7 +24,7 @@ interface ImportState {
   imported: number;
   skipped: number;
   error: string | null;
-  beginParsing: (source: ImportSource, fileName: string, returnTo: string | null) => void;
+  beginParsing: (source: ImportSource, fileName: string, returnTo: string | null, rowCount?: number | null) => void;
   setParsed: (parsed: ParseResult) => void;
   setDecisions: (decisions: MappingDecisions) => void;
   setDecision: (name: string, decision: MappingDecision) => void;
@@ -37,6 +39,7 @@ const initial = {
   status: 'idle' as ImportStatus,
   source: null as ImportSource | null,
   fileName: null as string | null,
+  rowCount: null as number | null,
   parsed: null as ParseResult | null,
   decisions: {} as MappingDecisions,
   returnTo: null as string | null,
@@ -49,8 +52,8 @@ const initial = {
 
 export const useImportStore = create<ImportState>()((set) => ({
   ...initial,
-  beginParsing: (source, fileName, returnTo) =>
-    set({ ...initial, status: 'parsing', source, fileName, returnTo }),
+  beginParsing: (source, fileName, returnTo, rowCount) =>
+    set({ ...initial, status: 'parsing', source, fileName, returnTo, rowCount: rowCount ?? null }),
   setParsed: (parsed) => set({ status: 'mapping', parsed }),
   setDecisions: (decisions) => set({ decisions }),
   setDecision: (name, decision) => set((s) => ({ decisions: { ...s.decisions, [name]: decision } })),

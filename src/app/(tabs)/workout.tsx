@@ -29,7 +29,7 @@ import { space } from '@/theme/tokens';
 export default function WorkoutHubScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { workout } = useActiveWorkout();
+  const workout = useActiveWorkout((s) => s.workout);
   const { routines, folders } = useRoutines();
   const { handleStartEmpty, handleStartRoutine, handleRepeat } = useGuardedWorkoutStart();
   const { data: lastRows } = useLiveQuery(db.select().from(workouts).where(eq(workouts.status, 'completed')));

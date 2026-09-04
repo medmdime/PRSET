@@ -76,6 +76,25 @@ describe('records', () => {
     expect(bestsExW2.maxWeightKg).toBe(80);
   });
 
+  test('getBests returns achievedAt and workoutId provenance (spec 05.2 d)', () => {
+    const db = createTestDb();
+    const ex = makeEx(db);
+    const w1 = workoutsRepo.startWorkout(db, { title: 'W1', startedAt: 1000 });
+    const we1 = workoutsRepo.addWorkoutExercise(db, w1.id, ex.id);
+    workoutsRepo.addSet(db, we1.id, { weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w1.id, { endedAt: 2000 });
+    const w2 = workoutsRepo.startWorkout(db, { title: 'W2', startedAt: 3000 });
+    const we2 = workoutsRepo.addWorkoutExercise(db, w2.id, ex.id);
+    workoutsRepo.addSet(db, we2.id, { weightKg: 90, reps: 8, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w2.id, { endedAt: 4000 });
+    const bests = recordsRepo.getBests(db, ex.id);
+    expect(bests.maxWeightKg).toBe(90);
+    expect(bests.maxWeightAt).toBe(3000);
+    expect(bests.maxWeightWorkoutId).toBe(w2.id);
+    expect(bests.e1rmWorkoutId).toBe(w2.id);
+    expect(bests.sessionVolumeWorkoutId).toBe(w2.id);
+  });
+
   test('recentRecords and listRecords filter', () => {
     const db = createTestDb();
     const ex = makeEx(db);
@@ -98,5 +117,32 @@ describe('records', () => {
     recordsRepo.recomputeRecords(db, [ex.id]);
     const countAfter = recordsRepo.listRecords(db).length;
     expect(countAfter).toBe(countBefore);
+  });
+
+  test('getBestsFor matches per-exercise getBests (batched, G-057)', () => {
+    const db = createTestDb();
+    const exA = makeEx(db);
+    const exB = exercisesRepo.createCustomExercise(db, {
+      name: 'Squat',
+      measureType: 'weight_reps',
+      primaryMuscle: 'quadriceps',
+      equipment: 'barre',
+    });
+    const w1 = workoutsRepo.startWorkout(db, { title: 'W1', startedAt: 1000 });
+    const weA1 = workoutsRepo.addWorkoutExercise(db, w1.id, exA.id);
+    workoutsRepo.addSet(db, weA1.id, { weightKg: 80, reps: 8, completed: true } as never);
+    const weB1 = workoutsRepo.addWorkoutExercise(db, w1.id, exB.id);
+    workoutsRepo.addSet(db, weB1.id, { weightKg: 100, reps: 5, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w1.id, { endedAt: 2000 });
+    const w2 = workoutsRepo.startWorkout(db, { title: 'W2', startedAt: 3000 });
+    const weA2 = workoutsRepo.addWorkoutExercise(db, w2.id, exA.id);
+    workoutsRepo.addSet(db, weA2.id, { weightKg: 90, reps: 8, completed: true } as never);
+
+    const batched = recordsRepo.getBestsFor(db, [exA.id, exB.id], { excludeWorkoutId: w2.id });
+    expect(batched[exA.id]).toEqual(recordsRepo.getBests(db, exA.id, { excludeWorkoutId: w2.id }));
+    expect(batched[exB.id]).toEqual(recordsRepo.getBests(db, exB.id, { excludeWorkoutId: w2.id }));
+    expect(batched[exA.id]?.maxWeightKg).toBe(80);
+    expect(batched[exB.id]?.maxWeightKg).toBe(100);
+    expect(recordsRepo.getBestsFor(db, [])).toEqual({});
   });
 });

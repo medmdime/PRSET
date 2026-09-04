@@ -10,7 +10,7 @@ import * as workoutsRepo from '@/db/repo/workouts';
 import { workouts } from '@/db/schema';
 import { DEFAULT_SETTINGS, useSettings } from '@/store/settings';
 
-import { __cancelScheduledSync, __resetSyncDeps, __setSyncDeps, restoreFromDrive, scheduleSync, sync } from './engine';
+import { __cancelScheduledSync, __resetSyncDeps, __setSyncDeps, restoreFromDrive, scheduleSync, sync, syncErrorKey } from './engine';
 import { DriveConflictError } from './drive';
 import type { DriveFileRef } from './drive';
 import { serializeBackup } from './format';
@@ -247,6 +247,34 @@ describe('restoreFromDrive', () => {
       },
     });
     expect(await restoreFromDrive()).toBe('nothing');
+  });
+});
+
+describe('syncErrorKey', () => {
+  test('maps every SyncErrorCode to its errors.* key (spec 08 §S1)', () => {
+    expect(syncErrorKey('auth')).toBe('errors.driveAuth');
+    expect(syncErrorKey('network')).toBe('errors.offline');
+    expect(syncErrorKey('format')).toBe('errors.backupCorrupt');
+    expect(syncErrorKey('quota')).toBe('errors.driveQuota');
+    expect(syncErrorKey('conflict')).toBe('errors.unknown');
+    expect(syncErrorKey('unknown')).toBe('errors.unknown');
+  });
+
+  test('a quota failure stores the quota code', async () => {
+    const db = createTestDb();
+    baseDeps(db);
+    __setSyncDeps({
+      drive: {
+        find: () => Promise.reject(new Error('drive create failed (507)')),
+        download: () => Promise.reject(new Error('no download expected')),
+        upload: () => Promise.reject(new Error('no upload expected')),
+        remove: () => Promise.resolve(),
+      },
+    });
+    useSettings.getState().set({ googleAccountEmail: 'rider@example.com' });
+
+    expect(await sync('manual')).toBe('error');
+    expect(useSettings.getState().lastSyncError).toBe('quota');
   });
 });
 

@@ -23,7 +23,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
-import { useActiveWorkout, useChrono } from '@/store/active-workout';
+import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
@@ -42,7 +42,6 @@ export default function LoggerScreen() {
   const mode = useActiveWorkout((s) => s.mode);
   const isEdit = mode === 'edit';
   const setTitle = useActiveWorkout((s) => s.setTitle);
-  const chrono = useChrono();
   const keepAwake = useSettings((s) => s.keepAwake);
   const staleRef = useRef<SheetHandle>(null);
   const staleDismissedAt = useLoggerUi((s) => s.staleDismissedAt);
@@ -141,7 +140,6 @@ export default function LoggerScreen() {
           <LoggerHeader
             title={workout.title}
             onTitleChange={setTitle}
-            chrono={chrono}
             onClose={isEdit ? () => void onCancelEdit() : minimise}
             onFinish={onFinish}
             onMenu={() => menuRef.current?.present()}

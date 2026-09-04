@@ -2,8 +2,9 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { displayValue, trendGlyph } from '@/components/body/format';
+import { displayValue, isMovingTowardGoal, trendGlyph } from '@/components/body/format';
 import { LineChart } from '@/components/charts/LineChart';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
@@ -37,6 +38,7 @@ export function WeightCard({ latest, list, delta, goalKg, onOpen, onAdd }: Weigh
     delta == null
       ? null
       : `${trendGlyph(delta > 0.1 ? 'up' : delta < -0.1 ? 'down' : 'flat')} ${delta >= 0 ? '+' : ''}${formatNumber(kgToUnit(delta, weightUnit), locale, 1)} ${weightUnit}`;
+  const towardGoal = latest != null && isMovingTowardGoal(latest.value, delta, goalKg);
   const points = list.slice(-30).map((m) => ({ t: m.measuredAt, v: m.value }));
 
   return (
@@ -53,19 +55,22 @@ export function WeightCard({ latest, list, delta, goalKg, onOpen, onAdd }: Weigh
             {valueText}
           </Text>
           {deltaCaption ? (
-            <Text variant="caption" tone="t3">
+            <Text variant="caption" tone={towardGoal ? 'success' : 't3'}>
               {t('body.delta30', { delta: deltaCaption })}
             </Text>
           ) : null}
         </View>
         {latest == null ? (
-          <Text variant="caption" tone="t3">
-            {t('body.noWeightYet')}
-          </Text>
+          <View style={styles.empty}>
+            <Text variant="caption" tone="t3">
+              {t('body.noWeightYet')}
+            </Text>
+            <Button title={t('body.emptyCta')} size="sm" onPress={onAdd} />
+          </View>
         ) : null}
         {points.length >= 3 ? (
           <View style={styles.spark}>
-            <LineChart data={points} height={48} sparkline showMovingAverage goal={goalKg ?? undefined} formatValue={(v) => displayValue('weight', v, units, locale).text} />
+            <LineChart data={points} height={60} sparkline showMovingAverage goal={goalKg ?? undefined} formatValue={(v) => displayValue('weight', v, units, locale).text} />
           </View>
         ) : null}
         {goalKg != null ? (
@@ -81,5 +86,6 @@ export function WeightCard({ latest, list, delta, goalKg, onOpen, onAdd }: Weigh
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm, flexWrap: 'wrap' },
-  spark: { height: 48 },
+  empty: { gap: space.sm, marginTop: space.sm, alignItems: 'flex-start' },
+  spark: { height: 60 },
 });

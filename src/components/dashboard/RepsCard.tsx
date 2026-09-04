@@ -21,7 +21,10 @@ export function RepsCard({ weeks }: { weeks: WeekStat[] }) {
     <Card>
       <ChartFrame
         title={t('dashboard.reps.title')}
-        subtitle={t('dashboard.reps.thisWeek', { count: formatNumber(current?.reps ?? 0, locale, 0) })}
+        subtitle={t('dashboard.reps.thisWeek', {
+          count: current?.reps ?? 0,
+          value: formatNumber(current?.reps ?? 0, locale, 0),
+        })}
       >
         <BarChart data={data} formatValue={(v) => formatNumber(v, locale, 0)} />
       </ChartFrame>

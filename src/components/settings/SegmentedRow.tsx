@@ -13,21 +13,27 @@ interface SegmentedRowProps {
   onChange: (key: string) => void;
 }
 
-/** Label over a full-width SegmentedControl (spec 08: segmented inline ≤ 4 options). */
+/** Inline 56-pt row: label (flex 1, caption under it) left, control (width 120) right (spec 08). */
 export function SegmentedRow({ label, caption, options, value, onChange }: SegmentedRowProps) {
   return (
-    <View style={styles.wrap}>
-      <Text variant="body">{label}</Text>
-      <SegmentedControl options={options} value={value} onChange={onChange} />
-      {caption ? (
-        <Text variant="caption" tone="t3">
-          {caption}
-        </Text>
-      ) : null}
+    <View style={styles.row}>
+      <View style={styles.texts}>
+        <Text variant="body">{label}</Text>
+        {caption ? (
+          <Text variant="caption" tone="t3">
+            {caption}
+          </Text>
+        ) : null}
+      </View>
+      <View style={styles.control}>
+        <SegmentedControl options={options} value={value} onChange={onChange} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.lg, paddingVertical: space.sm },
+  texts: { flex: 1, gap: 2 },
+  control: { width: 120 },
 });
