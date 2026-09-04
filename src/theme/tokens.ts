@@ -44,6 +44,11 @@ export const DARK = {
   drop: '#7B8FE8', // drop set
 
   tabBar: 'rgba(18,18,20,0.9)',
+
+  /** Modal scrim over content (dialogs). Built with withAlpha so no literal lives outside this file. */
+  scrim: withAlpha('#000000', 0.6),
+  /** Strong scrim for full-screen media (photo viewer). */
+  scrimStrong: withAlpha('#000000', 0.9),
 } as const;
 
 /** Light register — same system, inverted values. Secondary register. */
@@ -73,6 +78,11 @@ export const LIGHT = {
   drop: '#001666',
 
   tabBar: 'rgba(255,255,255,0.9)',
+
+  /** Modal scrim over content (dialogs). */
+  scrim: withAlpha('#000000', 0.6),
+  /** Strong scrim for full-screen media (photo viewer). */
+  scrimStrong: withAlpha('#000000', 0.9),
 } as const;
 
 export type Palette = { [K in keyof typeof DARK]: string };
@@ -137,15 +147,19 @@ export const type = {
   timer: { fontFamily: fonts.sansBold, fontSize: 22, lineHeight: 26, letterSpacing: -0.44, fontVariant: ['tabular-nums'] as const },
   /** 10 / 12 / 600 — tab bar labels, sentence case (never uppercase) */
   tabLabel: { fontFamily: fonts.sansSemiBold, fontSize: 10, lineHeight: 12, letterSpacing: 0 },
+  /** 24 / 28 — emoji glyphs (tier cards). No family: emoji fall back to the system font. */
+  emoji: { fontSize: 24, lineHeight: 28 },
 } as const;
 
 // ── Grid & shapes ────────────────────────────────────────────────────
 
 /** Radii: board contract — CTA 8 · ghost 4 · card 12 · control 12 · row 10 (legacy keys kept) */
-export const radius = { xs: 4, sm: 8, md: 12, lg: 16, sheet: 24, pill: 999, cta: 8, ghost: 4, card: 12, control: 12, row: 10, pillSm: 9 } as const;
+export const radius = { xs: 4, sm: 8, md: 12, lg: 16, sheet: 24, pill: 999, cta: 8, ghost: 4, card: 12, control: 12, row: 10, pillSm: 9, avatar: 48, progress: 2, check: 6 } as const;
 
-/** 4-pt grid. Intermediate values are not invented. */
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 40 } as const;
+/** 4-pt grid. Off-grid steps used across screens are named by size (s6/s10/s20);
+ * titleGap is the board screen-title gap (14); s60/s96 are one-off layout
+ * constants (celebration top offset, FAB clearance). */
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 40, xxs: 2, s6: 6, s10: 10, s20: 20, titleGap: 14, s60: 60, s96: 96 } as const;
 
 /** Screen margins — board: 20; logger list: 16 */
 export const screenMargin = 20;
@@ -192,6 +206,9 @@ export const PLATES = [
 
 export const BAR_STEEL = '#8F8F8F';
 
+/** Plate edge shade in the barbell drawing (content colour, quarantined). */
+export const BAR_SHADE = 'rgba(0,0,0,0.15)';
+
 /** Collar grey for the barbell drawing (content colour, quarantined). */
 export const BAR_COLLAR = '#333333';
 
@@ -209,6 +226,19 @@ export function withAlpha(hex: string, alpha: number): string {
   const g = parseInt(full.slice(2, 4), 16);
   const b = parseInt(full.slice(4, 6), 16);
   return `rgba(${r},${g},${b},${alpha})`;
+}
+
+/** Alpha of the avatar veil layered over `s2` (ticket G-040). */
+export const AVATAR_VEIL_ALPHA = 0.24;
+
+/**
+ * Build a veil colour from an `rgb(...)` string at the given alpha, so
+ * domain code never carries an `rgba(` literal.
+ */
+export function veilFromRgb(rgb: string, alpha: number = AVATAR_VEIL_ALPHA): string {
+  const m = /rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/.exec(rgb);
+  if (!m) return withAlpha('#FFFFFF', alpha);
+  return `rgba(${m[1]},${m[2]},${m[3]},${alpha})`;
 }
 
 /** Gold of the PR badge / celebration disc. */

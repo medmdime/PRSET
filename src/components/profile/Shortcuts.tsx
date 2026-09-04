@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/ui/Card';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { IconCalendar, IconFolder, IconRuler, IconTrophy } from '@/components/ui/icons';
 import { space } from '@/theme/tokens';
@@ -23,7 +24,7 @@ export function Shortcuts() {
       {items.map((item) => (
         <View key={item.label} style={styles.cell} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{ disabled: item.route == null }}>
           {item.route ? (
-            <Pressable onPress={() => router.push(item.route as never)}>
+            <PressableScale onPress={() => router.push(item.route as never)}>
               <Card>
                 <View style={styles.content}>
                   <item.Icon size={24} />
@@ -32,7 +33,7 @@ export function Shortcuts() {
                   </Text>
                 </View>
               </Card>
-            </Pressable>
+            </PressableScale>
           ) : (
             <Card>
               <View style={styles.content}>

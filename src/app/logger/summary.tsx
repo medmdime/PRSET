@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +23,7 @@ import { SummaryVisibility } from '@/components/logger/summary/SummaryVisibility
 import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
-import { getBests } from '@/db/repo/records';
+import { getBestsFor } from '@/db/repo/records';
 import * as routinesRepo from '@/db/repo/routines';
 import * as workoutsRepo from '@/db/repo/workouts';
 import { enqueueWorkout, processQueue, updateActivity } from '@/integrations/strava/queue';
@@ -59,6 +59,10 @@ export default function SummaryScreen() {
   const [saving, setSaving] = useState(false);
   const [doneId, setDoneId] = useState<string | null>(null);
   const [doneCount, setDoneCount] = useState(0);
+  // G-058: title/description keystrokes live in SummaryTextInputs (local
+  // state, pushed to setDraft on blur). The ref mirrors the latest values so
+  // onSave can commit them even if the fields never blurred; null = untouched.
+  const textRef = useRef<{ title: string | null; description: string | null }>({ title: null, description: null });
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const customs = useMemo(() => (custom ?? []) as unknown as typeof exercises.$inferSelect[], [custom]);
   useEffect(() => {
@@ -70,11 +74,20 @@ export default function SummaryScreen() {
   const records: SummaryRecordItem[] = useMemo(() => {
     if (!workout) return [];
     const out: SummaryRecordItem[] = [];
+    // G-057: one batched bests query for all blocks, indexed by exercise id.
+    let bestsByExercise: Record<string, import('@/domain/records').ExerciseBests> = {};
+    try {
+      bestsByExercise = getBestsFor(db, workout.exercises.map((we) => we.exerciseId), { excludeWorkoutId: workout.id });
+    } catch {
+      return out;
+    }
     for (const we of workout.exercises) {
       const view = resolveExercise(we.exerciseId, customs, locale);
       const likes = we.sets.map((s) => ({ setType: s.setType as 'N', completed: !!s.completed, weightKg: s.weightKg, reps: s.reps, durationS: s.durationS, distanceM: s.distanceM }));
+      const bests = bestsByExercise[we.exerciseId];
+      if (!bests) continue;
       try {
-        for (const h of detectRecords(likes, (view?.measureType ?? 'weight_reps') as never, getBests(db, we.exerciseId, { excludeWorkoutId: workout.id })))
+        for (const h of detectRecords(likes, (view?.measureType ?? 'weight_reps') as never, bests))
           out.push({ exerciseId: we.exerciseId, exerciseName: view?.name ?? we.exerciseId, kind: h.kind as PrKind, value: h.kind === 'reps_at_weight' ? h.value : h.kind === 'session_volume' ? h.value : h.value, previous: h.previous ?? null });
       } catch { /* bests unavailable */ }
     }
@@ -92,12 +105,18 @@ export default function SummaryScreen() {
   };
   const onSave = async () => {
     if (saving || !workout) return;
+    // Push the buffered text to the store before reading the draft.
+    // An untouched box keeps the draft value (null stays null, never '').
+    const title = textRef.current.title ?? draft.title;
+    const rawDescription = textRef.current.description ?? draft.description;
+    const description = rawDescription === '' ? null : rawDescription;
+    setDraft({ title, description });
     setSaving(true);
     haptics.medium();
     // Edit mode (T-024): persist the in-memory draft, recompute silently
     // (records recalculated, no celebration), toast, back to the detail.
     if (mode === 'edit') {
-      const updated = await saveEdit({ title: draft.title, description: draft.description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
+      const updated = await saveEdit({ title, description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
       for (const uri of draft.photos) { try { workoutsRepo.addWorkoutPhoto(db, updated.id, uri); } catch { /* photo skipped */ } }
       // Push title/description edits to Strava when published (spec 16.8).
       // Fire-and-forget: an edit never fails because of Strava.
@@ -108,7 +127,7 @@ export default function SummaryScreen() {
       router.replace(`/workout/${updated.id}` as never);
       return;
     }
-    const res = await finish({ title: draft.title, description: draft.description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
+    const res = await finish({ title, description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
     // Drive backup follows ~30 s later, off the critical path (T-082).
     notifyWorkoutSaved();
     for (const uri of draft.photos) { try { workoutsRepo.addWorkoutPhoto(db, res.workout.id, uri); } catch { /* photo skipped */ } }
@@ -156,7 +175,7 @@ export default function SummaryScreen() {
       }
       accessory={<Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} disabled={saving} loading={saving} />}
     >
-      <Field value={draft.title} onChangeText={(v) => setDraft({ title: v })} placeholder={t('workout.summary.titlePlaceholder')} />
+      <SummaryTextInputs kind="title" initialTitle={draft.title} initialDescription={draft.description ?? ''} textRef={textRef} />
       <Pressable onPress={() => setPicker('start')} style={styles.dateRow}>
         <Text variant="caption">
           {t('workout.summary.dateTime', {
@@ -173,8 +192,7 @@ export default function SummaryScreen() {
       <SummaryStats durationS={durationS} volumeKg={volumeKg} recordCount={records.length} unit={unit} />
       <SummaryRecords items={records} unit={unit} />
       <Card><Text variant="micro" tone="t3">{t('workout.summary.muscles')}</Text>{primary.length > 0 ? <Silhouette primary={primary} secondary={secondary} width={200} /> : <View style={styles.chips}>{[...primary, ...secondary].map((m) => <Chip key={m} label={t(`muscles.${m}`)} />)}</View>}</Card>
-      <Field value={draft.description ?? ''} onChangeText={(v) => setDraft({ description: v })} placeholder={t('workout.summary.description')} multiline maxLength={500} />
-      <Text variant="caption" tone="t3">{t('workout.summary.counter', { n: String(draft.description?.length ?? 0) })}</Text>
+      <SummaryTextInputs kind="description" initialTitle={draft.title} initialDescription={draft.description ?? ''} textRef={textRef} />
       <SummaryPhotos photos={draft.photos} onPick={(source) => pickPhotos(source === 'camera')} onRemove={(i) => setDraft({ photos: draft.photos.filter((_, x) => x !== i) })} />
       {/* Strava toggle is inside SummaryVisibility, rendered only when stravaConnected */}
       <SummaryVisibility visibility={draft.visibility} onChange={(v: Visibility) => setDraft({ visibility: v })} publishToStrava={draft.publishToStrava} onPublishChange={(v) => setDraft({ publishToStrava: v })} stravaConnected={stravaConnected} />
@@ -189,3 +207,56 @@ const styles = StyleSheet.create({
   dateRow: { padding: space.md },
   chips: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
 });
+
+/**
+ * G-058: title/description in local state, pushed to setDraft on blur and
+ * (via textRef) before save — keystrokes re-render only these fields, not
+ * the records/stats/silhouette tree above the fold.
+ */
+function SummaryTextInputs({
+  kind,
+  initialTitle,
+  initialDescription,
+  textRef,
+}: {
+  kind: 'title' | 'description';
+  initialTitle: string;
+  initialDescription: string;
+  textRef: React.MutableRefObject<{ title: string | null; description: string | null }>;
+}) {
+  const { t } = useTranslation();
+  const setDraft = useActiveWorkout((s) => s.setSummaryDraft);
+  const [title, setTitle] = useState(initialTitle);
+  const [description, setDescription] = useState(initialDescription);
+  if (kind === 'title') {
+    return (
+      <Field
+        value={title}
+        onChangeText={(v) => {
+          setTitle(v);
+          textRef.current.title = v;
+        }}
+        onBlur={() => setDraft({ title })}
+        placeholder={t('workout.summary.titlePlaceholder')}
+      />
+    );
+  }
+  return (
+    <>
+      <Field
+        value={description}
+        onChangeText={(v) => {
+          setDescription(v);
+          textRef.current.description = v;
+        }}
+        onBlur={() => setDraft({ description })}
+        placeholder={t('workout.summary.description')}
+        multiline
+        maxLength={500}
+      />
+      <Text variant="caption" tone="t3">
+        {t('workout.summary.counter', { n: String(description.length) })}
+      </Text>
+    </>
+  );
+}

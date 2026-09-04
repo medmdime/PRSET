@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import type { ExerciseView } from '@/catalog/types';
+import { visibleChips } from '@/import/mapping';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 /**
  * One ambiguous foreign name (screen spec I4): the top suggestion is
@@ -32,21 +33,29 @@ export function MappingCard({
   const { t } = useTranslation();
   const { c } = useTheme();
   const chosen = suggestions.find((s) => s.id === chosenId) ?? null;
+  const chips = visibleChips(suggestions, chosenId);
   return (
     <Card>
       <Text variant="headline">{foreignName}</Text>
       {chosen ? (
-        <Text variant="body" tone="success">
-          {t('import.mapping.suggestion', { name: chosen.name })} ✓
-        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('import.mapping.suggestion', { name: chosen.name })}
+          onPress={() => onChooseSuggestion(chosen.id)}
+          style={styles.suggestion}
+        >
+          <Text variant="body" tone="success">
+            {t('import.mapping.suggestion', { name: chosen.name })} ✓
+          </Text>
+        </Pressable>
       ) : (
         <Text variant="bodySm" tone="t3">
           {t('import.mapping.noMatch')}
         </Text>
       )}
-      {suggestions.length > 0 ? (
+      {chips.length > 0 ? (
         <View style={styles.chips}>
-          {suggestions.map((s) => {
+          {chips.map((s) => {
             const active = s.id === chosenId;
             return (
               <Pressable
@@ -72,12 +81,13 @@ export function MappingCard({
 }
 
 const styles = StyleSheet.create({
+  suggestion: { minHeight: 44, justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm },
   chip: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: space.md,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
   },
   actions: { flexDirection: 'row', gap: space.sm, marginTop: space.md },

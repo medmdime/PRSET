@@ -1,6 +1,6 @@
 # G-043 · Measurement detail screen to spec (back, chart a11y, goal reached, skeleton, history rule + trash, raw points, goal key)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/07-body.md` lines 95-135
@@ -24,11 +24,13 @@ Fix the B3 detail screen and its chart. Every numbered item is independent; do t
 
 ## Acceptance criteria
 
-- [ ] `grep -n "chartA11y\|body.goal.set" src/app/body/\[kind\].tsx` ≥ 2; `grep -n "body.detail.setGoal" src/app/body/\[kind\].tsx` → 0.
-- [ ] `grep -n "IconTrash" src/components/body/HistoryRow.tsx` ≥ 1; `grep -n "Scatter\|Points\|withAlpha(c.t4" src/components/charts/LineChart.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "chartA11y\|body.goal.set" src/app/body/\[kind\].tsx` ≥ 2; `grep -n "body.detail.setGoal" src/app/body/\[kind\].tsx` → 0.
+- [x] `grep -n "IconTrash" src/components/body/HistoryRow.tsx` ≥ 1; `grep -n "Scatter\|Points\|withAlpha(c.t4" src/components/charts/LineChart.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Directional goal logic lives in `format.ts` (`isGoalReached`/`isTowardGoal`) with tests; B3 uses `body.goal.set`, back chevron, 220-pt skeleton while `useLiveQuery` loads, and an accessible chart wrapper.
+- History rows have a hairline rule, fail-bg swipe with `IconTrash` in `c.ink` + `common.delete`, and success delta tone toward the goal; `LineChart` goal line is `c.t3` dashed with raw values as `Scatter` points in `withAlpha(c.t4, 0.4)`.
+- // TODO(visual): human eye should confirm the swipe-delete row, scatter density, and goal-dashed-line contrast on device.

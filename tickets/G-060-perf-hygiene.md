@@ -1,6 +1,6 @@
 # G-060 · Performance and hygiene: render-time side effects, unstable defaults, blur commits, expo-image, Metro tree shaking
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-013, G-015, G-028, G-030
 - **Spec:** Callstack RN best practices (js-react-compiler, js-bottomsheet, js-uncontrolled-components, bundle-tree-shaking, bundle-native-assets), docs/STACK.md §images
@@ -26,11 +26,14 @@ Close the remaining best-practice items. Every numbered item is independent; do 
 
 ## Acceptance criteria
 
-- [ ] `grep -n "initI18n" src/app/_layout.tsx` is inside a `useEffect`; `grep -n "from .react-native." src/app/exercise/edit.tsx | grep Image` → 0.
-- [ ] `grep -rn "cachePolicy" src/components/body src/components/logger/summary src/components/workout/detail src/app/onboarding/profile.tsx` ≥ 6.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; changed pure logic keeps or extends its tests.
+- [x] `grep -n "initI18n" src/app/_layout.tsx` is inside a `useEffect`; `grep -n "from .react-native." src/app/exercise/edit.tsx | grep Image` → 0.
+- [x] `grep -rn "cachePolicy" src/components/body src/components/logger/summary src/components/workout/detail src/app/onboarding/profile.tsx` ≥ 6.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; changed pure logic keeps or extends its tests.
 
 ## Notes (filled by the implementer)
 
--
+- Deleted `src/components/ui/index.ts`: every import is direct (`@/components/ui/X`), so no barrel remains and no `experimentalImportSupport` change was needed.
+- `Sheet` got the module-level `DEFAULT_SNAP`; `containerHeight` was skipped because `BottomSheetModalProps` omits it (deprecated upstream for `containerLayoutState`) — passing it fails typecheck.
+- Routine title/note/block-note keep local drafts committed on blur and flushed in `onSave`; block-note relies on blur, which fires before the Save press. `exercise/edit.tsx` photo is now `expo-image`; `cachePolicy="disk"` added at 7 sites (incl. workout `PhotoViewer` bonus).
+- No new tests: changes are render-wiring only; `bun run check` green (tsc + eslint 0 warnings, 564 pass / 0 fail).

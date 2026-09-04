@@ -6,19 +6,19 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
 
+import { startImport } from '@/components/import/start-import';
 import { Button } from '@/components/ui/Button';
+import { Progress } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { toWorkoutTrees } from '@/import/convert';
 import { showToast } from '@/store/toast';
 import { useImportStore } from '@/store/import';
-import { useTheme } from '@/theme/ThemeProvider';
 
 export default function ProgressScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { c } = useTheme();
   const status = useImportStore((s) => s.status);
   const done = useImportStore((s) => s.done);
   const total = useImportStore((s) => s.total);
@@ -26,6 +26,9 @@ export default function ProgressScreen() {
   const skipped = useImportStore((s) => s.skipped);
   const error = useImportStore((s) => s.error);
   const returnTo = useImportStore((s) => s.returnTo);
+  const parsed = useImportStore((s) => s.parsed);
+  const decisions = useImportStore((s) => s.decisions);
+  const fileName = useImportStore((s) => s.fileName);
   const toasted = useRef(false);
 
   useEffect(() => {
@@ -40,23 +43,40 @@ export default function ProgressScreen() {
     else router.back();
   };
 
+  const onRetry = () => {
+    if (!parsed) {
+      router.back();
+      return;
+    }
+    const resolved = Object.fromEntries(Object.entries(decisions).filter(([, v]) => typeof v === 'string')) as Record<
+      string,
+      string
+    >;
+    startImport({
+      trees: toWorkoutTrees(parsed, resolved),
+      source: parsed.source,
+      fileName,
+      mappings: resolved,
+      notifyTitle: t('import.progress.notificationTitle'),
+      notifyBody: (n) => t('import.progress.notificationBody', { count: n, source: t(`import.sources.${parsed.source}` as 'import.sources.hevy') }),
+    });
+  };
+
   const ratio = total > 0 ? Math.min(1, done / total) : 0;
 
   return (
-    <Screen title={t('import.screenTitle')}>
+    <Screen title={t('import.screenTitle')} back>
       {status === 'error' ? (
         <>
           <Text variant="hSm">{t('import.progress.failed', { reason: error ?? '' })}</Text>
-          <Button title={t('common.retry')} size="lg" onPress={() => router.back()} />
+          <Button title={t('common.retry')} size="lg" onPress={onRetry} />
         </>
       ) : (
         <>
           <Text variant="hSm">
             {status === 'done' ? t('import.progress.done', { count: imported }) : t('import.progress.running', { done, total })}
           </Text>
-          <View accessibilityRole="progressbar" style={[styles.track, { backgroundColor: c.s1 }]}>
-            <View style={[styles.fill, { backgroundColor: c.primary, width: `${Math.round(ratio * 100)}%` }]} />
-          </View>
+          <Progress value={ratio} />
           <Text variant="bodySm" tone="t2">
             {t('import.background')}
           </Text>
@@ -72,7 +92,3 @@ export default function ProgressScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  track: { height: 4, borderRadius: 2, overflow: 'hidden' },
-  fill: { height: 4, borderRadius: 2 },
-});

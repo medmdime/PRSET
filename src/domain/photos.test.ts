@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { clampSlider, compareDelta, groupPhotosByMonth, orderForCompare, poseShortLabel, type PhotoLike } from './photos';
+import { clampSlider, compareDelta, groupPhotosByMonth, orderForCompare, poseShortLabel, rubberBandSlider, type PhotoLike } from './photos';
 
 const p = (id: string, takenAt: number, weightKg: number | null = null): PhotoLike => ({ id, takenAt, pose: 'front', weightKg });
 
@@ -55,6 +55,23 @@ describe('clampSlider', () => {
     expect(clampSlider(400, 300)).toBe(300);
     expect(clampSlider(120, 300)).toBe(120);
     expect(clampSlider(50, 0)).toBe(0);
+  });
+});
+
+describe('rubberBandSlider', () => {
+  test('identity inside the width', () => {
+    expect(rubberBandSlider(120, 300)).toBe(120);
+    expect(rubberBandSlider(0, 300)).toBe(0);
+    expect(rubberBandSlider(300, 300)).toBe(300);
+  });
+
+  test('damps the overshoot past the edges', () => {
+    expect(rubberBandSlider(-100, 300)).toBeCloseTo(-35, 5);
+    expect(rubberBandSlider(400, 300)).toBeCloseTo(335, 5);
+  });
+
+  test('zero width stays at 0', () => {
+    expect(rubberBandSlider(-50, 0)).toBe(0);
   });
 });
 

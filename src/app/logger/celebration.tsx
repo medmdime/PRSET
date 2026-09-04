@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -39,13 +39,14 @@ export default function CelebrationScreen() {
   const customs = (custom ?? []) as unknown as typeof exercises.$inferSelect[];
 
   // Hero = first of the kind-sorted list; the list shows the rest in the same order (spec 03 §3.11).
-  const records = (() => {
+  // DB read stays out of render: computed once per workoutId (G-060).
+  const records = useMemo(() => {
     try {
       return [...listRecords(db, { workoutId })].sort(compareRecordKinds);
     } catch {
       return [];
     }
-  })();
+  }, [workoutId]);
   const first = records[0];
   const record = useCelebrationRecord(first, customs, locale, unit);
 
@@ -129,11 +130,11 @@ export default function CelebrationScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: '60%', borderBottomLeftRadius: 999, borderBottomRightRadius: 999 },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: '60%', borderBottomLeftRadius: radius.pill, borderBottomRightRadius: radius.pill },
   glow2: { position: 'absolute', top: 40, left: 40, right: 40, height: 200, borderRadius: radius.pill, opacity: 0.3 },
   scroll: { flex: 1 },
-  content: { alignItems: 'center', gap: space.md, padding: space.xl, paddingTop: 60 },
-  discWrap: { marginTop: 20 },
+  content: { alignItems: 'center', gap: space.md, padding: space.xl, paddingTop: space.s60 },
+  discWrap: { marginTop: space.s20 },
   title: { marginTop: space.md },
-  buttons: { gap: space.md, width: '100%', marginTop: 20 },
+  buttons: { gap: space.md, width: '100%', marginTop: space.s20 },
 });

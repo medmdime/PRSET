@@ -1,6 +1,6 @@
 # G-062 · Press feedback on every row and card; haptics opt-in only
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-009, G-023, G-034, G-044, G-050
 - **Spec:** `.agents/skills/expo-animation/SKILL.md` §7–§8, `docs/DESIGN.md` §Motion (haptics table)
@@ -22,11 +22,14 @@ new `src/components/ui/PressableScale.tsx` (copy the `onPressIn`/`onPressOut` + 
 
 ## Acceptance criteria
 
-- [ ] `ls src/components/ui/PressableScale.tsx`; `grep -rln "PressableScale" src/components` ≥ 8.
-- [ ] `grep -n "haptic = .none." src/components/ui/Button.tsx` = 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `ls src/components/ui/PressableScale.tsx`; `grep -rln "PressableScale" src/components` ≥ 8.
+- [x] `grep -n "haptic = .none." src/components/ui/Button.tsx` = 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- PressableScale copies Button's press block (PRESS_SCALE + spring('ui'), .get()/.set()) and skips the scale under useReducedMotion; used in RoutineCard, ExerciseRow, RecordRow, settings Row, WorkoutCard (×2), Shortcuts, PhotoTile, ProgramCard (9 usages, layout/a11y unchanged).
+- Button default is now haptic='none'. Opted in with haptic="light": LoggerHeader Terminer, exercise-note save, FolderSheet save, SaveRoutineSheet save, UpdateRoutineSheet confirm, routine/edit + exercise/edit + profile/edit saves, import/mapping import. Already covered without a prop: set validate (SetRow manual light), summary save (manual medium), program save (manual success), measurement/goal/photo saves + picker confirm (manual light), destructive confirms (ConfirmDialog + danger screen manual rigid).
+- Left without haptic (navigation/cancel/draft-edit, per ticket): start-workout buttons, import/index dual button (navigates when mapping needed), TargetSheet validate (draft edit; the routine save vibrates), archive/remove-photo (go through ConfirmDialog rigid).
+- // TODO(visual): press-scale feel (0.97/spring-ui) and the reduced-motion no-scale path need a human eye on device; cannot be judged from code.

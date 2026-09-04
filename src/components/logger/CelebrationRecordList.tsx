@@ -41,5 +41,5 @@ export function CelebrationRecordList({
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 6, marginTop: space.md, width: '100%' },
+  list: { gap: space.s6, marginTop: space.md, width: '100%' },
 });

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import type { ParseResult } from '@/import/types';
+import { space } from '@/theme/tokens';
 import { useLocale } from '@/lib/locale';
 
 /** The board's 3 stat tiles: Séances / Exercices reconnus / À associer. */
@@ -50,7 +51,7 @@ export function PreviewStats({ parsed, recognised, toMap }: { parsed: ParseResul
 }
 
 const styles = StyleSheet.create({
-  block: { gap: 8 },
-  tiles: { flexDirection: 'row', gap: 8 },
-  tile: { flex: 1, alignItems: 'center', gap: 2 },
+  block: { gap: space.sm },
+  tiles: { flexDirection: 'row', gap: space.sm },
+  tile: { flex: 1, alignItems: 'center', gap: space.xs },
 });

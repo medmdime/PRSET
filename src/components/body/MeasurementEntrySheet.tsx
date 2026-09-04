@@ -23,7 +23,7 @@ import { getLocale, useLocale } from '@/lib/locale';
 import { confirm } from '@/store/dialog';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 export interface EntryOpen {
   kind: MeasurementKind;
@@ -105,7 +105,7 @@ export const MeasurementEntrySheet = forwardRef<MeasurementEntrySheetHandle, { o
   const onPickPhoto = () => {
     const labels = [t('common.camera'), t('common.gallery')];
     const run = (index: number) => {
-      void pickProgressPhoto(index === 0, t).then((picked) => {
+      void pickProgressPhoto(index === 0).then((picked) => {
         if (picked) setPhotoUri(picked.uri);
       });
     };
@@ -200,7 +200,7 @@ export const MeasurementEntrySheet = forwardRef<MeasurementEntrySheetHandle, { o
         <Field label={t('body.entry.note')} value={note} onChangeText={(v) => setNote(v.slice(0, 80))} placeholder={t('body.entry.notePlaceholder')} maxLength={80} />
         {shownPhoto ? (
           <View style={styles.photoRow}>
-            <Image source={{ uri: shownPhoto }} style={styles.thumb} contentFit="cover" />
+            <Image source={{ uri: shownPhoto }} cachePolicy="disk" style={styles.thumb} contentFit="cover" />
             <Button
               title={t('common.remove')}
               variant="ghost"
@@ -229,5 +229,5 @@ const styles = StyleSheet.create({
   valueField: { minHeight: 56 },
   dateRow: { minHeight: 44, justifyContent: 'center' },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  thumb: { width: 56, height: 56, borderRadius: 12 },
+  thumb: { width: 56, height: 56, borderRadius: radius.md },
 });

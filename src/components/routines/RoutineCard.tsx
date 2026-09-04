@@ -2,7 +2,7 @@
 // ⋯ menu trigger. Used in the tab (root and inside folders) and the hub.
 
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
@@ -10,6 +10,7 @@ import { isNull } from 'drizzle-orm';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { resolveExercise } from '@/catalog/index';
@@ -34,12 +35,12 @@ export function RoutineCard({ routine, onStart, onMenu }: { routine: RoutineTree
   const last = routine.lastUsedAt ? t('routines.card.lastUsed', { time: relativeDays(routine.lastUsedAt, now, locale) }) : t('routines.card.neverUsed');
   return (
     <Card>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('routines.card.a11y', { title: routine.title, count: routine.exercises.length })} onPress={() => router.push(`/routine/${routine.id}` as never)}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={t('routines.card.a11y', { title: routine.title, count: routine.exercises.length })} onPress={() => router.push(`/routine/${routine.id}` as never)}>
         <Text variant="hSm">{routine.title}</Text>
         <Text variant="caption" tone="t3" numberOfLines={2}>
           {preview}
         </Text>
-      </Pressable>
+      </PressableScale>
       <View style={styles.footer}>
         <Text variant="caption" tone="t3">
           {last}

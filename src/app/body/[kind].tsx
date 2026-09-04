@@ -10,7 +10,7 @@ import { enUS, fr } from 'date-fns/locale';
 import { GoalSheet, type GoalSheetHandle } from '@/components/body/GoalSheet';
 import { HistoryRow } from '@/components/body/HistoryRow';
 import { MeasurementEntrySheet, type MeasurementEntrySheetHandle } from '@/components/body/MeasurementEntrySheet';
-import { TREND_THRESHOLD, displayValue } from '@/components/body/format';
+import { displayValue, isGoalReached, isTowardGoal } from '@/components/body/format';
 import { LineChart } from '@/components/charts/LineChart';
 import { PeriodControl } from '@/components/charts/PeriodControl';
 import { periodStart, type Period } from '@/components/charts/period';
@@ -19,6 +19,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { db } from '@/db/client';
 import { deleteMeasurement, restoreMeasurement } from '@/db/repo/measurements';
@@ -95,6 +96,7 @@ function BodyDetail({
   const locale = useLocale();
 
   const { data } = useLiveQuery(db.select().from(bodyMeasurements).where(and(eq(bodyMeasurements.kind, kind), isNull(bodyMeasurements.deletedAt))));
+  const loading = data == null;
   const all = useMemo(() => [...((data ?? []) as BodyMeasurement[])].sort((a, b) => a.measuredAt - b.measuredAt), [data]);
   const since = periodStart(period);
   const entries = since == null ? all : all.filter((m) => m.measuredAt >= since);
@@ -104,7 +106,9 @@ function BodyDetail({
   const first = entries.length ? entries[0] : undefined;
   const periodDelta = latest && first && entries.length > 1 ? latest.value - first.value : null;
   const remaining = goal != null && latest ? goal - latest.value : null;
-  const reached = remaining != null && Math.abs(remaining) <= TREND_THRESHOLD;
+  const reached = isGoalReached(first?.value, latest?.value, goal);
+  const chartMin = entries.length ? displayValue(kind, Math.min(...entries.map((m) => m.value)), units, locale).text : '';
+  const chartMax = entries.length ? displayValue(kind, Math.max(...entries.map((m) => m.value)), units, locale).text : '';
 
   const dateLabel = (ms: number) => {
     const d = new Date(ms);
@@ -120,7 +124,7 @@ function BodyDetail({
   const newestFirst = [...entries].reverse();
 
   return (
-    <Screen title={t(`body.kinds.${kind}`)} accessory={<IconButton icon="plus" label={t('body.addMeasurement')} size={44} onPress={() => entryRef.current?.open({ kind })} />}>
+    <Screen back title={t(`body.kinds.${kind}`)} accessory={<IconButton icon="plus" label={t('body.addMeasurement')} size={44} onPress={() => entryRef.current?.open({ kind })} />}>
       <PeriodControl value={period} onChange={onPeriod} />
       <Card>
         <View style={styles.headlineRow}>
@@ -133,9 +137,11 @@ function BodyDetail({
             </Text>
           ) : null}
         </View>
-        {entries.length >= 2 ? (
+        {loading ? (
+          <Skeleton height={220} radius={12} />
+        ) : entries.length >= 2 ? (
           <>
-            <View style={styles.chart}>
+            <View accessible accessibilityLabel={t('body.detail.chartA11y', { count: entries.length, min: chartMin, max: chartMax })} style={styles.chart}>
               <LineChart
                 data={entries.map((m) => ({ t: m.measuredAt, v: m.value }))}
                 height={220}
@@ -170,10 +176,10 @@ function BodyDetail({
               ) : null}
             </>
           ) : (
-            <Text variant="bodySm">{t('body.detail.setGoal')}</Text>
+            <Text variant="bodySm">{t('body.goal.set')}</Text>
           )}
         </View>
-        <Button title={goal != null ? t('body.goal.edit') : t('body.detail.setGoal')} variant="ghost" size="sm" onPress={() => goalRef.current?.open(kind)} />
+        <Button title={goal != null ? t('body.goal.edit') : t('body.goal.set')} variant="ghost" size="sm" onPress={() => goalRef.current?.open(kind)} />
       </View>
       <Text variant="micro" tone="t3">
         {t('body.detail.history')}
@@ -189,6 +195,7 @@ function BodyDetail({
             dateLabel={dateLabel(m.measuredAt)}
             valueText={valueText}
             deltaText={deltaText}
+            deltaSuccess={older != null && d != null ? isTowardGoal(older.value, m.value, goal) : false}
             note={m.note}
             photoUri={m.photoUri}
             a11yLabel={t('body.detail.rowA11y', { date: dateLabel(m.measuredAt), value: valueText, delta: deltaText ?? '' })}
@@ -207,5 +214,5 @@ const styles = StyleSheet.create({
   headlineRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm, flexWrap: 'wrap' },
   chart: { height: 220 },
   goalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, gap: space.sm },
-  goalText: { flex: 1, gap: 2 },
+  goalText: { flex: 1, gap: space.xxs },
 });

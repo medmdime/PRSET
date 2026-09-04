@@ -2,10 +2,11 @@
 // overlay on a scrim, checkmark in selection mode.
 
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { SyncedImage } from '@/components/ui/SyncedImage';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { IconCheck } from '@/components/ui/icons';
 import type { ProgressPhoto } from '@/db/schema';
@@ -13,7 +14,7 @@ import { formatNumber, kgToUnit } from '@/domain/calc';
 import { poseShortLabel } from '@/domain/photos';
 import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, withAlpha } from '@/theme/tokens';
+import { radius, space, withAlpha } from '@/theme/tokens';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 
@@ -42,7 +43,7 @@ export function PhotoTile({
   const locale = useLocale();
   const { c } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={t('photos.tileA11y', { date: tileCaption(photo, weightUnit, locale), pose: t(`photos.poses.${photo.pose}`), weight: '' })}
       accessibilityState={{ selected }}
@@ -66,14 +67,14 @@ export function PhotoTile({
           {selected ? <IconCheck size={14} color={c.ink} /> : null}
         </View>
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   tile: { flex: 1, aspectRatio: 1, borderRadius: radius.sm, overflow: 'hidden' },
   image: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
-  scrim: { position: 'absolute', left: 4, bottom: 4, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.sm },
-  poseChip: { position: 'absolute', top: 4, right: 4, height: 20, minWidth: 20, paddingHorizontal: 6, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  check: { position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  scrim: { position: 'absolute', left: 4, bottom: 4, paddingHorizontal: space.s6, paddingVertical: space.xxs, borderRadius: radius.sm },
+  poseChip: { position: 'absolute', top: 4, right: 4, height: 20, minWidth: 20, paddingHorizontal: space.s6, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  check: { position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
 });

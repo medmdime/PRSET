@@ -88,6 +88,7 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
               </Text>
               <Image
                 source={scheme === 'dark' ? PoweredLight : PoweredBlack}
+                cachePolicy="disk"
                 style={styles.poweredImage}
                 contentFit="contain"
                 accessibilityLabel={t('strava.poweredBy')}

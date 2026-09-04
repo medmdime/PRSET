@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { DragList } from '@/components/ui/DragList';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { totals } from '@/db/repo/stats';
 import { db } from '@/db/client';
@@ -38,6 +40,7 @@ const DASHBOARD_PERIODS: Period[] = ['8S', '3M', '6M', '1A', 'all'];
  */
 export function Dashboard() {
   const { t } = useTranslation();
+  const router = useRouter();
   const period = useSettings((s) => s.dashboardPeriod);
   const set = useSettings((s) => s.set);
   const order = useSettings((s) => s.dashboardLayout.order);
@@ -101,7 +104,11 @@ export function Dashboard() {
   if (!hasWorkouts) {
     return (
       <View style={styles.root}>
-        <EmptyState title={t('dashboard.empty.title')} illustration={null} />
+        <EmptyState
+          title={t('dashboard.empty.title')}
+          illustration={null}
+          cta={{ title: t('workout.startEmpty'), onPress: () => router.push('/(tabs)/workout' as never) }}
+        />
       </View>
     );
   }
@@ -110,7 +117,7 @@ export function Dashboard() {
     <View style={styles.root}>
       <View style={styles.sectionRow}>
         <Text variant="micro" tone="t3">
-          {t('dashboard.title').toUpperCase()}
+          {t('profile.dashboard')}
         </Text>
         {reordering ? (
           <Button title={t('common.done')} variant="secondary" size="sm" onPress={() => setReordering(false)} />
@@ -135,9 +142,13 @@ export function Dashboard() {
             <View style={styles.cardWrap} pointerEvents={reordering ? 'box-none' : 'auto'}>
               {renderCard(id)}
               {reordering ? (
-                <View style={styles.reorderRow}>
-                  <Chip label={t('dashboard.hideCard')} onPress={() => hide(id)} size="sm" />
-                </View>
+                <IconButton
+                  icon="eye-off"
+                  label={t('dashboard.hideCard')}
+                  size={44}
+                  onPress={() => hide(id)}
+                  style={styles.eyeButton}
+                />
               ) : null}
             </View>
           </Pressable>
@@ -163,7 +174,7 @@ const styles = StyleSheet.create({
   root: { gap: space.md },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cardWrap: { gap: space.xs },
-  reorderRow: { flexDirection: 'row', gap: space.xs },
+  eyeButton: { position: 'absolute', top: space.sm, right: space.sm },
   hidden: { gap: space.xs },
   hiddenRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
 });

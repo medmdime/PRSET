@@ -85,5 +85,5 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   body: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56 },
-  main: { flex: 1, gap: 2 },
+  main: { flex: 1, gap: space.xxs },
 });

@@ -134,7 +134,8 @@
       "km": "Km",
       "plusKg": "+Kg",
       "minusKg": "−Kg",
-      "check": "✓"
+      "check": "✓",
+      "rpe": "RPE"
     },
     "setTypes": {
       "W": "Warm-up",
@@ -856,7 +857,8 @@
         "increaseContrast": "Increase contrast",
         "system": "System: {{state}}",
         "followsPhone": "These follow your phone's settings.",
-        "openSystem": "Open system settings"
+        "openSystem": "Open system settings",
+        "effective": "Effective: {{state}}"
       },
       "notifications": {
         "master": "Notifications",
@@ -1265,7 +1267,7 @@
     },
     "reps": {
       "title": "Repetitions",
-      "thisWeek": "{{count}} reps this week"
+      "thisWeek": "{{value}} reps this week"
     },
     "split": {
       "title": "Muscle split",
@@ -1374,7 +1376,8 @@
     "mollets": "Calves",
     "adducteurs_abducteurs": "Adductors / abductors",
     "cardio": "Cardio",
-    "corps_entier": "Full body"
+    "corps_entier": "Full body",
+    "autre": "Other"
   },
   "muscleGroups": {
     "pectoraux": "Chest",

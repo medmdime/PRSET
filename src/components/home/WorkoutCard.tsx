@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react'
-import { Pressable, StyleSheet, View, type AccessibilityActionEvent } from 'react-native'
+import { StyleSheet, View, type AccessibilityActionEvent } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 
 import { Card } from '@/components/ui/Card'
+import { PressableScale } from '@/components/ui/PressableScale'
 import { IconButton } from '@/components/ui/IconButton'
 import { Text } from '@/components/ui/Text'
 import { formatDurationHuman, formatWeight } from '@/domain/calc'
@@ -70,7 +71,7 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
 
   if (compact) {
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push(`/workout/${workout.id}` as never)}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } } as never)}>
         <Card style={styles.compact}>
           <View style={styles.compactRow}>
             <Text variant="headline" numberOfLines={1} style={styles.title}>
@@ -87,7 +88,7 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
             </Text>
           ) : null}
         </Card>
-      </Pressable>
+      </PressableScale>
     )
   }
 
@@ -98,7 +99,7 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
   // positioned over the header's reserved slot (G-066).
   return (
     <View style={styles.shell}>
-      <Pressable accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push(`/workout/${workout.id}` as never)}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } } as never)}>
         <Card style={styles.card}>
           <View style={styles.header}>
             <Text variant="headline" numberOfLines={1} style={styles.title}>
@@ -130,7 +131,7 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
           ) : null}
           {photo ? <Image source={{ uri: photo }} cachePolicy="disk" contentFit="cover" transition={150} style={styles.photo} /> : null}
         </Card>
-      </Pressable>
+      </PressableScale>
       <IconButton icon="more-horizontal" label={t('common.moreActions')} size={44} onPress={onMenu ?? (() => {})} style={styles.more} />
     </View>
   )

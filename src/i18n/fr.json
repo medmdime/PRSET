@@ -134,7 +134,8 @@
       "km": "Km",
       "plusKg": "+Kg",
       "minusKg": "−Kg",
-      "check": "✓"
+      "check": "✓",
+      "rpe": "RPE"
     },
     "setTypes": {
       "W": "Échauffement",
@@ -856,7 +857,8 @@
         "increaseContrast": "Contraste augmenté",
         "system": "Système : {{state}}",
         "followsPhone": "Ces réglages suivent ceux de ton téléphone.",
-        "openSystem": "Ouvrir les réglages système"
+        "openSystem": "Ouvrir les réglages système",
+        "effective": "Effectif : {{state}}"
       },
       "notifications": {
         "master": "Notifications",
@@ -1265,7 +1267,7 @@
     },
     "reps": {
       "title": "Répétitions",
-      "thisWeek": "{{count}} reps cette semaine"
+      "thisWeek": "{{value}} reps cette semaine"
     },
     "split": {
       "title": "Répartition",
@@ -1374,7 +1376,8 @@
     "mollets": "Mollets",
     "adducteurs_abducteurs": "Adducteurs / abducteurs",
     "cardio": "Cardio",
-    "corps_entier": "Corps entier"
+    "corps_entier": "Corps entier",
+    "autre": "Autre"
   },
   "muscleGroups": {
     "pectoraux": "Pectoraux",

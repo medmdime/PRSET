@@ -1,9 +1,7 @@
 // Progress-photo picking (spec 07.4, T-061): explanation sheet before the
 // system prompt (T-005 pattern), camera or library, EXIF date pre-fill.
 
-import type { TFunction } from 'i18next';
-
-import { confirm } from '@/store/dialog';
+import { askCameraWithExplainer, askPhotosWithExplainer } from '@/store/permissions';
 
 /** EXIF `DateTimeOriginal` ("2026:09:02 10:24:00") → epoch ms, clamped to now. */
 export function exifMs(exif: Record<string, unknown> | null | undefined): number | null {
@@ -22,16 +20,11 @@ export interface PickedProgressPhoto {
 }
 
 /** Explanation-first permission, then camera/library pick. Null when cancelled or denied. */
-export async function pickProgressPhoto(fromCamera: boolean, t: TFunction): Promise<PickedProgressPhoto | null> {
+export async function pickProgressPhoto(fromCamera: boolean): Promise<PickedProgressPhoto | null> {
   const picker = await import('expo-image-picker');
   const current = fromCamera ? await picker.getCameraPermissionsAsync() : await picker.getMediaLibraryPermissionsAsync();
   if (current.status !== 'granted') {
-    const ok = await confirm({
-      title: t('permissions.photos.title'),
-      body: t('permissions.photos.body'),
-      confirmLabel: t('permissions.photos.cta'),
-      cancelLabel: t('common.later'),
-    });
+    const ok = fromCamera ? await askCameraWithExplainer() : await askPhotosWithExplainer();
     if (!ok) return null;
     const req = fromCamera ? await picker.requestCameraPermissionsAsync() : await picker.requestMediaLibraryPermissionsAsync();
     if (req.status !== 'granted') return null;

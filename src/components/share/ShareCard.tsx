@@ -160,7 +160,7 @@ export const ShareCard = React.forwardRef<View, ShareCardProps>(function ShareCa
       {layout.background === 'gradient' ? (
         <>
           <View style={{ position: 'absolute', top: -height * 0.25, left: -width * 0.2, right: -width * 0.2, height: height * 0.6, backgroundColor: GLOW.pink, opacity: 0.5, borderBottomLeftRadius: 999, borderBottomRightRadius: 999 }} />
-          <View style={{ position: 'absolute', top: height * 0.05, left: width * 0.1, right: width * 0.1, height: height * 0.18, backgroundColor: GLOW.periwinkle, opacity: 0.35, borderRadius: 999 }} />
+          <View style={{ position: 'absolute', top: height * 0.05, left: width * 0.1, right: width * 0.1, height: height * 0.18, backgroundColor: GLOW.periwinkle, opacity: 0.35, borderRadius: radius.pill }} />
         </>
       ) : null}
       {layout.background === 'photo' && photoUri ? (
