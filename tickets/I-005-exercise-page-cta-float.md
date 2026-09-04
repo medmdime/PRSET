@@ -1,6 +1,6 @@
 # I-005 · Exercise page: the bottom CTA floats above the home indicator and never covers the + button
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-011, H-013
 - **Spec:** `docs/screens/05-exercises.md` §page, `docs/DESIGN.md` §"Board values"
