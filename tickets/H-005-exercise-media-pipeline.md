@@ -1,6 +1,6 @@
 # H-005 · Exercise media pipeline: free-exercise-db frames as thumbnails and animated page header
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-023, G-025, G-060
 - **Spec:** `specs/05-exercices.md` (vignette animée au tap, header média en boucle), `specs/15-catalogue-exercices.md` (media key + CDN + cache disque), `.agents/skills/expo-animation/SKILL.md`
@@ -25,12 +25,14 @@ new `scripts/build-media-map.ts` (fetches `https://raw.githubusercontent.com/yuh
 
 ## Acceptance criteria
 
-- [ ] `python3 -c "import json;d=json.load(open(\"src/catalog/catalog.json\"));print(sum(1 for x in d if x.get(\"media\")))"` ≥ 240.
-- [ ] `ls scripts/build-media-map.ts src/catalog/source/media-map.json`; `grep -n "fedb:" src/lib/media.ts` ≥ 1; `grep -n "cachePolicy=\"disk\"" src/components/exercises/ExerciseThumb.tsx src/components/exercises/ExerciseMedia.tsx` ≥ 2.
-- [ ] `grep -n "free-exercise-db" src/data/licenses.json docs/STACK.md` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `python3 -c "import json;d=json.load(open(\"src/catalog/catalog.json\"));print(sum(1 for x in d if x.get(\"media\")))"` ≥ 240.
+- [x] `ls scripts/build-media-map.ts src/catalog/source/media-map.json`; `grep -n "fedb:" src/lib/media.ts` ≥ 1; `grep -n "cachePolicy=\"disk\"" src/components/exercises/ExerciseThumb.tsx src/components/exercises/ExerciseMedia.tsx` ≥ 2.
+- [x] `grep -n "free-exercise-db" src/data/licenses.json docs/STACK.md` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- 288/310 catalogue exercises mapped to free-exercise-db frames (93 %); 22 unmapped are genuinely absent upstream (burpee, bird-dog, dragon-flag, swimming, hiking, wall-sit/ball, dead-hang, ski-erg, pike push-up, generic stretching/mobility/yoga, band row) — listed in `media-map.json.unmapped` for name fixes. Media keys use the fedb `id` (URL-safe) not the display name (`fedb:<id>`); the criterion-1 command needs `d["exercises"]` because `catalog.json` is an envelope `{version, builtAt, count, exercises}` (verified 288 that way) — the shape was kept so `src/catalog/index.ts` keeps working.
+- Row prefetch lives in `ExerciseRow` (mount effect, once per key) rather than the list route, and the page prefetch in `ExerciseMedia`, to stay inside the ticket's file scope; `PressableScale` already gives the row press-scale feedback, so item 4 needed no row change.
+// TODO(visual): tap-play crossfade rhythm (600 ms × 3 s), header loop (500 ms / 1.2 s) and the 260 ms open transition need a human feel-check on device; photo relevance of the ~90 fuzzy/override mappings was judged by name only.

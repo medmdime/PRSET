@@ -16,8 +16,22 @@ const SRC = join(ROOT, 'src/catalog/source');
 const OUT = join(ROOT, 'src/catalog/catalog.json');
 const CATALOG_VERSION = 1;
 
+/** free-exercise-db photo mapping (H-005): catalogue id → free-exercise-db id. */
+function loadMediaMap(): Record<string, string> {
+  try {
+    const raw = JSON.parse(readFileSync(join(SRC, 'media-map.json'), 'utf8')) as {
+      mapped?: Record<string, string>;
+    };
+    return raw.mapped ?? {};
+  } catch {
+    return {};
+  }
+}
+
+const mediaMap = loadMediaMap();
+
 const files = readdirSync(SRC)
-  .filter((f) => f.endsWith('.json'))
+  .filter((f) => f.endsWith('.json') && f !== 'media-map.json')
   .sort();
 const rows: CatalogExercise[] = [];
 const ids = new Set<string>();
@@ -41,7 +55,10 @@ for (const file of files) {
     ids.add(r.id);
     const variants = [r.fr, r.en, ...r.a].map(normalize).filter(Boolean);
     const q = [...new Set(variants.join(' ').split(' '))].join(' ');
-    rows.push({ ...r, q, qx: [...new Set(variants)].join('|') });
+    // H-005: the free-exercise-db photo fills the media slot (`fedb:<id>`);
+    // a licensed GIF source later only changes the URL resolver (`src/lib/media.ts`).
+    const fedb = mediaMap[r.id];
+    rows.push({ ...r, media: fedb ? `fedb:${fedb}` : r.media, q, qx: [...new Set(variants)].join('|') });
   });
 }
 
