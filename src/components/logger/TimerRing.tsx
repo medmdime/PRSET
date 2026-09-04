@@ -12,9 +12,9 @@ const ARC_COUNT = 5;
 function PlateArc({ index, progress, rect, strokeWidth, color }: { index: number; progress: ReturnType<typeof useSharedValue<number>>; rect: SkRect; strokeWidth: number; color: string }) {
   const opacity = useDerivedValue(() => (progress.get() > index ? 1 : 0), [index]);
   const path = useMemo(() => {
-    const p = Skia.Path.Make();
-    p.addArc(rect, -90 + index * 72, 68);
-    return p;
+    const b = Skia.PathBuilder.Make();
+    b.addArc(rect, -90 + index * 72, 68);
+    return b.build();
   }, [rect, index]);
   return <Path path={path} style="stroke" strokeWidth={strokeWidth} color={color} strokeCap="round" opacity={opacity} />;
 }
