@@ -86,6 +86,22 @@ export async function eraseLocalData(db: AppDb, platform: WipePlatform = default
     if (key !== DEVICE_KEY) kv().remove(key);
   }
   useSettings.getState().reset();
+  // H-022: the in-memory stores outlive the rows they mirror — without this
+  // the « Séance en cours » banner and a running rest timer survive the wipe
+  // until the next launch. Dynamic imports keep this module free of the
+  // store graph (the stores import the repositories).
+  try {
+    const { useActiveWorkout } = await import('@/store/active-workout');
+    useActiveWorkout.getState().clear();
+  } catch {
+    // Best-effort: a stale banner is the worst case, the rows are gone.
+  }
+  try {
+    const { useTimer } = await import('@/store/timer');
+    await useTimer.getState().skip();
+  } catch {
+    // Best-effort: the timer row was wiped with the tables above.
+  }
 
   await clearImageCache();
   try {

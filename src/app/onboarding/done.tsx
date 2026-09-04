@@ -22,8 +22,13 @@ export default function DoneScreen() {
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(reduceMotion ? 1 : 2.6);
 
+  // H-022: only the resume step is recorded on mount. `onboardingDone` flips
+  // the root `Stack.Protected` guard, which unmounts the whole onboarding
+  // group — setting it here removed this screen before its first frame, so
+  // nobody ever saw the disc. The two doors set it right before leaving
+  // (same pattern as the restore outcome in backup.tsx).
   useEffect(() => {
-    set({ onboardingDone: true, onboardingStep: 'done' });
+    set({ onboardingStep: 'done' });
   }, [set]);
 
   useEffect(() => {
@@ -37,9 +42,13 @@ export default function DoneScreen() {
     <OnboardingShell
       showBack={false}
       primaryTitle={t('onboarding.done.startWorkout')}
-      onPrimary={() => router.replace('/(tabs)/(workout)/workout')}
+      onPrimary={() => {
+        set({ onboardingDone: true });
+        router.replace('/(tabs)/(workout)/workout');
+      }}
       secondaryTitle={t('onboarding.done.explorePrograms')}
       onSecondary={() => {
+        set({ onboardingDone: true });
         router.replace('/(tabs)/(routines)/routines');
         router.push('/routine/programs');
       }}
