@@ -1,6 +1,6 @@
 # H-004 · Remove the profile photo: local-only app, initials avatar only
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** —
 - **Spec:** `docs/screens/01-onboarding.md` §profile, `docs/screens/06-profile-stats.md` §header

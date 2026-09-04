@@ -30,7 +30,6 @@ export function ProfileHeader() {
   const displayName = useSettings((s) => s.displayName);
   const bio = useSettings((s) => s.bio);
   const link = useSettings((s) => s.link);
-  const avatarUri = useSettings((s) => s.avatarUri);
   const weeklyGoal = useSettings((s) => s.weeklyGoal);
   const weekStart = useSettings((s) => s.weekStart);
   const weightUnit = useSettings((s) => s.weightUnit);
@@ -70,10 +69,10 @@ export function ProfileHeader() {
       <View style={styles.identity}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('profile.edit.changePhoto')}
+          accessibilityLabel={t('profile.edit.title')}
           onPress={() => router.push('/profile/edit')}
         >
-          <Avatar uri={avatarUri} name={name || '?'} size={64} />
+          <Avatar name={name || '?'} size={64} />
         </Pressable>
         <View style={styles.names}>
           <View style={styles.nameRow}>
