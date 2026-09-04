@@ -1,6 +1,6 @@
 # G-049 · Settings › Données page to spec (sections, last import, cache size, export toast, keys, import entry)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/08-settings.md` lines 365-395
