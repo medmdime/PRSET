@@ -1,6 +1,6 @@
 # G-004 · Onboarding import and permissions screens to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/01-onboarding.md` lines 215-270
@@ -24,11 +24,14 @@ Bring the import-source and permissions steps to the spec layout. Every numbered
 
 ## Acceptance criteria
 
-- [ ] `grep -n "›\|🔔" src/app/onboarding/import.tsx src/app/onboarding/permissions.tsx` → 0 matches.
-- [ ] `grep -n "import.sources.file\|import.startFresh" src/app/onboarding/import.tsx src/app/import/index.tsx` ≥ 2 matches.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "›\|🔔" src/app/onboarding/import.tsx src/app/onboarding/permissions.tsx` → 0 matches.
+- [x] `grep -n "import.sources.file\|import.startFresh" src/app/onboarding/import.tsx src/app/import/index.tsx` ≥ 2 matches.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- OnboardingShell always renders a dock primary and is outside this ticket's scope, so import.tsx (no dock per spec 0.6) and permissions.tsx (primary needs `loading`) now render the same appbar/dock chrome inline instead of using the shell.
+- import/index.tsx maps `from === 'onboarding'` to returnTo `/onboarding/backup` (progress "Continuer" already follows returnTo, no change needed there); the `›` in its own source rows is left as-is per the from-only scope fence.
+- No new pure logic was added (one `from === 'onboarding'` ternary inline), so no new test was needed; `bun run check` green (525 pass, 0 fail).
+- // TODO(visual): human eye on the 64/56 card heights, the 96-circle bell, and the spinner state while the OS prompt is up.

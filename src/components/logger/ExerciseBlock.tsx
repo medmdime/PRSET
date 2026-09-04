@@ -1,14 +1,16 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useRouter } from 'expo-router';
-
 import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
 import { IconButton } from '@/components/ui/IconButton';
 import { IconCheck } from '@/components/ui/icons';
 import { Text } from '@/components/ui/Text';
 import { Card } from '@/components/ui/Card';
+import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
+import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
+import { ExercisePageContent } from '@/components/exercises/page/ExercisePageContent';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SUPERSET, radius, space } from '@/theme/tokens';
 import type { ExerciseView } from '@/catalog/types';
@@ -42,7 +44,6 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
-  const router = useRouter();
   const targets = useActiveWorkout((s) => s.targets);
   const mode = useActiveWorkout((s) => s.mode);
   const restAutoStart = useSettings((s) => s.restAutoStart);
@@ -50,7 +51,15 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   const toggleSupersetPick = useLoggerUi((s) => s.toggleSupersetPick);
   const inPickMode = supersetPick != null && supersetPick.sourceId !== workoutExerciseId;
   const pickSelected = inPickMode && supersetPick.selected.includes(workoutExerciseId);
+  const setExerciseNote = useActiveWorkout((s) => s.setExerciseNote);
+  const pageRef = useRef<SheetHandle>(null);
+  const noteRef = useRef<SheetHandle>(null);
+  const [noteDraft, setNoteDraft] = useState(note ?? '');
   const barColor = supersetGroup != null ? SUPERSET[groupColourIndex(supersetGroup) % SUPERSET.length] : undefined;
+  const openNoteEditor = () => {
+    setNoteDraft(note ?? '');
+    noteRef.current?.present();
+  };
   const handleManualTimer = () => {
     const totalS = resolveRestDuration(
       useActiveWorkout.getState().restOverrides[workoutExerciseId] ?? null,
@@ -71,11 +80,9 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   return (
     <Card style={[styles.card, barColor ? { borderLeftWidth: 4, borderLeftColor: barColor } : null]}>
       <View style={styles.header}>
-        <View style={[styles.thumb, { backgroundColor: c.s2 }]}>
-          <Text variant="caption">{view?.name?.[0] ?? '?'}</Text>
-        </View>
+        <ExerciseThumb name={view?.name ?? '?'} mediaKey={view?.media ?? null} size={40} />
         <View style={styles.headerTexts}>
-          <Pressable onPress={() => view && router.push(`/exercise/${view.id}` as never)}>
+          <Pressable accessibilityRole="button" onPress={() => pageRef.current?.present()}>
             <Text variant="headline">{view?.name ?? 'Exercice'}</Text>
           </Pressable>
           <Text variant="caption" tone="t3">
@@ -89,9 +96,11 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
             </View>
           ) : null}
           {note ? (
-            <Text variant="caption" tone="t2">
-              {note}
-            </Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('workout.block.note')} onPress={openNoteEditor}>
+              <Text variant="caption" tone="t3">
+                {note}
+              </Text>
+            </Pressable>
           ) : null}
         </View>
         {!restAutoStart && mode !== 'edit' ? (
@@ -113,6 +122,19 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
       </View>
       <SetTable workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} view={view} sets={sets} targets={targets} />
       <Button title={t('workout.addSet')} variant="ghost" size="sm" onPress={onAddSet} style={styles.addSet} />
+      <Sheet ref={pageRef} snapPoints={['90%']}>
+        {view ? <ExercisePageContent id={view.id} /> : null}
+      </Sheet>
+      <Sheet ref={noteRef} snapPoints={['40%']}>
+        <Field label={t('workout.block.note')} value={noteDraft} onChangeText={setNoteDraft} placeholder={t('workout.block.notePlaceholder')} />
+        <Button
+          title={t('common.save')}
+          onPress={async () => {
+            await setExerciseNote(workoutExerciseId, noteDraft || null);
+            noteRef.current?.dismiss();
+          }}
+        />
+      </Sheet>
     </Card>
   );
 });
@@ -120,7 +142,6 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
 const styles = StyleSheet.create({
   card: { padding: space.lg, gap: space.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  thumb: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   headerTexts: { flex: 1, gap: 2 },
   supersetPill: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.xs },
   pickHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

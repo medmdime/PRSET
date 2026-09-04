@@ -1,34 +1,41 @@
-// Routines tab (spec 04.2): explorer row, folders with counts and menus,
-// cards with ⋯ everywhere, move chooser, DragList resync.
+// Routines tab (spec 04.2): app-bar icons, always-visible explorer card,
+// folders with counts and menus, cards with ⋯ everywhere, move chooser,
+// DragList resync, skeleton loading, single scroll surface.
 
 import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { DragList } from '@/components/ui/DragList';
+import { IconChevronRight } from '@/components/ui/icons';
 import { FolderRow } from '@/components/routines/FolderRow';
 import { FolderSheet, type FolderSheetHandle } from '@/components/routines/FolderSheet';
 import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
 import { RoutineCard } from '@/components/routines/RoutineCard';
 import { RoutineMenuSheet, type RoutineMenuSheetHandle } from '@/components/routines/RoutineMenuSheet';
+import { useBottomInset } from '@/components/navigation/BannerSlot';
 import { db } from '@/db/client';
 import { deleteFolder, reorderFolders, reorderRoutines } from '@/db/repo/routines';
 import { useRoutines } from '@/store/routines-query';
 import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
-import { radius, space } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { space } from '@/theme/tokens';
 
 export default function RoutinesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { routines: trees, folders: folderRows } = useRoutines();
+  const { c } = useTheme();
+  const bottomInset = useBottomInset();
+  const { routines: trees, folders: folderRows, loading } = useRoutines();
   const [open, setOpen] = useState<Record<string, boolean>>(() => kvGetJSON<Record<string, boolean>>('routines.expandedFolders', {}));
   const folderRef = useRef<FolderSheetHandle>(null);
   const menuRef = useRef<RoutineMenuSheetHandle>(null);
@@ -50,9 +57,15 @@ export default function RoutinesScreen() {
   };
   const start = async (routineId: string) => {
     if (useActiveWorkout.getState().workout) {
-      const ok = await confirm({ title: t('workout.alreadyActiveTitle'), body: t('workout.inProgressHint'), confirmLabel: t('workout.alreadyActiveReplace'), cancelLabel: t('workout.alreadyActiveResume') });
-      if (!ok) return;
-      await useActiveWorkout.getState().abandon();
+      const ok = await confirm({
+        title: t('workout.activeExists.title'),
+        body: t('workout.activeExists.body'),
+        confirmLabel: t('workout.resume'),
+        cancelLabel: t('common.cancel'),
+      });
+      if (ok !== true) return;
+      router.push('/logger' as never);
+      return;
     }
     await useActiveWorkout.getState().startFromRoutine(routineId);
     router.push('/logger' as never);
@@ -63,32 +76,62 @@ export default function RoutinesScreen() {
     });
   };
 
+  const accessory = (
+    <View style={styles.accessory}>
+      <IconButton icon="folder" label={t('routines.newFolder')} size={44} onPress={() => folderRef.current?.presentCreate()} />
+      <IconButton icon="plus" label={t('routines.new')} size={44} onPress={() => router.push('/routine/edit' as never)} />
+    </View>
+  );
+  const explorer = (
+    <Card style={styles.explorerRow}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('routines.explore')}
+        onPress={() => router.push('/routine/programs' as never)}
+        style={styles.explorerPress}
+      >
+        <Text variant="headline">{t('routines.explore')}</Text>
+        <IconChevronRight size={16} color={c.t3} />
+      </Pressable>
+    </Card>
+  );
+
+  if (loading) {
+    return (
+      <Screen title={t('routines.title')} accessory={accessory} fixed>
+        {explorer}
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} height={96} radius={12} />
+        ))}
+      </Screen>
+    );
+  }
   if (trees.length === 0 && folderRows.length === 0) {
     return (
-      <Screen title={t('routines.title')}>
-        <EmptyState title={t('routines.empty.title')} body={t('routines.empty.body')} cta={{ title: t('routines.new'), onPress: () => router.push('/routine/edit' as never) }} />
-        <Button title={t('routines.explore')} variant="ghost" onPress={() => router.push('/routine/programs' as never)} />
+      <Screen title={t('routines.title')} accessory={accessory} fixed>
+        {explorer}
+        <EmptyState
+          title={t('routines.empty.title')}
+          body={t('routines.empty.body')}
+          cta={{ title: t('routines.new'), onPress: () => router.push('/routine/edit' as never) }}
+          secondaryCta={{ title: t('routines.explore'), onPress: () => router.push('/routine/programs' as never) }}
+        />
+        <FolderSheet ref={folderRef} />
       </Screen>
     );
   }
   return (
-    <Screen title={t('routines.title')}>
-      <View style={styles.header}>
-        <IconButton icon="folder" label={t('routines.newFolder')} size={44} onPress={() => folderRef.current?.presentCreate()} />
-        <Button title={t('routines.new')} variant="primary" size="sm" onPress={() => router.push('/routine/edit' as never)} />
-      </View>
-      <Pressable onPress={() => router.push('/routine/programs' as never)} style={styles.explorerRow}>
-        <Text variant="headline">{t('routines.explore')}</Text>
-      </Pressable>
-      <ScrollView contentContainerStyle={styles.list}>
+    <Screen title={t('routines.title')} accessory={accessory} fixed>
+      {explorer}
+      <ScrollView contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}>
         <Text variant="micro" tone="t3">{t('workout.myRoutines')}</Text>
         <DragList data={folderRows} keyExtractor={(f) => f.id} onReorder={(ids) => reorderFolders(db, ids)}
           renderItem={({ item: folder }) => (
             <FolderRow folder={folder} count={byFolder.get(folder.id)?.length ?? 0} expanded={!!open[folder.id]} onToggle={() => toggle(folder.id)}
               onRename={() => folderRef.current?.presentRename(folder)} onDelete={() => askDeleteFolder(folder)}>
-              {(byFolder.get(folder.id) ?? []).map((r) => (
-                <RoutineCard key={r.id} routine={r} onStart={() => start(r.id)} onMenu={() => menuRef.current?.present(r.id)} />
-              ))}
+              <DragList data={byFolder.get(folder.id) ?? []} keyExtractor={(r) => r.id} onReorder={(ids) => reorderRoutines(db, folder.id, ids)}
+                renderItem={({ item: r }) => <RoutineCard routine={r} onStart={() => start(r.id)} onMenu={() => menuRef.current?.present(r.id)} />}
+              />
             </FolderRow>
           )}
         />
@@ -104,7 +147,8 @@ export default function RoutinesScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.lg },
-  explorerRow: { padding: space.lg, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, marginHorizontal: space.lg },
-  list: { gap: space.md, padding: space.lg, paddingBottom: 120 },
+  accessory: { flexDirection: 'row', gap: 8 },
+  explorerRow: { height: 56, justifyContent: 'center' },
+  explorerPress: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  list: { gap: space.md },
 });

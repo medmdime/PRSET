@@ -1,13 +1,13 @@
-import React, { useMemo, useRef, useState } from 'react'
-import { ScrollView, StyleSheet } from 'react-native'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { Screen } from '@/components/ui/Screen'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { DetailActions } from '@/components/workout/detail/DetailActions'
 import { DetailBlocks } from '@/components/workout/detail/DetailBlocks'
-import { DetailHeader } from '@/components/workout/detail/DetailHeader'
+import { DetailHeader, DetailMenuButton } from '@/components/workout/detail/DetailHeader'
 import { PhotoViewer } from '@/components/workout/detail/PhotoViewer'
 import { SaveRoutineSheet, type SaveRoutineSheetHandle } from '@/components/workout/SaveRoutineSheet'
 import { db } from '@/db/client'
@@ -15,8 +15,8 @@ import { getWorkout } from '@/db/repo/workouts'
 import { useWorkoutActions } from '@/hooks/use-workout-actions'
 import { useExerciseIndex } from '@/hooks/use-exercise-index'
 import { useLocale } from '@/lib/locale'
+import { useActiveWorkout } from '@/store/active-workout'
 import { useSettings } from '@/store/settings'
-import { space } from '@/theme/tokens';
 
 export default function WorkoutDetailScreen() {
   const { t } = useTranslation()
@@ -26,9 +26,11 @@ export default function WorkoutDetailScreen() {
   const id = params.id as string
   const weightUnit = useSettings((s) => s.weightUnit)
   const { index } = useExerciseIndex()
-  const [viewerFor, setViewerFor] = useState<string | null>(null)
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null)
+  const [ready, setReady] = useState(false)
   const saveRoutineRef = useRef<SaveRoutineSheetHandle>(null)
   const { editWorkout, removeWorkout, repeatWorkout } = useWorkoutActions()
+  const activeId = useActiveWorkout((s) => s.workout?.id)
 
   const workout = useMemo(() => {
     try {
@@ -46,9 +48,30 @@ export default function WorkoutDetailScreen() {
     return out
   }, [workout, index])
 
+  useEffect(() => {
+    const handle = setTimeout(() => setReady(true), 0)
+    return () => clearTimeout(handle)
+  }, [])
+
+  // The active workout lives in /logger: viewing it here redirects there.
+  useEffect(() => {
+    if (activeId != null && activeId === id) router.replace('/logger' as never)
+  }, [activeId, id, router])
+
+  const viewingActive = activeId != null && activeId === id
+  if (viewingActive || !ready) {
+    return (
+      <Screen back>
+        <Skeleton height={96} />
+        <Skeleton height={180} />
+        <Skeleton height={180} />
+      </Screen>
+    )
+  }
+
   if (!workout) {
     return (
-      <Screen title={t('common.error')}>
+      <Screen back>
         <EmptyState title={t('workoutDetail.notFoundTitle')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
       </Screen>
     )
@@ -71,19 +94,22 @@ export default function WorkoutDetailScreen() {
     if (deleted) router.back()
   }
 
+  const onOpenPhoto = (uri: string) => {
+    const found = workout.photos.findIndex((p) => p.uri === uri)
+    setViewerIndex(found >= 0 ? found : 0)
+  }
+
   return (
-    <Screen title={workout.title}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <DetailHeader workout={workout} locale={locale} onEdit={onEdit} onSaveRoutine={onSaveRoutine} onShare={() => router.push(`/logger/share?workoutId=${id}` as never)} onDelete={() => void onDelete()} />
-        <DetailBlocks workout={workout} views={views} unit={weightUnit} onOpenExercise={(eid) => router.push(`/exercise/${eid}` as never)} onOpenPhoto={setViewerFor} />
-        <DetailActions onRepeat={onRepeat} />
-      </ScrollView>
-      <PhotoViewer uri={viewerFor} onClose={() => setViewerFor(null)} />
+    <Screen
+      back
+      title={workout.title}
+      accessory={<DetailMenuButton onEdit={onEdit} onSaveRoutine={onSaveRoutine} onShare={() => router.push(`/logger/share?workoutId=${id}` as never)} onDelete={() => void onDelete()} />}
+    >
+      <DetailHeader workout={workout} locale={locale} />
+      <DetailBlocks workout={workout} views={views} unit={weightUnit} onOpenExercise={(eid) => router.push(`/exercise/${eid}` as never)} onOpenPhoto={onOpenPhoto} />
+      <DetailActions onRepeat={onRepeat} />
+      <PhotoViewer photos={workout.photos} index={viewerIndex} onClose={() => setViewerIndex(null)} />
       <SaveRoutineSheet ref={saveRoutineRef} />
     </Screen>
   )
 }
-
-const styles = StyleSheet.create({
-  content: { gap: space.md, padding: space.lg, paddingBottom: space.xxl },
-})

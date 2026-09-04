@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { IconChevronRight } from '@/components/ui/icons';
-import { space } from '@/theme/tokens';
+import { screenMargin, space } from '@/theme/tokens';
 
 export function RoutineDetailAppBar({ title, onBack, onMenu }: { title: string; onBack: () => void; onMenu: () => void }) {
   const { t } = useTranslation();
@@ -28,7 +28,7 @@ export function RoutineDetailAppBar({ title, onBack, onMenu }: { title: string; 
 }
 
 const styles = StyleSheet.create({
-  appbar: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm },
+  appbar: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: screenMargin },
   appbarTitle: { flex: 1, textAlign: 'center' },
   backIcon: { transform: [{ rotate: '180deg' }] },
 });

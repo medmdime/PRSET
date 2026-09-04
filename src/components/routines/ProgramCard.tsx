@@ -28,5 +28,5 @@ export function ProgramCard({ program, onPress, locale }: { program: Program; on
 
 const styles = StyleSheet.create({
   cardWrap: { flex: 1, minWidth: 140 },
-  card: { gap: space.xs, padding: space.md, minHeight: 120 },
+  card: { gap: space.xs, minHeight: 140 },
 });
