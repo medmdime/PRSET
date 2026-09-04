@@ -648,6 +648,8 @@
     },
     "empty": "Aucun exercice ne correspond.",
     "emptyCreate": "Créer « {{query}} »",
+    "resultCount_one": "{{count}} exercice",
+    "resultCount_other": "{{count}} exercices",
     "selectedPosition": "sélectionné en position {{n}}"
   },
   "profile": {

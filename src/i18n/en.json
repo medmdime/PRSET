@@ -648,6 +648,8 @@
     },
     "empty": "No exercise matches.",
     "emptyCreate": "Create “{{query}}”",
+    "resultCount_one": "{{count}} exercise",
+    "resultCount_other": "{{count}} exercises",
     "selectedPosition": "selected at position {{n}}"
   },
   "profile": {
