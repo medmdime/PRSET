@@ -1,6 +1,6 @@
 # G-016 · Logger set table to the board (gap, radius, tint, ring, header tone, ✓ header key)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/DESIGN.md` board table "Set table", `docs/screens/03-logger.md` lines 60-70
@@ -22,11 +22,14 @@ Snap the set rows to the board values. Every numbered item is independent; do th
 
 ## Acceptance criteria
 
-- [ ] `grep -n "\"check\"" src/i18n/fr.json src/i18n/en.json` ≥ 2.
-- [ ] `grep -n "borderWidth: 1.5\|radius.row\|withAlpha(c.success, 0.08)" src/components/logger/SetRow.tsx` ≥ 3.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "\"check\"" src/i18n/fr.json src/i18n/en.json` ≥ 2.
+- [x] `grep -n "borderWidth: 1.5\|radius.row\|withAlpha(c.success, 0.08)" src/components/logger/SetRow.tsx` ≥ 3.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Added `workout.columns.check` = "✓" at the end of the columns object in fr/en so the ✓ header resolves instead of printing the key.
+- SetRow now uses `radius.row`, `gap: space.sm`, completed-row tint `withAlpha(c.success, 0.08)`, and check ring `borderWidth: 1.5`; SetTable header uses `tone="t2"` and `gap: space.sm` (board "Set table" wins).
+- No new pure logic, so no new test needed; `bun run check` green (525 pass, 0 fail). Visual snap (radius/tint/ring) needs a human eye.
+// TODO(visual): check the set rows on-device — completed-row tint, ✓ ring weight, and header tone vs the board.
