@@ -5,7 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', 'ios/*', 'android/*', 'design/*', 'src/db/migrations/*', '.expo/*', 'Better-OpenCodeMCP/*'],
+    ignores: ['dist/*', 'ios/*', 'android/*', 'design/*', 'src/db/migrations/*', '.expo/*', 'Better-OpenCodeMCP/*', '.agents/*'],
   },
   {
     files: ['src/**/*.{ts,tsx}'],
