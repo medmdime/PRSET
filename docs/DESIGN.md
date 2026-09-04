@@ -95,3 +95,5 @@ older paragraph of this file, this table wins; fix the token.**
 | Minimised banner | h56 above the tab bar: ● `success` 8 · title 17 / 600 · chrono tabular `t3` · chevron-up |
 | Sheets | radius 24 top, `s2`, handle 36 × 4 `t4`, hairline |
 | Toast | `Card level={2}`, radius 14, bottom inset + 88 |
+
+Onboarding step titles stay `type.h` 24 (spec 01); the 34-pt screen title is for tab and detail screens.

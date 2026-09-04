@@ -1,6 +1,6 @@
 # G-007 · Onboarding shell: chrome app bar, icon back, gestures, animated progress, dock clearance
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/01-onboarding.md` lines 10-30 and 145-155, `docs/DESIGN.md` board table
