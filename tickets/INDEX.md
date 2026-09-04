@@ -216,6 +216,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-071 | Simulator findings, round 6 (sheet portal outside ThemeProvider crash, folder card count, empty preview lines, Stepper value size) | G-029, G-031, G-064, G-066 | S | done |
 | G-072 | Editor app bars (compact modal header) and a dev-tools entry in À propos | G-028, G-030, G-050, G-056 | S | done |
 | G-073 | Sheets with text fields: keyboard avoidance and accessibility exposure | G-071 | S | done |
+| G-074 | Onboarding dock stays reachable above the keyboard | G-006, G-007 | S | todo |
 
 ## Suggested night order (a single agent)
 
