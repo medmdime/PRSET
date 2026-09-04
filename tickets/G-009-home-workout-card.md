@@ -1,6 +1,6 @@
 # G-009 · Home workout card to spec
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/02-home.md` lines 20-70, `docs/DESIGN.md` board table (card padding 16)
