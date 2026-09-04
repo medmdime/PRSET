@@ -116,7 +116,7 @@ export const type = {
   /** 13 / 1.4 — metadata, captions */
   caption: { fontFamily: fonts.sansMedium, fontSize: 13, lineHeight: 18, letterSpacing: -0.13 },
   /** 11 / 1.2 / +0.02em, uppercase — column labels (SÉRIE, KG, REPS), section labels */
-  micro: { fontFamily: fonts.sansSemiBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, textTransform: 'uppercase' as const },
+  micro: { fontFamily: fonts.sansBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, textTransform: 'uppercase' as const },
   /** 18 / 1.2 — tabular numbers: mandatory in the logger */
   num: { fontFamily: fonts.sansSemiBold, fontSize: 18, lineHeight: 22, letterSpacing: -0.36, fontVariant: ['tabular-nums'] as const },
   /** 30 / 1.13 — summary figures, celebration */

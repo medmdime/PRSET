@@ -31,13 +31,14 @@ export function ChartFrame({ title, subtitle, headline, delta, empty, onEmptyPre
       <EmptyState
         title={t('charts.empty')}
         illustration={null}
-        cta={{ title: t('charts.emptyCta'), onPress: onEmptyPress ?? (() => {}) }}
+        {...(onEmptyPress ? { cta: { title: t('charts.emptyCta'), onPress: onEmptyPress } } : {})}
       />
     );
   }
   const signed = delta && !/^[+\-−]/.test(delta) ? `+${delta}` : delta;
+  const a11yLabel = [title, headline ?? subtitle].filter(Boolean).join(', ');
   return (
-    <View style={styles.container}>
+    <View accessible accessibilityLabel={a11yLabel || undefined} style={styles.container}>
       {title ? <Text variant="headline">{title}</Text> : null}
       {subtitle ? (
         <Text variant="caption" tone="t3">

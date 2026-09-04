@@ -38,6 +38,6 @@ export function Section({ title, children }: SectionProps) {
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
-  header: { marginLeft: space.xs, marginTop: space.lg },
+  header: { marginTop: space.xl },
   sep: { borderTopWidth: StyleSheet.hairlineWidth },
 });

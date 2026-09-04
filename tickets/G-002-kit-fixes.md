@@ -1,6 +1,6 @@
 # G-002 · Kit fixes from the completeness audit (Toggle, SegmentedControl, Section, micro token, DragList, ChartFrame, periods)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** —
 - **Spec:** `docs/DESIGN.md` §"Board values (2026-09-03)", `docs/screens/08-settings.md` §rows, `docs/screens/04-routines.md` §reorder

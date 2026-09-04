@@ -5,7 +5,6 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { LinearTransition, runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { haptics } from '@/lib/haptics';
-import { IconButton } from '@/components/ui/IconButton';
 import { moveChunk } from '@/domain/reorder';
 import { spring } from '@/theme/motion';
 import { space } from '@/theme/tokens';
@@ -96,8 +95,8 @@ export function DragList<T>({ data, keyExtractor, renderItem, onReorder, chunkOf
   const handleMoveUp = useCallback(
     (index: number) => {
       const cur = orderedRef.current;
-      const end = chunkEnd(cur, chunkFn, index);
-      applyMove(index, end + 1);
+      const start = chunkStart(cur, chunkFn, index);
+      applyMove(index, start - 1);
     },
     [applyMove, chunkFn],
   );
@@ -105,8 +104,8 @@ export function DragList<T>({ data, keyExtractor, renderItem, onReorder, chunkOf
   const handleMoveDown = useCallback(
     (index: number) => {
       const cur = orderedRef.current;
-      const start = chunkStart(cur, chunkFn, index);
-      applyMove(index, start - 1);
+      const end = chunkEnd(cur, chunkFn, index);
+      applyMove(index, end + 1);
     },
     [applyMove, chunkFn],
   );
@@ -225,12 +224,19 @@ function DragRow<T>({
       >
         <GestureDetector gesture={gesture}>
           <Animated.View style={[animatedLift, isActive && styles.lifted]}>
-            <View style={styles.row}>
+            <View
+              style={styles.row}
+              accessible
+              accessibilityActions={[
+                { name: 'increment', label: moveLabelUp },
+                { name: 'decrement', label: moveLabelDown },
+              ]}
+              onAccessibilityAction={(e) => {
+                if (e.nativeEvent.actionName === 'increment') onMoveUp(index);
+                else if (e.nativeEvent.actionName === 'decrement') onMoveDown(index);
+              }}
+            >
               <View style={styles.content}>{renderItem({ item, index, drag: () => {}, isActive })}</View>
-              <View style={styles.actions}>
-                <IconButton icon="chevron-up" label={moveLabelUp} size={44} onPress={() => onMoveUp(index)} />
-                <IconButton icon="chevron-down" label={moveLabelDown} size={44} onPress={() => onMoveDown(index)} />
-              </View>
             </View>
           </Animated.View>
         </GestureDetector>
@@ -243,6 +249,5 @@ const styles = StyleSheet.create({
   container: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   content: { flex: 1, minWidth: 0 },
-  actions: { flexDirection: 'row', gap: space.xs },
   lifted: { opacity: 0.92 },
 });
