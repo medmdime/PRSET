@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptics } from '@/lib/haptics';
@@ -27,6 +27,11 @@ function routeToIconName(routeName: string): TabIconName {
   return base as TabIconName;
 }
 
+// I-010: iOS 26+ renders tab chrome as glass — ultra-thin material reads like
+// the native header; older iOS keeps the chrome material.
+const IOS_MAJOR = Platform.OS === 'ios' ? parseInt(String(Platform.Version), 10) : 0;
+const USE_ULTRA_THIN = Platform.OS === 'ios' && IOS_MAJOR >= 26;
+
 export function AppTabBar(props: Record<string, unknown>) {
   const { state, descriptors, navigation } = props as unknown as {
     state: TabBarState;
@@ -37,19 +42,24 @@ export function AppTabBar(props: Record<string, unknown>) {
   const insets = useSafeAreaInsets();
   const reduceTransparency = a11y.reduceTransparency;
   const height = TAB_BAR_HEIGHT + insets.bottom;
+  // I-010: transparent blurred surface only — no top rule, no border, no
+  // shadow. The native material does the blur; the `chrome` veil stays thin
+  // so content shows through. The centre disc keeps its own elevation
+  // (shadows.tabDisc in TabCenterButton).
+  const blurTint = USE_ULTRA_THIN
+    ? scheme === 'light'
+      ? 'systemUltraThinMaterialLight'
+      : 'systemUltraThinMaterialDark'
+    : scheme === 'light'
+      ? 'systemChromeMaterialLight'
+      : 'systemChromeMaterialDark';
 
   return (
-    <View style={[styles.container, { height, backgroundColor: reduceTransparency ? c.bg : c.tabBar }]}>
+    <View style={[styles.container, { height, backgroundColor: reduceTransparency ? c.bg : c.chrome }]}>
       {!reduceTransparency ? (
-        <BlurView
-          tint={scheme === 'light' ? 'light' : 'dark'}
-          intensity={24}
-          blurMethod="dimezisBlurView"
-          style={StyleSheet.absoluteFill}
-        />
+        <BlurView tint={blurTint} intensity={24} blurMethod="dimezisBlurView" style={StyleSheet.absoluteFill} />
       ) : null}
-      {!reduceTransparency ? <View style={[StyleSheet.absoluteFill, { backgroundColor: c.tabBar }]} /> : null}
-      <View style={[styles.hairline, { backgroundColor: c.line }]} />
+      {!reduceTransparency ? <View style={[StyleSheet.absoluteFill, { backgroundColor: c.chrome }]} /> : null}
       <View style={[styles.row, { paddingBottom: insets.bottom }]}>
         {state.routes.map((route: { key: string; name: string }, index: number) => {
           const isFocused = state.index === index;
@@ -81,7 +91,6 @@ export function AppTabBar(props: Record<string, unknown>) {
 
 const styles = StyleSheet.create({
   container: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  hairline: { position: 'absolute', top: 0, left: 0, right: 0, height: 1 },
   row: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around', flex: 1, paddingTop: space.sm },
   centerWrap: { flex: 1, alignItems: 'center', justifyContent: 'flex-start' },
 });

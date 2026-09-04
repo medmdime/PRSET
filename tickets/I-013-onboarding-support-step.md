@@ -1,6 +1,6 @@
 # I-013 · Onboarding: a « Soutenir PRSET » step with the three amounts, skippable
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** G-063, H-008
 - **Spec:** `specs/01` (onboarding), `specs/13-monetisation.md` (5 € · 10 € · 20 €, one-time, never a paywall), `docs/screens/01-onboarding.md`
@@ -31,12 +31,15 @@ again once answered.
 
 ## Acceptance criteria
 
-- [ ] `ls src/app/onboarding/support.tsx` exists; `grep -n "onboarding/support" src/app/onboarding/backup.tsx` ≥ 1.
-- [ ] `grep -n "'support'" src/domain/onboarding.test.ts` ≥ 1.
-- [ ] `bun test src/i18n` passes (FR and EN keys added together).
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `ls src/app/onboarding/support.tsx` exists; `grep -n "onboarding/support" src/app/onboarding/backup.tsx` ≥ 1.
+- [x] `grep -n "'support'" src/domain/onboarding.test.ts` ≥ 1.
+- [x] `bun test src/i18n` passes (FR and EN keys added together).
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- New `support` step: backup → support → done; `OnboardingStep` gains `'support'`, splash gate resumes on it, back allowed, « Plus tard » skips in one tap, purchase errors toast + continue (never block).
+- Deviations: `resolveOnboardingTarget` lives in `src/lib/onboarding.ts` (no `src/domain/onboarding.ts` exists) — covered there + test; `purchases.ts` exports `support(tier)`, not `purchaseTier` — the screen calls `support`; thanks inline reuses `ThanksState` (with `support.thanks`), so no duplicate thanks key.
+- Keys added: `onboarding.support.{title,body,note,cta,continue}` FR+EN at the end of the `onboarding` object; copy is the ticket's FR sentence split in two lines.
+- // TODO(visual): human glance at `/onboarding/support` — TierPicker 3-card row, CTA label with price, and the ThanksState slam after purchase (verified by tests/lint only).

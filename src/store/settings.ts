@@ -18,7 +18,7 @@ export type WeightIncrement = 1 | 1.25 | 2.5 | 5;
 export type TimerSoundName = 'bell' | 'beep' | 'clack';
 
 /** Onboarding resume point (ticket T-070): written at every step so a killed app resumes there. */
-export type OnboardingStep = 'intro' | 'profile' | 'questionnaire' | 'permissions' | 'import' | 'backup' | 'done';
+export type OnboardingStep = 'intro' | 'profile' | 'questionnaire' | 'permissions' | 'import' | 'backup' | 'support' | 'done';
 
 export interface Settings {
   // Install metadata (T-110)

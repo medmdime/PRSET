@@ -1078,6 +1078,13 @@
       "body": "Your first workout takes less than a minute.",
       "startWorkout": "Start a workout",
       "explorePrograms": "Explore programs"
+    },
+    "support": {
+      "title": "Support PRSET",
+      "body": "PRSET is free, with no ads and no subscription.",
+      "note": "If you want to help, it's one-time, and it unlocks nothing.",
+      "cta": "Support · {{price}}",
+      "continue": "Continue"
     }
   },
   "links": {

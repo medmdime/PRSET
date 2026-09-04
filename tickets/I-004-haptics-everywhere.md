@@ -1,6 +1,6 @@
 # I-004 · Haptics on every button, timer controls included
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** —
 - **Spec:** `specs/11-design-system.md` §11.7 (haptics), `.agents/skills/expo-animation/SKILL.md` (haptics section)
@@ -27,11 +27,13 @@ destructive confirm keeps `rigid`; set validation keeps `success`.
 
 ## Acceptance criteria
 
-- [ ] `grep -n "haptics\." src/components/ui/IconButton.tsx src/components/ui/SegmentedControl.tsx src/components/ui/Toggle.tsx src/components/logger/RestTimerBanner.tsx | wc -l` ≥ 5.
-- [ ] `grep -n "haptic = 'light'\|haptic = \"light\"" src/components/ui/Button.tsx` = 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "haptics\." src/components/ui/IconButton.tsx src/components/ui/SegmentedControl.tsx src/components/ui/Toggle.tsx src/components/logger/RestTimerBanner.tsx | wc -l` ≥ 5.
+- [x] `grep -n "haptic = 'light'\|haptic = \"light\"" src/components/ui/Button.tsx` = 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Button default is now `haptic="light"`; IconButton routes through `src/lib/haptics` (`haptics.light()`) instead of calling expo-haptics directly.
+- Toggle fires `haptics.selection()` via one `handleChange` used by both the row Pressable and the Switch; SegmentedControl already had selection, Stepper ticks already had it (covers the quick-set sheet control), so no new chips code was needed.
+- RestTimerBanner: ±15 s → `haptics.medium()`, skip → `haptics.rigid()`; timer-end `medium()` unchanged. No haptics added to navigating list rows.

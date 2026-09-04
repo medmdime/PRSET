@@ -55,9 +55,9 @@ export default function BackupScreen() {
     };
   }, [isRestore]);
 
-  const goDone = () => {
-    set({ onboardingStep: 'done' });
-    router.push('/onboarding/done');
+  const goSupport = () => {
+    set({ onboardingStep: 'support' });
+    router.push('/onboarding/support');
   };
 
   const goProfile = () => {
@@ -75,7 +75,7 @@ export default function BackupScreen() {
       // First backup runs in the background; onboarding never waits (T-082).
       void sync('manual');
       showToast({ message: t('onboarding.backup.enabledToast') });
-      goDone();
+      goSupport();
     } catch {
       showToast({ message: t('common.error') });
     } finally {
@@ -111,7 +111,7 @@ export default function BackupScreen() {
 
   const googleLabel = t('onboarding.backup.google');
   return (
-    <OnboardingShell primaryTitle={t('common.later')} onPrimary={goDone}>
+    <OnboardingShell primaryTitle={t('common.later')} onPrimary={goSupport}>
       <View style={styles.hero}>
         <View style={[styles.cloudCircle, { backgroundColor: c.s1 }]}>
           <IconCloud size={64} color={c.t1} />

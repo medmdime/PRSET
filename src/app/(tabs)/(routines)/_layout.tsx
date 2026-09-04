@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { IconButton } from '@/components/ui/IconButton';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts } from '@/theme/tokens';
-import { headerBlur } from '@/components/navigation/native-header';
+import { nativeHeaderOptions } from '@/components/navigation/native-header';
 
 /**
  * Routines tab stack (H-013): native large title + the "new routine" plus
@@ -19,23 +18,13 @@ export default function RoutinesTabLayout() {
   const onNew = useCallback(() => router.push('/routine/edit'), [router]);
   return (
     <Stack
-      screenOptions={{
-        headerTransparent: true,
-        ...headerBlur(scheme),
-        headerTintColor: c.t1,
-        headerBackButtonDisplayMode: 'minimal',
-        headerLargeTitle: true,
-        headerLargeTitleStyle: { fontFamily: fonts.display, fontSize: 34 },
-        headerTitleStyle: { fontFamily: fonts.sansSemiBold, fontSize: 17 },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: c.bg },
-      }}
+      screenOptions={nativeHeaderOptions(c, scheme)}
     >
       <Stack.Screen
         name="routines"
         options={{
           title: t('routines.title'),
-          headerRight: () => <IconButton icon="plus" label={t('routines.new')} size={36} onPress={onNew} />,
+          headerRight: () => <IconButton icon="plus" label={t('routines.new')} size={36} variant="header" onPress={onNew} />,
         }}
       />
     </Stack>

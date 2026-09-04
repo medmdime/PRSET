@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { IconButton } from '@/components/ui/IconButton';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts } from '@/theme/tokens';
-import { headerBlur } from '@/components/navigation/native-header';
+import { nativeHeaderOptions } from '@/components/navigation/native-header';
 
 /**
  * Settings stack (H-013): native headers with large titles everywhere; the
@@ -27,23 +26,13 @@ export default function SettingsLayout() {
   }, [router]);
   return (
     <Stack
-      screenOptions={{
-        headerTransparent: true,
-        ...headerBlur(scheme),
-        headerTintColor: c.t1,
-        headerBackButtonDisplayMode: 'minimal',
-        headerLargeTitle: true,
-        headerLargeTitleStyle: { fontFamily: fonts.display, fontSize: 34 },
-        headerTitleStyle: { fontFamily: fonts.sansSemiBold, fontSize: 17 },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: c.bg },
-      }}
+      screenOptions={nativeHeaderOptions(c, scheme)}
     >
       <Stack.Screen
         name="index"
         options={{
           title: t('settings.title'),
-          headerLeft: () => <IconButton icon="chevron-left" label={t('common.back')} size={36} onPress={goBack} />,
+          headerLeft: () => <IconButton icon="chevron-left" label={t('common.back')} size={36} variant="header" onPress={goBack} />,
         }}
       />
       <Stack.Screen name="backup" options={{ title: t('settings.pages.backup.title') }} />

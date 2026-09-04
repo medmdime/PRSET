@@ -263,14 +263,14 @@ T-113 → T-114 → T-115
 |---|---|---|---|---|
 | I-001 | Logger = one modal component: full screen ↔ floating mini card, never two stacked pages | H-007, H-015 | L | todo |
 | I-002 | Every ⋯ is a native menu (MenuView), sheets stay only for inputs | H-012 | M | todo |
-| I-003 | Sheets are opaque design surfaces; the keyboard goes down easily | H-012 | S | todo |
-| I-004 | Haptics on every button, timer controls included | — | XS | todo |
-| I-005 | Exercise page: the bottom CTA floats above the home indicator | H-011, H-013 | XS | todo |
-| I-006 | Opening a full-body workout is slow: the logger list must render fast | H-015, H-016 | M | todo |
+| I-003 | Sheets are opaque design surfaces; the keyboard goes down easily | H-012 | S | done |
+| I-004 | Haptics on every button, timer controls included | — | XS | done |
+| I-005 | Exercise page: the bottom CTA floats above the home indicator | H-011, H-013 | XS | done |
+| I-006 | Opening a full-body workout is slow: the logger list must render fast | H-015, H-016 | M | done |
 | I-007 | Exercise GIFs and thumbnails do not show on the phone | H-011 | S | todo |
 | I-008 | Design-system sweep: no coloured left borders or tinted boxes | I-006 | XS | todo |
-| I-009 | Native headers on every page, native blur, iOS 26 glass buttons, compact title font | H-013, H-019, H-021 | M | todo |
-| I-010 | Bottom tab bar: transparent blur, no separator line, no shadow | H-002 | XS | todo |
-| I-012 | Profile charts are cropped on iPhone 15 Pro: charts measure their container | H-020 | S | todo |
-| I-013 | Onboarding: a « Soutenir PRSET » step with the three amounts, skippable | G-063, H-008 | S | todo |
-| I-014 | Background: two generated images (dark, light) with a slow drift instead of the Skia canvas | H-023 | S | doing |
+| I-009 | Native headers on every page, native blur, iOS 26 glass buttons, compact title font | H-013, H-019, H-021 | M | done |
+| I-010 | Bottom tab bar: transparent blur, no separator line, no shadow | H-002 | XS | done |
+| I-012 | Profile charts are cropped on iPhone 15 Pro: charts measure their container | H-020 | S | done |
+| I-013 | Onboarding: a « Soutenir PRSET » step with the three amounts, skippable | G-063, H-008 | S | done |
+| I-014 | Background: two generated images (dark, light) with a slow drift instead of the Skia canvas | H-023 | S | done |
