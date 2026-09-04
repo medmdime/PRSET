@@ -1,6 +1,6 @@
 # G-034 · Profile header to spec (3 counters, streak chip, avatar, share text, in-app browser, icon gear, shortcut tone)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/06-profile-stats.md` lines 25-60
@@ -26,11 +26,12 @@ Make the profile header match the spec. Keep the 2×2 shortcut grid from F-012 (
 
 ## Acceptance criteria
 
-- [ ] `grep -n "⚙" src/app/\(tabs\)/profile.tsx` → 0; `grep -n "tone=\"t5\"" src/components/profile/Shortcuts.tsx` → 0.
-- [ ] `grep -n "profile.counters.volume\|profile.counters.avgDuration\|StreakBadge\|openBrowserAsync" src/components/profile/ProfileHeader.tsx` ≥ 4.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "⚙" src/app/\(tabs\)/profile.tsx` → 0; `grep -n "tone=\"t5\"" src/components/profile/Shortcuts.tsx` → 0.
+- [x] `grep -n "profile.counters.volume\|profile.counters.avgDuration\|StreakBadge\|openBrowserAsync" src/components/profile/ProfileHeader.tsx` ≥ 4.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Header now shows 3 counters (Séances pushes /profile/history; volume via formatWeight tonnes, avg via formatDurationHuman), StreakBadge gated on streak > 0, avatar 64 → /profile/edit, bio link via WebBrowser.openBrowserAsync, shareText carries {{volume}}, gear is IconButton settings 44, shortcut labels use tone t1. No new pure logic (inline avg + existing tested domain fns), so no new test needed.
+// TODO(visual): eyeball the header on device — 3-column counters fit at 390pt, avatar 64 + streak chip row wrapping with long names, tonnes volume string not truncating.
