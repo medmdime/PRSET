@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { bucketByWeek } from '@/domain/streak';
 
-import { dedupeLabels, movingAverage, toWeekBars } from './adapters';
+import { dedupeLabels, lineYDomain, movingAverage, toWeekBars } from './adapters';
 
 const NOW = new Date(2026, 7, 10, 12, 0).getTime(); // Mon 2026-08-10
 
@@ -51,5 +51,33 @@ describe('movingAverage', () => {
     expect(ma[3]?.v).toBe(4); // 1..7
     expect(ma[4]?.v).toBe(5); // 2..8
     expect(ma[7]?.v).toBe(6.5); // 5..8
+  });
+});
+
+describe('lineYDomain (G-069)', () => {
+  test('empty series falls back to [0, 1]', () => {
+    expect(lineYDomain([])).toEqual([0, 1]);
+  });
+
+  test('scales to [min − pad, max + pad] with 5 % padding (weight curve off zero)', () => {
+    // Range 76..80 → pad = max(4 × 0.05, 1) = 1.
+    expect(lineYDomain([78.4, 78.7, 76, 80])).toEqual([75, 81]);
+  });
+
+  test('pad is 5 % of the range when it exceeds one unit', () => {
+    // Range 0..100 → pad = 5.
+    expect(lineYDomain([0, 100])).toEqual([-5, 105]);
+  });
+
+  test('flat series still gets a visible band (at least one unit each side)', () => {
+    expect(lineYDomain([80, 80])).toEqual([79, 81]);
+  });
+
+  test('goal line outside the series extends the domain', () => {
+    const [lo, hi] = lineYDomain([78.4, 79.1], 76);
+    expect(lo).toBe(75);
+    expect(hi).toBeCloseTo(80.1, 10);
+    // Goal inside the series changes nothing.
+    expect(lineYDomain([76, 80], 78)).toEqual([75, 81]);
   });
 });

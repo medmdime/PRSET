@@ -1,6 +1,6 @@
 # G-069 · Simulator findings, round 4 (back affordances, period controls, chart scale, warnings banner, captions)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-038, G-039, G-043, G-063, G-066, G-067
 - **Spec:** `docs/screens/06-profile-stats.md`, `docs/screens/07-body.md`, `.agents/skills/expo-router/SKILL.md`

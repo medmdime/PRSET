@@ -73,7 +73,7 @@ export default function AllRecordsScreen() {
   );
 
   return (
-    <Screen title={t('profile.records')} fixed>
+    <Screen title={t('profile.records')} back fixed>
       <View style={styles.chips}>
         <Chip
           label={exerciseName ? t('records.filterExerciseNamed', { name: exerciseName }) : t('records.filterExerciseAll')}

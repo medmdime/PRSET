@@ -55,6 +55,12 @@ describe('formatting', () => {
     expect(formatDurationHuman(48 * 60)).toBe('48 min');
     expect(formatDurationHuman(3600 + 12 * 60)).toBe('1 h 12');
   });
+  test('human duration under a minute (G-069)', () => {
+    expect(formatDurationHuman(0)).toBe('< 1 min');
+    expect(formatDurationHuman(30)).toBe('< 1 min');
+    expect(formatDurationHuman(59)).toBe('< 1 min');
+    expect(formatDurationHuman(60)).toBe('1 min');
+  });
   test('french numbers', () => {
     expect(formatNumber(12450, 'fr')).toBe('12 450');
     expect(formatNumber(82.5, 'fr')).toBe('82,5');

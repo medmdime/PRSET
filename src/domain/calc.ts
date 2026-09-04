@@ -79,9 +79,10 @@ export const formatChrono = (totalSeconds: number): string => {
 export const pastChronoLabel = (startedAt: number, endedAt: number | null | undefined): string =>
   endedAt == null ? '—' : formatChrono(workoutDurationS(startedAt, endedAt));
 
-/** "1 h 12" / "48 min" for stat chips and Strava descriptions. */
+/** "1 h 12" / "48 min" for stat chips and Strava descriptions; under a minute shows "< 1 min" (G-069). */
 export const formatDurationHuman = (totalSeconds: number, locale: 'fr' | 'en' = 'fr'): string => {
   const s = Math.max(0, Math.floor(totalSeconds));
+  if (s < 60) return '< 1 min';
   const h = Math.floor(s / 3600);
   const m = Math.round((s % 3600) / 60);
   if (h === 0) return `${m} min`;
