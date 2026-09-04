@@ -22,11 +22,13 @@ export default function TabLayout() {
           sceneStyle: { backgroundColor: c.bg },
         }}
       >
-        <Tabs.Screen name="index" options={{ title: t('tabs.home') }} />
-        <Tabs.Screen name="routines" options={{ title: t('tabs.routines') }} />
-        <Tabs.Screen name="workout" options={{ title: t('tabs.workout') }} />
-        <Tabs.Screen name="exercises" options={{ title: t('tabs.exercises') }} />
-        <Tabs.Screen name="profile" options={{ title: t('tabs.profile') }} />
+        {/* H-013: each tab is a group hosting a native Stack, so the tab root
+            gets a large native title. Group names vanish from URLs. */}
+        <Tabs.Screen name="(home)" options={{ title: t('tabs.home') }} />
+        <Tabs.Screen name="(routines)" options={{ title: t('tabs.routines') }} />
+        <Tabs.Screen name="(workout)" options={{ title: t('tabs.workout') }} />
+        <Tabs.Screen name="(exercises)" options={{ title: t('tabs.exercises') }} />
+        <Tabs.Screen name="(profile)" options={{ title: t('tabs.profile') }} />
       </Tabs>
       <BannerSlot>
         <MinimisedWorkoutBanner />

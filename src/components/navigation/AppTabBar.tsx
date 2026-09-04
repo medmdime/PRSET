@@ -16,9 +16,15 @@ type TabBarState = { routes: { key: string; name: string }[]; index: number };
 type TabBarDescriptors = Record<string, { options: { title?: string } }>;
 type TabBarNavigation = { emit: (e: { type: string; target: string; canPreventDefault: boolean }) => { defaultPrevented: boolean }; navigate: (name: string) => void };
 
+function baseRouteName(routeName: string): string {
+  // H-013: tabs are Stack groups (`(home)` …) — strip the parens.
+  return routeName.replace(/^[()]+|[()]+$/g, '');
+}
+
 function routeToIconName(routeName: string): TabIconName {
-  if (routeName === 'index') return 'home';
-  return routeName as TabIconName;
+  const base = baseRouteName(routeName);
+  if (base === 'index' || base === 'home') return 'home';
+  return base as TabIconName;
 }
 
 export function AppTabBar(props: Record<string, unknown>) {
@@ -50,7 +56,7 @@ export function AppTabBar(props: Record<string, unknown>) {
           const descriptor = descriptors[route.key];
           const options = descriptor?.options as unknown as { title?: string };
           const label = options?.title ?? route.name;
-          const isWorkout = route.name === 'workout';
+          const isWorkout = baseRouteName(route.name) === 'workout';
           const onPress = () => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
             if (!isFocused && !event.defaultPrevented) {

@@ -1,14 +1,11 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
-import { useTranslation } from 'react-i18next';
-import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { screenMargin, space } from '@/theme/tokens';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 
-import { IconButton } from './IconButton';
 import { Text } from './Text';
 
 export interface ModalHeaderProps {
@@ -37,50 +34,68 @@ export function ModalHeader({ title, leading, trailing }: ModalHeaderProps) {
 }
 
 export interface ScreenProps extends ScrollViewProps {
-  /** Plain titles render in the board screen-title style; pass a node (e.g. `Wordmark`) for branded headers. */
+  /**
+   * @deprecated H-013: the native stack header renders the title. Ignored;
+   * kept so existing call sites compile until follow-ups remove the prop.
+   */
   title?: string | React.ReactNode;
+  /**
+   * @deprecated H-013: moved to the native `headerRight`. Ignored; kept for
+   * call-site compatibility.
+   */
   accessory?: React.ReactNode;
   fixed?: boolean;
   children?: React.ReactNode;
-  /** Show a back chevron at the start of the title row. `true` goes back (or home), a function is called as is. */
+  /**
+   * @deprecated H-013: the native back chevron replaces it. Ignored; kept
+   * for call-site compatibility.
+   */
   back?: boolean | (() => void);
-  /** Override the back icon (e.g. `close` when the screen is presented as a modal) with its a11y label. */
+  /** @deprecated H-013: ignored (see `back`). */
   backIcon?: 'chevron-left' | 'close';
+  /** @deprecated H-013: ignored (see `back`). */
   backLabel?: string;
-  /** Custom header node rendered in place of the default title row (e.g. `<ModalHeader />` for editors). */
+  /** Custom header node rendered above the content (e.g. `<ModalHeader />` for editors). */
   header?: React.ReactNode;
 }
 
-export function Screen({ title, accessory, fixed, back, backIcon, backLabel, header, children, contentContainerStyle, style, ...rest }: ScreenProps) {
+/**
+ * Screen surface (H-013): margins, bottom inset, scroll. Titles, back
+ * buttons and accessories live in the native stack header (`Stack.Screen
+ * options` in the `_layout` files) — this component never renders a title
+ * row. Scroll views use `contentInsetAdjustmentBehavior="automatic"` so the
+ * large native title collapses on scroll.
+ */
+export function Screen({
+  fixed,
+  header,
+  children,
+  contentContainerStyle,
+  style,
+  title: ignoredTitle,
+  accessory: ignoredAccessory,
+  back: ignoredBack,
+  backIcon: ignoredBackIcon,
+  backLabel: ignoredBackLabel,
+  ...rest
+}: ScreenProps) {
+  // Deprecated H-013 props: accepted (call sites still pass them) but never
+  // rendered. The `void` marks them used for the unused-vars rule.
+  void ignoredTitle;
+  void ignoredAccessory;
+  void ignoredBack;
+  void ignoredBackIcon;
+  void ignoredBackLabel;
   const { c } = useTheme();
-  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
-  const goBack = () => {
-    if (typeof back === 'function') {
-      back();
-      return;
-    }
-    if (router.canGoBack()) router.back();
-    else router.replace('/(tabs)');
-  };
-  const backButton = back ? <IconButton icon={backIcon ?? 'chevron-left'} size={44} label={backLabel ?? t('common.back')} onPress={goBack} /> : null;
-  const defaultHeader =
-    title || backButton ? (
-      <View style={styles.titleRow}>
-        {backButton}
-        <View style={styles.titleContent}>{typeof title === 'string' ? <Text variant="screenTitle" numberOfLines={2}>{title}</Text> : title}</View>
-        {accessory}
-      </View>
-    ) : null;
-  const headerNode = header ?? defaultHeader;
 
   if (fixed) {
     return (
       <View
         style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
       >
-        {headerNode ? <View style={styles.margins}>{headerNode}</View> : null}
+        {header ? <View style={styles.margins}>{header}</View> : null}
         {children}
       </View>
     );
@@ -90,10 +105,10 @@ export function Screen({ title, accessory, fixed, back, backIcon, backLabel, hea
       {...rest}
       style={[styles.fill, { backgroundColor: c.bg }, style]}
       contentContainerStyle={[styles.margins, { paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
-      contentInsetAdjustmentBehavior="never"
+      contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
     >
-      {headerNode}
+      {header}
       {children}
     </ScrollView>
   );
@@ -102,8 +117,6 @@ export function Screen({ title, accessory, fixed, back, backIcon, backLabel, hea
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   margins: { paddingHorizontal: screenMargin, gap: space.md },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: space.titleGap },
-  titleContent: { flex: 1 },
 });
 
 const modalStyles = StyleSheet.create({
