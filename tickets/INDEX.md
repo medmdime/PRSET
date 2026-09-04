@@ -139,6 +139,13 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | [F-011](F-011-tester-fixups.md) | Tester fix-ups after the E11 pass: rollback test, chart labels, media placeholder, hidden menu items | F-010 | S | done |
 | [F-012](F-012-visual-fixups.md) | Visual fix-ups from the simulator pass: profile tiles, duplicate gear, picker squares, dashboard drag, temporary mounts | T-054, T-056, T-061, T-111 | S | done |
 
+## E12 · Completeness pass (2026-09-04) — small tickets, run in parallel, kit first
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| G-001 | Kit additions (icons, Screen back, Field prefix, Button loading, Stepper a11y) | — | S | todo |
+| G-002 | Kit fixes (Toggle, SegmentedControl, Section, micro, DragList, ChartFrame, periods) | — | S | todo |
+
 ## Suggested night order (a single agent)
 
 Audit fixes first, then the rest of the original order:

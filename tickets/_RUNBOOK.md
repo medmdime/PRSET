@@ -56,3 +56,11 @@ Plain text, under 250 words, in this order:
 - Never write to `/tmp` or anywhere outside the worktree: OpenCode's permission guard rejects it and
   the run dies mid-task. Temporary files and downloads go to `.scratch/` inside the worktree
   (gitignored); delete it before the final commit.
+
+## Parallel mode (2026-09-04)
+
+- Many tickets run at once in separate worktrees. **Do not edit `tickets/INDEX.md`**: the orchestrator updates it
+  at merge time. Update the status only inside your own ticket file.
+- Do not touch files outside your ticket's scope: another agent is probably editing them. If a step needs a change
+  in a shared kit file that the ticket does not list, write one line in Notes and skip that step.
+- When you add an i18n key, add it at the end of the most specific existing object (never reorder the file).
