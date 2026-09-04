@@ -159,7 +159,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-014 | Logger summary screen to spec | G-001, G-002 | S | done |
 | G-015 | Logger celebration and share screens to spec | G-001, G-002 | S | todo |
 | G-016 | Logger set table to the board (gap, radius, tint, ring, header tone, ✓ header key) | G-001, G-002 | S | done |
-| G-017 | Numeric keyboard to the board (key veil, stepper 48, numXl, haptic, sheet radius token) | G-001, G-002 | S | todo |
+| G-017 | Numeric keyboard to the board (key veil, stepper 48, numXl, haptic, sheet radius token) | G-001, G-002 | S | done |
 | G-018 | Rest timer banner to the board (label 10 caps, radius 9, action type, context caption, custom names) | G-001, G-002 | S | todo |
 | G-019 | Logger exercise block and settings sheet to spec | G-001, G-002 | S | todo |
 | G-020 | Logger exercise menu: bar options and in-place superset selection | G-001, G-002 | S | todo |
