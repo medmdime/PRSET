@@ -1,6 +1,6 @@
 # G-042 · Measurement entry and goal sheets to spec
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/07-body.md` lines 68-92 and 150-160

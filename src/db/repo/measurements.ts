@@ -86,6 +86,28 @@ export function weightOnDay(db: AppDb, t: number): number | null {
 
 // ── progress photos ────────────────────────────────────────────────────
 
+/**
+ * Backfill `weightKg` on every live progress photo taken the same local day
+ * as a weigh-in (spec 07.2: saving a weight links that day's photos).
+ * Returns the number of photos updated.
+ */
+export function linkWeightToPhotosOnDay(db: AppDb, at: number, kg: number): number {
+  const key = dayKey(at);
+  const rows = db
+    .select()
+    .from(progressPhotos)
+    .where(isNull(progressPhotos.deletedAt))
+    .all() as (typeof progressPhotos.$inferSelect)[];
+  const sameDay = rows.filter((r) => dayKey(r.takenAt) === key);
+  for (const r of sameDay) {
+    db.update(progressPhotos)
+      .set({ weightKg: kg, ...stampUpdate() } as never)
+      .where(eq(progressPhotos.id, r.id))
+      .run();
+  }
+  return sameDay.length;
+}
+
 export function addProgressPhoto(
   db: AppDb,
   input: { uri: string; takenAt: number; pose: PhotoPose },
