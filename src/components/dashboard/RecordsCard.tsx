@@ -1,18 +1,17 @@
 import { useRouter } from 'expo-router';
-import { format } from 'date-fns';
-import { enUS, fr } from 'date-fns/locale';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ChartFrame } from '@/components/charts/ChartFrame';
 import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
 import { Text } from '@/components/ui/Text';
 import { getCatalogExercise, resolveExercise } from '@/catalog/index';
 import { formatNumber, formatWeight } from '@/domain/calc';
 import { listCustomExercises } from '@/db/repo/exercises';
 import { db } from '@/db/client';
 import type { PersonalRecord } from '@/db/schema';
+import { dateCaption } from '@/lib/date-caption';
 import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
 import { space } from '@/theme/tokens';
@@ -28,7 +27,6 @@ export function RecordsCard({ records }: { records: PersonalRecord[] }) {
   const locale = useLocale();
   const router = useRouter();
   const unit = useSettings((s) => s.weightUnit);
-  const dateLocale = locale === 'en' ? enUS : fr;
 
   const rows = useMemo(() => {
     const custom = listCustomExercises(db, { includeArchived: true });
@@ -41,46 +39,50 @@ export function RecordsCard({ records }: { records: PersonalRecord[] }) {
         r.previousValue != null
           ? t('records.delta', { value: isReps ? formatNumber(r.value - r.previousValue, locale, 0) : formatWeight(r.value - r.previousValue, unit, { locale }) })
           : null;
-      return { id: r.id, name, kind: kindLabel(t, r.kind, r.weightKg, (v) => formatWeight(v, unit, { locale })), value, delta, date: format(new Date(r.achievedAt), 'd MMM', { locale: dateLocale }) };
+      return { id: r.id, name, kind: kindLabel(t, r.kind, r.weightKg, (v) => formatWeight(v, unit, { locale })), value, delta, date: dateCaption(r.achievedAt, locale, t) };
     });
-  }, [records, locale, unit, t, dateLocale]);
+  }, [records, locale, unit, t]);
 
   return (
     <Card>
-      <ChartFrame title={t('dashboard.records.title')} empty={rows.length === 0} height={rows.length === 0 ? 120 : 20 * rows.length + 40}>
+      <View style={styles.header}>
+        <Text variant="headline">{t('dashboard.records.title')}</Text>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/profile/records' as never)}>
+          <Text variant="caption" tone="t2">
+            {t('common.seeAll')}
+          </Text>
+        </Pressable>
+      </View>
+      {rows.length === 0 ? (
+        <Text variant="bodySm" tone="t3">
+          {t('dashboard.records.empty')}
+        </Text>
+      ) : (
         <View style={styles.body}>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/profile/records' as never)}>
-            <Text variant="caption" tone="t2">
-              {t('dashboard.allRecords')}
-            </Text>
-          </Pressable>
           {rows.map((r) => (
             <View key={r.id} style={styles.row}>
               <View style={styles.main}>
-                <Text variant="body" numberOfLines={1}>
+                <Text variant="headline" numberOfLines={1}>
                   {r.name}
                 </Text>
-                <Text variant="caption" tone="t3">
+                <Text variant="caption" tone="t3" numberOfLines={1}>
                   {`${r.kind} · ${r.date}`}
                 </Text>
               </View>
               <Text variant="num" tabular>
                 {r.value}
               </Text>
-              {r.delta ? (
-                <Text variant="caption" tone="success">
-                  {r.delta}
-                </Text>
-              ) : null}
+              {r.delta ? <Chip label={r.delta} size="sm" /> : null}
             </View>
           ))}
         </View>
-      </ChartFrame>
+      )}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   body: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56 },
   main: { flex: 1, gap: 2 },

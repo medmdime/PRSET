@@ -178,7 +178,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-033 | Routine import as a sheet with the spec keys | G-001, G-002 | S | done |
 | G-034 | Profile header to spec (3 counters, streak chip, avatar, share text, in-app browser, icon gear, shortcut tone) | G-001, G-002 | S | done |
 | G-035 | Dashboard frame and sessions / volume / reps cards to spec | G-001, G-002 | S | todo |
-| G-036 | Dashboard records / calendar heatmap / muscles cards to spec | G-001, G-002 | S | todo |
+| G-036 | Dashboard records / calendar heatmap / muscles cards to spec | G-001, G-002 | S | done |
 | G-037 | Dashboard weight card uses the shared measurement entry sheet | G-001, G-002 | S | todo |
 | G-038 | Calendar screen to spec (today ring, a11y labels, 5 dot steps, single header, margins, locale) + hooks out of the routes folder | G-001, G-002 | S | todo |
 | G-039 | History and records screens to spec (swipe delete, titles, pagination, margins, copy) | G-001, G-002 | S | todo |

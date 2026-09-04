@@ -84,7 +84,7 @@ export function MusclesCard({ split, since, period }: { split: MuscleSplit; sinc
           />
           {view === 'donut' ? (
             <>
-              <DonutChart data={donut} size={160} />
+              <DonutChart data={donut} size={200} />
               <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setView('silhouette')}>
                 <Text variant="caption" tone="t2">
                   {t('dashboard.split.toSilhouette')}
