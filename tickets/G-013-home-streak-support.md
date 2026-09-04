@@ -1,6 +1,6 @@
 # G-013 · Home streak badge and support card to spec
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/02-home.md` lines 18-22 and 75-92
