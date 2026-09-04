@@ -1,6 +1,6 @@
 # I-002 · Every ⋯ is a native menu (MenuView), sheets stay only for inputs
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-012
 - **Spec:** https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/menu/ ; `docs/screens/03-logger.md`, `docs/screens/04-routines.md`, `docs/screens/05-exercises.md`
@@ -37,11 +37,13 @@ rendering the `MenuView` around the ⋯ `IconButton` inside `ExerciseBlock`'s he
 
 ## Acceptance criteria
 
-- [ ] `grep -rln "MenuView" src/components/logger src/components/exercises/page src/components/routines/editor src/components/routines/FolderRow.tsx | wc -l` ≥ 4.
-- [ ] `grep -n "<Sheet" src/components/logger/WorkoutMenu.tsx src/components/logger/ExerciseMenu.tsx` shows only input sheets (note, bar, rest, start time, settings) — no sheet whose children are only `<Button>` rows.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rln "MenuView" src/components/logger src/components/exercises/page src/components/routines/editor src/components/routines/FolderRow.tsx | wc -l` ≥ 4.
+- [x] `grep -n "<Sheet" src/components/logger/WorkoutMenu.tsx src/components/logger/ExerciseMenu.tsx` shows only input sheets (note, bar, rest, start time, settings) — no sheet whose children are only `<Button>` rows.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- All five ⋯ menus are now native `MenuView` (tap, `shouldOpenOnLongPress={false}`), except `FolderRow` which opens on long-press (`shouldOpenOnLongPress`) so a single tap still toggles expand; destructive flags mirror the old red buttons (workout abandon/delete, folder delete) and every existing `confirm()` is preserved.
+- `LoggerExerciseList.tsx` (not in the ticket scope) needed a 3-line change to drop the `onMenu` passthrough after the Sheet hosts were removed; no i18n keys added or removed.
+// TODO(visual): human should check menu anchoring/labels on device — logger block ⋯, logger header ⋯, exercise page ⋯ (custom only), routine editor block ⋯, folder long-press menu.

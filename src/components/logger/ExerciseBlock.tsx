@@ -11,6 +11,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { IconCheck } from '@/components/ui/icons';
 import { Text } from '@/components/ui/Text';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
+import { ExerciseBlockMenu } from '@/components/logger/ExerciseMenu';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -36,7 +37,6 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   note,
   supersetGroup,
   workoutExerciseId,
-  onMenu,
   onAddSet,
 }: {
   view: ExerciseView | null;
@@ -44,7 +44,6 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   note?: string | null;
   supersetGroup?: number | null;
   workoutExerciseId: string;
-  onMenu: (workoutExerciseId: string) => void;
   onAddSet: (workoutExerciseId: string) => void;
 }) {
   const { t } = useTranslation();
@@ -64,8 +63,7 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   const setExerciseNote = useActiveWorkout((s) => s.setExerciseNote);
   const noteRef = useRef<SheetHandle>(null);
   const [noteDraft, setNoteDraft] = useState(note ?? '');
-  // Id-keyed stable wrappers: the parent passes one stable fn for all blocks.
-  const handleMenu = useCallback(() => onMenu(workoutExerciseId), [onMenu, workoutExerciseId]);
+  // Id-keyed stable wrapper: the parent passes one stable fn for all blocks.
   const handleAddSet = useCallback(() => onAddSet(workoutExerciseId), [onAddSet, workoutExerciseId]);
   const openNoteEditor = () => {
     setNoteDraft(note ?? '');
@@ -137,7 +135,7 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
             </View>
           </Pressable>
         ) : null}
-        <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={handleMenu} size={44} />
+        <ExerciseBlockMenu workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} />
       </View>
       <SetTable workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} view={view} sets={sets} targetList={targetList} />
       <Button title={t('workout.addSet')} variant="ghost" size="sm" onPress={handleAddSet} style={styles.addSet} />

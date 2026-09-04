@@ -7,7 +7,8 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
-import { IconChevronDown, IconMoreHorizontal } from '@/components/ui/icons';
+import { IconChevronDown } from '@/components/ui/icons';
+import { WorkoutMenu } from '@/components/logger/WorkoutMenu';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useChrono } from '@/store/active-workout';
 import { radius, space, type } from '@/theme/tokens';
@@ -18,7 +19,6 @@ export function LoggerHeader({
   onTitleChange,
   onClose,
   onFinish,
-  onMenu,
   cancelTitle,
   finishTitle,
 }: {
@@ -26,7 +26,6 @@ export function LoggerHeader({
   onTitleChange: (t: string) => void;
   onClose: () => void;
   onFinish: () => void;
-  onMenu: () => void;
   /** Edit mode (T-024): left ✕ becomes a ghost « Annuler » button. */
   cancelTitle?: string;
   /** Edit mode (T-024): right « Terminer » becomes « Enregistrer ». */
@@ -81,7 +80,7 @@ export function LoggerHeader({
         </Text>
       </View>
       <Button title={finishTitle ?? t('workout.finish')} variant="success" size="sm" haptic="light" onPress={onFinish} />
-      <IconButton icon={<IconMoreHorizontal size={20} color={c.t3} />} label={t('common.moreActions')} onPress={onMenu} size={44} />
+      <WorkoutMenu />
     </View>
   );
 }

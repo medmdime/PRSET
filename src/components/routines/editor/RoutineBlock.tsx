@@ -7,12 +7,14 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
+import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/community/menu';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Field } from '@/components/ui/Field';
 import { IconButton } from '@/components/ui/IconButton';
+import { IconMoreHorizontal } from '@/components/ui/icons';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
@@ -29,10 +31,12 @@ import { useLocale } from '@/lib/locale';
 import { showToast } from '@/store/toast';
 import { useRoutineEditor } from '@/store/routine-editor';
 import { useSettings } from '@/store/settings';
-import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
 
 export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpenTarget: (localId: string, setId: string) => void }) {
   const { t } = useTranslation();
+  const { c } = useTheme();
   const router = useRouter();
   const locale = useLocale();
   const weightUnit = useSettings((s) => s.weightUnit);
@@ -48,7 +52,6 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
   const setPendingReplace = useRoutineEditor((s) => s.setPendingReplace);
   const removeSet = useRoutineEditor((s) => s.removeSet);
   const restoreLastRemovedSet = useRoutineEditor((s) => s.restoreLastRemovedSet);
-  const menuRef = useRef<SheetHandle>(null);
   const restRef = useRef<SheetHandle>(null);
   const supersetRef = useRef<SheetHandle>(null);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
@@ -68,8 +71,7 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
   const openRest = () => {
     setRestDraft(block.restSeconds ?? restDefaultS);
     setUseDefault(block.restSeconds == null);
-    menuRef.current?.dismiss();
-    setTimeout(() => restRef.current?.present(), 250);
+    restRef.current?.present();
   };
 
   /** Drag-mode nudge (menu › Réorganiser): move this block's chunk one step. */
@@ -87,6 +89,49 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
     showToast({ message: t('workout.setDeleted'), action: { label: t('common.undo'), onPress: () => restoreLastRemovedSet() } });
   };
 
+  const removeBlock = () => {
+    removeExercise(localId);
+    showToast({ message: t('workout.block.removedToast'), action: { label: t('common.undo'), onPress: () => restoreLastRemovedExercise() } });
+  };
+
+  const menuActions: MenuAction[] = [
+    { id: 'replace', title: t('workout.menu.replace'), image: 'arrow.triangle.2.circlepath' },
+    { id: 'delete', title: t('common.delete'), image: 'trash' },
+    group != null
+      ? { id: 'breakSuperset', title: t('routines.editor.breakSuperset'), image: 'link' }
+      : { id: 'superset', title: t('routines.editor.superset'), image: 'link' },
+    { id: 'note', title: t('routines.editor.exerciseNote'), image: 'note.text' },
+    { id: 'rest', title: t('routines.editor.rest'), image: 'timer' },
+    { id: 'reorder', title: t('workout.menu.reorder'), image: 'arrow.up.arrow.down' },
+  ];
+
+  const onPressMenuAction = ({ nativeEvent }: NativeActionEvent) => {
+    switch (nativeEvent.event) {
+      case 'replace':
+        setPendingReplace(localId);
+        router.push({ pathname: '/exercise/pick', params: { mode: 'routine' } });
+        break;
+      case 'delete':
+        removeBlock();
+        break;
+      case 'breakSuperset':
+        setSuperset([localId], null);
+        break;
+      case 'superset':
+        supersetRef.current?.present();
+        break;
+      case 'note':
+        setNoteOpen(true);
+        break;
+      case 'rest':
+        openRest();
+        break;
+      case 'reorder':
+        setMoving(true);
+        break;
+    }
+  };
+
   return (
     <View style={styles.wrap}>
       <Card style={styles.card}>
@@ -99,7 +144,11 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
           </Pressable>
           {group != null ? <Chip label={t('workout.superset.label', { letter: groupLabel(group) })} size="sm" selected={false} /> : null}
           {view?.isCustom ? <Chip label={t('exercises.custom')} size="sm" selected={false} /> : null}
-          <IconButton icon="more-horizontal" label={t('common.options')} size={44} onPress={() => menuRef.current?.present()} />
+          <MenuView actions={menuActions} onPressAction={onPressMenuAction} shouldOpenOnLongPress={false}>
+            <View style={[styles.more, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.options')}>
+              <IconMoreHorizontal size={20} color={c.t1} />
+            </View>
+          </MenuView>
         </View>
         <View style={styles.columns}>
           <Text variant="micro" tone="t3" style={styles.colSet}>
@@ -152,50 +201,6 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
           />
         ) : null}
       </Card>
-      <Sheet ref={menuRef} snapPoints={['50%']}>
-        <View style={styles.menu}>
-          <Button
-            title={t('workout.menu.replace')}
-            variant="ghost"
-            onPress={() => {
-              setPendingReplace(localId);
-              menuRef.current?.dismiss();
-              router.push({ pathname: '/exercise/pick', params: { mode: 'routine' } });
-            }}
-          />
-          <Button
-            title={t('common.delete')}
-            variant="ghost"
-            onPress={() => {
-              menuRef.current?.dismiss();
-              removeExercise(localId);
-              showToast({ message: t('workout.block.removedToast'), action: { label: t('common.undo'), onPress: () => restoreLastRemovedExercise() } });
-            }}
-          />
-          {group != null ? (
-            <Button title={t('routines.editor.breakSuperset')} variant="ghost" onPress={() => { setSuperset([localId], null); menuRef.current?.dismiss(); }} />
-          ) : (
-            <Button
-              title={t('routines.editor.superset')}
-              variant="ghost"
-              onPress={() => {
-                menuRef.current?.dismiss();
-                setTimeout(() => supersetRef.current?.present(), 250);
-              }}
-            />
-          )}
-          <Button title={t('routines.editor.exerciseNote')} variant="ghost" onPress={() => { setNoteOpen(true); menuRef.current?.dismiss(); }} />
-          <Button title={t('routines.editor.rest')} variant="ghost" onPress={openRest} />
-          <Button
-            title={t('workout.menu.reorder')}
-            variant="ghost"
-            onPress={() => {
-              menuRef.current?.dismiss();
-              setMoving(true);
-            }}
-          />
-        </View>
-      </Sheet>
       <Sheet ref={restRef} snapPoints={['40%']} title={t('routines.editor.rest')}>
         <Stepper value={restDraft ?? restDefaultS} onChange={(n) => { setRestDraft(n); setUseDefault(false); }} step={15} min={30} max={300} format={(n) => formatChrono(n)} />
         <Button title={t('routines.editor.restDefault')} variant={useDefault ? 'primary' : 'secondary'} size="md" onPress={() => setUseDefault(!useDefault)} />
@@ -241,5 +246,5 @@ const styles = StyleSheet.create({
   colTarget: { flex: 1 },
   addSet: { height: 44 },
   moving: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  menu: { gap: space.sm },
+  more: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
 });

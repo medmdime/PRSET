@@ -31,7 +31,6 @@ export function LoggerExerciseList({
   locale,
   keyboardVisible,
   panelHeight,
-  onMenu,
   onAddExercise,
 }: {
   workout: WorkoutTree;
@@ -39,7 +38,6 @@ export function LoggerExerciseList({
   locale: AppLocale;
   keyboardVisible: boolean;
   panelHeight: number;
-  onMenu: (workoutExerciseId: string) => void;
   onAddExercise: () => void;
 }) {
   const { t } = useTranslation();
@@ -66,7 +64,6 @@ export function LoggerExerciseList({
   // Stable callbacks (id-keyed) so the memoised ExerciseBlock keeps its props
   // across store updates that touch other blocks. The 150-set guard reads the
   // store via getState so this never subscribes to the whole workout.
-  const handleMenu = useCallback((workoutExerciseId: string) => onMenu(workoutExerciseId), [onMenu]);
   const handleAddSet = useCallback(
     async (workoutExerciseId: string) => {
       const total = (useActiveWorkout.getState().workout?.exercises.flatMap((e) => e.sets).length ?? 0);
@@ -91,11 +88,10 @@ export function LoggerExerciseList({
         note={item.note}
         supersetGroup={item.supersetGroup}
         workoutExerciseId={item.id}
-        onMenu={handleMenu}
         onAddSet={handleAddSet}
       />
     ),
-    [views, handleMenu, handleAddSet],
+    [views, handleAddSet],
   );
   // I-006 item 2: the "Ajouter un exercice" footer scrolls with the list
   // instead of living in a sticky dock, so it never forces extra blocks to

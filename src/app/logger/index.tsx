@@ -1,17 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AppState, BackHandler, StyleSheet, View } from 'react-native';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
+import type { SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { resolveExercise } from '@/catalog/index';
-import { prefetchMediaKey } from '@/lib/media';import { ExerciseMenu } from '@/components/logger/ExerciseMenu';
+import { prefetchMediaKey } from '@/lib/media';
 import { LoggerHeader, LoggerScrollEdge } from '@/components/logger/LoggerHeader';
-import { WorkoutMenu } from '@/components/logger/WorkoutMenu';
 import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
 import { LoggerFooter } from '@/components/logger/LoggerFooter';
 import { LoggerExerciseList } from '@/components/logger/LoggerExerciseList';
@@ -73,19 +72,8 @@ export default function LoggerScreen() {
   // it (pull down / ✕ / hardware back); the workout stays active in the
   // store and the banner takes over. No JS container transform.
   const { minimise } = useWorkoutPresentation();
-  const menuRef = useRef<SheetHandle>(null);
-  const exMenuRef = useRef<SheetHandle>(null);
-  const [activeExId, setActiveExId] = useState<string | null>(null);
   const onFinish = useFinishWorkout(workout);
-  // I-006: stable id-keyed callbacks so the memoised ExerciseBlock rows keep
-  // their props across store updates that touch other blocks.
-  const handleBlockMenu = React.useCallback(
-    (workoutExerciseId: string) => {
-      setActiveExId(workoutExerciseId);
-      exMenuRef.current?.present();
-    },
-    [],
-  );
+  // I-006: stable callback so the memoised list footer keeps its props.
   const handleAddExercise = React.useCallback(() => {
     router.push({ pathname: '/exercise/pick', params: { mode: 'add' } });
   }, [router]);
@@ -196,7 +184,6 @@ export default function LoggerScreen() {
           onTitleChange={setTitle}
           onClose={isEdit ? () => void onCancelEdit() : onMinimise}
           onFinish={onFinish}
-          onMenu={() => menuRef.current?.present()}
           cancelTitle={isEdit ? t('workout.edit.cancel') : undefined}
           finishTitle={isEdit ? t('workout.edit.save') : undefined}
         />
@@ -216,7 +203,6 @@ export default function LoggerScreen() {
         locale={locale}
         keyboardVisible={keyboardVisible}
         panelHeight={panelHeight}
-        onMenu={handleBlockMenu}
         onAddExercise={handleAddExercise}
       />
       {supersetPick ? (
@@ -242,14 +228,6 @@ export default function LoggerScreen() {
       <NumericKeyboard />
       <PlateCalculatorSheet />
       <StaleWorkoutSheet ref={staleRef} startedAt={workout.startedAt} />
-      <Sheet ref={menuRef} snapPoints={['50%']}>
-        <WorkoutMenu onClose={() => menuRef.current?.dismiss()} />
-      </Sheet>
-      <Sheet ref={exMenuRef} snapPoints={['60%']}>
-        {activeExId ? (
-          <ExerciseMenu key={activeExId} workoutExerciseId={activeExId} exerciseId={workout.exercises.find((e) => e.id === activeExId)?.exerciseId ?? ''} onClose={() => exMenuRef.current?.dismiss()} />
-        ) : null}
-      </Sheet>
     </View>
   );
 }
