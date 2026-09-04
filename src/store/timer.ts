@@ -185,9 +185,10 @@ export function useTimerRemaining(): number | null {
   const [remaining, setRemaining] = useState<number | null>(() => (active ? active.totalS : null));
   useEffect(() => {
     if (!active) return;
+    // G-057: the display is second-granular — tick once per second, no sub-second re-render.
     const id = setInterval(() => {
       setRemaining(Math.max(0, Math.ceil((active.endsAt - Date.now()) / 1000)));
-    }, 250);
+    }, 1000);
     return () => clearInterval(id);
   }, [active]);
   if (!active) return null;

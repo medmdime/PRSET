@@ -134,7 +134,8 @@
       "km": "Km",
       "plusKg": "+Kg",
       "minusKg": "−Kg",
-      "check": "✓"
+      "check": "✓",
+      "rpe": "RPE"
     },
     "setTypes": {
       "W": "Warm-up",
@@ -656,7 +657,7 @@
     "title": "Profile",
     "dashboard": "Statistics",
     "calendar": "Calendar",
-    "history": "Workout history",
+    "history": "History",
     "measures": "Measurements",
     "records": "All my records",
     "settings": "Settings",
@@ -699,7 +700,8 @@
       },
       "birthDate": "Date of birth",
       "birthDateHint": "16 years minimum. Used for comparative statistics.",
-      "toastSaved": "Profile saved"
+      "toastSaved": "Profile saved",
+      "linkError": "Invalid link"
     },
     "goals": {
       "muscle": "Build muscle",
@@ -728,7 +730,7 @@
   "sync": {
     "now": "Back up now",
     "restore": "Restore from Drive",
-    "restoreConfirm": "Overwrite this phone with the Drive backup? Newer local data is kept when it is more recent.",
+    "restoreConfirm": "The backup will be merged with this phone: nothing is overwritten, the newest data on each side is kept.",
     "deleteBackup": "Delete the Drive backup",
     "deleteConfirm": "Permanently delete the backup from your Drive? This phone keeps its data.",
     "auto": "Automatic backup",
@@ -855,7 +857,8 @@
         "increaseContrast": "Increase contrast",
         "system": "System: {{state}}",
         "followsPhone": "These follow your phone's settings.",
-        "openSystem": "Open system settings"
+        "openSystem": "Open system settings",
+        "effective": "Effective: {{state}}"
       },
       "notifications": {
         "master": "Notifications",
@@ -1264,7 +1267,7 @@
     },
     "reps": {
       "title": "Repetitions",
-      "thisWeek": "{{count}} reps this week"
+      "thisWeek": "{{value}} reps this week"
     },
     "split": {
       "title": "Muscle split",
@@ -1355,7 +1358,7 @@
     "filterExerciseAll": "Exercise: all",
     "filterExerciseNamed": "Exercise: {{name}}",
     "filterKindAll": "Type: all",
-    "empty": "No records yet. Finish a workout!"
+    "empty": "No records yet — every completed set could be one."
   },
   "muscles": {
     "pectoraux": "Chest",
@@ -1373,7 +1376,8 @@
     "mollets": "Calves",
     "adducteurs_abducteurs": "Adductors / abductors",
     "cardio": "Cardio",
-    "corps_entier": "Full body"
+    "corps_entier": "Full body",
+    "autre": "Other"
   },
   "muscleGroups": {
     "pectoraux": "Chest",

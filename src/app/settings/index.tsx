@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 
 import { Row } from '@/components/settings/Row';
 import { Section } from '@/components/settings/Section';
-import { SettingsBack } from '@/components/settings/SettingsBack';
 import { VersionFooter } from '@/components/settings/VersionFooter';
 import { Screen } from '@/components/ui/Screen';
+import { Text } from '@/components/ui/Text';
 import { useSettings } from '@/store/settings';
 
 /** S0 · Réglages (screen spec 08). Every row opens its sub-screen or holds the control. */
@@ -32,10 +32,13 @@ export default function SettingsIndex() {
   const themeLabel = theme === 'dark' ? t('theme.dark') : theme === 'light' ? t('theme.light') : t('theme.system');
   const visibilityLabel =
     defaultVisibility === 'public' ? t('visibility.public') : defaultVisibility === 'followers' ? t('visibility.followers') : t('visibility.private');
-
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/profile');
+  };
 
   return (
-    <Screen title={t('settings.title')} accessory={<SettingsBack />}>
+    <Screen title={t('settings.title')} back={goBack}>
       <Section>
         <Row label={t('settings.backup')} value={backupValue} chevron onPress={() => router.push('/settings/backup')} />
       </Section>
@@ -61,7 +64,7 @@ export default function SettingsIndex() {
         <Row label={t('settings.data')} chevron onPress={() => router.push('/settings/data')} />
       </Section>
       <Section title={t('settings.sections.prset')}>
-        <Row label={t('settings.support')} chevron onPress={() => router.push('/settings/support')} />
+        <Row label={t('settings.support')} leading={<Text variant="body">💛</Text>} chevron onPress={() => router.push('/settings/support')} />
         <Row label={t('settings.about')} chevron onPress={() => router.push('/settings/about')} />
       </Section>
       <Section>

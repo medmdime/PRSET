@@ -32,7 +32,7 @@ export function TabCenterButton({ focused, onPress, label }: { focused: boolean;
                 shadowColor: SHADOW,
                 shadowOffset: { width: 0, height: 8 },
                 shadowOpacity: 0.5,
-                shadowRadius: 12,
+                shadowRadius: 24,
                 elevation: 8,
               }
             : null,
@@ -41,7 +41,7 @@ export function TabCenterButton({ focused, onPress, label }: { focused: boolean;
       >
         <IconPlus size={26} color={c.ink} strokeWidth={2.4} />
       </AnimatedPressable>
-      <Text variant="tabLabel" tone={focused ? 'nav' : 't1'} style={styles.label}>
+      <Text variant="tabLabel" tone={focused ? 'nav' : 't3'} style={styles.label}>
         {label}
       </Text>
     </View>

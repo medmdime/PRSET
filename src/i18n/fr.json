@@ -134,7 +134,8 @@
       "km": "Km",
       "plusKg": "+Kg",
       "minusKg": "−Kg",
-      "check": "✓"
+      "check": "✓",
+      "rpe": "RPE"
     },
     "setTypes": {
       "W": "Échauffement",
@@ -656,7 +657,7 @@
     "title": "Profil",
     "dashboard": "Statistiques",
     "calendar": "Calendrier",
-    "history": "Historique des séances",
+    "history": "Historique",
     "measures": "Mesures",
     "records": "Tous mes records",
     "settings": "Réglages",
@@ -699,7 +700,8 @@
       },
       "birthDate": "Date de naissance",
       "birthDateHint": "16 ans minimum. Servira aux statistiques comparatives.",
-      "toastSaved": "Profil enregistré"
+      "toastSaved": "Profil enregistré",
+      "linkError": "Lien invalide"
     },
     "goals": {
       "muscle": "Prendre du muscle",
@@ -728,7 +730,7 @@
   "sync": {
     "now": "Sauvegarder maintenant",
     "restore": "Restaurer depuis Drive",
-    "restoreConfirm": "Écraser ce téléphone avec la sauvegarde Drive ? Tes données locales plus récentes seront conservées quand elles sont plus récentes.",
+    "restoreConfirm": "La sauvegarde sera fusionnée avec ce téléphone : rien n'est écrasé, les données les plus récentes de chaque côté sont conservées.",
     "deleteBackup": "Supprimer la sauvegarde Drive",
     "deleteConfirm": "Supprimer définitivement la sauvegarde de ton Drive ? Ce téléphone garde ses données.",
     "auto": "Sauvegarde automatique",
@@ -855,7 +857,8 @@
         "increaseContrast": "Contraste augmenté",
         "system": "Système : {{state}}",
         "followsPhone": "Ces réglages suivent ceux de ton téléphone.",
-        "openSystem": "Ouvrir les réglages système"
+        "openSystem": "Ouvrir les réglages système",
+        "effective": "Effectif : {{state}}"
       },
       "notifications": {
         "master": "Notifications",
@@ -1264,7 +1267,7 @@
     },
     "reps": {
       "title": "Répétitions",
-      "thisWeek": "{{count}} reps cette semaine"
+      "thisWeek": "{{value}} reps cette semaine"
     },
     "split": {
       "title": "Répartition",
@@ -1355,7 +1358,7 @@
     "filterExerciseAll": "Exercice : tous",
     "filterExerciseNamed": "Exercice : {{name}}",
     "filterKindAll": "Type : tous",
-    "empty": "Pas encore de record. Termine une séance !"
+    "empty": "Pas encore de record — chaque série validée peut en être un."
   },
   "muscles": {
     "pectoraux": "Pectoraux",
@@ -1373,7 +1376,8 @@
     "mollets": "Mollets",
     "adducteurs_abducteurs": "Adducteurs / abducteurs",
     "cardio": "Cardio",
-    "corps_entier": "Corps entier"
+    "corps_entier": "Corps entier",
+    "autre": "Autre"
   },
   "muscleGroups": {
     "pectoraux": "Pectoraux",

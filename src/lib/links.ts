@@ -16,6 +16,13 @@ export type AppLink =
 
 const UNIVERSAL_HOSTS = new Set(['prset.app', 'www.prset.app']);
 
+/** Canonical repo URL (spec 08 S9: source, issues, legal placeholders). */
+export const REPO_URL = 'https://github.com/medmdime/PRSET';
+
+/** Store pages used as the `expo-store-review` fallback (spec 08 S9). */
+export const STORE_URL_IOS = 'https://apps.apple.com/search?term=PRSET';
+export const STORE_URL_ANDROID = 'https://play.google.com/store/apps/details?id=app.prset.mobile';
+
 function segmentsOf(pathname: string): string[] {
   return pathname
     .split('/')

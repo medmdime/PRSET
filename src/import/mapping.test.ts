@@ -20,7 +20,7 @@ import { buildIndex } from '@/catalog/index';
 import type { ExerciseView } from '@/catalog/types';
 
 import { parseHevy } from './hevy';
-import { guessMeasureType, proposeMappings } from './mapping';
+import { guessMeasureType, proposeMappings, visibleChips } from './mapping';
 import { parseStrong } from './strong';
 import type { ImportedExercise } from './types';
 
@@ -93,6 +93,16 @@ describe('ambiguity rule on a synthetic index', () => {
     const { auto, ambiguous } = proposeMappings(['foo bar'], tiny);
     expect(auto).toEqual({ 'foo bar': 'a' });
     expect(ambiguous).toEqual([]);
+  });
+});
+
+describe('visibleChips (I4 chips under the suggestion line)', () => {
+  const suggestions = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+  test('excludes the chosen suggestion and caps at 2', () => {
+    expect(visibleChips(suggestions, 'a').map((s) => s.id)).toEqual(['b', 'c']);
+    expect(visibleChips(suggestions, null).map((s) => s.id)).toEqual(['a', 'b']);
+    expect(visibleChips(suggestions, 'z').map((s) => s.id)).toEqual(['a', 'b']);
+    expect(visibleChips([], 'a')).toEqual([]);
   });
 });
 
