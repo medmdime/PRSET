@@ -73,6 +73,18 @@ export default function LoggerScreen() {
   const exMenuRef = useRef<SheetHandle>(null);
   const [activeExId, setActiveExId] = useState<string | null>(null);
   const onFinish = useFinishWorkout(workout);
+  // I-006: stable id-keyed callbacks so the memoised ExerciseBlock rows keep
+  // their props across store updates that touch other blocks.
+  const handleBlockMenu = React.useCallback(
+    (workoutExerciseId: string) => {
+      setActiveExId(workoutExerciseId);
+      exMenuRef.current?.present();
+    },
+    [],
+  );
+  const handleAddExercise = React.useCallback(() => {
+    router.push({ pathname: '/exercise/pick', params: { mode: 'add' } });
+  }, [router]);
 
   useEffect(() => {
     timerHydrate();
@@ -188,10 +200,8 @@ export default function LoggerScreen() {
         locale={locale}
         keyboardVisible={keyboardVisible}
         panelHeight={panelHeight}
-        onMenu={(workoutExerciseId) => {
-          setActiveExId(workoutExerciseId);
-          exMenuRef.current?.present();
-        }}
+        onMenu={handleBlockMenu}
+        onAddExercise={handleAddExercise}
       />
       {supersetPick ? (
         <View style={styles.pickDock}>
@@ -211,7 +221,7 @@ export default function LoggerScreen() {
           />
         </View>
       ) : (
-        <LoggerFooter onAddExercise={() => router.push({ pathname: '/exercise/pick', params: { mode: 'add' } })} />
+        <LoggerFooter />
       )}
       <NumericKeyboard />
       <PlateCalculatorSheet />

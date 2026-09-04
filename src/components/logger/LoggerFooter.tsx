@@ -6,12 +6,12 @@ import { Button } from '@/components/ui/Button';
 import { useActiveWorkout } from '@/store/active-workout';
 import {loggerMargin, space} from '@/theme/tokens';
 
-export function LoggerFooter({ onAddExercise }: { onAddExercise: () => void }) {
+export function LoggerFooter({ onAddExercise }: { onAddExercise?: () => void }) {
   const { t } = useTranslation();
   const router = useRouter();
   return (
     <View style={styles.footer}>
-      <Button title={t('workout.addExercise')} variant="secondary" onPress={onAddExercise} />
+      {onAddExercise ? <Button title={t('workout.addExercise')} variant="secondary" onPress={onAddExercise} /> : null}
       <Button
         title={t('workout.cancelWorkout')}
         variant="destructive"

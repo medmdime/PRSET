@@ -94,7 +94,8 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
         <>
           <Image
             source={{ uri: frames[0] }}
-            cachePolicy="disk"
+            cachePolicy="memory-disk"
+            priority="low"
             contentFit="cover"
             transition={200}
             recyclingKey={key}
@@ -103,7 +104,8 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
           />
           <AnimatedImage
             source={{ uri: frames[1] }}
-            cachePolicy="disk"
+            cachePolicy="memory-disk"
+            priority="low"
             contentFit="cover"
             transition={200}
             recyclingKey={`${key}:1`}
@@ -114,7 +116,8 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
       ) : uri ? (
         <Image
           source={{ uri }}
-          cachePolicy="disk"
+          cachePolicy="memory-disk"
+          priority="low"
           contentFit="cover"
           transition={playing ? 150 : 200}
           recyclingKey={key}

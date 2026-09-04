@@ -7,7 +7,6 @@ import { Text } from '@/components/ui/Text';
 import { TimerRing } from '@/components/logger/TimerRing';
 import { formatChrono } from '@/domain/calc';
 import { resolveExercise } from '@/catalog/index';
-import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
@@ -16,10 +15,8 @@ import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useTimer, useTimerRemaining } from '@/store/timer';
 import { RestQuickSetSheet, type RestQuickSetHandle } from '@/components/logger/RestQuickSetSheet';
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { isNull } from 'drizzle-orm';
 
-export function RestTimerBanner() {
+export function RestTimerBanner({ custom }: { custom: typeof exercises.$inferSelect[] }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const { c } = useTheme();
@@ -30,8 +27,9 @@ export function RestTimerBanner() {
   const remaining = useTimerRemaining();
   const sheetRef = useRef<RestQuickSetHandle>(null);
   const endedRef = useRef(false);
-  const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
-  const customs = useMemo(() => (custom as unknown as typeof exercises.$inferSelect[]) ?? [], [custom]);
+  // I-006 item 3: no per-banner live query — the custom-exercise rows are
+  // queried once in the logger screen and passed down through the list.
+  const customs = useMemo(() => custom ?? [], [custom]);
 
   useEffect(() => {
     if (remaining === 0 && active && !endedRef.current) {
