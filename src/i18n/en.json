@@ -649,7 +649,8 @@
       "private": "Custom exercise — visible only to you"
     },
     "empty": "No exercise matches.",
-    "emptyCreate": "Create “{{query}}”"
+    "emptyCreate": "Create “{{query}}”",
+    "selectedPosition": "selected at position {{n}}"
   },
   "profile": {
     "title": "Profile",
