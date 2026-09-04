@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import { useEffect, useState } from 'react';
 
-import { db } from '@/db/client';
 import * as workoutsRepo from '@/db/repo/workouts';
 import { setExercisePrefs } from '@/db/repo/exercises';
 import type { WorkoutTargetSet, WorkoutTree } from '@/db/repo/workouts';
+import type { AppDb } from '@/db/types';
 import { formatChrono, pastChronoLabel } from '@/domain/calc';
 import { defaultTitleKey } from '@/domain/workout-title';
 import { countSets, nextSupersetGroup } from '@/domain/active-workout-helpers';
@@ -173,6 +173,25 @@ function clearMode(workoutId: string): void {
 const lastRemovedCache: Record<string, Record<string, { targets: TargetSet[]; rest: number | null }>> = {};
 
 /**
+ * Test seam (H-015, same pattern as `__setSyncDeps`): bun tests cannot load
+ * `@/db/client` (expo-sqlite is native-only and a failed evaluation poisons
+ * the shared registry for the whole run), so the store resolves its database
+ * through here — the real client in the app, an injected `createTestDb()`
+ * under `bun test`. Pass null to restore the real client.
+ */
+let injectedDb: AppDb | null = null;
+
+export function __setStoreDbForTests(testDb: AppDb | null): void {
+  injectedDb = testDb;
+}
+
+async function storeDb(): Promise<AppDb> {
+  if (injectedDb) return injectedDb;
+  // No static import (see above): resolved lazily so this module stays pure-TS.
+  return (await import('@/db/client')).db;
+}
+
+/**
  * Pending SQLite writes for `updateSet` (G-057): the keystroke path only does
  * the optimistic `set({ workout: next })`; the `workoutsRepo.updateSet` write
  * is flushed debounced (~300 ms) and synchronously before `toggleSet`,
@@ -186,8 +205,8 @@ const pendingSetPatches = new Map<string, SetPatch>();
 let pendingFlushTimer: ReturnType<typeof setTimeout> | null = null;
 let bgFlushInstalled = false;
 
-/** Synchronously persists every pending `updateSet` write (G-057). Safe to call when empty. */
-export function flushPendingSetWrites(): void {
+/** Persists every pending `updateSet` write (G-057). Safe to call when empty. */
+export async function flushPendingSetWrites(): Promise<void> {
   if (pendingFlushTimer != null) {
     clearTimeout(pendingFlushTimer);
     pendingFlushTimer = null;
@@ -195,6 +214,7 @@ export function flushPendingSetWrites(): void {
   if (pendingSetPatches.size === 0) return;
   const entries = [...pendingSetPatches.entries()];
   pendingSetPatches.clear();
+  const db = await storeDb();
   for (const [setId, patch] of entries) {
     try {
       workoutsRepo.updateSet(
@@ -226,7 +246,7 @@ function ensureBackgroundFlush(): void {
       .then((rn) => {
         try {
           rn.AppState.addEventListener('change', (state) => {
-            if (state !== 'active') flushPendingSetWrites();
+            if (state !== 'active') void flushPendingSetWrites();
           });
         } catch {
           // listener unavailable — debounced + explicit flushes still apply
@@ -250,6 +270,48 @@ function queueSetWrite(setId: string, patch: SetPatch): void {
 
 function saveRest(workoutId: string, rest: Record<string, number>): void {
   kvSetJSON(restKey(workoutId), rest);
+}
+
+/**
+ * Drops queued keystroke writes for sets that no longer exist (H-015): a
+ * debounced flush must never write values into soft-deleted rows after the
+ * exercise or set was removed. No-op when nothing is queued.
+ */
+export function discardPendingSetWrites(setIds: readonly string[]): void {
+  for (const id of setIds) pendingSetPatches.delete(id);
+}
+
+/**
+ * UI cleanup after a removal (H-015 §2): the keyboard focus, the
+ * superset-pick selection and the rest timer must not reference removed
+ * rows (stale focus kept the keyboard open on a deleted set; the banner
+ * kept counting for a deleted exercise). Dynamic imports: logger-ui and
+ * timer both import this store, so a static import would cycle; both are
+ * already loaded on the logger screen so this resolves from the cache.
+ */
+async function cleanupAfterRemoval(removedExerciseId: string | null, removedSetIds: readonly string[]): Promise<void> {
+  const removed = new Set(removedSetIds);
+  try {
+    const { useLoggerUi } = await import('@/store/logger-ui');
+    const ui = useLoggerUi.getState();
+    if (ui.focusedField && removed.has(ui.focusedField.setId)) ui.blur();
+    const pick = ui.supersetPick;
+    if (pick && removedExerciseId) {
+      if (pick.sourceId === removedExerciseId) ui.cancelSupersetPick();
+      else if (pick.selected.includes(removedExerciseId)) ui.toggleSupersetPick(removedExerciseId);
+    }
+  } catch {
+    // UI layer unavailable — nothing to clean.
+  }
+  try {
+    if (removedExerciseId) {
+      const { useTimer } = await import('@/store/timer');
+      const active = useTimer.getState().active;
+      if (active && active.workoutExerciseId === removedExerciseId) await useTimer.getState().skip();
+    }
+  } catch {
+    // Timer layer unavailable — nothing to clean.
+  }
 }
 
 export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
@@ -291,10 +353,11 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   },
   finish: async (opts) => {
     // Pending keystroke writes land before the workout completes.
-    flushPendingSetWrites();
+    await flushPendingSetWrites();
     const { workout, summaryDraft, finishOptions, mode } = get();
     if (!workout) throw new Error('No active workout');
     if (mode === 'edit') throw new Error('Use saveEdit in edit mode');
+    const db = await storeDb();
     const title = opts?.title ?? summaryDraft?.title ?? workout.title;
     const description = opts?.description ?? summaryDraft?.description ?? null;
     const visibility = opts?.visibility ?? summaryDraft?.visibility ?? 'private';
@@ -326,6 +389,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   hydrate: async () => {
     // Never clobber an in-memory edit draft with the live row.
     if (get().mode === 'edit') return;
+    const db = await storeDb();
     const workout = workoutsRepo.getActiveWorkout(db);
     if (!workout) {
       set({ workout: null, hydrated: true, targets: {}, restOverrides: {} });
@@ -338,6 +402,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     set({ workout, hydrated: true, mode, targets, restOverrides, frozenDurationS: 0 });
   },
   startEmpty: async () => {
+    const db = await storeDb();
     const existing = workoutsRepo.getActiveWorkout(db);
     if (existing) throw new workoutsRepo.ActiveWorkoutExistsError();
     const key = defaultTitleKey(new Date());
@@ -351,6 +416,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     return tree;
   },
   startPast: async ({ title, startedAt }) => {
+    const db = await storeDb();
     const existing = workoutsRepo.getActiveWorkout(db);
     if (existing) throw new workoutsRepo.ActiveWorkoutExistsError();
     workoutsRepo.startWorkout(db, { title, startedAt });
@@ -363,6 +429,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     return tree;
   },
   startFromRoutine: async (routineId) => {
+    const db = await storeDb();
     const existing = workoutsRepo.getActiveWorkout(db);
     if (existing) throw new workoutsRepo.ActiveWorkoutExistsError();
     const { tree, targets, restOverrides } = workoutsRepo.startWorkoutFromRoutine(db, routineId);
@@ -372,6 +439,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     return tree;
   },
   repeatLast: async () => {
+    const db = await storeDb();
     const existing = workoutsRepo.getActiveWorkout(db);
     if (existing) throw new workoutsRepo.ActiveWorkoutExistsError();
     const last = workoutsRepo.lastCompletedWorkout(db);
@@ -415,6 +483,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     return tree;
   },
   repeatWorkout: async (sourceId) => {
+    const db = await storeDb();
     const existing = workoutsRepo.getActiveWorkout(db);
     if (existing) throw new workoutsRepo.ActiveWorkoutExistsError();
     const src = workoutsRepo.getWorkout(db, sourceId);
@@ -491,6 +560,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       set({ workout: { ...workout, exercises: [...workout.exercises, ...blocks] } });
       return;
     }
+    const db = await storeDb();
     const ids: string[] = [];
     for (const eid of exerciseIds) {
       const we = workoutsRepo.addWorkoutExercise(db, workout.id, eid);
@@ -529,6 +599,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       });
       return;
     }
+    const db = await storeDb();
     workoutsRepo.replaceWorkoutExercise(db, workoutExerciseId, exerciseId);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
@@ -550,6 +621,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       return true;
     }
     const saved = lastRemovedCache[workout.id]?.[lastRemovedExerciseId];
+    const db = await storeDb();
     workoutsRepo.restoreWorkoutExercise(db, lastRemovedExerciseId);
     const tree = workoutsRepo.getActiveWorkout(db);
     if (tree && saved) {
@@ -570,16 +642,23 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       const index = workout.exercises.findIndex((e) => e.id === workoutExerciseId);
       const block = workout.exercises[index];
       if (!block) return;
+      const doomedSetIds = block.sets.map((s) => s.id);
+      discardPendingSetWrites(doomedSetIds);
       const stash = editExerciseTrash[editWorkoutId] ?? {};
       stash[workoutExerciseId] = { block, index };
       editExerciseTrash[editWorkoutId] = stash;
       set({ workout: { ...workout, exercises: workout.exercises.filter((e) => e.id !== workoutExerciseId) }, lastRemovedExerciseId: workoutExerciseId });
+      await cleanupAfterRemoval(workoutExerciseId, doomedSetIds);
       setTimeout(() => {
         if (get().lastRemovedExerciseId === workoutExerciseId) set({ lastRemovedExerciseId: null });
         if (editWorkoutId) delete editExerciseTrash[editWorkoutId]?.[workoutExerciseId];
       }, 5000);
       return;
     }
+    // H-015: capture the doomed set ids before the soft-delete so the
+    // debounced keystroke flush and the UI focus can be cleaned up.
+    const doomedSetIds = workout?.exercises.find((e) => e.id === workoutExerciseId)?.sets.map((s) => s.id) ?? [];
+    discardPendingSetWrites(doomedSetIds);
     if (workout) {
       const stash = lastRemovedCache[workout.id] ?? {};
       stash[workoutExerciseId] = {
@@ -588,6 +667,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       };
       lastRemovedCache[workout.id] = stash;
     }
+    const db = await storeDb();
     workoutsRepo.removeWorkoutExercise(db, workoutExerciseId);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree, lastRemovedExerciseId: workoutExerciseId });
@@ -603,6 +683,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     }
     // The undo window closes after 5 s.
     const wid = tree?.id ?? workout?.id;
+    await cleanupAfterRemoval(workoutExerciseId, doomedSetIds);
     setTimeout(() => {
       if (get().lastRemovedExerciseId === workoutExerciseId) set({ lastRemovedExerciseId: null });
       if (wid) delete lastRemovedCache[wid]?.[workoutExerciseId];
@@ -617,6 +698,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       set({ workout: { ...workout, exercises: next } });
       return;
     }
+    const db = await storeDb();
     workoutsRepo.reorderWorkoutExercises(db, workout.id, orderedIds);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
@@ -628,6 +710,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       set({ workout: { ...workout, exercises: workout.exercises.map((e) => (wanted.has(e.id) ? { ...e, supersetGroup: group } : e)) } });
       return;
     }
+    const db = await storeDb();
     workoutsRepo.setSuperset(db, ids, group);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
@@ -641,6 +724,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       set({ workout: { ...workout, exercises: workout.exercises.map((e) => (wanted.has(e.id) ? { ...e, supersetGroup: group } : e)) } });
       return;
     }
+    const db = await storeDb();
     workoutsRepo.setSuperset(db, ids, group);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
@@ -653,6 +737,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       return;
     }
     const ids = workout.exercises.filter((e) => e.supersetGroup === group).map((e) => e.id);
+    const db = await storeDb();
     workoutsRepo.setSuperset(db, ids, null);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
@@ -667,6 +752,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     }
     const we = workout.exercises.find((e) => e.id === workoutExerciseId);
     if (!we) return;
+    const db = await storeDb();
     workoutsRepo.setWorkoutExerciseNote(db, workoutExerciseId, note);
     setExercisePrefs(db, we.exerciseId, { note });
     const tree = workoutsRepo.getActiveWorkout(db);
@@ -699,6 +785,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       set({ workout: { ...workout, exercises: workout.exercises.map((e) => (e.id === workoutExerciseId ? { ...e, sets: [...e.sets, next] } : e)) } });
       return;
     }
+    const db = await storeDb();
     workoutsRepo.addSet(db, workoutExerciseId);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
@@ -733,7 +820,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   },
   toggleSet: async (setId, valuesIfEmpty) => {
     // A pending keystroke write must land before the completed flip.
-    flushPendingSetWrites();
+    await flushPendingSetWrites();
     const { workout, mode } = get();
     const allSets = workout?.exercises.flatMap((e) => e.sets) ?? [];
     const target = allSets.find((s) => s.id === setId);
@@ -751,6 +838,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       });
       return 'completed';
     }
+    const db = await storeDb();
     if (target.completed) {
       workoutsRepo.uncompleteSet(db, setId);
       const tree = workoutsRepo.getActiveWorkout(db);
@@ -776,15 +864,22 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
           const stash = editSetTrash[editWorkoutId] ?? {};
           stash[setId] = { set: ex.sets[index]!, exerciseId: ex.id, index };
           editSetTrash[editWorkoutId] = stash;
+          discardPendingSetWrites([setId]);
           set({ workout: { ...workout, exercises: workout.exercises.map((e) => (e.id === ex.id ? { ...e, sets: e.sets.filter((s) => s.id !== setId) } : e)) } });
+          await cleanupAfterRemoval(null, [setId]);
           return;
         }
       }
       return;
     }
+    // H-015: a debounced keystroke write for this set must not land after
+    // the soft-delete (it would write values into a deleted row).
+    discardPendingSetWrites([setId]);
+    const db = await storeDb();
     workoutsRepo.deleteSet(db, setId);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
+    await cleanupAfterRemoval(null, [setId]);
   },
   restoreSet: async (setId) => {
     const { workout, mode, editWorkoutId } = get();
@@ -801,6 +896,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       set({ workout: { ...workout, exercises: next } });
       return;
     }
+    const db = await storeDb();
     workoutsRepo.restoreSet(db, setId);
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
@@ -812,6 +908,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       set({ workout: { ...workout, title } });
       return;
     }
+    const db = await storeDb();
     workoutsRepo.updateWorkout(db, workout.id, { title });
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
@@ -823,6 +920,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       set({ workout: { ...workout, startedAt: t } });
       return;
     }
+    const db = await storeDb();
     workoutsRepo.updateWorkout(db, workout.id, { startedAt: t });
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
@@ -830,7 +928,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   abandon: async () => {
     // Pending keystroke writes land before the soft-delete (harmless no-op
     // when the rows are deleted right after, but never lost on a crash path).
-    flushPendingSetWrites();
+    await flushPendingSetWrites();
     const { workout, mode } = get();
     if (!workout) return;
     // In edit mode abandon = discard the draft; the completed row is untouched.
@@ -838,6 +936,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       get().cancelEdit();
       return;
     }
+    const db = await storeDb();
     workoutsRepo.abandonWorkout(db, workout.id);
     try {
       const store = kv() as unknown as { delete: (k: string) => void; remove: (k: string) => void };
@@ -870,6 +969,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     set({ workout: null, targets: {}, restOverrides: {} });
   },
   loadForEdit: async (workoutId) => {
+    const db = await storeDb();
     const live = workoutsRepo.getActiveWorkout(db);
     if (live) throw new workoutsRepo.ActiveWorkoutExistsError();
     const tree = workoutsRepo.getWorkout(db, workoutId);
@@ -892,6 +992,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     const visibility = opts?.visibility ?? summaryDraft?.visibility ?? workout.visibility;
     const startedAt = opts?.startedAt ?? summaryDraft?.startedAt ?? workout.startedAt;
     const endedAt = opts?.endedAt ?? summaryDraft?.endedAt ?? workout.endedAt ?? null;
+    const db = await storeDb();
     workoutsRepo.replaceWorkoutTree(db, editWorkoutId, {
       title,
       description,

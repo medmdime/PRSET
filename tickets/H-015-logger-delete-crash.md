@@ -1,6 +1,6 @@
 # H-015 · Logger: deleting an exercise or a set must not crash
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-057, G-058, G-061
 - **Spec:** `docs/screens/03-logger.md` §block menu, §set row swipe
