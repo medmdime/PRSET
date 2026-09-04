@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
+import { IconCheck } from '@/components/ui/icons';
 import { Text } from '@/components/ui/Text';
 import { Card } from '@/components/ui/Card';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -13,6 +14,7 @@ import { SUPERSET, radius, space } from '@/theme/tokens';
 import type { ExerciseView } from '@/catalog/types';
 import type { WorkoutSet } from '@/db/schema';
 import { useActiveWorkout } from '@/store/active-workout';
+import { useLoggerUi } from '@/store/logger-ui';
 import { SetTable } from './SetTable';
 import { useTimer } from '@/store/timer';
 import { resolveRestDuration } from '@/domain/rest-duration';
@@ -44,6 +46,10 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   const targets = useActiveWorkout((s) => s.targets);
   const mode = useActiveWorkout((s) => s.mode);
   const restAutoStart = useSettings((s) => s.restAutoStart);
+  const supersetPick = useLoggerUi((s) => s.supersetPick);
+  const toggleSupersetPick = useLoggerUi((s) => s.toggleSupersetPick);
+  const inPickMode = supersetPick != null && supersetPick.sourceId !== workoutExerciseId;
+  const pickSelected = inPickMode && supersetPick.selected.includes(workoutExerciseId);
   const barColor = supersetGroup != null ? SUPERSET[groupColourIndex(supersetGroup) % SUPERSET.length] : undefined;
   const handleManualTimer = () => {
     const totalS = resolveRestDuration(
@@ -91,6 +97,18 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
         {!restAutoStart && mode !== 'edit' ? (
           <IconButton icon="timer" label={t('workout.timer.start')} onPress={handleManualTimer} size={44} />
         ) : null}
+        {inPickMode ? (
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: pickSelected }}
+            onPress={() => toggleSupersetPick(workoutExerciseId)}
+            style={styles.pickHit}
+          >
+            <View style={[styles.checkbox, { borderColor: pickSelected ? c.primary : c.line, backgroundColor: pickSelected ? c.primary : 'transparent' }]}>
+              {pickSelected ? <IconCheck size={14} color={c.bg} /> : null}
+            </View>
+          </Pressable>
+        ) : null}
         <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={44} />
       </View>
       <SetTable workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} view={view} sets={sets} targets={targets} />
@@ -105,5 +123,7 @@ const styles = StyleSheet.create({
   thumb: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   headerTexts: { flex: 1, gap: 2 },
   supersetPill: { alignSelf: 'flex-start', paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.xs },
+  pickHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  checkbox: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   addSet: { marginTop: space.xs },
 });

@@ -8,6 +8,8 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { withSpring } from 'react-native-reanimated';
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
+import { Button } from '@/components/ui/Button';
+import { Text } from '@/components/ui/Text';
 import { ExerciseMenu } from '@/components/logger/ExerciseMenu';
 import { LoggerHeader, LoggerScrollEdge } from '@/components/logger/LoggerHeader';
 import { WorkoutMenu } from '@/components/logger/WorkoutMenu';
@@ -29,6 +31,7 @@ import { useLoggerUi } from '@/store/logger-ui';
 import { useTimer } from '@/store/timer';
 import { PlateCalculatorSheet } from '@/components/logger/PlateCalculatorSheet';
 import { StaleWorkoutSheet } from '@/components/logger/StaleWorkoutSheet';
+import { loggerMargin, space } from '@/theme/tokens';
 import { spring } from '@/theme/motion';
 
 export default function LoggerScreen() {
@@ -43,6 +46,9 @@ export default function LoggerScreen() {
   const keepAwake = useSettings((s) => s.keepAwake);
   const staleRef = useRef<SheetHandle>(null);
   const staleDismissedAt = useLoggerUi((s) => s.staleDismissedAt);
+  const supersetPick = useLoggerUi((s) => s.supersetPick);
+  const cancelSupersetPick = useLoggerUi((s) => s.cancelSupersetPick);
+  const createSuperset = useActiveWorkout((s) => s.createSuperset);
   const useFocus = useFocusEffect;
   useFocus(
     React.useCallback(() => {
@@ -142,6 +148,14 @@ export default function LoggerScreen() {
           <LoggerScrollEdge />
         </View>
       </GestureDetector>
+      {supersetPick ? (
+        <View style={styles.pickBanner}>
+          <Text variant="bodySm" style={styles.pickLabel}>
+            {t('workout.superset.pick')}
+          </Text>
+          <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={cancelSupersetPick} />
+        </View>
+      ) : null}
       <LoggerExerciseList
         workout={workout}
         custom={customs}
@@ -153,7 +167,26 @@ export default function LoggerScreen() {
           exMenuRef.current?.present();
         }}
       />
-      <LoggerFooter onAddExercise={() => router.push('/logger/pick-exercise?mode=add' as never)} />
+      {supersetPick ? (
+        <View style={styles.pickDock}>
+          <Button
+            title={t('workout.block.supersetLink', { count: supersetPick.selected.length + 1 })}
+            variant="primary"
+            size="lg"
+            disabled={supersetPick.selected.length === 0}
+            onPress={() => {
+              const pick = useLoggerUi.getState().supersetPick;
+              if (!pick) return;
+              void (async () => {
+                await createSuperset([pick.sourceId, ...pick.selected]);
+                cancelSupersetPick();
+              })();
+            }}
+          />
+        </View>
+      ) : (
+        <LoggerFooter onAddExercise={() => router.push('/logger/pick-exercise?mode=add' as never)} />
+      )}
       <NumericKeyboard />
       <PlateCalculatorSheet />
       <StaleWorkoutSheet ref={staleRef} startedAt={workout.startedAt} />
@@ -162,7 +195,7 @@ export default function LoggerScreen() {
       </Sheet>
       <Sheet ref={exMenuRef} snapPoints={['60%']}>
         {activeExId ? (
-          <ExerciseMenu workoutExerciseId={activeExId} exerciseId={workout.exercises.find((e) => e.id === activeExId)?.exerciseId ?? ''} onClose={() => exMenuRef.current?.dismiss()} />
+          <ExerciseMenu key={activeExId} workoutExerciseId={activeExId} exerciseId={workout.exercises.find((e) => e.id === activeExId)?.exerciseId ?? ''} onClose={() => exMenuRef.current?.dismiss()} />
         ) : null}
       </Sheet>
     </Animated.View>
@@ -171,4 +204,7 @@ export default function LoggerScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  pickBanner: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: loggerMargin, paddingVertical: space.xs },
+  pickLabel: { flex: 1 },
+  pickDock: { padding: loggerMargin },
 });
