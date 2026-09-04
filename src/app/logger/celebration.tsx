@@ -133,7 +133,7 @@ export default function CelebrationScreen() {
       <GlowBackground />
       <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         <Animated.View style={[styles.discWrap, animatedDisc]}>
-          <GoldDisc size={160} />
+          <GoldDisc size={160} onDark />
         </Animated.View>
         {reduceMotion ? null : <CelebrationConfetti count={14} />}
         <Text variant="micro" style={[styles.title, { color: DARK.t3 }]}>

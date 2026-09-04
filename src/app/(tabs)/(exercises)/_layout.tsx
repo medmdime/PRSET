@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/ui/IconButton';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
+import { headerBlur } from '@/components/navigation/native-header';
 
 /**
  * Exercises tab stack (H-013): native large title + the "create exercise"
@@ -20,7 +21,7 @@ export default function ExercisesTabLayout() {
     <Stack
       screenOptions={{
         headerTransparent: true,
-        headerBlurEffect: scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight',
+        ...headerBlur(scheme),
         headerTintColor: c.t1,
         headerBackButtonDisplayMode: 'minimal',
         headerLargeTitle: true,

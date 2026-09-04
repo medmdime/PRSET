@@ -35,7 +35,7 @@ export const DARK = {
 
   primary: '#FFFFFF', // the action is WHITE on black
   ink: '#000000', // text on the action
-  nav: '#D9C58B', // Warm Sand — ONLY the active tab
+  nav: '#FFFFFF', // H-002: the active tab reads in t1 — no warm accent since 2026-09-04
 
   // Set semantics: a status, never a decoration.
   success: '#31C431', // validated set
@@ -72,7 +72,7 @@ export const LIGHT = {
 
   primary: '#000000',
   ink: '#FFFFFF',
-  nav: '#8A6D1F', // darkened Warm Sand: it has to hold on white
+  nav: '#000000', // H-002: t1 on white — no warm accent
 
   // The MEANING does not change — only the lightness adapts to the ground.
   success: '#1A8F1A',
@@ -273,9 +273,6 @@ export function veilFromRgb(rgb: string, alpha: number = AVATAR_VEIL_ALPHA): str
   if (!m) return withAlpha('#FFFFFF', alpha);
   return `rgba(${m[1]},${m[2]},${m[3]},${alpha})`;
 }
-
-/** Gold of the PR badge / celebration disc. */
-export const GOLD = '#F2B92C';
 
 /** Shadow colour for the raised centre tab disc (dark only). */
 export const SHADOW = '#000000';

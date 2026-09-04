@@ -97,3 +97,5 @@ older paragraph of this file, this table wins; fix the token.**
 | Toast | `Card level={2}`, radius 14, bottom inset + 88 |
 
 Onboarding step titles stay `type.h` 24 (spec 01); the 34-pt screen title is for tab and detail screens.
+
+- **No warm accent since 2026-09-04 (H-002):** the active tab uses `t1`; the celebration disc, PR badge and confetti are ink/paper. The only remaining warm hex is the 15 kg plate colour (IWF standard), which is a fact, not an accent.

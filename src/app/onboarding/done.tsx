@@ -9,12 +9,14 @@ import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { GlowBackground } from '@/components/ui/GlowBackground';
 import { Text } from '@/components/ui/Text';
 import { useSettings } from '@/store/settings';
+import { useTheme } from '@/theme/ThemeProvider';
 import { spring } from '@/theme/motion';
-import { GLOW, GOLD, radius, space } from '@/theme/tokens';
+import { GLOW, radius, space } from '@/theme/tokens';
 
 /** Done 0.11 (spec 01 §0.11): two doors, onboardingDone written on mount. */
 export default function DoneScreen() {
   const { t } = useTranslation();
+  const { c } = useTheme();
   const router = useRouter();
   const set = useSettings((s) => s.set);
   const reduceMotion = useReducedMotion();
@@ -43,7 +45,7 @@ export default function DoneScreen() {
       }}
     >
       <View style={styles.hero}>
-        {/* H-006: drifting lava glow behind the nappe; the gold disc stays the hero. */}
+        {/* H-006: drifting lava glow behind the nappe; the paper disc (H-002, no warm accent) stays the hero. */}
         <GlowBackground />
         <Svg width="100%" height={320} style={styles.nappe}>
           <Defs>
@@ -56,7 +58,7 @@ export default function DoneScreen() {
         </Svg>
         <View style={styles.discWrap}>
           <Animated.View style={animatedDisc}>
-            <View style={[styles.disc, { backgroundColor: GOLD }]} />
+            <View style={[styles.disc, { backgroundColor: c.primary }]} />
           </Animated.View>
         </View>
         <Text variant="hLg" align="center" accessibilityRole="header">
