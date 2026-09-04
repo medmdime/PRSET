@@ -1,5 +1,5 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -103,6 +103,10 @@ export function Screen({
   // status-bar inset was added on top of the automatic one (double gap under
   // every large title).
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  // Expanded large-title height = the largest value seen (it shrinks while
+  // the title collapses, the content origin does not move).
+  const [expandedHeader, setExpandedHeader] = useState(headerHeight);
+  if (headerHeight > expandedHeader) setExpandedHeader(headerHeight);
   const topPad = headerHeight > 0 ? (fixed ? headerHeight + space.sm : space.sm) : insets.top + 8;
 
   if (fixed) {
@@ -117,22 +121,24 @@ export function Screen({
     );
   }
   if (glow) {
-    // The glow stays pinned above the fold while the list scrolls over it:
-    // the ScrollView itself is transparent, the page background stays c.bg.
+    // H-023: the ScrollView must be the screen's first descendant for the
+    // native large title to collapse (RNScreens walks the first-child chain
+    // to find the scroll view). The nappe therefore lives inside the scroll
+    // content, anchored to the screen top through the expanded header height
+    // (the largest value the stack reported), and scrolls away with the
+    // content like a hero.
     return (
-      <View style={[styles.fill, { backgroundColor: c.bg }]}>
-        <GlowBackground />
-        <ScrollView
-          {...rest}
-          style={[styles.fill, style]}
-          contentContainerStyle={[styles.margins, { paddingTop: topPad, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
-          contentInsetAdjustmentBehavior="automatic"
-          keyboardShouldPersistTaps="handled"
-        >
-          {header}
-          {children}
-        </ScrollView>
-      </View>
+      <ScrollView
+        {...rest}
+        style={[styles.fill, { backgroundColor: c.bg }, style]}
+        contentContainerStyle={[styles.margins, { paddingTop: topPad, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+      >
+        <GlowBackground style={{ top: -(expandedHeader + (headerHeight > 0 ? 0 : insets.top + 8)) }} />
+        {header}
+        {children}
+      </ScrollView>
     );
   }
   return (
