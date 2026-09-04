@@ -20,7 +20,7 @@ export function useGuardedWorkoutStart() {
         cancelLabel: t('workout.alreadyActiveResume'),
       });
       if (!ok) {
-        router.push('/logger' as never);
+        router.push('/logger');
         return false;
       }
       await useActiveWorkout.getState().abandon();
@@ -36,7 +36,7 @@ export function useGuardedWorkoutStart() {
     if (!(await resumeOrReplace())) return;
     try {
       await useActiveWorkout.getState().startEmpty();
-      router.push('/logger' as never);
+      router.push('/logger');
     } catch (e) {
       report(e);
     }
@@ -46,7 +46,7 @@ export function useGuardedWorkoutStart() {
     try {
       const res = await useActiveWorkout.getState().repeatLast();
       if (!res) return;
-      router.push('/logger' as never);
+      router.push('/logger');
     } catch (e) {
       report(e);
     }
@@ -55,7 +55,7 @@ export function useGuardedWorkoutStart() {
     if (!(await resumeOrReplace())) return;
     try {
       await useActiveWorkout.getState().startFromRoutine(routineId);
-      router.push('/logger' as never);
+      router.push('/logger');
     } catch (e) {
       report(e);
     }

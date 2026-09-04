@@ -1,6 +1,6 @@
 # H-009 · Typed hrefs: remove the last as-never casts on navigation calls
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-063
 - **Spec:** `.agents/skills/expo-router/SKILL.md` (typed routes)
@@ -20,10 +20,12 @@ every file from `grep -rn "as never" src | grep -E "href|router\.(push|replace|n
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "as never" src | grep -E "href|router\.(push|replace|navigate)"` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "as never" src | grep -E "href|router\.(push|replace|navigate)"` → 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Removed all nine `as never` casts on router calls (4 in `src/hooks/use-workout-actions.ts`, 1 in `src/hooks/use-finish-workout.ts`, 4 in `src/hooks/use-guarded-workout-start.ts`); plain string literals `/logger` and `/logger/summary` typecheck cleanly, no object form needed.
+- `.expo/types/router.d.ts` is absent in this checkout (generated, gitignored) and `tsc --noEmit` still passes, so no `bunx expo start` regen was needed.
+- Remaining `as never` casts elsewhere in `src` are out of scope (domain/test/style casts, none on href/router).
