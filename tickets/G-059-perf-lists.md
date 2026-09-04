@@ -1,6 +1,6 @@
 # G-059 · Performance: long lists (exercises, records, calendar, history, home, routines, photos) and thumb timer
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-010, G-023, G-024, G-029, G-038, G-039, G-044
 - **Spec:** Callstack RN best practices (js-lists-flatlist-flashlist, js-memory-leaks)
@@ -28,11 +28,11 @@ Tune every long list and fix the list-side leaks. Every numbered item is indepen
 
 ## Acceptance criteria
 
-- [ ] `grep -n "index: 0" src/app/\(tabs\)/exercises.tsx` → 0; `grep -n "removeClippedSubviews" src/components/exercises/ExerciseListView.tsx src/app/profile/records.tsx src/app/profile/calendar.tsx src/app/profile/history.tsx` ≥ 4.
-- [ ] `grep -n "clearTimeout" src/components/exercises/ExerciseThumb.tsx` ≥ 1; `grep -n "numColumns\|SectionList" src/app/body/photos.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; changed pure logic keeps or extends its tests.
+- [x] `grep -n "index: 0" src/app/\(tabs\)/exercises.tsx` → 0; `grep -n "removeClippedSubviews" src/components/exercises/ExerciseListView.tsx src/app/profile/records.tsx src/app/profile/calendar.tsx src/app/profile/history.tsx` ≥ 4.
+- [x] `grep -n "clearTimeout" src/components/exercises/ExerciseThumb.tsx` ≥ 1; `grep -n "numColumns\|SectionList" src/app/body/photos.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; changed pure logic keeps or extends its tests.
 
 ## Notes (filled by the implementer)
 
--
+- All 9 items implemented as written; no memoisation beyond what items ask for. Routines outer list is now a FlatList, so folder/loose drag-reorder is gone (DragList only inside expanded folders); folder order follows the query. Home previews are ref-cached per ticket (loadMore queries only new ids) but fill one frame after paint via rAF, so first frame cards render without preview lines. No pure domain logic changed; existing tests untouched (564 pass).
