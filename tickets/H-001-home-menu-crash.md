@@ -1,6 +1,6 @@
 # H-001 · Home card ⋯ menu crashes (maximum update depth) — rebuild the anchored menu
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-010, G-066
 - **Spec:** `docs/screens/02-home.md` §card menu
@@ -22,10 +22,13 @@ Tapping the ⋯ on a home workout card throws "Maximum update depth exceeded": `
 
 ## Acceptance criteria
 
-- [ ] `grep -n "CardMenuAnchor\|setTriggerPosition" src/app/\(tabs\)/index.tsx` → 0; `grep -n "DropdownMenu.Trigger" src/components/home/WorkoutCard.tsx src/app/\(tabs\)/index.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "CardMenuAnchor\|setTriggerPosition" src/app/\(tabs\)/index.tsx` → 0; `grep -n "DropdownMenu.Trigger" src/components/home/WorkoutCard.tsx src/app/\(tabs\)/index.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Each `WorkoutCard` now owns its `DropdownMenu.Root`; the ⋯ is the primitive's own trigger (`Trigger asChild` over a plain RN `Pressable` styled like the ghost `IconButton`, since `IconButton` doesn't forward refs and an unmeasured trigger leaves the `Portal` null — verified in `node_modules`). No open-state `useEffect` remains; items/backdrop auto-close via `closeOnPress` defaults. `index.tsx` only passes `onShare/onEdit/onDelete`.
+- Other ⋯ menus verified by reading: `RoutineMenuSheet` opens imperatively on its own trigger (no render-loop effect), `ExerciseMenu`/`DetailMenuButton` are `Sheet` contents that dismiss on item press; all render inside the theme tree.
+- No render test: `bun test` covers pure TS only (no React Native imports per `CONVENTIONS.md`), so a `WorkoutCard` render test cannot run here.
+- // TODO(visual): human should tap the home ⋯ on device and confirm the menu anchors to the ⋯, shows Partager/Modifier/Supprimer, and closes on item press and on backdrop.
