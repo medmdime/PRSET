@@ -3,8 +3,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Image } from 'expo-image';
+import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
+import { IconTrash } from '@/components/ui/icons';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -13,6 +15,8 @@ interface HistoryRowProps {
   dateLabel: string;
   valueText: string;
   deltaText: string | null;
+  /** True when the step moved toward the goal (spec 07.3 §B3: success tone). */
+  deltaSuccess?: boolean;
   note: string | null;
   photoUri: string | null;
   a11yLabel: string;
@@ -21,8 +25,9 @@ interface HistoryRowProps {
 }
 
 /** History row with 1:1 swipe-left to delete (SetRow gesture pattern, T-060). */
-export function HistoryRow({ dateLabel, valueText, deltaText, note, photoUri, a11yLabel, onEdit, onDelete }: HistoryRowProps) {
+export function HistoryRow({ dateLabel, valueText, deltaText, deltaSuccess = false, note, photoUri, a11yLabel, onEdit, onDelete }: HistoryRowProps) {
   const { c } = useTheme();
+  const { t } = useTranslation();
   const translateX = useSharedValue(0);
   const engagedSv = useSharedValue(false);
   const [engaged, setEngaged] = useState(false);
@@ -57,8 +62,13 @@ export function HistoryRow({ dateLabel, valueText, deltaText, note, photoUri, a1
   const animatedRow = useAnimatedStyle(() => ({ transform: [{ translateX: translateX.get() }] }));
 
   return (
-    <View style={styles.wrapper}>
-      <View style={[styles.deleteBg, { backgroundColor: c.fail, opacity: engaged ? 1 : 0 }]} />
+    <View style={[styles.wrapper, { borderBottomColor: c.line }]}>
+      <View style={[styles.deleteBg, { backgroundColor: c.fail, opacity: engaged ? 1 : 0 }]}>
+        <IconTrash size={20} color={c.ink} />
+        <Text variant="bodySm" tone="ink">
+          {t('common.delete')}
+        </Text>
+      </View>
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.row, animatedRow]}>
           <Pressable accessibilityRole="button" accessibilityLabel={a11yLabel} onPress={onEdit} style={styles.press}>
@@ -69,7 +79,7 @@ export function HistoryRow({ dateLabel, valueText, deltaText, note, photoUri, a1
               {valueText}
             </Text>
             {deltaText ? (
-              <Text variant="caption" tone="t3">
+              <Text variant="caption" tone={deltaSuccess ? 'success' : 't3'}>
                 {deltaText}
               </Text>
             ) : null}
@@ -87,8 +97,8 @@ export function HistoryRow({ dateLabel, valueText, deltaText, note, photoUri, a1
 }
 
 const styles = StyleSheet.create({
-  wrapper: { minHeight: 56, overflow: 'hidden' },
-  deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: space.lg },
+  wrapper: { minHeight: 56, overflow: 'hidden', borderBottomWidth: StyleSheet.hairlineWidth },
+  deleteBg: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: space.sm, paddingRight: space.lg },
   row: { minHeight: 56, justifyContent: 'center' },
   press: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56, paddingVertical: space.xs },
   date: { width: 72 },

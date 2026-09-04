@@ -10,7 +10,7 @@ import { Text } from '@/components/ui/Text';
 import { IconBackspace } from '@/components/ui/icons';
 import { applyKey, digitsFromDuration, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue } from '@/domain/keypad';
 import { placeholderFor } from '@/domain/placeholders';
-import { kgToUnit, unitToKg } from '@/domain/calc';
+import { kgToUnit } from '@/domain/calc';
 import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
@@ -158,27 +158,10 @@ export function NumericKeyboard() {
   }, [draft, placeholder, displayValue]);
 
   const commitDraft = (nextDraft: string) => {
-    if (!focusedField || !focusedSet) return;
+    // G-058: keystrokes only touch the logger-ui draft (this panel is its
+    // only subscriber). The parsed value reaches the workout store via
+    // flushDraft — from handleNext, blur and the pan-down dismiss.
     setDraft(nextDraft);
-    const field = focusedField.field;
-    if (field === 'weight') {
-      const n = parseDraft(nextDraft);
-      const kg = n == null ? null : unitToKg(n, weightUnit);
-      updateSet(focusedField.setId, { weightKg: kg } as unknown as Partial<import('@/db/schema').WorkoutSet>);
-    } else if (field === 'reps') {
-      const n = nextDraft ? parseInt(nextDraft, 10) : null;
-      updateSet(focusedField.setId, { reps: Number.isNaN(n as number) ? null : n } as unknown as Partial<import('@/db/schema').WorkoutSet>);
-    } else if (field === 'distance') {
-      const n = parseDraft(nextDraft);
-      const m = n == null ? null : Math.round(n * 1000);
-      updateSet(focusedField.setId, { distanceM: m } as unknown as Partial<import('@/db/schema').WorkoutSet>);
-    } else if (field === 'duration') {
-      const s = durationFromDigits(nextDraft);
-      updateSet(focusedField.setId, { durationS: s } as unknown as Partial<import('@/db/schema').WorkoutSet>);
-    } else if (field === 'rpe') {
-      const n = parseDraft(nextDraft);
-      updateSet(focusedField.setId, { rpe: n } as unknown as Partial<import('@/db/schema').WorkoutSet>);
-    }
   };
 
   const handleKey = (k: '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | ',' | 'back') => {
@@ -234,6 +217,11 @@ export function NumericKeyboard() {
   };
 
   const longRef = useRef<{ t: ReturnType<typeof setTimeout> | null; i: ReturnType<typeof setInterval> | null }>({ t: null, i: null });
+  // Stepper.tsx pattern: the repeat timers die with the panel, never leak.
+  useEffect(() => () => {
+    if (longRef.current.t) clearTimeout(longRef.current.t);
+    if (longRef.current.i) clearInterval(longRef.current.i);
+  }, []);
   const startLong = (dir: 1 | -1) => {
     stepDir(dir);
     longRef.current.t = setTimeout(() => {
@@ -252,38 +240,48 @@ export function NumericKeyboard() {
     const nxt = nextFocus(columns as unknown as { key: string }[], focusedField.field);
     if (nxt !== 'validate') {
       const nextField = nxt as 'weight' | 'reps' | 'duration' | 'distance';
+      // setFocus commits the current field's draft via flushDraft first.
       useLoggerUi.getState().setFocus({ setId: focusedField.setId, field: nextField });
       return;
     }
     haptics.light();
-    const idx = focusedSet.we.sets.findIndex((s) => s.id === focusedField.setId);
-    const tarList = targets[focusedSet.we.id] ?? [];
+    const setId = focusedField.setId;
+    const weId = focusedSet.we.id;
+    const idx = focusedSet.we.sets.findIndex((s) => s.id === setId);
+    const tarList = targets[weId] ?? [];
     const tar = tarList[idx] ?? null;
     const prev = (prevList[idx] as unknown as import('@/db/schema').WorkoutSet) ?? null;
-    const patch: Record<string, number | null> = {};
-    const wPh = placeholderFor('weight', tar as never, prev, previousAsPlaceholder);
-    const rPh = placeholderFor('reps', tar as never, prev, previousAsPlaceholder);
-    const dPh = placeholderFor('distance', tar as never, prev, previousAsPlaceholder);
-    const duPh = placeholderFor('duration', tar as never, prev, previousAsPlaceholder);
-    if (focusedSet.set.weightKg == null && wPh != null) patch.weightKg = wPh as number;
-    if (focusedSet.set.reps == null && rPh != null) patch.reps = rPh as number;
-    if (focusedSet.set.distanceM == null && dPh != null) patch.distanceM = dPh as number;
-    if (focusedSet.set.durationS == null && duPh != null) patch.durationS = duPh as number;
-    const setIdx = workout.exercises.flatMap((e) => e.sets).findIndex((s) => s.id === focusedField.setId);
+    const setIdx = workout.exercises.flatMap((e) => e.sets).findIndex((s) => s.id === setId);
     const flat = workout.exercises.flatMap((e) => e.sets.map((s) => ({ weId: e.id, s })));
     const nextFlat = flat[setIdx + 1];
     const setNumber = idx + 1;
-    toggleSet(focusedField.setId, patch as unknown as Partial<import('@/db/schema').WorkoutSet>).then((res) => {
-      if (res === 'completed') void useTimer.getState().onSetCompleted(focusedSet.we.id, setNumber);
-      if (nextFlat) {
-        const nextView = resolveExercise(workout.exercises.find((e) => e.id === nextFlat.weId)!.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
-        const mt = nextView?.measureType ?? 'weight_reps';
-        const nextCols = mt === 'duration' ? ['duration'] : mt === 'cardio' ? ['distance'] : ['weight'];
-        useLoggerUi.getState().setFocus({ setId: nextFlat.s.id, field: nextCols[0] as never });
-      } else {
-        blur();
-      }
-    });
+    void (async () => {
+      // Commit the keystrokes, then re-read the fresh set so placeholder
+      // fill only touches fields that are still null after the flush.
+      await useLoggerUi.getState().flushDraft();
+      const fresh = useActiveWorkout.getState().workout?.exercises.flatMap((e) => e.sets).find((s) => s.id === setId) as unknown as import('@/db/schema').WorkoutSet | undefined;
+      const patch: Record<string, number | null> = {};
+      const wPh = placeholderFor('weight', tar as never, prev, previousAsPlaceholder);
+      const rPh = placeholderFor('reps', tar as never, prev, previousAsPlaceholder);
+      const dPh = placeholderFor('distance', tar as never, prev, previousAsPlaceholder);
+      const duPh = placeholderFor('duration', tar as never, prev, previousAsPlaceholder);
+      if ((fresh?.weightKg ?? null) == null && wPh != null) patch.weightKg = wPh as number;
+      if ((fresh?.reps ?? null) == null && rPh != null) patch.reps = rPh as number;
+      if ((fresh?.distanceM ?? null) == null && dPh != null) patch.distanceM = dPh as number;
+      if ((fresh?.durationS ?? null) == null && duPh != null) patch.durationS = duPh as number;
+      toggleSet(setId, patch as unknown as Partial<import('@/db/schema').WorkoutSet>).then((res) => {
+        if (res === 'completed') void useTimer.getState().onSetCompleted(weId, setNumber);
+        if (nextFlat) {
+          const nextWorkout = useActiveWorkout.getState().workout;
+          const nextView = resolveExercise(nextWorkout?.exercises.find((e) => e.id === nextFlat.weId)?.exerciseId ?? '', (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
+          const mt = nextView?.measureType ?? 'weight_reps';
+          const nextCols = mt === 'duration' ? ['duration'] : mt === 'cardio' ? ['distance'] : ['weight'];
+          useLoggerUi.getState().setFocus({ setId: nextFlat.s.id, field: nextCols[0] as never });
+        } else {
+          blur();
+        }
+      });
+    })();
   };
 
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.get() }] }));

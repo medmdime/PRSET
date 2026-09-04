@@ -1,13 +1,14 @@
-// B5 progress-photos gallery (spec 07.5, T-061): private chronological grid
+// B5 progress-photos gallery (spec 07.5, G-044): private chronological grid
 // grouped by month, pose filter, long-press selection of 2 → comparator.
 
 import { useRouter } from 'expo-router';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
 
+import { MeasurementEntrySheet, type MeasurementEntrySheetHandle } from '@/components/body/MeasurementEntrySheet';
 import { PhotoTile } from '@/components/body/PhotoTile';
 import { PhotoViewer } from '@/components/body/PhotoViewer';
 import { ProgressPhotoSheet, type ProgressPhotoSheetHandle } from '@/components/body/ProgressPhotoSheet';
@@ -15,6 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { IconPlus } from '@/components/ui/icons';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
@@ -36,14 +38,21 @@ export default function ProgressPhotosScreen() {
   const locale = useLocale();
   const { c } = useTheme();
   const weightUnit = useSettings((s) => s.weightUnit);
+  const privateNoteSeen = useSettings((s) => s.photosPrivateNoteSeen);
   const bottomInset = useBottomInset();
   const sheetRef = useRef<ProgressPhotoSheetHandle>(null);
+  const entryRef = useRef<MeasurementEntrySheetHandle>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
-  const [viewerId, setViewerId] = useState<string | null>(null);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!useSettings.getState().photosPrivateNoteSeen) useSettings.getState().set({ photosPrivateNoteSeen: true });
+  }, []);
 
   const { data } = useLiveQuery(db.select().from(progressPhotos).where(isNull(progressPhotos.deletedAt)));
+  const loading = data === undefined;
   const all = useMemo(() => [...((data ?? []) as ProgressPhoto[])].sort((a, b) => b.takenAt - a.takenAt), [data]);
   const filtered = filter === 'all' ? all : all.filter((p) => p.pose === filter);
   const sections = useMemo(() => groupPhotosByMonth(filtered, locale), [filtered, locale]);
@@ -59,7 +68,7 @@ export default function ProgressPhotosScreen() {
 
   const onPressTile = (photo: ProgressPhoto) => {
     if (selecting) toggle(photo.id);
-    else setViewerId(photo.id);
+    else setViewerIndex(filtered.findIndex((p) => p.id === photo.id));
   };
 
   const onLongPressTile = (photo: ProgressPhoto) => {
@@ -75,13 +84,31 @@ export default function ProgressPhotosScreen() {
     setSelected([]);
   };
 
+  const openWeightEntry = () => {
+    sheetRef.current?.dismiss();
+    setTimeout(() => entryRef.current?.open({ kind: 'weight' }), 350);
+  };
+
   return (
     <Screen
       fixed
+      back
       title={t('photos.title')}
       accessory={
         selecting ? (
-          <Button title={t('photos.cancelSelection')} variant="ghost" size="sm" onPress={cancelSelection} />
+          <View style={styles.accessoryRow}>
+            <Button
+              title={t('photos.compareNow', { count: selected.length })}
+              variant="primary"
+              size="sm"
+              disabled={selected.length !== 2}
+              onPress={() => {
+                router.push(`/body/compare?a=${selected[0]}&b=${selected[1]}` as never);
+                cancelSelection();
+              }}
+            />
+            <Button title={t('photos.cancelSelection')} variant="ghost" size="sm" onPress={cancelSelection} />
+          </View>
         ) : (
           <Button title={t('photos.compare')} variant="ghost" size="sm" disabled={all.length < 2} onPress={() => setSelecting(true)} />
         )
@@ -90,9 +117,11 @@ export default function ProgressPhotosScreen() {
       <View style={styles.list}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.header}>
-            <Text variant="caption" tone="t3">
-              {t('photos.privateNote')}
-            </Text>
+            {!privateNoteSeen ? (
+              <Text variant="caption" tone="t3">
+                {t('photos.privateNote')}
+              </Text>
+            ) : null}
             <SegmentedControl
               options={[{ key: 'all', label: t('photos.filter.all') }, ...PHOTO_POSES.map((key) => ({ key, label: t(`photos.poses.${key}`) }))]}
               value={filter}
@@ -104,7 +133,16 @@ export default function ProgressPhotosScreen() {
               </Text>
             ) : null}
           </View>
-          {sections.length === 0 ? (
+          {loading ? (
+            <View style={styles.grid}>
+              {Array.from({ length: 6 }, (_, i) => (
+                <View key={i} style={styles.cell}>
+                  <Skeleton height={112} radius={radius.sm} />
+                </View>
+              ))}
+            </View>
+          ) : null}
+          {!loading && sections.length === 0 ? (
             <EmptyState title={t('photos.emptyTitle')} body={t('photos.emptyBody')} cta={{ title: t('photos.add'), onPress: () => sheetRef.current?.open() }} />
           ) : null}
           {sections.map((section) => (
@@ -123,17 +161,6 @@ export default function ProgressPhotosScreen() {
           ))}
         </ScrollView>
       </View>
-      {selecting ? (
-        <View style={styles.compareBar}>
-          <Button
-            title={t('photos.compareNow', { count: selected.length })}
-            variant="primary"
-            size="lg"
-            disabled={selected.length !== 2}
-            onPress={() => router.push(`/body/compare?a=${selected[0]}&b=${selected[1]}` as never)}
-          />
-        </View>
-      ) : null}
       {!selecting ? (
         <Pressable
           accessibilityRole="button"
@@ -144,19 +171,22 @@ export default function ProgressPhotosScreen() {
           <IconPlus size={26} color={c.ink} />
         </Pressable>
       ) : null}
-      <PhotoViewer photo={all.find((p) => p.id === viewerId) ?? null} onClose={() => setViewerId(null)} />
-      <ProgressPhotoSheet ref={sheetRef} />
+      {viewerIndex != null && filtered.length > 0 ? (
+        <PhotoViewer photos={filtered} index={Math.min(viewerIndex, filtered.length - 1)} onClose={() => setViewerIndex(null)} onIndexChange={setViewerIndex} />
+      ) : null}
+      <ProgressPhotoSheet ref={sheetRef} onAddWeight={openWeightEntry} />
+      <MeasurementEntrySheet ref={entryRef} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   list: { flex: 1 },
-  content: { gap: space.md, paddingBottom: space.s96 },
+  content: { gap: space.md, paddingHorizontal: screenMargin, paddingBottom: space.s96 },
   header: { gap: space.sm },
+  accessoryRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   section: { gap: space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   cell: { width: '32%' },
-  compareBar: { paddingHorizontal: screenMargin, paddingVertical: space.sm },
   fab: { position: 'absolute', right: screenMargin, width: 56, height: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

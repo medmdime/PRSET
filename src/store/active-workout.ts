@@ -172,6 +172,82 @@ function clearMode(workoutId: string): void {
 /** In-memory stash of removed blocks for the 5 s undo window (never user data loss). */
 const lastRemovedCache: Record<string, Record<string, { targets: TargetSet[]; rest: number | null }>> = {};
 
+/**
+ * Pending SQLite writes for `updateSet` (G-057): the keystroke path only does
+ * the optimistic `set({ workout: next })`; the `workoutsRepo.updateSet` write
+ * is flushed debounced (~300 ms) and synchronously before `toggleSet`,
+ * `finish`, `abandon` and app background. Merged per set id so rapid
+ * keystrokes collapse into one write.
+ */
+type SetPatch = Partial<
+  Pick<import('@/db/schema').WorkoutSet, 'weightKg' | 'reps' | 'durationS' | 'distanceM' | 'rpe' | 'setType'>
+>;
+const pendingSetPatches = new Map<string, SetPatch>();
+let pendingFlushTimer: ReturnType<typeof setTimeout> | null = null;
+let bgFlushInstalled = false;
+
+/** Synchronously persists every pending `updateSet` write (G-057). Safe to call when empty. */
+export function flushPendingSetWrites(): void {
+  if (pendingFlushTimer != null) {
+    clearTimeout(pendingFlushTimer);
+    pendingFlushTimer = null;
+  }
+  if (pendingSetPatches.size === 0) return;
+  const entries = [...pendingSetPatches.entries()];
+  pendingSetPatches.clear();
+  for (const [setId, patch] of entries) {
+    try {
+      workoutsRepo.updateSet(
+        db,
+        setId,
+        patch as unknown as Partial<{
+          weightKg: number | null;
+          reps: number | null;
+          durationS: number | null;
+          distanceM: number | null;
+          rpe: number | null;
+          setType: import('@/domain/enums').SetType;
+        }>,
+      );
+    } catch {
+      // A failed flush must not break finish/abandon/toggle; the optimistic
+      // state stays and the next flush (or the repo re-read) recovers.
+    }
+  }
+}
+
+function ensureBackgroundFlush(): void {
+  if (bgFlushInstalled) return;
+  bgFlushInstalled = true;
+  // Dynamic import: no static `react-native` import in the store so bun tests
+  // stay pure-TS; the listener only exists on device.
+  try {
+    void import('react-native')
+      .then((rn) => {
+        try {
+          rn.AppState.addEventListener('change', (state) => {
+            if (state !== 'active') flushPendingSetWrites();
+          });
+        } catch {
+          // listener unavailable — debounced + explicit flushes still apply
+        }
+      })
+      .catch(() => {});
+  } catch {
+    // ignore (bun test / non-RN runtime)
+  }
+}
+
+function queueSetWrite(setId: string, patch: SetPatch): void {
+  const prev = pendingSetPatches.get(setId);
+  pendingSetPatches.set(setId, { ...(prev ?? {}), ...patch });
+  ensureBackgroundFlush();
+  if (pendingFlushTimer != null) clearTimeout(pendingFlushTimer);
+  pendingFlushTimer = setTimeout(() => {
+    flushPendingSetWrites();
+  }, 300);
+}
+
 function saveRest(workoutId: string, rest: Record<string, number>): void {
   kvSetJSON(restKey(workoutId), rest);
 }
@@ -214,6 +290,8 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     set({ summaryDraft: draft });
   },
   finish: async (opts) => {
+    // Pending keystroke writes land before the workout completes.
+    flushPendingSetWrites();
     const { workout, summaryDraft, finishOptions, mode } = get();
     if (!workout) throw new Error('No active workout');
     if (mode === 'edit') throw new Error('Use saveEdit in edit mode');
@@ -637,24 +715,25 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       return;
     }
     if (workout) {
+      // G-057: rebuild only the exercise that owns setId so untouched
+      // ExerciseBlocks keep their identity (no cascading re-renders).
       const next = {
         ...workout,
-        exercises: workout.exercises.map((ex) => ({
-          ...ex,
-          sets: ex.sets.map((s) => (s.id === setId ? { ...s, ...patch } : s)),
-        })),
+        exercises: workout.exercises.map((ex) =>
+          ex.sets.some((s) => s.id === setId) ? { ...ex, sets: ex.sets.map((s) => (s.id === setId ? { ...s, ...patch } : s)) } : ex,
+        ),
       } as WorkoutTree;
       set({ workout: next });
     }
-    workoutsRepo.updateSet(
-      db,
-      setId,
-      patch as unknown as Partial<{ weightKg: number | null; reps: number | null; durationS: number | null; distanceM: number | null; rpe: number | null; setType: import('@/domain/enums').SetType }>,
-    );
-    const tree = workoutsRepo.getActiveWorkout(db);
-    set({ workout: tree });
+    // G-057: keystroke path never touches SQLite synchronously and never
+    // re-reads the tree — the write flushes debounced (~300 ms);
+    // blur is covered by the debounce, toggleSet/finish/abandon/background
+    // flush explicitly via flushPendingSetWrites().
+    queueSetWrite(setId, patch);
   },
   toggleSet: async (setId, valuesIfEmpty) => {
+    // A pending keystroke write must land before the completed flip.
+    flushPendingSetWrites();
     const { workout, mode } = get();
     const allSets = workout?.exercises.flatMap((e) => e.sets) ?? [];
     const target = allSets.find((s) => s.id === setId);
@@ -749,6 +828,9 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     set({ workout: tree });
   },
   abandon: async () => {
+    // Pending keystroke writes land before the soft-delete (harmless no-op
+    // when the rows are deleted right after, but never lost on a crash path).
+    flushPendingSetWrites();
     const { workout, mode } = get();
     if (!workout) return;
     // In edit mode abandon = discard the draft; the completed row is untouched.

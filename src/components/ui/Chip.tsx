@@ -43,7 +43,7 @@ export function Chip({ label, selected, onPress, leading, size = 'md', disabled,
           styles.base,
           {
             height,
-            backgroundColor: selected ? c.primary : 'transparent',
+            backgroundColor: selected ? c.primary : c.s2,
             borderColor: c.line,
             paddingHorizontal: space.lg,
             borderRadius: radius.pill,

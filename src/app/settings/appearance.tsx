@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
+import { effectiveA11y } from '@/domain/a11y';
 import { useSettings, type ThemeSetting } from '@/store/settings';
 
 function useA11yFlag(get: () => Promise<boolean>): boolean {
@@ -44,6 +45,10 @@ export default function AppearanceScreen() {
   const systemContrast = useA11yFlag(getHighContrast);
   const on = t('common.on');
   const off = t('common.off');
+  // Effective state = system OR manual opt-in: an active manual switch must
+  // never leave its system row reading « Système : Désactivé » alone.
+  const effTransparency = effectiveA11y(systemTransparency, reduceTransparency);
+  const effContrast = effectiveA11y(systemContrast, highContrast);
 
   return (
     <Screen title={t('settings.appearance')} accessory={<SettingsBack />}>
@@ -62,8 +67,16 @@ export default function AppearanceScreen() {
       </Section>
       <Section title={t('settings.pages.appearance.accessibility')}>
         <Row label={t('settings.pages.appearance.reduceMotion')} value={t('settings.pages.appearance.system', { state: reduceMotion ? on : off })} />
-        <Row label={t('settings.pages.appearance.reduceTransparency')} value={t('settings.pages.appearance.system', { state: systemTransparency ? on : off })} />
-        <Row label={t('settings.pages.appearance.increaseContrast')} value={t('settings.pages.appearance.system', { state: systemContrast ? on : off })} />
+        <Row
+          label={t('settings.pages.appearance.reduceTransparency')}
+          value={t('settings.pages.appearance.system', { state: systemTransparency ? on : off })}
+          caption={t('settings.pages.appearance.effective', { state: effTransparency ? on : off })}
+        />
+        <Row
+          label={t('settings.pages.appearance.increaseContrast')}
+          value={t('settings.pages.appearance.system', { state: systemContrast ? on : off })}
+          caption={t('settings.pages.appearance.effective', { state: effContrast ? on : off })}
+        />
         {/* T-111 manual opt-ins for users whose OS has no such switch (effective = system || setting). */}
         <Toggle
           label={t('settings.reduceTransparency')}

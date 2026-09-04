@@ -32,7 +32,7 @@ export function Field({ label, value, onChangeText, placeholder, error, left, ri
         style={[
           styles.inputWrap,
           {
-            backgroundColor: c.s1,
+            backgroundColor: c.s2,
             borderColor: error ? c.fail : focused ? c.edge : c.line,
             borderWidth: focused || error ? 1 : StyleSheet.hairlineWidth,
             borderRadius: radius.md,
@@ -52,7 +52,7 @@ export function Field({ label, value, onChangeText, placeholder, error, left, ri
           onBlur={() => setFocused(false)}
           multiline={multiline}
           maxLength={maxLength}
-          style={[type.body, styles.input, { color: c.t1 }]}
+          style={[styles.input, type.body, { color: c.t1 }]}
           {...rest}
         />
         {right ? <View style={styles.right}>{right}</View> : null}

@@ -54,7 +54,7 @@ export function StravaQueue() {
   return (
     <View style={styles.wrap}>
       <Text variant="micro" tone="t3">
-        {t('strava.failedTitle')}
+        {t('strava.queueTitle')}
       </Text>
       <Card>
         {rows.map((w, i) => {

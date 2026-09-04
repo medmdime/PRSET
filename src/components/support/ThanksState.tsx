@@ -10,18 +10,23 @@ import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
+import type { SupportTier } from '@/monetisation/support/purchases';
 import { spring } from '@/theme/motion';
 import { space } from '@/theme/tokens';
+
+import { EMOJI } from './TierPicker';
 
 interface ThanksStateProps {
   since: number;
   tierName: string;
+  /** Tier for the label emoji (shared EMOJI map with TierPicker). */
+  tier?: SupportTier | null;
   showAgain: boolean;
   onAgain: () => void;
 }
 
 /** U1b · thanked state: gold disc slam, thanks, since date, tier label. */
-export function ThanksState({ since, tierName, showAgain, onAgain }: ThanksStateProps) {
+export function ThanksState({ since, tierName, tier, showAgain, onAgain }: ThanksStateProps) {
   const { t } = useTranslation();
   const locale = useLocale();
   const reduceMotion = useReducedMotion();
@@ -35,6 +40,7 @@ export function ThanksState({ since, tierName, showAgain, onAgain }: ThanksState
 
   const animatedDisc = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   const date = format(new Date(since), 'd MMM yyyy', { locale: locale === 'en' ? enUS : fr });
+  const tierLabel = tier != null ? `${tierName} ${EMOJI[tier]}` : tierName;
 
   return (
     <View style={styles.wrap}>
@@ -48,7 +54,7 @@ export function ThanksState({ since, tierName, showAgain, onAgain }: ThanksState
         {t('support.since', { date })}
       </Text>
       <Text variant="caption" tone="t3" align="center">
-        {t('support.tierLabel', { tier: tierName })}
+        {t('support.tierLabel', { tier: tierLabel })}
       </Text>
       {showAgain ? null : (
         <Button title={t('support.again')} variant="ghost" size="md" onPress={onAgain} style={styles.again} />

@@ -290,7 +290,7 @@ Same anatomy as 07 § B8 with title `settings.pages.notifications.workoutReminde
 
 ---
 
-## S6 · Partage · route `/settings/privacy` · ticket T-110
+## S6 · Partage · route `/settings/sharing` · ticket T-110
 
 ```
 ░░░  ‹   Partage

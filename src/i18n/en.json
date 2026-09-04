@@ -134,7 +134,8 @@
       "km": "Km",
       "plusKg": "+Kg",
       "minusKg": "−Kg",
-      "check": "✓"
+      "check": "✓",
+      "rpe": "RPE"
     },
     "setTypes": {
       "W": "Warm-up",
@@ -729,7 +730,7 @@
   "sync": {
     "now": "Back up now",
     "restore": "Restore from Drive",
-    "restoreConfirm": "Overwrite this phone with the Drive backup? Newer local data is kept when it is more recent.",
+    "restoreConfirm": "The backup will be merged with this phone: nothing is overwritten, the newest data on each side is kept.",
     "deleteBackup": "Delete the Drive backup",
     "deleteConfirm": "Permanently delete the backup from your Drive? This phone keeps its data.",
     "auto": "Automatic backup",
@@ -856,7 +857,8 @@
         "increaseContrast": "Increase contrast",
         "system": "System: {{state}}",
         "followsPhone": "These follow your phone's settings.",
-        "openSystem": "Open system settings"
+        "openSystem": "Open system settings",
+        "effective": "Effective: {{state}}"
       },
       "notifications": {
         "master": "Notifications",
@@ -1265,7 +1267,7 @@
     },
     "reps": {
       "title": "Repetitions",
-      "thisWeek": "{{count}} reps this week"
+      "thisWeek": "{{value}} reps this week"
     },
     "split": {
       "title": "Muscle split",
@@ -1374,7 +1376,8 @@
     "mollets": "Calves",
     "adducteurs_abducteurs": "Adductors / abductors",
     "cardio": "Cardio",
-    "corps_entier": "Full body"
+    "corps_entier": "Full body",
+    "autre": "Other"
   },
   "muscleGroups": {
     "pectoraux": "Chest",
