@@ -245,6 +245,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | H-020 | Skia: migrate the deprecated SkPath chains to Skia.PathBuilder (LogBox banner on Profil) | — | XS | done |
 | H-021 | Content too low under native large titles (double inset); stale profile-photo label | H-013, H-004 | XS | done |
 | H-022 | Onboarding done screen never shown; wipe leaves the in-progress workout alive | G-063, H-008 | XS | done |
+| H-023 | Glow like the board (radial blobs), large title collapses on glow screens, counters on one line | H-018, H-021 | S | done |
 
 ## Suggested night order (a single agent)
 

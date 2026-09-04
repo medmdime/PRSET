@@ -5,18 +5,21 @@
 // Skia, so there is no React re-render per frame. Static under Reduce Motion.
 
 import React, { useEffect } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Blur, Canvas, Circle, Group, LinearGradient, Mask, Rect, vec } from '@shopify/react-native-skia';
+import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Blur, Canvas, Circle, Group, LinearGradient, Mask, RadialGradient, Rect, vec } from '@shopify/react-native-skia';
 import { useDerivedValue, useReducedMotion, useSharedValue, withRepeat, withTiming, ReduceMotion } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { EASE_IN_OUT } from '@/theme/motion';
-import { GLOW, GLOW_MASK, GLOW_SURFACE } from '@/theme/tokens';
+import { GLOW, GLOW_MASK, GLOW_SURFACE, withAlpha } from '@/theme/tokens';
 
 interface BlobDef {
   color: string;
-  /** Base centre as a fraction of (W, H), plus drift endpoints from the board keyframes prsetLavaA…D. */
+  /** Half the board blob box. */
   r: number;
+  /** Board opacity (each `data-lava` blob carries its own, 0.32–0.42). */
+  opacity: number;
+  /** Base centre as a fraction of (W, H), plus drift endpoints from the board keyframes prsetLavaA…D. */
   bx: number;
   by: number;
   fx: number;
@@ -27,11 +30,16 @@ interface BlobDef {
   duration: number;
 }
 
+// H-023: the four `data-lava` blobs of the board (design/PRSET-Planche.dc.html,
+// 393 × 852 screen): radial gradients fading to transparent at 72 % of the
+// radius, screen-blended, each at its own low opacity — a soft multi-hue
+// nappe, not a spotlight. Centres are mapped onto this 420-pt canvas; the two
+// lower blobs sit in the mask's fade so only their upper halo shows.
 const BLOBS: readonly BlobDef[] = [
-  { color: GLOW.lavaPink, r: 234, bx: 0.3, by: 0.3, fx: 0.16, fy: 0.2, tx: -0.1, ty: 0.38, duration: 78000 },
-  { color: GLOW.lavaRose, r: 260, bx: 0.72, by: 0.28, fx: -0.2, fy: 0.26, tx: 0.14, ty: 0.46, duration: 92000 },
-  { color: GLOW.lavaPeriwinkle, r: 195, bx: 0.48, by: 0.4, fx: 0.18, fy: -0.16, tx: -0.14, ty: 0.1, duration: 104000 },
-  { color: GLOW.lavaTeal, r: 182, bx: 0.8, by: 0.55, fx: 0, fy: 0, tx: -0.16, ty: -0.22, duration: 112000 },
+  { color: GLOW.lavaPeriwinkle, r: 215, opacity: 0.42, bx: 0.33, by: 0.23, fx: 0, fy: 0, tx: 0.12, ty: 0.16, duration: 78000 },
+  { color: GLOW.lavaPink, r: 195, opacity: 0.37, bx: 1.0, by: 0.55, fx: 0, fy: 0, tx: -0.14, ty: 0.2, duration: 94000 },
+  { color: GLOW.lavaTeal, r: 205, opacity: 0.32, bx: 0.38, by: 0.95, fx: 0, fy: 0, tx: 0.14, ty: -0.12, duration: 112000 },
+  { color: GLOW.lavaRose, r: 225, opacity: 0.35, bx: 0.9, by: 1.15, fx: 0, fy: 0, tx: -0.12, ty: -0.16, duration: 86000 },
 ];
 
 /** One drifting blob: its centre is a UI-thread derived value Skia reads directly. */
@@ -43,17 +51,23 @@ function GlowBlob({ def, w, h, opacity, staticPose }: { def: BlobDef; w: number;
   }, [progress, def.duration, staticPose]);
   const cx = useDerivedValue(() => w * (def.bx + def.fx + (def.tx - def.fx) * progress.get()), [progress, w]);
   const cy = useDerivedValue(() => h * (def.by + def.fy + (def.ty - def.fy) * progress.get()), [progress, h]);
-  return <Circle cx={cx} cy={cy} r={def.r} color={def.color} opacity={opacity} />;
+  const centre = useDerivedValue(() => vec(cx.get(), cy.get()), [cx, cy]);
+  return (
+    <Circle cx={cx} cy={cy} r={def.r} opacity={opacity * def.opacity} blendMode="screen">
+      <RadialGradient c={centre} r={def.r} colors={[def.color, withAlpha(def.color, 0)]} positions={[0, 0.72]} />
+    </Circle>
+  );
 }
 
-export function GlowBackground() {
+/** `style` lets a scroll screen anchor the nappe above its content (see Screen). */
+export function GlowBackground({ style }: { style?: StyleProp<ViewStyle> } = {}) {
   const { scheme } = useTheme();
   const { width } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const h = GLOW_SURFACE.height;
   const opacity = scheme === 'light' ? GLOW_SURFACE.opacityLight : GLOW_SURFACE.opacityDark;
   return (
-    <View pointerEvents="none" aria-hidden style={styles.host}>
+    <View pointerEvents="none" aria-hidden style={[styles.host, style]}>
       <Canvas style={{ width, height: h }}>
         <Mask
           mode="alpha"

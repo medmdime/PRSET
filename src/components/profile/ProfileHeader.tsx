@@ -105,7 +105,7 @@ export function ProfileHeader() {
             onPress={() => router.push('/profile/history')}
             style={styles.column}
           >
-            <Text variant="numLg" tabular>
+            <Text variant="numLg" tabular numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {String(summary.workouts)}
             </Text>
             <Text variant="micro" tone="t3" align="center">
@@ -113,7 +113,7 @@ export function ProfileHeader() {
             </Text>
           </Pressable>
           <View style={styles.column} accessibilityLabel={`${volumeLabel} ${t('profile.counters.volume')}`}>
-            <Text variant="numLg" tabular>
+            <Text variant="numLg" tabular numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {volumeLabel}
             </Text>
             <Text variant="micro" tone="t3" align="center">
@@ -121,7 +121,7 @@ export function ProfileHeader() {
             </Text>
           </View>
           <View style={styles.column} accessibilityLabel={`${avgLabel} ${t('profile.counters.avgDuration')}`}>
-            <Text variant="numLg" tabular>
+            <Text variant="numLg" tabular numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {avgLabel}
             </Text>
             <Text variant="micro" tone="t3" align="center">
