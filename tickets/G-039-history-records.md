@@ -1,6 +1,6 @@
 # G-039 · History and records screens to spec (swipe delete, titles, pagination, margins, copy)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/06-profile-stats.md` lines 236-270
