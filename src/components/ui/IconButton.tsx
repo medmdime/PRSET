@@ -1,7 +1,8 @@
-import * as Haptics from 'expo-haptics';
 import React from 'react';
 import { Pressable, StyleSheet, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+
+import { haptics } from '@/lib/haptics';
 
 import { PRESS_SCALE, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -171,7 +172,7 @@ export function IconButton({ icon, onPress, onPressIn, onPressOut, label, size =
       disabled={disabled}
       onPressIn={() => {
         scale.set(withSpring(PRESS_SCALE, spring('ui')));
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+        haptics.light();
         onPressIn?.();
       }}
       onPressOut={() => {

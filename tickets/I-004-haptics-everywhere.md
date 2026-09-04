@@ -1,6 +1,6 @@
 # I-004 · Haptics on every button, timer controls included
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** —
 - **Spec:** `specs/11-design-system.md` §11.7 (haptics), `.agents/skills/expo-animation/SKILL.md` (haptics section)
