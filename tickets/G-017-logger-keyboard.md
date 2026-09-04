@@ -1,6 +1,6 @@
 # G-017 · Numeric keyboard to the board (key veil, stepper 48, numXl, haptic, sheet radius token)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/DESIGN.md` board table "Numeric keyboard", `docs/screens/03-logger.md` lines 180-195 and 371
