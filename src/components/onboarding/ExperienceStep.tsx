@@ -6,7 +6,7 @@ import { Text } from '@/components/ui/Text';
 import { haptics } from '@/lib/haptics';
 import { useSettings, type Experience } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 const OPTIONS: { key: Experience; label: string; hint: string }[] = [
   { key: 'beginner', label: 'onboarding.q.experience.beginner', hint: 'onboarding.q.experience.beginnerHint' },
@@ -63,5 +63,5 @@ export function ExperienceStep() {
 const styles = StyleSheet.create({
   wrap: { gap: space.md },
   options: { gap: space.md },
-  card: { minHeight: 64, borderRadius: 16, padding: space.lg, gap: 2, justifyContent: 'center' },
+  card: { minHeight: 64, borderRadius: radius.card, padding: space.lg, gap: 2, justifyContent: 'center' },
 });
