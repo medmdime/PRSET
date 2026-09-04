@@ -1,6 +1,6 @@
 # G-006 · Onboarding done and profile steps to spec
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/01-onboarding.md` lines 95-125 and 330-355
