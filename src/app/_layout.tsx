@@ -125,19 +125,28 @@ function Root() {
     return () => sub.remove();
   }, [dbReady]);
   const { c, scheme } = useTheme();
+  // Onboarding gate (G-063): the tabs exist only after onboarding, onboarding
+  // only before. `Stack.Protected` (verified in `node_modules/expo-router`)
+  // enforces it structurally; `index.tsx` keeps the resume-step redirect.
+  const onboardingDone = useSettings((s) => s.onboardingDone);
   return (
     <BootGate fontsReady={fontsReady}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <ThemeFade />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="onboarding" options={{ gestureEnabled: true }} />
+        <Stack.Protected guard={onboardingDone}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        <Stack.Protected guard={!onboardingDone}>
+          <Stack.Screen name="onboarding" options={{ gestureEnabled: true }} />
+        </Stack.Protected>
         <Stack.Screen name="logger" options={{ animation: 'none' }} />
         <Stack.Screen name="routine/import" options={{ presentation: 'modal' }} />
         {/* expo-router rejects Fragment children of Stack: one conditional per dev screen */}
         {__DEV__ ? <Stack.Screen name="dev/kit" options={{ headerShown: false }} /> : null}
         {__DEV__ ? <Stack.Screen name="dev/charts" options={{ headerShown: false }} /> : null}
         {__DEV__ ? <Stack.Screen name="dev/seed" options={{ headerShown: false }} /> : null}
+        {__DEV__ ? <Stack.Screen name="dev/silhouette" options={{ headerShown: false }} /> : null}
       </Stack>
       <ToastHost />
       <DialogHost />
