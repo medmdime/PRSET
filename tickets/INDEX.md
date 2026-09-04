@@ -181,7 +181,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-036 | Dashboard records / calendar heatmap / muscles cards to spec | G-001, G-002 | S | done |
 | G-037 | Dashboard weight card uses the shared measurement entry sheet | G-001, G-002 | S | done |
 | G-038 | Calendar screen to spec (today ring, a11y labels, 5 dot steps, single header, margins, locale) + hooks out of the routes folder | G-001, G-002 | S | done |
-| G-039 | History and records screens to spec (swipe delete, titles, pagination, margins, copy) | G-001, G-002 | S | todo |
+| G-039 | History and records screens to spec (swipe delete, titles, pagination, margins, copy) | G-001, G-002 | S | done |
 | G-040 | Profile edit form to spec | G-001, G-002 | S | todo |
 | G-041 | Body hub screen to spec (reminder row, back, one empty state, tile quick-add, skeleton, sparkline, delta tone, no bottom CTA, health caption, font scale) | G-001, G-002 | S | todo |
 | G-042 | Measurement entry and goal sheets to spec | G-001, G-002 | S | todo |

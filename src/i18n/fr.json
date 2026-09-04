@@ -656,7 +656,7 @@
     "title": "Profil",
     "dashboard": "Statistiques",
     "calendar": "Calendrier",
-    "history": "Historique des séances",
+    "history": "Historique",
     "measures": "Mesures",
     "records": "Tous mes records",
     "settings": "Réglages",
@@ -1355,7 +1355,7 @@
     "filterExerciseAll": "Exercice : tous",
     "filterExerciseNamed": "Exercice : {{name}}",
     "filterKindAll": "Type : tous",
-    "empty": "Pas encore de record. Termine une séance !"
+    "empty": "Pas encore de record — chaque série validée peut en être un."
   },
   "muscles": {
     "pectoraux": "Pectoraux",
