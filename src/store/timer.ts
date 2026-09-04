@@ -103,13 +103,21 @@ export const useTimer = create<TimerState>((set, get) => ({
     const endsAt = now + totalS * 1000;
     const settings = getSettings();
     const name = exerciseName ?? resolveTimerExerciseName(exerciseId);
-    const notifId = await scheduleTimerEnd({
-      fireAt: endsAt,
-      title: i18n.t('workout.timer.notificationTitle'),
-      body: notificationBody(name, setNumber),
-      sound: settings.timerSound,
-      vibrate: settings.timerVibration,
-    });
+    // G-068: a native-module failure (e.g. the RN PushNotificationIOS getter
+    // throwing inside metroRequire) must never take the logger down — the
+    // in-app timer runs on without the system notification.
+    let notifId: string | null = null;
+    try {
+      notifId = await scheduleTimerEnd({
+        fireAt: endsAt,
+        title: i18n.t('workout.timer.notificationTitle'),
+        body: notificationBody(name, setNumber),
+        sound: settings.timerSound,
+        vibrate: settings.timerVibration,
+      });
+    } catch {
+      notifId = null;
+    }
     const next: TimerActive = { endsAt, totalS, workoutExerciseId, exerciseId, setNumber, notifId, startedAt: now };
     save(next);
     set({ active: next });
@@ -127,13 +135,19 @@ export const useTimer = create<TimerState>((set, get) => ({
     if (active.notifId) await cancel(active.notifId);
     const settings = getSettings();
     const exerciseName = resolveTimerExerciseName(active.exerciseId);
-    const notifId = await scheduleTimerEnd({
-      fireAt: endsAt,
-      title: i18n.t('workout.timer.notificationTitle'),
-      body: notificationBody(exerciseName, active.setNumber),
-      sound: settings.timerSound,
-      vibrate: settings.timerVibration,
-    });
+    // G-068: same guard as start() — adjusting never throws.
+    let notifId: string | null = null;
+    try {
+      notifId = await scheduleTimerEnd({
+        fireAt: endsAt,
+        title: i18n.t('workout.timer.notificationTitle'),
+        body: notificationBody(exerciseName, active.setNumber),
+        sound: settings.timerSound,
+        vibrate: settings.timerVibration,
+      });
+    } catch {
+      notifId = null;
+    }
     const next: TimerActive = { ...active, endsAt, totalS: newTotal, notifId };
     save(next);
     set({ active: next });

@@ -92,19 +92,27 @@ export async function scheduleTimerEnd(opts: {
     saveIds('timer', [...existing, fake]);
     return fake;
   }
-  const id = await Notifications.scheduleNotificationAsync({
-    content: {
-      title: opts.title,
-      body: opts.body,
-      sound: opts.sound ? 'default' : undefined,
-      data: { kind: 'timer' as NotifKind },
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DATE,
-      date: new Date(opts.fireAt),
-      channelId: Platform.OS === 'android' ? 'timer' : undefined,
-    },
-  });
+  // G-068: the native schedule call itself can throw (missing native module
+  // on simulator, e.g. via the RN PushNotificationIOS getter) — fall back to
+  // a bookkeeping id so the in-app timer never crashes the logger.
+  let id: string;
+  try {
+    id = await Notifications.scheduleNotificationAsync({
+      content: {
+        title: opts.title,
+        body: opts.body,
+        sound: opts.sound ? 'default' : undefined,
+        data: { kind: 'timer' as NotifKind },
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: new Date(opts.fireAt),
+        channelId: Platform.OS === 'android' ? 'timer' : undefined,
+      },
+    });
+  } catch {
+    id = `fake-${Date.now()}`;
+  }
   const existing = loadIds('timer');
   saveIds('timer', [...existing, id]);
   return id;

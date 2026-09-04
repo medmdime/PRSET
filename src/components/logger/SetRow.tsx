@@ -274,23 +274,27 @@ export function SetRow({
           {showRpe ? (
             <NumberDisplayField value={rpeVal} placeholder={rpePlace ?? undefined} focused={isFocused('rpe')} onPress={() => onFocus('rpe')} width={48} />
           ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: weightA11y, reps: repsA11y, status: set.completed ? t('workout.setDone') : t('workout.setTodo') })}
-            onPressIn={handlePressIn}
-            onPressOut={handlePressOut}
-            hitSlop={10}
-            style={[styles.check, { backgroundColor: set.completed ? c.success : 'transparent', borderColor: c.line }]}
-          >
-            <IconCheck size={16} color={set.completed ? c.ink : c.t1} />
-          </Pressable>
-          {isRecord ? (
-            <View style={[styles.badge, { backgroundColor: c.primary }]}>
-              <Text variant="caption" tone="ink">
-                🏆
-              </Text>
-            </View>
-          ) : null}
+          {/* G-068: ✓ + PR flag share one 48-pt cell (board grid); the flag
+              is an absolute corner so nothing renders past the card padding. */}
+          <View style={styles.checkCell}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: weightA11y, reps: repsA11y, status: set.completed ? t('workout.setDone') : t('workout.setTodo') })}
+              onPressIn={handlePressIn}
+              onPressOut={handlePressOut}
+              hitSlop={10}
+              style={[styles.check, { backgroundColor: set.completed ? c.success : 'transparent', borderColor: c.line }]}
+            >
+              <IconCheck size={16} color={set.completed ? c.ink : c.t1} />
+            </Pressable>
+            {isRecord ? (
+              <View style={[styles.badge, { backgroundColor: c.primary }]}>
+                <Text variant="caption" tone="ink">
+                  🏆
+                </Text>
+              </View>
+            ) : null}
+          </View>
         </Animated.View>
       </GestureDetector>
     </View>
@@ -312,5 +316,8 @@ const styles = StyleSheet.create({
   typeDot: { width: 10, height: 10, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   typeTexts: { flex: 1, gap: space.xxs },
   check: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  badge: { width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginLeft: space.xs },
+  // G-068: the 48-pt ✓ column of the board grid (40 · 96 · 64 · 64 · 48);
+  // the PR flag pins to its corner, inside the cell.
+  checkCell: { width: 48, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: 0, right: 0, width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
 });

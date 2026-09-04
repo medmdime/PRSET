@@ -31,8 +31,17 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
 import * as PopoverPrimitive from '@rn-primitives/popover';
 
-const PANEL_HEIGHT = 280;
 const TOOLBAR_H = 44;
+const STEPPER_H = 48;
+const KEY_H = 56;
+const KEY_GAP = 8;
+// G-068: the panel wraps its content exactly — handle 20 + toolbar 44 +
+// stepper 48 + keys (top pad xs 4 + 4 × 56 + 3 × 8 gaps + bottom pad md 12).
+// The old 280 clipped the `,` `0` `⌫` row below the screen edge.
+// NOTE: src/app/logger/index.tsx duplicates this as `280 + insets.bottom`
+// for the list's bottom padding — it must follow this constant (out of scope
+// for this ticket, see Notes).
+export const NUMERIC_KEYBOARD_PANEL = 20 + TOOLBAR_H + STEPPER_H + space.xs + 4 * KEY_H + 3 * KEY_GAP + space.md;
 
 export function NumericKeyboard() {
   const { t } = useTranslation();
@@ -54,7 +63,9 @@ export function NumericKeyboard() {
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
 
   const visible = focusedField != null;
-  const height = PANEL_HEIGHT + insets.bottom;
+  // Anchored to the safe-area bottom: the logger is a modal stack above the
+  // tabs, so no tab-bar offset applies — only the device inset.
+  const height = NUMERIC_KEYBOARD_PANEL + insets.bottom;
   const translateY = useSharedValue(visible ? 0 : height);
 
   useEffect(() => {

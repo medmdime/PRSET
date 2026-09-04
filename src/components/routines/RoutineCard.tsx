@@ -32,7 +32,11 @@ export function RoutineCard({ routine, onStart, onMenu }: { routine: RoutineTree
     return view?.name ?? re.exerciseId;
   });
   const preview = names.length > 0 ? `${names.join(' · ')}${routine.exercises.length > 3 ? ' · …' : ''}` : t('routines.card.noExercises');
-  const last = routine.lastUsedAt ? t('routines.card.lastUsed', { time: relativeDays(routine.lastUsedAt, now, locale) }) : t('routines.card.neverUsed');
+  // G-068: relativeDays already returns the full caption ("aujourd'hui" /
+  // "hier" / "il y a 3 j") — wrapping it in routines.card.lastUsed
+  // ("il y a {{time}}") produced "il y a aujourd'hui" (and a doubled
+  // "il y a il y a 3 j"). Use it directly.
+  const last = routine.lastUsedAt ? relativeDays(routine.lastUsedAt, now, locale) : t('routines.card.neverUsed');
   return (
     <Card>
       <PressableScale accessibilityRole="button" accessibilityLabel={t('routines.card.a11y', { title: routine.title, count: routine.exercises.length })} onPress={() => router.push({ pathname: '/routine/[id]', params: { id: routine.id } })}>
