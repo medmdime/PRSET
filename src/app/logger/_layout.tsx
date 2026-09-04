@@ -12,7 +12,14 @@ export default function LoggerLayout() {
   return (
     <>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
-        <Stack.Screen name="reorder" options={{ presentation: 'modal' }} />
+        <Stack.Screen
+          name="reorder"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
+        />
+        <Stack.Screen
+          name="summary"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true }}
+        />
       </Stack>
       <PortalHost name="logger" />
     </>
