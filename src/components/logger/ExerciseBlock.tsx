@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
@@ -15,6 +15,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { SUPERSET, radius, space } from '@/theme/tokens';
 import type { ExerciseView } from '@/catalog/types';
 import type { WorkoutSet } from '@/db/schema';
+import type { WorkoutTargetSet } from '@/db/repo/workouts';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
 import { SetTable } from './SetTable';
@@ -24,6 +25,9 @@ import { getExercisePrefs } from '@/db/repo/exercises';
 import { db } from '@/db/client';
 import { getSettings, useSettings } from '@/store/settings';
 import { groupColourIndex, groupLabel } from '@/domain/supersets';
+
+/** Stable fallback so the per-exercise targets selector never returns a new ref. */
+const EMPTY_TARGETS: WorkoutTargetSet[] = [];
 
 export const ExerciseBlock = React.memo(function ExerciseBlock({
   view,
@@ -39,22 +43,29 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   note?: string | null;
   supersetGroup?: number | null;
   workoutExerciseId: string;
-  onMenu: () => void;
-  onAddSet: () => void;
+  onMenu: (workoutExerciseId: string) => void;
+  onAddSet: (workoutExerciseId: string) => void;
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
   const router = useRouter();
-  const targets = useActiveWorkout((s) => s.targets);
-  const mode = useActiveWorkout((s) => s.mode);
+  // I-006 item 3: narrow per-block subscriptions. The whole-workout object is
+  // never subscribed here, so keystrokes in another block (G-057 rebuilds
+  // only the owning exercise) or target updates elsewhere keep this block's
+  // props identical and React.memo skips it.
+  const targetList = useActiveWorkout((s) => s.targets[workoutExerciseId] ?? EMPTY_TARGETS);
+  const isEdit = useActiveWorkout((s) => s.mode === 'edit');
   const restAutoStart = useSettings((s) => s.restAutoStart);
-  const supersetPick = useLoggerUi((s) => s.supersetPick);
+  const pickSourceId = useLoggerUi((s) => s.supersetPick?.sourceId ?? null);
+  const pickSelected = useLoggerUi((s) => s.supersetPick?.selected.includes(workoutExerciseId) ?? false);
   const toggleSupersetPick = useLoggerUi((s) => s.toggleSupersetPick);
-  const inPickMode = supersetPick != null && supersetPick.sourceId !== workoutExerciseId;
-  const pickSelected = inPickMode && supersetPick.selected.includes(workoutExerciseId);
+  const inPickMode = pickSourceId != null && pickSourceId !== workoutExerciseId;
   const setExerciseNote = useActiveWorkout((s) => s.setExerciseNote);
   const noteRef = useRef<SheetHandle>(null);
   const [noteDraft, setNoteDraft] = useState(note ?? '');
+  // Id-keyed stable wrappers: the parent passes one stable fn for all blocks.
+  const handleMenu = useCallback(() => onMenu(workoutExerciseId), [onMenu, workoutExerciseId]);
+  const handleAddSet = useCallback(() => onAddSet(workoutExerciseId), [onAddSet, workoutExerciseId]);
   const barColor = supersetGroup != null ? SUPERSET[groupColourIndex(supersetGroup) % SUPERSET.length] : undefined;
   const openNoteEditor = () => {
     setNoteDraft(note ?? '');
@@ -111,7 +122,7 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
             </Pressable>
           ) : null}
         </View>
-        {!restAutoStart && mode !== 'edit' ? (
+        {!restAutoStart && !isEdit ? (
           <IconButton icon="timer" label={t('workout.timer.start')} onPress={handleManualTimer} size={44} />
         ) : null}
         {inPickMode ? (
@@ -126,10 +137,10 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
             </View>
           </Pressable>
         ) : null}
-        <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={44} />
+        <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={handleMenu} size={44} />
       </View>
-      <SetTable workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} view={view} sets={sets} targets={targets} />
-      <Button title={t('workout.addSet')} variant="ghost" size="sm" onPress={onAddSet} style={styles.addSet} />
+      <SetTable workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} view={view} sets={sets} targetList={targetList} />
+      <Button title={t('workout.addSet')} variant="ghost" size="sm" onPress={handleAddSet} style={styles.addSet} />
       <Sheet ref={noteRef} snapPoints={['40%']}>
         <Field label={t('workout.block.note')} value={noteDraft} onChangeText={setNoteDraft} placeholder={t('workout.block.notePlaceholder')} />
         <Button
