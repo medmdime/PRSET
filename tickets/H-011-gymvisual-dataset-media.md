@@ -1,6 +1,6 @@
 # H-011 · Exercise media from the exercises-dataset (GymVisual GIFs): mapping, GIF thumbnails, animated header, 10-language names
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** H-005
 - **Spec:** `specs/05-exercices.md`, `specs/15-catalogue-exercices.md`, `tickets/H-005-exercise-media-pipeline.md` (the pipeline it extends)
@@ -24,11 +24,26 @@ Switch the media source to https://github.com/hasaneyldrm/exercises-dataset (MIT
 
 ## Acceptance criteria
 
-- [ ] `grep -c "\"media\": \"gv:" src/catalog/catalog.json` ≥ 260; `grep -n "gv:" src/lib/media.ts` ≥ 1.
-- [ ] `grep -n "Gym visual" src/data/licenses.json docs/STACK.md` ≥ 2; `grep -n "hi\|ko" src/catalog/types.ts` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -c "\"media\": \"gv:" src/catalog/catalog.json` ≥ 260; `grep -n "gv:" src/lib/media.ts` ≥ 1.
+- [x] `grep -n "Gym visual" src/data/licenses.json docs/STACK.md` ≥ 2; `grep -n "hi\|ko" src/catalog/types.ts` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Mapping reached 296/310 (95.5 %, 6 via `media-map.json` overrides incl. 4 forced-null where no
+  dataset GIF shows the right movement: face-pull, landmine-press, leg-curl-nordique,
+  leg-extension-une-jambe). Unmapped (14): bird-dog, course-exterieur, dragon-flag,
+  extra-velo-variante, hollow-hold, mobilite, natation, pince-disques, randonnee, velo-exterieur
+  (cardio/outdoor, absent from the strength dataset) + the 4 forced-null. The dataset ships NO
+  localised names (English-only), so `i18n.names` is empty and `exerciseName()` falls back to
+  en/fr for es/it/tr/ru/zh/hi/pl/ko; `i18n.steps` carries the 8 locales and feeds the About tab.
+- Collateral outside Context (one-liners, no behaviour change): `scripts/build-catalog.ts` skips
+  `media-map.json` (else the build crashes on the non-row file); `src/catalog/filter.test.ts`
+  fixture gained the required `i18n` field. `src/data/licenses.json` rows are hand-added —
+  `bun run licenses:build` regenerates the file from package.json and would wipe them
+  (`scripts/build-licenses.ts` untouched, out of scope). `bun run catalog:build` rewrites
+  catalog.json compact WITHOUT media — always re-run `scripts/build-media-map.ts` after it.
+- // TODO(visual): on device, check a `gv:` row plays the GIF on thumbnail tap, the exercise
+  header loops it centred on the veil, and it stays still under reduceMotion (verified by
+  typecheck/lint/tests only — `bun run check`: tsc + eslint 0 warnings, 629 pass / 0 fail).
