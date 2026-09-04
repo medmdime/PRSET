@@ -1,6 +1,6 @@
 # G-025 · Exercise page shell and About tab to spec
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/05-exercises.md` §Exercise page, §About
