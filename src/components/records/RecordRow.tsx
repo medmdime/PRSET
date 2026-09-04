@@ -57,7 +57,7 @@ export function RecordRow({ record, exerciseName, onPress }: Props) {
         </Text>
       </View>
       <View style={styles.right}>
-        <Text variant="num" tabular align="right" numberOfLines={1}>
+        <Text variant="num" tabular align="right" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {value}
         </Text>
         {delta ? (

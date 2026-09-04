@@ -31,7 +31,7 @@ import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
 import { withAlpha } from '@/theme/tokens';
 
-import { dedupeLabels, movingAverage } from './adapters';
+import { dedupeLabels, lineYDomain, movingAverage } from './adapters';
 import { xTicks } from './period';
 import { Tooltip, useChartTooltip, type PressCursorState } from './Tooltip';
 
@@ -142,8 +142,12 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
   }, [data, showMovingAverage]);
   const yKeys: ('v' | 'raw')[] = ['v', 'raw'];
 
-  const maxV = useMemo(() => data.reduce((m, p) => Math.max(m, p.v), 0), [data]);
-  const domain = goal != null ? ({ y: [0, Math.max(maxV, goal, 1)] as [number, number] } as const) : undefined;
+  // Data-driven y-domain (G-069): the visible series scaled to [min − pad, max + pad]
+  // so body-weight curves never flatten against a zero baseline. Bar charts keep zero.
+  const domain = useMemo(() => {
+    const visible = rows.flatMap((r) => [r.v, r.raw]);
+    return { y: lineYDomain(visible, goal) } as const;
+  }, [rows, goal]);
 
   const tickValues = useMemo(() => xTicks(data).map((i) => data[i]?.t).filter((v): v is number => v !== undefined), [data]);
   // Consecutive identical month labels ("août août sept.") are de-duplicated:
@@ -178,7 +182,7 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
           xKey="t"
           yKeys={yKeys}
           domainPadding={{ left: 4, right: 4, top: 4, bottom: 4 }}
-          {...(domain ? { domain } : {})}
+          domain={domain}
         >
           {({ points }) => (
             <>
@@ -211,7 +215,7 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
             lineWidth: 0,
           }}
           yAxis={[{ font: null, tickCount: 4, lineColor: c.line, lineWidth: StyleSheet.hairlineWidth }]}
-          {...(domain ? { domain } : {})}
+          domain={domain}
         >
           {({ points, chartBounds, yScale }) => (
             <>

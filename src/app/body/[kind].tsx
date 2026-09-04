@@ -34,6 +34,9 @@ import { space } from '@/theme/tokens';
 
 const isKind = (v: string): v is MeasurementKind => (MEASUREMENT_KINDS as readonly string[]).includes(v);
 
+/** Periods on the body detail (spec 07 B3): 1M · 3M · 6M · 1A · Tout — 8S lives only on the dashboard (G-066). */
+const BODY_PERIODS: Period[] = ['1M', '3M', '6M', '1A', 'all'];
+
 function signedDisplay(deltaCanonical: number, kind: MeasurementKind, weightUnit: 'kg' | 'lb', lengthUnit: 'cm' | 'in', locale: 'fr' | 'en'): string {
   const sign = deltaCanonical >= 0 ? '+' : '';
   if (kind === 'weight') return `${sign}${formatNumber(kgToUnit(deltaCanonical, weightUnit), locale, 1)} ${weightUnit}`;
@@ -125,7 +128,7 @@ function BodyDetail({
 
   return (
     <Screen back title={t(`body.kinds.${kind}`)} accessory={<IconButton icon="plus" label={t('body.addMeasurement')} size={44} onPress={() => entryRef.current?.open({ kind })} />}>
-      <PeriodControl value={period} onChange={onPeriod} />
+      <PeriodControl value={period} onChange={onPeriod} options={BODY_PERIODS} />
       <Card>
         <View style={styles.headlineRow}>
           <Text variant="numLg" tabular>

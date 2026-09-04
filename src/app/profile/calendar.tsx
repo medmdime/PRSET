@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
@@ -23,7 +23,6 @@ export default function CalendarScreen() {
   const { t } = useTranslation();
   const appLocale = useLocale();
   const locale = appLocale === 'en' ? enUS : fr;
-  const router = useRouter();
   const params = useLocalSearchParams<{ day?: string }>();
   const weekStart = useSettings((s) => s.weekStart);
   const weightUnit = useSettings((s) => s.weightUnit);
@@ -59,7 +58,7 @@ export default function CalendarScreen() {
 
   if (!isReady) {
     return (
-      <Screen title={t('calendar.title')} fixed>
+      <Screen title={t('calendar.title')} back fixed>
         <View style={styles.loading}>
           {Array.from({ length: 3 }).map((_, i) => (
             <Skeleton key={i} height={220} radius={12} />
@@ -70,7 +69,7 @@ export default function CalendarScreen() {
   }
 
   return (
-    <Screen title={t('calendar.title')} fixed>
+    <Screen title={t('calendar.title')} back fixed>
       <View style={styles.topRow}>
         <Button title={t('common.today')} variant="ghost" size="sm" onPress={() => listRef.current?.scrollToIndex({ index: 0, animated: true })} />
       </View>
@@ -91,7 +90,6 @@ export default function CalendarScreen() {
       />
       <View style={styles.footer}>
         <Button title={t('calendar.logPast')} variant="secondary" size="md" onPress={() => pastSheet.current?.open()} />
-        <Button title={t('common.back')} variant="ghost" size="sm" onPress={() => router.back()} />
       </View>
       <CalendarDaySheet
         ref={daySheet}

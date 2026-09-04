@@ -1,19 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Swipeable } from 'react-native-gesture-handler';
 
 import { useHistorySections, type HistorySection, type RoutineFilter } from '@/components/profile/use-history-sections';
 import { WorkoutCard } from '@/components/home/WorkoutCard';
-import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Field } from '@/components/ui/Field';
 import { Screen } from '@/components/ui/Screen';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
-import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet';
 import { db } from '@/db/client';
 import { listRoutines } from '@/db/repo/routines';
 import { deleteWorkout } from '@/db/repo/workouts';
@@ -28,14 +25,12 @@ import { screenMargin, space } from '@/theme/tokens';
 export default function HistoryScreen() {
   const { t } = useTranslation();
   const locale = useLocale();
-  const router = useRouter();
   const { c } = useTheme();
   const weightUnit = useSettings((s) => s.weightUnit);
   const [rawQuery, setRawQuery] = useState('');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<RoutineFilter>({ kind: 'all' });
   const filterSheet = useRef<SheetHandle>(null);
-  const pastSheet = useRef<LogPastWorkoutSheetHandle>(null);
   const routines = useMemo(() => {
     try {
       return listRoutines(db);
@@ -109,7 +104,7 @@ export default function HistoryScreen() {
   );
 
   return (
-    <Screen title={t('history.title')} fixed>
+    <Screen title={t('history.title')} back fixed>
       <View style={styles.header}>
         <Field value={rawQuery} onChangeText={setRawQuery} placeholder={t('history.searchPlaceholder')} accessibilityLabel={t('history.searchPlaceholder')} />
         <Chip label={filterLabel} onPress={() => filterSheet.current?.present()} />
@@ -134,10 +129,6 @@ export default function HistoryScreen() {
           removeClippedSubviews
         />
       )}
-      <View style={styles.footer}>
-        <Button title={t('history.logPast')} variant="secondary" size="md" onPress={() => pastSheet.current?.open()} />
-        <Button title={t('common.back')} variant="ghost" size="sm" onPress={() => router.back()} />
-      </View>
       <Sheet ref={filterSheet} snapPoints={['50%']} title={t('history.filterAll')}>
         <View style={styles.routines}>
           <Chip label={t('history.allRoutines')} selected={filter.kind === 'all'} onPress={() => { setFilter({ kind: 'all' }); filterSheet.current?.dismiss(); }} />
@@ -152,7 +143,6 @@ export default function HistoryScreen() {
           ))}
         </View>
       </Sheet>
-      <LogPastWorkoutSheet ref={pastSheet} />
     </Screen>
   );
 }
@@ -161,7 +151,6 @@ const styles = StyleSheet.create({
   header: { gap: space.sm, paddingHorizontal: screenMargin },
   list: { gap: space.sm, paddingHorizontal: screenMargin, paddingBottom: space.xl },
   sectionHeader: { paddingVertical: space.xs },
-  footer: { gap: space.sm, paddingHorizontal: screenMargin, paddingTop: space.sm },
   routines: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   deleteAction: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.md, minWidth: 88, minHeight: 72 },
 });

@@ -43,3 +43,18 @@ export function dedupeLabels<T>(values: readonly T[], label: (v: T) => string): 
   }
   return out;
 }
+
+/**
+ * Data-driven y-domain for line/area charts (G-069): `[min − pad, max + pad]`
+ * over the visible series values (plus the goal line when present), where
+ * `pad` is 5 % of the range and at least one unit — so a weight curve never
+ * renders as a flat band pinned at a zero baseline. Bar charts keep zero.
+ */
+export function lineYDomain(values: readonly number[], goal?: number): [number, number] {
+  const all = goal != null ? [...values, goal] : [...values];
+  if (all.length === 0) return [0, 1];
+  const min = Math.min(...all);
+  const max = Math.max(...all);
+  const pad = Math.max((max - min) * 0.05, 1);
+  return [min - pad, max + pad];
+}

@@ -7,6 +7,7 @@ import { enUS, fr } from 'date-fns/locale';
 
 import { BarChart } from '@/components/charts/BarChart';
 import { LineChart } from '@/components/charts/LineChart';
+import { PeriodControl } from '@/components/charts/PeriodControl';
 import type { Period } from '@/components/charts/period';
 import { Card } from '@/components/ui/Card';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -26,14 +27,7 @@ type Kind = 'weight' | 'reps' | 'duration' | 'distance' | 'pace';
 const CHART_PERIODS: Period[] = ['1M', '3M', '6M', '1A', 'all'];
 
 function ChartPeriodControl({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
-  const { t } = useTranslation();
-  return (
-    <SegmentedControl
-      options={CHART_PERIODS.map((p) => ({ key: p, label: t(`periods.${p}`) }))}
-      value={value}
-      onChange={(k) => onChange(k as Period)}
-    />
-  );
+  return <PeriodControl value={value} onChange={onChange} options={CHART_PERIODS} />;
 }
 
 /** "5:24 /km" for a pace in min/km. */
