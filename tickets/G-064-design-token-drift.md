@@ -1,6 +1,6 @@
 # G-064 · Design-system drift: every colour, font-size, radius and off-grid spacing literal moved to tokens
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-055, G-057, G-058, G-059, G-060, G-061, G-062, G-063
 - **Spec:** `.agents/skills/expo-design-system/SKILL.md`, `docs/DESIGN.md` board table, `docs/CONVENTIONS.md`
@@ -24,11 +24,13 @@ Zero literals outside tokens.ts. Run this last: it touches many files. Every num
 
 ## Acceptance criteria
 
-- [ ] The four greps in Context return 0 lines outside `src/theme/` (paste the commands and counts in Notes).
-- [ ] `grep -n "scrim\|s10\|titleGap" src/theme/tokens.ts` ≥ 3.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] The four greps in Context return 0 lines outside `src/theme/` (paste the commands and counts in Notes).
+- [x] `grep -n "scrim\|s10\|titleGap" src/theme/tokens.ts` ≥ 3.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Greps (all 0 outside `src/theme/`): colours 0, `fontSize: [0-9]` 0, `borderRadius: [0-9]` 0, off-grid spacing 0. Tokens grep hits 9 lines (`scrim`/`scrimStrong` in DARK+LIGHT, `s10`/`titleGap` in `space`).
+- New tokens: `scrim`/`scrimStrong` (via `withAlpha`), `BAR_SHADE` (quarantined next to `BAR_STEEL`), `veilFromRgb`+`AVATAR_VEIL_ALPHA` (profile veil, byte-identical output), `radius.avatar/progress/check` (48/2/6), `space.xxs/s6/s10/s20/titleGap/s60/s96`, `type.emoji` (24/28, no family so emoji fall back). Full circles use `radius.pill` (pixel-identical); `buttonXs` skipped — `type.labelSm` already covers 12/700.
+- `bun run check`: typecheck + eslint `--max-warnings 0` clean, `bun test` 575 pass / 0 fail. No visual check possible headless: pixel values unchanged except LoggerHeader title input now `type.headline` (600) per the ticket.
