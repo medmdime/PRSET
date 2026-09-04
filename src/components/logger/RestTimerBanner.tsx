@@ -94,7 +94,10 @@ export function RestTimerBanner() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('workout.timer.minus15')}
-              onPress={() => adjust(-15)}
+              onPress={() => {
+                haptics.medium();
+                adjust(-15);
+              }}
               style={[styles.action, { backgroundColor: c.s1 }]}
             >
               <Text variant="labelSm">{t('workout.timer.minus15')}</Text>
@@ -102,7 +105,10 @@ export function RestTimerBanner() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('workout.timer.plus15')}
-              onPress={() => adjust(15)}
+              onPress={() => {
+                haptics.medium();
+                adjust(15);
+              }}
               style={[styles.action, { backgroundColor: c.s1 }]}
             >
               <Text variant="labelSm">{t('workout.timer.plus15')}</Text>
@@ -110,7 +116,10 @@ export function RestTimerBanner() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('workout.timer.skip')}
-              onPress={() => skip()}
+              onPress={() => {
+                haptics.rigid();
+                skip();
+              }}
               style={[styles.action, { backgroundColor: c.s1 }]}
             >
               <Text variant="labelSm">{t('workout.timer.skip')}</Text>
