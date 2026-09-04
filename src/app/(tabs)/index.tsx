@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +19,7 @@ import { WorkoutCard } from '@/components/home/WorkoutCard'
 import { db } from '@/db/client'
 import { workouts, type Workout } from '@/db/schema'
 import { useBottomInset } from '@/components/navigation/BannerSlot'
-import { deleteWorkout, listWorkouts, restoreWorkout, workoutCardPreviews } from '@/db/repo/workouts'
+import { deleteWorkout, listWorkouts, restoreWorkout, workoutCardPreviews, type WorkoutCardPreview } from '@/db/repo/workouts'
 import { useWorkoutActions } from '@/hooks/use-workout-actions'
 import { confirm } from '@/store/dialog'
 import { showToast } from '@/store/toast'
@@ -134,13 +134,41 @@ export default function HomeScreen() {
   const isReady = rows !== undefined
 
   const list = useMemo(() => [...((rows as unknown as Workout[]) ?? []), ...extra], [rows, extra])
-  const previews = useMemo(() => {
-    try {
-      return workoutCardPreviews(db, list.map((w) => w.id))
-    } catch {
-      return {} as ReturnType<typeof workoutCardPreviews>
-    }
-  }, [list])
+  // Preview cache: `loadMore` appends rows while the live-query snapshot is
+  // stable, so only the ids never seen before hit SQLite; the rest is served
+  // from the ref. A new snapshot may carry edits, so it invalidates the cache.
+  const previewCache = useRef<Record<string, WorkoutCardPreview>>({})
+  const lastRows = useRef<unknown>(null)
+  const [previews, setPreviews] = useState<Record<string, WorkoutCardPreview>>({})
+  useEffect(() => {
+    // Deferred one frame like `loadMore`/`onRefresh` below: keeps the sync
+    // SQLite read off the render path.
+    const frame = requestAnimationFrame(() => {
+      const ids = list.map((w) => w.id)
+      if (lastRows.current !== rows) {
+        lastRows.current = rows
+        previewCache.current = {}
+      }
+      const missing = ids.filter((id) => previewCache.current[id] === undefined)
+      if (missing.length > 0) {
+        try {
+          Object.assign(previewCache.current, workoutCardPreviews(db, missing))
+        } catch {
+          // Keep serving the cached entries.
+        }
+      }
+      const out: Record<string, WorkoutCardPreview> = {}
+      for (const id of ids) {
+        const p = previewCache.current[id]
+        if (p) out[id] = p
+      }
+      for (const id of Object.keys(previewCache.current)) {
+        if (!ids.includes(id)) delete previewCache.current[id]
+      }
+      setPreviews(out)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [list, rows])
 
   const loadMore = () => {
     if (!hasMore || loadingMore || list.length === 0) return
@@ -164,14 +192,35 @@ export default function HomeScreen() {
     requestAnimationFrame(() => setRefreshing(false))
   }
 
-  const openMenu = (workout: Workout) => {
+  const openMenu = useCallback((workout: Workout) => {
     // Measure the row and anchor the dropdown to its top-right corner (the ⋯
     // area). WorkoutCard owns the ⋯ button itself (G-009) and only exposes
     // `onMenu`, so the row view is the closest measurable anchor.
     rowRefs.current.get(workout.id)?.measure((_x, _y, width, _height, pageX, pageY) => {
       setMenu({ workout, pageX: pageX + width, pageY })
     })
-  }
+  }, [])
+
+  const renderItem = useCallback(
+    ({ item, index }: { item: Workout; index: number }) => (
+      <Animated.View
+        layout={rowLayoutAnimation}
+        exiting={rowExitingAnimation}
+        ref={(node: View | null) => {
+          if (node) rowRefs.current.set(item.id, node)
+          else rowRefs.current.delete(item.id)
+        }}
+        collapsable={false}
+        style={styles.item}
+      >
+        <WorkoutCard workout={item} preview={previews[item.id]} onMenu={() => openMenu(item)} />
+        {index === 2 ? <SupportCard /> : null}
+      </Animated.View>
+    ),
+    [openMenu, previews],
+  )
+
+  const getItemLayout = useCallback((_: unknown, index: number) => ({ length: CARD_H, offset: (CARD_H + space.md) * index, index }), [])
 
   const empty = isReady && list.length === 0 ? (
     <>
@@ -208,21 +257,9 @@ export default function HomeScreen() {
           data={list}
           keyExtractor={(item) => item.id}
           contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
-          renderItem={({ item, index }) => (
-            <Animated.View
-              layout={rowLayoutAnimation}
-              exiting={rowExitingAnimation}
-              ref={(node: View | null) => {
-                if (node) rowRefs.current.set(item.id, node)
-                else rowRefs.current.delete(item.id)
-              }}
-              collapsable={false}
-              style={styles.item}
-            >
-              <WorkoutCard workout={item} preview={previews[item.id]} onMenu={() => openMenu(item)} />
-              {index === 2 ? <SupportCard /> : null}
-            </Animated.View>
-          )}
+          renderItem={renderItem}
+          getItemLayout={getItemLayout}
+          windowSize={7}
           refreshing={refreshing}
           onRefresh={onRefresh}
           onEndReached={loadMore}

@@ -1,11 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { format } from 'date-fns';
-import { enUS, fr } from 'date-fns/locale';
 
-import { useHistorySections, type RoutineFilter } from './use-history-sections';
+import { useHistorySections, type HistorySection, type RoutineFilter } from './use-history-sections';
 import { WorkoutCard } from '@/components/home/WorkoutCard';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -17,20 +15,15 @@ import { Text } from '@/components/ui/Text';
 import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet';
 import { db } from '@/db/client';
 import { listRoutines } from '@/db/repo/routines';
-import { formatWeight } from '@/domain/calc';
+import type { Workout } from '@/db/schema';
 import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
 import { space } from '@/theme/tokens';
-
-function capitalize(s: string): string {
-  return s.length > 0 ? s[0]!.toUpperCase() + s.slice(1) : s;
-}
 
 /** Historique 5.5 (spec 06.5): search + routine filter, month sections, log past. */
 export default function HistoryScreen() {
   const { t } = useTranslation();
   const locale = useLocale();
-  const dateLocale = locale === 'en' ? enUS : fr;
   const router = useRouter();
   const weightUnit = useSettings((s) => s.weightUnit);
   const [rawQuery, setRawQuery] = useState('');
@@ -52,13 +45,25 @@ export default function HistoryScreen() {
     return () => clearTimeout(timer);
   }, [rawQuery]);
 
-  const { sections, isReady, isFiltering, loadMore } = useHistorySections(query, filter);
+  const { sections, isReady, isFiltering, loadMore } = useHistorySections(query, filter, { locale, weightUnit });
   const filterLabel =
     filter.kind === 'all'
       ? t('history.filterAll')
       : filter.kind === 'none'
         ? t('history.filterNone')
         : t('history.filterRoutine', { title: routines.find((r) => r.id === filter.id)?.title ?? '' });
+
+  const renderItem = useCallback(({ item }: { item: Workout }) => <WorkoutCard workout={item} compact />, []);
+  const renderSectionHeader = useCallback(
+    ({ section }: { section: HistorySection }) => (
+      <View style={styles.sectionHeader}>
+        <Text variant="micro" tone="t2">
+          {t('history.monthHeader', { month: section.monthLabel, count: section.count, volume: section.volumeLabel })}
+        </Text>
+      </View>
+    ),
+    [t],
+  );
 
   return (
     <Screen title={t('history.title')} fixed>
@@ -78,18 +83,12 @@ export default function HistoryScreen() {
           contentContainerStyle={styles.list}
           onEndReached={loadMore}
           onEndReachedThreshold={0.4}
-          renderSectionHeader={({ section }) => (
-            <View style={styles.sectionHeader}>
-              <Text variant="micro" tone="t2">
-                {t('history.monthHeader', {
-                  month: capitalize(format(new Date(`${section.month}-02T12:00:00`), 'MMMM yyyy', { locale: dateLocale })),
-                  count: section.count,
-                  volume: formatWeight(section.volumeKg, weightUnit, { tonnes: true }),
-                })}
-              </Text>
-            </View>
-          )}
-          renderItem={({ item }) => <WorkoutCard workout={item} compact />}
+          renderSectionHeader={renderSectionHeader}
+          renderItem={renderItem}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={7}
+          removeClippedSubviews
         />
       )}
       <View style={styles.footer}>

@@ -1,6 +1,6 @@
 # G-059 · Performance: long lists (exercises, records, calendar, history, home, routines, photos) and thumb timer
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-010, G-023, G-024, G-029, G-038, G-039, G-044
 - **Spec:** Callstack RN best practices (js-lists-flatlist-flashlist, js-memory-leaks)

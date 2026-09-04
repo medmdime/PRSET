@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -40,6 +40,21 @@ interface Props {
 export function ExerciseListView({ isReady, query, items, layout, sticky, onPressRow, onEmptyCta }: Props) {
   const { t } = useTranslation();
   const { c } = useTheme();
+  const bg = c.bg;
+
+  const renderItem = useCallback(
+    ({ item }: { item: ListItem }) =>
+      item.type === 'header' ? (
+        <View style={[styles.stickyHeader, { backgroundColor: bg }]}>
+          <Text variant="micro" tone="t3">
+            {item.letter}
+          </Text>
+        </View>
+      ) : (
+        <ExerciseRow view={item.view!} onPress={() => onPressRow(item.view!.id)} />
+      ),
+    [bg, onPressRow],
+  );
 
   if (!isReady) {
     return (
@@ -71,20 +86,14 @@ export function ExerciseListView({ isReady, query, items, layout, sticky, onPres
     <FlatList
       data={items}
       keyExtractor={(it) => it.key}
-      renderItem={({ item }) =>
-        item.type === 'header' ? (
-          <View style={[styles.stickyHeader, { backgroundColor: c.bg }]}>
-            <Text variant="micro" tone="t3">
-              {item.letter}
-            </Text>
-          </View>
-        ) : (
-          <ExerciseRow view={item.view!} onPress={() => onPressRow(item.view!.id)} />
-        )
-      }
+      renderItem={renderItem}
       getItemLayout={(_, i) => layout[i]!}
       stickyHeaderIndices={sticky}
       initialNumToRender={20}
+      windowSize={7}
+      maxToRenderPerBatch={10}
+      updateCellsBatchingPeriod={50}
+      removeClippedSubviews
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.list}
     />

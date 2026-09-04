@@ -207,7 +207,7 @@ export function ExercisePicker({
           data={searched}
           keyExtractor={(item) => item.id}
           renderItem={renderRow}
-          getItemLayout={(_, index) => ({ length: 64, offset: 64 * index, index })}
+          getItemLayout={(_, index) => ({ length: 64, offset: (64 + space.sm) * index, index })}
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
         />
