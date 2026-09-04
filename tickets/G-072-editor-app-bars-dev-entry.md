@@ -1,6 +1,6 @@
 # G-072 · Editor app bars (compact modal header) and a dev-tools entry in À propos
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-028, G-030, G-050, G-056
 - **Spec:** `docs/screens/04-routines.md` §editor app bar ("Annuler | Nouvelle routine | [Enregistrer]"), `docs/screens/05-exercises.md` §editor, `docs/DESIGN.md` board table (Logger app bar: title 17/600)

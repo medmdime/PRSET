@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
-import { Screen } from '@/components/ui/Screen';
+import { Screen, ModalHeader } from '@/components/ui/Screen';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { IconCamera } from '@/components/ui/icons';
@@ -111,12 +111,12 @@ export default function ExerciseEditScreen() {
   return (
     <Screen
       fixed
-      title={params.id ? t('exercises.form.editTitle') : t('exercises.form.newTitle')}
-      accessory={
-        <View style={styles.actions}>
-          <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />
-          <Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />
-        </View>
+      header={
+        <ModalHeader
+          title={params.id ? t('exercises.form.editTitle') : t('exercises.form.newTitle')}
+          leading={<Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />}
+          trailing={<Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />}
+        />
       }
     >
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
@@ -224,7 +224,6 @@ export default function ExerciseEditScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  actions: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
   content: { paddingHorizontal: screenMargin, paddingTop: space.md, paddingBottom: space.xl, gap: space.md },
   photoTile: { width: 96, height: 96, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   photoImg: { width: 96, height: 96 },

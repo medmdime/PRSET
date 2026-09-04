@@ -1,16 +1,16 @@
 // Routine editor route (spec 04.2). Thin: fields + DragList of
 // RoutineBlock (superset groups move as one) + add-exercise. Header
-// actions live in the `Screen` accessory row; Target sheet below.
+// actions live in the compact `ModalHeader` app bar; Target sheet below.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Field } from '@/components/ui/Field';
-import { Screen } from '@/components/ui/Screen';
+import { Screen, ModalHeader } from '@/components/ui/Screen';
 import { DragList } from '@/components/ui/DragList';
 import { RoutineBlock } from '@/components/routines/editor/RoutineBlock';
 import { TargetSheet, type TargetSheetHandle } from '@/components/routines/editor/TargetSheet';
@@ -102,12 +102,12 @@ export default function RoutineEditScreen() {
   return (
     <Screen
       fixed
-      title={id ? t('routines.editor.editTitle') : t('routines.editor.newTitle')}
-      accessory={
-        <View style={styles.accessory}>
-          <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={onCancel} />
-          <Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />
-        </View>
+      header={
+        <ModalHeader
+          title={id ? t('routines.editor.editTitle') : t('routines.editor.newTitle')}
+          leading={<Button title={t('common.cancel')} variant="ghost" size="sm" onPress={onCancel} />}
+          trailing={<Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />}
+        />
       }
     >
       <ScrollView contentContainerStyle={styles.content}>
@@ -132,6 +132,5 @@ export default function RoutineEditScreen() {
 }
 
 const styles = StyleSheet.create({
-  accessory: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   content: { gap: space.md, paddingHorizontal: screenMargin, paddingBottom: space.xxl },
 });

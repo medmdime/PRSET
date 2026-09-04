@@ -11,6 +11,31 @@ import { useBottomInset } from '@/components/navigation/BannerSlot';
 import { IconButton } from './IconButton';
 import { Text } from './Text';
 
+export interface ModalHeaderProps {
+  title: string;
+  leading?: React.ReactNode;
+  trailing?: React.ReactNode;
+}
+
+/**
+ * Compact modal app bar (spec 04 editor / 05 editor): 56-pt row, `headline`
+ * 17/600 title centred on one line with ellipsis, leading + trailing action
+ * slots. The 34-pt display title is never used in this `modal` mode.
+ */
+export function ModalHeader({ title, leading, trailing }: ModalHeaderProps) {
+  return (
+    <View style={modalStyles.bar}>
+      <View style={[modalStyles.side, modalStyles.sideLeft]}>{leading}</View>
+      <View style={modalStyles.titleWrap}>
+        <Text variant="headline" numberOfLines={1} ellipsizeMode="tail" align="center" style={modalStyles.title}>
+          {title}
+        </Text>
+      </View>
+      <View style={[modalStyles.side, modalStyles.sideRight]}>{trailing}</View>
+    </View>
+  );
+}
+
 export interface ScreenProps extends ScrollViewProps {
   /** Plain titles render in the board screen-title style; pass a node (e.g. `Wordmark`) for branded headers. */
   title?: string | React.ReactNode;
@@ -22,9 +47,11 @@ export interface ScreenProps extends ScrollViewProps {
   /** Override the back icon (e.g. `close` when the screen is presented as a modal) with its a11y label. */
   backIcon?: 'chevron-left' | 'close';
   backLabel?: string;
+  /** Custom header node rendered in place of the default title row (e.g. `<ModalHeader />` for editors). */
+  header?: React.ReactNode;
 }
 
-export function Screen({ title, accessory, fixed, back, backIcon, backLabel, children, contentContainerStyle, style, ...rest }: ScreenProps) {
+export function Screen({ title, accessory, fixed, back, backIcon, backLabel, header, children, contentContainerStyle, style, ...rest }: ScreenProps) {
   const { c } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -38,7 +65,7 @@ export function Screen({ title, accessory, fixed, back, backIcon, backLabel, chi
     else router.replace('/(tabs)');
   };
   const backButton = back ? <IconButton icon={backIcon ?? 'chevron-left'} size={44} label={backLabel ?? t('common.back')} onPress={goBack} /> : null;
-  const header =
+  const defaultHeader =
     title || backButton ? (
       <View style={styles.titleRow}>
         {backButton}
@@ -46,13 +73,14 @@ export function Screen({ title, accessory, fixed, back, backIcon, backLabel, chi
         {accessory}
       </View>
     ) : null;
+  const headerNode = header ?? defaultHeader;
 
   if (fixed) {
     return (
       <View
         style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
       >
-        {header ? <View style={styles.margins}>{header}</View> : null}
+        {headerNode ? <View style={styles.margins}>{headerNode}</View> : null}
         {children}
       </View>
     );
@@ -65,7 +93,7 @@ export function Screen({ title, accessory, fixed, back, backIcon, backLabel, chi
       contentInsetAdjustmentBehavior="never"
       keyboardShouldPersistTaps="handled"
     >
-      {header}
+      {headerNode}
       {children}
     </ScrollView>
   );
@@ -76,4 +104,13 @@ const styles = StyleSheet.create({
   margins: { paddingHorizontal: screenMargin, gap: space.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: space.titleGap },
   titleContent: { flex: 1 },
+});
+
+const modalStyles = StyleSheet.create({
+  bar: { flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: space.sm },
+  side: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  sideLeft: { justifyContent: 'flex-start' },
+  sideRight: { justifyContent: 'flex-end' },
+  titleWrap: { flex: 2, alignItems: 'center', minWidth: 0 },
+  title: { flexShrink: 1 },
 });
