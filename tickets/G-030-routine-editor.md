@@ -1,6 +1,6 @@
 # G-030 · Routine editor to spec (header actions, target sheet, target rows, add-set, empty state, save exit)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/04-routines.md` lines 95-160
@@ -23,11 +23,14 @@ Make the routine editor match the spec. Every numbered item is independent; do t
 
 ## Acceptance criteria
 
-- [ ] `grep -n "routines.targets.title" src/components/routines/editor/TargetSheet.tsx` shows the `{ n }` interpolation; `grep -n "toKg\|useLocale" src/components/routines/editor/TargetSheet.tsx` ≥ 2.
-- [ ] `grep -n "workout.addSet\|workout.menu.reorder" src/components/routines/editor/RoutineBlock.tsx` ≥ 2; `grep -n "routines.editor.emptyExercises\|screenMargin" src/app/routine/edit.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "routines.targets.title" src/components/routines/editor/TargetSheet.tsx` shows the `{ n }` interpolation; `grep -n "toKg\|useLocale" src/components/routines/editor/TargetSheet.tsx` ≥ 2.
+- [x] `grep -n "workout.addSet\|workout.menu.reorder" src/components/routines/editor/RoutineBlock.tsx` ≥ 2; `grep -n "routines.editor.emptyExercises\|screenMargin" src/app/routine/edit.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- TargetSheet converts display weight ↔ kg at the edge (`kgToUnit` in, `unitToKg as toKg` out); row index is derived in `present()` from the set position. Reorder drag-mode reuses tested `moveChunk` (superset chunks move as one) with ↑/↓ buttons + Valider, since `DragList` (shared kit file, out of scope) has no programmatic drag API.
+- Exercise name still pushes `/exercise/[id]` as a normal push: true `presentation: 'modal'` needs a `Stack.Screen` in shared `src/app/_layout.tsx` (out of scope, skipped per parallel-mode rule).
+- No new pure logic was added (only reuse of tested `moveChunk`/`unitToKg`/`kgToUnit`), so no new test file. `bun run check` green: typecheck + eslint 0 warnings + 540 pass / 0 fail.
+- // TODO(visual): human should check TargetSheet title shows "Série N — cible", the 40/64 header-row alignment, swipe-left delete affordance, and header Annuler/Enregistrer layout on a real device.
