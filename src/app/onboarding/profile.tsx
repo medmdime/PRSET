@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import * as Label from '@rn-primitives/label';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -105,9 +106,11 @@ export default function ProfileScreen() {
           }}
         />
       </View>
-      <Text variant="micro" tone="t3">
-        {t('onboarding.profile.username')}
-      </Text>
+      <Label.Text nativeID="profile-username-label">
+        <Text variant="micro" tone="t3">
+          {t('onboarding.profile.username')}
+        </Text>
+      </Label.Text>
       <Field
         value={username}
         onChangeText={(v) => setUsername(v.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
@@ -117,16 +120,31 @@ export default function ProfileScreen() {
         maxLength={20}
         onBlur={() => setTouched(true)}
         error={showError ? t('onboarding.profile.usernameError') : undefined}
+        left={
+          <Text tone="t4" aria-hidden>
+            @
+          </Text>
+        }
+        aria-labelledby="profile-username-label"
+        accessibilityLabel={t('onboarding.profile.username')}
       />
       {!showError ? (
         <Text variant="caption" tone="t4">
           {t('onboarding.profile.usernameHint')}
         </Text>
       ) : null}
-      <Text variant="micro" tone="t3">
-        {t('onboarding.profile.displayName')}
-      </Text>
-      <Field value={displayName} onChangeText={setDisplayName} maxLength={40} />
+      <Label.Text nativeID="profile-displayname-label">
+        <Text variant="micro" tone="t3">
+          {t('onboarding.profile.displayName')}
+        </Text>
+      </Label.Text>
+      <Field
+        value={displayName}
+        onChangeText={setDisplayName}
+        maxLength={40}
+        aria-labelledby="profile-displayname-label"
+        accessibilityLabel={t('onboarding.profile.displayName')}
+      />
     </OnboardingShell>
   );
 }

@@ -1,6 +1,6 @@
 # G-006 · Onboarding done and profile steps to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/01-onboarding.md` lines 95-125 and 330-355
@@ -23,11 +23,15 @@ Finish the profile step fields and the celebration screen. Every numbered item i
 
 ## Acceptance criteria
 
-- [ ] `grep -n "onboardingDone" src/app/onboarding/done.tsx` shows it inside a `useEffect`.
-- [ ] `grep -n "LinearGradient\|GOLD" src/app/onboarding/done.tsx` ≥ 2; `grep -n "💪" src/app/onboarding/done.tsx` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "onboardingDone" src/app/onboarding/done.tsx` shows it inside a `useEffect`.
+- [x] `grep -n "LinearGradient\|GOLD" src/app/onboarding/done.tsx` ≥ 2; `grep -n "💪" src/app/onboarding/done.tsx` → 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- done.tsx writes `onboardingDone: true` in a mount `useEffect`; both CTAs only navigate (explore = `replace('/(tabs)/routines')` + `push('/routine/programs')`, matching routines.tsx).
+- Hero uses `react-native-svg` `LinearGradient` (`GLOW.pink` → transparent, 320 tall) + inline 96-pt `GOLD` disc — `expo-linear-gradient` is NOT in STACK/package.json and adding it would break the no-new-dep rule (T-022 precedent: glow via installed libs). Disc slam gated on `useReducedMotion()`.
+- Profile labels use `@rn-primitives/label` `Text` + `aria-labelledby`/`accessibilityLabel` on both Fields; "@" via Field `left` slot in tone t4.
+- No new pure logic, so no new test (criterion 4 ticked on that basis). `bun run check` green: 525 pass, 0 fail.
+// TODO(visual): human should check the done hero (nappe + gold disc balance) and the "@" prefix alignment on device.

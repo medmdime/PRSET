@@ -148,7 +148,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-003 | Onboarding backup and restore flow to spec (shared RestoreFlow) | G-001, G-002 | S | todo |
 | G-004 | Onboarding import and permissions screens to spec | G-001, G-002 | S | todo |
 | G-005 | Onboarding questionnaire steps to spec (frequency stepper, preview animation, cards radius) | G-001, G-002 | S | todo |
-| G-006 | Onboarding done and profile steps to spec | G-001, G-002 | S | todo |
+| G-006 | Onboarding done and profile steps to spec | G-001, G-002 | S | done |
 | G-007 | Onboarding shell: chrome app bar, icon back, gestures, animated progress, dock clearance | G-001, G-002 | S | todo |
 | G-008 | Onboarding intro pager to spec | G-001, G-002 | S | todo |
 | G-009 | Home workout card to spec | G-001, G-002 | S | todo |
