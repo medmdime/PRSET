@@ -1,6 +1,6 @@
 # H-020 · Skia: migrate the deprecated `SkPath.moveTo/lineTo` chains to `Skia.PathBuilder`
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E13 Polish before the device test (2026-09-04, afternoon)
 - **Depends on:** —
 - **Spec:** `docs/STACK.md` (Skia 2.6), migration guide https://shopify.github.io/react-native-skia/docs/shapes/path-migration
@@ -30,10 +30,10 @@ Profil tab in dev builds. Move the four path constructions to the builder API; n
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "Skia.Path.Make()" src` → 0; `grep -rn "PathBuilder.Make()" src | wc -l` ≥ 4.
-- [ ] `grep -rn "\.build()" src/components/charts src/components/logger/TimerRing.tsx | wc -l` ≥ 4.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "Skia.Path.Make()" src` → 0; `grep -rn "PathBuilder.Make()" src | wc -l` ≥ 4.
+- [x] `grep -rn "\.build()" src/components/charts src/components/logger/TimerRing.tsx | wc -l` ≥ 4.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+Migrated the 4 call sites (LineChart GoalLine + ChartCursor guide, BarChart GoalLine, TimerRing PlateArc) to `Skia.PathBuilder.Make()` with a single `build()` at the end; `useMemo`/`useDerivedValue` structure untouched and the built `SkPath` still feeds `<Path path={…}>` unchanged, so nothing visual changes. Verified: deprecated grep → 0, `PathBuilder.Make()` → 4, `.build()` → 4, `bun run check` green (639 pass, 0 fail). No visual change to review beyond the absence of the LogBox banner.
