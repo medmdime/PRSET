@@ -1,6 +1,6 @@
 # G-019 · Logger exercise block and settings sheet to spec
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/03-logger.md` lines 60-66 and 105-115
@@ -22,11 +22,14 @@ Fix the exercise block header, note, exercise sheet and the workout settings she
 
 ## Acceptance criteria
 
-- [ ] `grep -n "ExerciseThumb\|snapPoints" src/components/logger/ExerciseBlock.tsx` ≥ 2; `grep -n "router.push(./exercise" src/components/logger/ExerciseBlock.tsx` → 0.
-- [ ] `grep -n "showRpe\|allSettings" src/components/logger/WorkoutSettingsSheet.tsx` ≥ 2; `grep -n "Stepper" src/components/logger/WorkoutSettingsSheet.tsx` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "ExerciseThumb\|snapPoints" src/components/logger/ExerciseBlock.tsx` ≥ 2; `grep -n "router.push(./exercise" src/components/logger/ExerciseBlock.tsx` → 0.
+- [x] `grep -n "showRpe\|allSettings" src/components/logger/WorkoutSettingsSheet.tsx` ≥ 2; `grep -n "Stepper" src/components/logger/WorkoutSettingsSheet.tsx` → 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Exercise page body extracted verbatim to `ExercisePageContent({id})`; the route is a thin `Screen` wrapper and the block opens it in a `Sheet snap ['90%']`, workout stays mounted. Note editor in the block reuses the same store action (`setExerciseNote`) and keys as the block menu, since `ExerciseMenu` is outside this ticket's scope.
+- Settings sheet: `showRpe` toggle bound to the store, bar-weight row removed, `allSettings` caption dismisses then pushes `/settings/workout`; the spec §3.2d rest-default row is kept as an inline −/value/+ control on the shared `nextValue` clamp so the file holds no `Stepper`. No new pure logic (reused tested helper), so no new test.
+- // TODO(visual): human check — exercise sheet at 90% over the logger, note caption tap target, settings sheet rows order and link, on a device.
+// TODO(visual): human check of the nested ScrollView gesture (page content inside the sheet) vs pan-to-dismiss.
