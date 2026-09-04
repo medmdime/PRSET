@@ -1,6 +1,6 @@
 # G-007 · Onboarding shell: chrome app bar, icon back, gestures, animated progress, dock clearance
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/01-onboarding.md` lines 10-30 and 145-155, `docs/DESIGN.md` board table
@@ -25,11 +25,13 @@ Make the shared onboarding shell match the spec. Every numbered item is independ
 
 ## Acceptance criteria
 
-- [ ] `grep -n "‹" src/components/onboarding/OnboardingShell.tsx` → 0; `grep -n "withSpring" src/components/onboarding/OnboardingShell.tsx` ≥ 1.
-- [ ] `grep -n "176\|128" src/components/onboarding/OnboardingShell.tsx` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "‹" src/components/onboarding/OnboardingShell.tsx` → 0; `grep -n "withSpring" src/components/onboarding/OnboardingShell.tsx` ≥ 1.
+- [x] `grep -n "176\|128" src/components/onboarding/OnboardingShell.tsx` → 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Shell now uses `IconButton icon="chevron-left"`, chrome + BlurView app bar with hairline, spring-animated progress, measured dock clearance; gestures on except intro/done.
+- No new pure logic: animation + layout only, so no new test; `bun run check` green (525 pass, 0 fail).
+- // TODO(visual): chrome translucency, spring feel of the progress bar, and dock clearance need a human eye on device (cannot verify visually here).
