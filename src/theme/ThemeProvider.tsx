@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo, useColorScheme } from 'react-native';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, StyleSheet, useColorScheme } from 'react-native';
 
 import { useSettings } from '@/store/settings';
 
@@ -23,6 +23,9 @@ export interface Theme {
 }
 
 const ThemeContext = createContext<Theme | null>(null);
+
+/** Opacity crossfade length on scheme change (screen spec 08 S4: theme fade 250 ms). */
+const CROSSFADE_MS = 250;
 
 function querySystemA11y(): Promise<ThemeA11y> {
   const reduceTransparency =
@@ -81,6 +84,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const scheme: ColorScheme = setting === 'system' ? (system === 'light' ? 'light' : 'dark') : setting;
+  // 250 ms opacity crossfade on scheme change (screen spec 08 S4); instant
+  // when Reduce Motion is on. `Animated.timing` on opacity only (STACK §3).
+  const [opacity] = useState(() => new Animated.Value(1));
+  const prevScheme = useRef(scheme);
+  useEffect(() => {
+    if (prevScheme.current === scheme) return;
+    prevScheme.current = scheme;
+    if (sys.reduceMotion) {
+      opacity.setValue(1);
+      return;
+    }
+    opacity.setValue(0);
+    const fade = Animated.timing(opacity, { toValue: 1, duration: CROSSFADE_MS, useNativeDriver: true });
+    fade.start();
+    return () => fade.stop();
+  }, [scheme, sys.reduceMotion, opacity]);
   const value = useMemo<Theme>(() => {
     const a11y: ThemeA11y = {
       reduceTransparency: sys.reduceTransparency || overrideTransparency,
@@ -94,7 +113,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         : { ...base };
     return { scheme, c: derived, type, radius, space, a11y };
   }, [scheme, sys, overrideContrast, overrideTransparency]);
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>
+      <Animated.View style={[styles.fadeFill, { opacity }]}>{children}</Animated.View>
+    </ThemeContext.Provider>
+  );
 }
 
 /** Access the current palette and type scale. Dark is the default register. */
@@ -103,3 +126,7 @@ export function useTheme(): Theme {
   if (!t) throw new Error('useTheme must be used inside <ThemeProvider>');
   return t;
 }
+
+const styles = StyleSheet.create({
+  fadeFill: { flex: 1 },
+});

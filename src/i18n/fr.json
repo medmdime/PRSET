@@ -853,7 +853,8 @@
         "increaseContrast": "Contraste augmenté",
         "system": "Système : {{state}}",
         "followsPhone": "Ces réglages suivent ceux de ton téléphone.",
-        "openSystem": "Ouvrir les réglages système"
+        "openSystem": "Ouvrir les réglages système",
+        "effective": "Effectif : {{state}}"
       },
       "notifications": {
         "master": "Notifications",

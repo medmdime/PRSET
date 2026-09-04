@@ -1,6 +1,6 @@
 # G-051 · Appearance fade, a11y rows, danger confirmation sheet, full wipe
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/08-settings.md` lines 240-260 and 435-460
