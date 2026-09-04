@@ -1,6 +1,6 @@
 # G-075 · Onboarding shell: progress bar overlaps the back button
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-007
 - **Spec:** `docs/screens/01-onboarding.md` lines 10-30 (app bar 56 translucent chrome with ‹ 44; progress bar 2 pt under the app bar, animated)

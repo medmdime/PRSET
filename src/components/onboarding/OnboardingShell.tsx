@@ -27,8 +27,10 @@ export interface OnboardingShellProps {
   onSecondary?: () => void;
 }
 
-/** Common chrome for onboarding screens (screen spec 01): app bar 56,
- * absolute bottom dock (primary lg 56 + ghost md 44), keyboard-aware. */
+/** 56-pt app-bar row below the status-bar inset (spec 01 shell); the 2-pt
+ * progress track sits directly under it, full width. */
+const APP_BAR_HEIGHT = 56;
+const PROGRESS_HEIGHT = 2;
 export function OnboardingShell({
   children,
   stepLabel,
@@ -70,6 +72,7 @@ export function OnboardingShell({
           styles.appbar,
           {
             paddingTop: insets.top,
+            minHeight: APP_BAR_HEIGHT + insets.top,
             backgroundColor: a11y.reduceTransparency ? c.bg : c.chrome,
             borderBottomColor: c.line,
           },
@@ -78,25 +81,25 @@ export function OnboardingShell({
         {a11y.reduceTransparency ? null : (
           <BlurView tint={scheme === 'light' ? 'light' : 'dark'} intensity={20} style={StyleSheet.absoluteFill} />
         )}
-        {showBack ? (
-          <IconButton icon="chevron-left" size={44} label={t('common.back')} onPress={() => router.back()} />
-        ) : (
+        <View style={styles.appbarRow}>
+          {showBack ? (
+            <IconButton icon="chevron-left" size={44} label={t('common.back')} onPress={() => router.back()} />
+          ) : (
+            <View style={styles.backSpacer} />
+          )}
+          {stepLabel ? (
+            <Text variant="micro" tone="t3">
+              {stepLabel}
+            </Text>
+          ) : (
+            <View />
+          )}
           <View style={styles.backSpacer} />
-        )}
-        {stepLabel ? (
-          <Text variant="micro" tone="t3">
-            {stepLabel}
-          </Text>
-        ) : (
-          <View />
-        )}
-        <View style={styles.backSpacer} />
+        </View>
       </View>
       {progress !== undefined ? (
-        <View style={styles.progressRow}>
-          <View style={[styles.track, { backgroundColor: c.s1 }]}>
-            <Animated.View style={[styles.bar, progressStyle, { backgroundColor: c.t1 }]} />
-          </View>
+        <View style={[styles.track, { backgroundColor: c.s1 }]}>
+          <Animated.View style={[styles.bar, progressStyle, { backgroundColor: c.t1 }]} />
         </View>
       ) : null}
       <ScrollView
@@ -123,16 +126,19 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   bar: { height: '100%', borderRadius: radius.progress },
   appbar: {
-    height: 56,
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  appbarRow: {
+    minHeight: APP_BAR_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: screenMargin,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   backSpacer: { width: 44 },
-  progressRow: { paddingHorizontal: screenMargin, paddingBottom: space.sm },
-  track: { height: 4, borderRadius: radius.progress, overflow: 'hidden' },
-  content: { paddingHorizontal: screenMargin, gap: space.md, paddingTop: space.sm },
+  track: { height: PROGRESS_HEIGHT, overflow: 'hidden' },
+  content: { paddingHorizontal: screenMargin, gap: space.md, paddingTop: space.lg },
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: screenMargin, paddingTop: space.sm, gap: space.sm },
 });
