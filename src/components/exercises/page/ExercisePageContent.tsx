@@ -105,18 +105,17 @@ export function ExercisePageContent({ id }: { id: string }) {
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.lg + 56 + space.lg }]}>
         <View style={styles.header}>
           <ExerciseMedia mediaKey={view.media} name={view.name} primary={[view.primaryMuscle]} secondary={view.secondaryMuscles} />
-          <View style={styles.titleRow}>
-            <Text variant="h" style={styles.title}>
-              {view.name}
-            </Text>
-            {view.isCustom ? (
+          {/* I-015: the native large title carries the exercise name — no
+              in-content duplicate. The Perso badge stays for customs. */}
+          {view.isCustom ? (
+            <View style={styles.titleRow}>
               <View style={[styles.perso, { backgroundColor: c.s2 }]}>
                 <Text variant="micro" tone="t2">
                   {t('exercises.custom')}
                 </Text>
               </View>
-            ) : null}
-          </View>
+            </View>
+          ) : null}
           <Text variant="caption" tone="t3">
             {t(`muscles.${view.primaryMuscle}`)} · {t(`equipment.${view.equipment}`)} · {t(`measureTypes.${view.measureType}`)}
           </Text>

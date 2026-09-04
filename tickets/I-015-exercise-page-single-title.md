@@ -1,6 +1,6 @@
 # I-015 · Exercise page: the name appears once (native large title), not twice
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** I-002, I-005, I-009
 - **Spec:** `docs/screens/05-exercises.md` §page, `.agents/skills/expo-router/SKILL.md` (headers)
