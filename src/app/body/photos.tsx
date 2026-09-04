@@ -2,8 +2,8 @@
 // grouped by month, pose filter, long-press selection of 2 → comparator.
 
 import { useRouter } from 'expo-router';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
@@ -32,6 +32,22 @@ import { radius, screenMargin, space } from '@/theme/tokens';
 
 type Filter = 'all' | PhotoPose;
 
+interface PhotoRow {
+  key: string;
+  photos: (ProgressPhoto | null)[];
+}
+
+/** Split a month section into rows of 3 tiles for the SectionList. */
+function toRows(photos: ProgressPhoto[]): PhotoRow[] {
+  const rows: PhotoRow[] = [];
+  for (let i = 0; i < photos.length; i += 3) {
+    const chunk: (ProgressPhoto | null)[] = photos.slice(i, i + 3);
+    while (chunk.length < 3) chunk.push(null);
+    rows.push({ key: chunk.map((p) => p?.id ?? 'empty').join('|'), photos: chunk });
+  }
+  return rows;
+}
+
 export default function ProgressPhotosScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -54,40 +70,114 @@ export default function ProgressPhotosScreen() {
   const { data } = useLiveQuery(db.select().from(progressPhotos).where(isNull(progressPhotos.deletedAt)));
   const loading = data === undefined;
   const all = useMemo(() => [...((data ?? []) as ProgressPhoto[])].sort((a, b) => b.takenAt - a.takenAt), [data]);
-  const filtered = filter === 'all' ? all : all.filter((p) => p.pose === filter);
+  const filtered = useMemo(() => (filter === 'all' ? all : all.filter((p) => p.pose === filter)), [all, filter]);
   const sections = useMemo(() => groupPhotosByMonth(filtered, locale), [filtered, locale]);
+  // SectionList of 3-tile rows (G-059): virtualized instead of a ScrollView grid.
+  const rowSections = useMemo(
+    () => sections.map((s) => ({ key: s.key, title: s.title, data: toRows(s.data) })),
+    [sections],
+  );
 
-  const toggle = (id: string) => {
+  const toggle = useCallback((id: string) => {
     setSelected((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
       if (prev.length >= 2) return prev;
       haptics.selection();
       return [...prev, id];
     });
-  };
+  }, []);
 
-  const onPressTile = (photo: ProgressPhoto) => {
-    if (selecting) toggle(photo.id);
-    else setViewerIndex(filtered.findIndex((p) => p.id === photo.id));
-  };
+  const onPressTile = useCallback(
+    (photo: ProgressPhoto) => {
+      if (selecting) toggle(photo.id);
+      else setViewerIndex(filtered.findIndex((p) => p.id === photo.id));
+    },
+    [selecting, toggle, filtered],
+  );
 
-  const onLongPressTile = (photo: ProgressPhoto) => {
-    if (!selecting) {
-      setSelecting(true);
-      haptics.medium();
-    }
-    toggle(photo.id);
-  };
+  const onLongPressTile = useCallback(
+    (photo: ProgressPhoto) => {
+      if (!selecting) {
+        setSelecting(true);
+        haptics.medium();
+      }
+      toggle(photo.id);
+    },
+    [selecting, toggle],
+  );
 
-  const cancelSelection = () => {
+  const cancelSelection = useCallback(() => {
     setSelecting(false);
     setSelected([]);
-  };
+  }, []);
 
-  const openWeightEntry = () => {
+  const renderRow = useCallback(
+    ({ item }: { item: PhotoRow }) => (
+      <View style={styles.grid}>
+        {item.photos.map((photo, i) =>
+          photo ? (
+            <View key={photo.id} style={styles.cell}>
+              <PhotoTile photo={photo} weightUnit={weightUnit} selected={selected.includes(photo.id)} selecting={selecting} onPress={() => onPressTile(photo)} onLongPress={() => onLongPressTile(photo)} />
+            </View>
+          ) : (
+            <View key={`empty-${item.key}-${i}`} style={styles.cell} />
+          ),
+        )}
+      </View>
+    ),
+    [onLongPressTile, onPressTile, selected, selecting, weightUnit],
+  );
+
+  const renderSectionHeader = useCallback(
+    ({ section }: { section: { title: string } }) => (
+      <Text variant="micro" tone="t3">
+        {section.title}
+      </Text>
+    ),
+    [],
+  );
+
+  const listHeader = (
+    <View style={styles.header}>
+      {!privateNoteSeen ? (
+        <Text variant="caption" tone="t3">
+          {t('photos.privateNote')}
+        </Text>
+      ) : null}
+      <SegmentedControl
+        options={[{ key: 'all', label: t('photos.filter.all') }, ...PHOTO_POSES.map((key) => ({ key, label: t(`photos.poses.${key}`) }))]}
+        value={filter}
+        onChange={(key) => setFilter(key as Filter)}
+      />
+      {selecting ? (
+        <Text variant="bodySm" tone="t2">
+          {t('photos.pickTwo')}
+        </Text>
+      ) : null}
+    </View>
+  );
+
+  const listEmpty = loading ? (
+    <View style={styles.grid}>
+      {Array.from({ length: 6 }, (_, i) => (
+        <View key={i} style={styles.cell}>
+          <Skeleton height={112} radius={radius.sm} />
+        </View>
+      ))}
+    </View>
+  ) : (
+    <EmptyState title={t('photos.emptyTitle')} body={t('photos.emptyBody')} cta={{ title: t('photos.add'), onPress: () => sheetRef.current?.open() }} />
+  );
+
+  const openWeightEntry = useCallback(() => {
     sheetRef.current?.dismiss();
     setTimeout(() => entryRef.current?.open({ kind: 'weight' }), 350);
-  };
+  }, []);
+
+  const goCompare = useCallback(() => {
+    router.push({ pathname: '/body/compare', params: { a: selected[0] ?? '', b: selected[1] ?? '' } });
+    cancelSelection();
+  }, [router, selected, cancelSelection]);
 
   return (
     <Screen
@@ -97,16 +187,7 @@ export default function ProgressPhotosScreen() {
       accessory={
         selecting ? (
           <View style={styles.accessoryRow}>
-            <Button
-              title={t('photos.compareNow', { count: selected.length })}
-              variant="primary"
-              size="sm"
-              disabled={selected.length !== 2}
-              onPress={() => {
-                router.push({ pathname: '/body/compare', params: { a: selected[0] ?? '', b: selected[1] ?? '' } });
-                cancelSelection();
-              }}
-            />
+            <Button title={t('photos.compareNow', { count: selected.length })} variant="primary" size="sm" disabled={selected.length !== 2} onPress={goCompare} />
             <Button title={t('photos.cancelSelection')} variant="ghost" size="sm" onPress={cancelSelection} />
           </View>
         ) : (
@@ -115,61 +196,20 @@ export default function ProgressPhotosScreen() {
       }
     >
       <View style={styles.list}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.header}>
-            {!privateNoteSeen ? (
-              <Text variant="caption" tone="t3">
-                {t('photos.privateNote')}
-              </Text>
-            ) : null}
-            <SegmentedControl
-              options={[{ key: 'all', label: t('photos.filter.all') }, ...PHOTO_POSES.map((key) => ({ key, label: t(`photos.poses.${key}`) }))]}
-              value={filter}
-              onChange={(key) => setFilter(key as Filter)}
-            />
-            {selecting ? (
-              <Text variant="bodySm" tone="t2">
-                {t('photos.pickTwo')}
-              </Text>
-            ) : null}
-          </View>
-          {loading ? (
-            <View style={styles.grid}>
-              {Array.from({ length: 6 }, (_, i) => (
-                <View key={i} style={styles.cell}>
-                  <Skeleton height={112} radius={radius.sm} />
-                </View>
-              ))}
-            </View>
-          ) : null}
-          {!loading && sections.length === 0 ? (
-            <EmptyState title={t('photos.emptyTitle')} body={t('photos.emptyBody')} cta={{ title: t('photos.add'), onPress: () => sheetRef.current?.open() }} />
-          ) : null}
-          {sections.map((section) => (
-            <View key={section.key} style={styles.section}>
-              <Text variant="micro" tone="t3">
-                {section.title}
-              </Text>
-              <View style={styles.grid}>
-                {section.data.map((photo) => (
-                  <View key={photo.id} style={styles.cell}>
-                    <PhotoTile photo={photo} weightUnit={weightUnit} selected={selected.includes(photo.id)} selecting={selecting} onPress={() => onPressTile(photo)} onLongPress={() => onLongPressTile(photo)} />
-                  </View>
-                ))}
-              </View>
-            </View>
-          ))}
-        </ScrollView>
+        <SectionList
+          sections={rowSections}
+          keyExtractor={(item) => item.key}
+          renderItem={renderRow}
+          renderSectionHeader={renderSectionHeader}
+          stickySectionHeadersEnabled={false}
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={listEmpty}
+          contentContainerStyle={styles.content}
+        />
       </View>
       {selecting ? (
         <View style={styles.compareBar}>
-          <Button
-            title={t('photos.compareNow', { count: selected.length })}
-            variant="primary"
-            size="lg"
-            disabled={selected.length !== 2}
-            onPress={() => router.push({ pathname: '/body/compare', params: { a: selected[0] ?? '', b: selected[1] ?? '' } })}
-          />
+          <Button title={t('photos.compareNow', { count: selected.length })} variant="primary" size="lg" disabled={selected.length !== 2} onPress={goCompare} />
         </View>
       ) : null}
       {!selecting ? (
@@ -196,9 +236,8 @@ const styles = StyleSheet.create({
   content: { gap: space.md, paddingHorizontal: screenMargin, paddingBottom: space.s96 },
   header: { gap: space.sm },
   accessoryRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  grid: { flexDirection: 'row', gap: space.xs },
+  cell: { flex: 1 },
   compareBar: { paddingHorizontal: screenMargin, paddingVertical: space.sm },
-  section: { gap: space.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  cell: { width: '32%' },
   fab: { position: 'absolute', right: screenMargin, width: 56, height: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

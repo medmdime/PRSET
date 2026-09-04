@@ -34,6 +34,21 @@ export default function CalendarScreen() {
 
   const resolve = useCallback((day: string) => dayToWorkouts.get(day) ?? [], [dayToWorkouts]);
 
+  const renderMonth = useCallback(
+    ({ item }: { item: (typeof months)[number] }) => (
+      <View style={styles.month}>
+        <View style={styles.monthHeader}>
+          <Text variant="hSm">{format(item.date, 'MMMM yyyy', { locale })}</Text>
+          <Text variant="caption" tone="t3">
+            {t('calendar.monthSummary', { count: item.count, volume: formatWeight(item.volumeKg, weightUnit, { tonnes: true, locale: appLocale }) })}
+          </Text>
+        </View>
+        <MonthCalendar month={item.date} days={item.days} weekStart={weekStart} onPressDay={(d) => daySheet.current?.open(d)} />
+      </View>
+    ),
+    [locale, appLocale, t, weightUnit, weekStart],
+  );
+
   useEffect(() => {
     const day = typeof params.day === 'string' ? params.day : null;
     if (day && isReady) {
@@ -69,17 +84,10 @@ export default function CalendarScreen() {
         data={months}
         keyExtractor={(m) => m.key}
         contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
-          <View style={styles.month}>
-            <View style={styles.monthHeader}>
-              <Text variant="hSm">{format(item.date, 'MMMM yyyy', { locale })}</Text>
-              <Text variant="caption" tone="t3">
-                {t('calendar.monthSummary', { count: item.count, volume: formatWeight(item.volumeKg, weightUnit, { tonnes: true, locale: appLocale }) })}
-              </Text>
-            </View>
-            <MonthCalendar month={item.date} days={item.days} weekStart={weekStart} onPressDay={(d) => daySheet.current?.open(d)} />
-          </View>
-        )}
+        renderItem={renderMonth}
+        initialNumToRender={2}
+        windowSize={3}
+        removeClippedSubviews
       />
       <View style={styles.footer}>
         <Button title={t('calendar.logPast')} variant="secondary" size="md" onPress={() => pastSheet.current?.open()} />

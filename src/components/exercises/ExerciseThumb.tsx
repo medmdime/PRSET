@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +15,10 @@ export function ExerciseThumb({ name, mediaKey, size = 40, playOnPress }: { name
   const { t } = useTranslation()
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current)
+  }, [])
   const key = mediaKey ?? ''
   const hasFailed = failed.has(key)
   const thumb = mediaUrl(mediaKey, 'thumb')
@@ -26,7 +30,8 @@ export function ExerciseThumb({ name, mediaKey, size = 40, playOnPress }: { name
   const onPress = () => {
     if (!playable) return
     setPlaying(true)
-    setTimeout(() => setPlaying(false), 3000)
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => setPlaying(false), 3000)
   }
 
   const content = (

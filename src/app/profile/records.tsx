@@ -1,7 +1,7 @@
 import { desc } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useRouter } from 'expo-router';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';
 
@@ -42,11 +42,16 @@ export default function AllRecordsScreen() {
 
   const { data } = useLiveQuery(db.select().from(personalRecords).orderBy(desc(personalRecords.achievedAt)));
   const all = useMemo(() => [...((data ?? []) as PersonalRecord[])], [data]);
+  const indexById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const v of index) m.set(v.id, v.name);
+    return m;
+  }, [index]);
   const names = useMemo(() => {
     const m = new Map<string, string>();
-    for (const r of all) m.set(r.exerciseId, index.find((v) => v.id === r.exerciseId)?.name ?? r.exerciseId);
+    for (const r of all) m.set(r.exerciseId, indexById.get(r.exerciseId) ?? r.exerciseId);
     return m;
-  }, [all, index]);
+  }, [all, indexById]);
   const exercises = useMemo(
     () => [...names.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, locale)),
     [names, locale],
@@ -59,6 +64,13 @@ export default function AllRecordsScreen() {
 
   const exerciseName = exerciseId != null ? (names.get(exerciseId) ?? exerciseId) : null;
   const kindLabel = kind == null ? null : kind === 'reps_at_weight' ? t('records.kind.reps') : t(`records.kind.${kind}`);
+
+  const renderItem = useCallback(
+    ({ item }: { item: PersonalRecord }) => (
+      <RecordRow record={item} exerciseName={names.get(item.exerciseId) ?? item.exerciseId} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: item.workoutId } })} />
+    ),
+    [names, router],
+  );
 
   return (
     <Screen title={t('profile.records')} fixed>
@@ -77,9 +89,10 @@ export default function AllRecordsScreen() {
       <FlatList
         data={visible}
         keyExtractor={(r) => r.id}
-        renderItem={({ item }) => (
-          <RecordRow record={item} exerciseName={names.get(item.exerciseId) ?? item.exerciseId} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: item.workoutId } })} />
-        )}
+        renderItem={renderItem}
+        initialNumToRender={15}
+        windowSize={7}
+        removeClippedSubviews
         ListEmptyComponent={<EmptyState title={t('records.empty')} />}
         contentContainerStyle={styles.list}
         onEndReached={() => setLimit((n) => n + RECORDS_PAGE)}

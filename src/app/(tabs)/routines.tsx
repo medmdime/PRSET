@@ -2,8 +2,8 @@
 // folders with counts and menus, cards with ⋯ everywhere, move chooser,
 // DragList resync, skeleton loading, single scroll surface.
 
-import React, { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -22,13 +22,18 @@ import { RoutineCard } from '@/components/routines/RoutineCard';
 import { RoutineMenuSheet, type RoutineMenuSheetHandle } from '@/components/routines/RoutineMenuSheet';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 import { db } from '@/db/client';
-import { deleteFolder, reorderFolders, reorderRoutines } from '@/db/repo/routines';
+import { deleteFolder, reorderRoutines, type RoutineTree } from '@/db/repo/routines';
+import type { folders } from '@/db/schema';
 import { useRoutines } from '@/store/routines-query';
 import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
+
+type Folder = typeof folders.$inferSelect;
+
+type RoutinesRow = { key: string; kind: 'folder'; folder: Folder } | { key: string; kind: 'routine'; routine: RoutineTree };
 
 export default function RoutinesScreen() {
   const { t } = useTranslation();
@@ -41,40 +46,73 @@ export default function RoutinesScreen() {
   const menuRef = useRef<RoutineMenuSheetHandle>(null);
   const moveRef = useRef<MoveRoutineSheetHandle>(null);
 
-  const byFolder = new Map<string, typeof trees>();
-  for (const r of trees) {
-    if (r.folderId) {
-      const list = byFolder.get(r.folderId) ?? [];
-      list.push(r);
-      byFolder.set(r.folderId, list);
+  const byFolder = useMemo(() => {
+    const m = new Map<string, typeof trees>();
+    for (const r of trees) {
+      if (r.folderId) {
+        const list = m.get(r.folderId) ?? [];
+        list.push(r);
+        m.set(r.folderId, list);
+      }
     }
-  }
-  const loose = trees.filter((r) => !r.folderId);
-  const toggle = (id: string) => {
-    const next = { ...open, [id]: !open[id] };
-    setOpen(next);
-    kvSetJSON('routines.expandedFolders', next);
-  };
-  const start = async (routineId: string) => {
-    if (useActiveWorkout.getState().workout) {
-      const ok = await confirm({
-        title: t('workout.activeExists.title'),
-        body: t('workout.activeExists.body'),
-        confirmLabel: t('workout.resume'),
-        cancelLabel: t('common.cancel'),
-      });
-      if (ok !== true) return;
+    return m;
+  }, [trees]);
+  const loose = useMemo(() => trees.filter((r) => !r.folderId), [trees]);
+  // Virtualized outer list: folders then loose routines. Drag reorder lives
+  // only inside an expanded folder (G-059); folder order follows the query.
+  const rows = useMemo<RoutinesRow[]>(
+    () => [...folderRows.map((f) => ({ key: `folder-${f.id}`, kind: 'folder' as const, folder: f })), ...loose.map((r) => ({ key: `routine-${r.id}`, kind: 'routine' as const, routine: r }))],
+    [folderRows, loose],
+  );
+  const toggle = useCallback((id: string) => {
+    setOpen((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      kvSetJSON('routines.expandedFolders', next);
+      return next;
+    });
+  }, []);
+  const start = useCallback(
+    async (routineId: string) => {
+      if (useActiveWorkout.getState().workout) {
+        const ok = await confirm({
+          title: t('workout.activeExists.title'),
+          body: t('workout.activeExists.body'),
+          confirmLabel: t('workout.resume'),
+          cancelLabel: t('common.cancel'),
+        });
+        if (ok !== true) return;
+        router.push('/logger');
+        return;
+      }
+      await useActiveWorkout.getState().startFromRoutine(routineId);
       router.push('/logger');
-      return;
-    }
-    await useActiveWorkout.getState().startFromRoutine(routineId);
-    router.push('/logger');
-  };
-  const askDeleteFolder = (folder: { id: string; name: string }) => {
+    },
+    [router, t],
+  );
+  const askDeleteFolder = useCallback((folder: { id: string; name: string }) => {
     confirm({ title: t('routines.folders.deleteTitle', { name: folder.name }), body: t('routines.folders.deleteBody'), confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), destructive: true }).then((ok) => {
       if (ok) deleteFolder(db, folder.id);
     });
-  };
+  }, [t]);
+
+  const renderRow = useCallback(
+    ({ item }: { item: RoutinesRow }) => {
+      if (item.kind === 'routine') {
+        const r = item.routine;
+        return <RoutineCard routine={r} onStart={() => start(r.id)} onMenu={() => menuRef.current?.present(r.id)} />;
+      }
+      const folder = item.folder;
+      return (
+        <FolderRow folder={folder} count={byFolder.get(folder.id)?.length ?? 0} expanded={!!open[folder.id]} onToggle={() => toggle(folder.id)}
+          onRename={() => folderRef.current?.presentRename(folder)} onDelete={() => askDeleteFolder(folder)}>
+          <DragList data={byFolder.get(folder.id) ?? []} keyExtractor={(r) => r.id} onReorder={(ids) => reorderRoutines(db, folder.id, ids)}
+            renderItem={({ item: r }) => <RoutineCard routine={r} onStart={() => start(r.id)} onMenu={() => menuRef.current?.present(r.id)} />}
+          />
+        </FolderRow>
+      );
+    },
+    [byFolder, open, askDeleteFolder, start, toggle],
+  );
 
   const accessory = (
     <View style={styles.accessory}>
@@ -123,22 +161,14 @@ export default function RoutinesScreen() {
   return (
     <Screen title={t('routines.title')} accessory={accessory} fixed>
       {explorer}
-      <ScrollView contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}>
-        <Text variant="micro" tone="t3">{t('workout.myRoutines')}</Text>
-        <DragList data={folderRows} keyExtractor={(f) => f.id} onReorder={(ids) => reorderFolders(db, ids)}
-          renderItem={({ item: folder }) => (
-            <FolderRow folder={folder} count={byFolder.get(folder.id)?.length ?? 0} expanded={!!open[folder.id]} onToggle={() => toggle(folder.id)}
-              onRename={() => folderRef.current?.presentRename(folder)} onDelete={() => askDeleteFolder(folder)}>
-              <DragList data={byFolder.get(folder.id) ?? []} keyExtractor={(r) => r.id} onReorder={(ids) => reorderRoutines(db, folder.id, ids)}
-                renderItem={({ item: r }) => <RoutineCard routine={r} onStart={() => start(r.id)} onMenu={() => menuRef.current?.present(r.id)} />}
-              />
-            </FolderRow>
-          )}
-        />
-        <DragList data={loose} keyExtractor={(r) => r.id} onReorder={(ids) => reorderRoutines(db, null, ids)}
-          renderItem={({ item: r }) => <RoutineCard routine={r} onStart={() => start(r.id)} onMenu={() => menuRef.current?.present(r.id)} />}
-        />
-      </ScrollView>
+      <FlatList
+        data={rows}
+        keyExtractor={(item) => item.key}
+        renderItem={renderRow}
+        removeClippedSubviews
+        ListHeaderComponent={<Text variant="micro" tone="t3">{t('workout.myRoutines')}</Text>}
+        contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
+      />
       <FolderSheet ref={folderRef} />
       <RoutineMenuSheet ref={menuRef} onMove={(id) => moveRef.current?.present(id)} />
       <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
