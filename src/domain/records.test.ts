@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { SetLike } from './calc';
-import { buildBests, detectRecords, emptyBests, finalRecords, formatRecordValue, musclesOf, recordSetIndices } from './records';
+import { buildBests, detectRecords, emptyBests, finalRecords, formatRecordDelta, formatRecordValue, musclesOf, recordSetIndices } from './records';
 
 const set = (weightKg: number, reps: number, setType: SetLike['setType'] = 'N', completed = true): SetLike => ({ weightKg, reps, setType, completed });
 
@@ -80,6 +80,21 @@ describe('formatRecordValue (spec 03 §3.10b)', () => {
   test('reps_at_weight renders a rep count', () => {
     expect(formatRecordValue('reps_at_weight', 1, 'kg')).toBe('1 rep');
     expect(formatRecordValue('reps_at_weight', 12, 'kg')).toBe('12 reps');
+  });
+});
+
+describe('formatRecordDelta (spec 03 §3.10b)', () => {
+  test('null previous (first record) → no delta', () => {
+    expect(formatRecordDelta('max_weight', 100, null, 'kg')).toBeNull();
+  });
+
+  test('weight kinds render the kg improvement', () => {
+    expect(formatRecordDelta('max_weight', 102.5, 100, 'kg')).toBe('2,5 kg');
+  });
+
+  test('reps_at_weight renders the rep improvement', () => {
+    expect(formatRecordDelta('reps_at_weight', 9, 8, 'kg')).toBe('1 rep');
+    expect(formatRecordDelta('reps_at_weight', 12, 9, 'kg')).toBe('3 reps');
   });
 });
 

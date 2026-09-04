@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next';
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
 import { Text } from '@/components/ui/Text';
 import { Stepper } from '@/components/ui/Stepper';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { BarbellDrawing } from '@/components/logger/BarbellDrawing';
 import { PlateInventorySheet } from '@/components/settings/PlateInventorySheet';
-import { computePlates, groupPlates, resolveBarKg, smallestIncrementKg } from '@/domain/plates';
+import { barOptionKey, computePlates, groupPlates, resolveBarKg, smallestIncrementKg } from '@/domain/plates';
+import { isValidBar } from '@/domain/settings-ranges';
 import { formatNumber, kgToUnit } from '@/domain/calc';
 import { getCatalogExercise } from '@/catalog/index';
 import { db } from '@/db/client';
@@ -64,15 +66,20 @@ export function PlateCalculatorSheet() {
     return resolveBarKg(prefsBar, catBar, settings.barKg);
   }, [exerciseId, view, settings.barKg]);
 
-  const [barChoice, setBarChoice] = useState<string>(String(barKg));
+  const [barChoice, setBarChoice] = useState<string>(barOptionKey(barKg));
+  const [customBar, setCustomBar] = useState<string>(String(barKg));
 
   React.useEffect(() => {
-    setBarChoice(String(barKg));
+    setBarChoice(barOptionKey(barKg));
+    if (barOptionKey(barKg) === 'custom') setCustomBar(String(barKg));
   }, [barKg]);
 
   const handleBarChange = (key: string) => {
     setBarChoice(key);
-    if (key === 'other') return;
+    if (key === 'custom') {
+      setCustomBar(String(barKg));
+      return;
+    }
     const n = parseFloat(key);
     if (!Number.isNaN(n)) {
       try {
@@ -80,6 +87,19 @@ export function PlateCalculatorSheet() {
       } catch {}
     }
   };
+
+  const handleCustomBar = (txt: string) => {
+    setCustomBar(txt);
+    const n = Number(txt.replace(',', '.'));
+    if (isValidBar(n)) {
+      try {
+        setExercisePrefs(db, exerciseId, { barKg: n });
+      } catch {}
+    }
+  };
+
+  const customBarKg = Number(customBar.replace(',', '.'));
+  const effectiveBarKg = barChoice === 'custom' ? (isValidBar(customBarKg) ? customBarKg : barKg) : parseFloat(barChoice) || barKg;
 
   const initialTarget = useMemo(() => {
     if (!focused) return 100;
@@ -115,9 +135,9 @@ export function PlateCalculatorSheet() {
   }, [openSetId]);
 
   const step = smallestIncrementKg(inventory) || 2.5;
-  const result = useMemo(() => computePlates(targetKg, parseFloat(barChoice) || barKg, inventory), [targetKg, barChoice, barKg, inventory]);
+  const result = useMemo(() => computePlates(targetKg, effectiveBarKg, inventory), [targetKg, effectiveBarKg, inventory]);
   const groups = useMemo(() => groupPlates(result.perSide), [result.perSide]);
-  const perSideText = groups.length ? groups.map((g) => `${g.count} × ${g.kg}`).join(' · ') : '—';
+  const perSideText = groups.length ? groups.map((g) => t('plates.perSideList', { count: g.count, kg: g.kg })).join(' · ') : '—';
   const displayTarget = formatNumber(kgToUnit(targetKg, weightUnit), 'fr', 2);
   const closest = result.loadedKg;
 
@@ -137,8 +157,8 @@ export function PlateCalculatorSheet() {
     { key: '20', label: '20' },
     { key: '15', label: '15' },
     { key: '10', label: '10' },
-    { key: String(settings.barKg), label: `${settings.barKg}` },
-  ].filter((v, i, a) => a.findIndex((x) => x.key === v.key) === i);
+    { key: 'custom', label: t('plates.barOptions.custom') },
+  ];
 
   if (!focused) return null;
 
@@ -149,9 +169,17 @@ export function PlateCalculatorSheet() {
           <Text variant="headline">{t('plates.title')}</Text>
           <View style={styles.barRow}>
             <Text variant="caption" tone="t3">
-              {t('plates.bar', { kg: barChoice })}
+              {t('plates.bar', { kg: effectiveBarKg })}
             </Text>
             <SegmentedControl options={barOptions} value={barChoice} onChange={handleBarChange} />
+            {barChoice === 'custom' ? (
+              <Field
+                value={customBar}
+                onChangeText={handleCustomBar}
+                keyboardType="decimal-pad"
+                error={customBar !== '' && !isValidBar(customBarKg) ? t('errors.invalidNumber') : undefined}
+              />
+            ) : null}
           </View>
           <View style={styles.targetRow}>
             <Text variant="caption">{t('plates.target')}</Text>
@@ -159,7 +187,7 @@ export function PlateCalculatorSheet() {
               value={targetKg}
               onChange={setTargetKg}
               step={step}
-              min={parseFloat(barChoice) || barKg}
+              min={effectiveBarKg}
               max={300}
               format={(n) => `${formatNumber(kgToUnit(n, weightUnit), 'fr', 2)} ${weightUnit}`}
             />
@@ -167,13 +195,14 @@ export function PlateCalculatorSheet() {
               {displayTarget} {weightUnit} total
             </Text>
           </View>
-          <BarbellDrawing perSide={result.perSide} barKg={parseFloat(barChoice) || barKg} />
+          <BarbellDrawing perSide={result.perSide} barKg={effectiveBarKg} />
           <Text variant="caption">
             {t('plates.perSide')} {perSideText}
           </Text>
           {result.unreachable ? (
             <Text variant="caption" tone="warm">
-              {t('plates.remainder', { kg: formatNumber(result.remainderKg, 'fr', 2) })} — {formatNumber(kgToUnit(closest, weightUnit), 'fr', 2)} {weightUnit} possible
+              {t('plates.remainder', { kg: formatNumber(result.remainderKg, 'fr', 2) })} —{' '}
+              {t('plates.unreachable', { kg: formatNumber(kgToUnit(closest, weightUnit), 'fr', 2) })}
             </Text>
           ) : null}
           <Text variant="caption" tone="t3">

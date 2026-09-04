@@ -13,6 +13,9 @@ interface PickerState {
   openPicker: (req: PickerRequest) => void;
   consume: () => PickerRequest | null;
   close: () => void;
+  /** Id of an exercise just created from the picker: the picker pre-selects it once, then clears it. */
+  preselectId: string | null;
+  setPreselectId: (id: string | null) => void;
 }
 
 export const usePickerStore = create<PickerState>((set, get) => ({
@@ -24,4 +27,6 @@ export const usePickerStore = create<PickerState>((set, get) => ({
     return r;
   },
   close: () => set({ request: null }),
+  preselectId: null,
+  setPreselectId: (preselectId) => set({ preselectId }),
 }));

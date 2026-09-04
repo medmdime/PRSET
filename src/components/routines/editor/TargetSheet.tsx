@@ -15,7 +15,8 @@ import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
 import { getCatalogExercise } from '@/catalog/index';
 import type { MeasureType, SetType } from '@/domain/enums';
-import { formatChrono, formatNumber } from '@/domain/calc';
+import { formatChrono, formatNumber, kgToUnit, unitToKg as toKg } from '@/domain/calc';
+import { useLocale } from '@/lib/locale';
 import { useRoutineEditor } from '@/store/routine-editor';
 import { useSettings } from '@/store/settings';
 import { space } from '@/theme/tokens';
@@ -35,11 +36,13 @@ function kindsFor(mt: MeasureType): Kind[] {
 
 export const TargetSheet = forwardRef<TargetSheetHandle>(function TargetSheet(_, ref) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const sheetRef = useRef<SheetHandle>(null);
   const weightUnit = useSettings((s) => s.weightUnit);
   const weightIncrement = useSettings((s) => s.weightIncrement);
   const [localId, setLocalId] = useState<string | null>(null);
   const [setId, setSetId] = useState<string | null>(null);
+  const [rowN, setRowN] = useState(1);
   const [measure, setMeasure] = useState<MeasureType>('weight_reps');
   const [kind, setKind] = useState<Kind>('range');
   const [reps, setReps] = useState(8);
@@ -60,6 +63,7 @@ export const TargetSheet = forwardRef<TargetSheetHandle>(function TargetSheet(_,
       const mt = (getCatalogExercise(ex.exerciseId)?.t ?? 'weight_reps') as MeasureType;
       setLocalId(lid);
       setSetId(sid);
+      setRowN(ex.sets.findIndex((x) => x.id === sid) + 1);
       setMeasure(mt);
       if (mt === 'duration') {
         setKind('duration');
@@ -76,7 +80,7 @@ export const TargetSheet = forwardRef<TargetSheetHandle>(function TargetSheet(_,
         setKind('reps');
         setReps(s.targetRepsMin ?? s.targetRepsMax ?? 8);
       }
-      setWeight(s.targetWeightKg ?? 0);
+      setWeight(kgToUnit(s.targetWeightKg ?? 0, weightUnit));
       setRpe(s.targetRpe);
       setSetType(s.setType);
       sheetRef.current?.present();
@@ -105,7 +109,7 @@ export const TargetSheet = forwardRef<TargetSheetHandle>(function TargetSheet(_,
           : {
               targetRepsMin: activeKind === 'range' ? Math.min(from, to) : reps,
               targetRepsMax: activeKind === 'range' ? Math.max(from, to) : reps,
-              targetWeightKg: weight > 0 ? weight : null,
+              targetWeightKg: weight > 0 ? toKg(weight, weightUnit) : null,
               targetDurationS: null,
               targetDistanceM: null,
               targetRpe: rpe,
@@ -116,7 +120,7 @@ export const TargetSheet = forwardRef<TargetSheetHandle>(function TargetSheet(_,
   };
 
   return (
-    <Sheet ref={sheetRef} snapPoints={['70%']} title={t('routines.targets.title')}>
+    <Sheet ref={sheetRef} snapPoints={['70%']} title={t('routines.targets.title', { n: rowN })}>
       <View style={styles.content}>
         <SegmentedControl options={kinds.map((k) => ({ key: k, label: t(`routines.targets.kind.${k}`) }))} value={activeKind} onChange={(k) => setKind(k as Kind)} />
         {activeKind === 'reps' ? (
@@ -132,10 +136,13 @@ export const TargetSheet = forwardRef<TargetSheetHandle>(function TargetSheet(_,
         ) : null}
         {activeKind === 'duration' ? <Stepper value={duration} onChange={setDuration} step={15} min={15} max={7200} format={(n) => formatChrono(n)} /> : null}
         {activeKind === 'distance' ? (
-          <Stepper value={distanceKm} onChange={setDistanceKm} step={0.5} min={0.5} max={100} format={(n) => `${formatNumber(n, 'fr', 2)} km`} />
+          <Stepper value={distanceKm} onChange={setDistanceKm} step={0.5} min={0.5} max={100} format={(n) => `${formatNumber(n, locale, 2)} km`} />
         ) : null}
         {measure !== 'duration' && measure !== 'cardio' ? (
-          <Stepper value={weight} onChange={setWeight} step={weightIncrement} min={0} max={500} format={(n) => `${formatNumber(n, 'fr', 2)} ${weightUnit}`} />
+          <View style={styles.field}>
+            <Text variant="caption">{t('routines.targets.weight')}</Text>
+            <Stepper value={weight} onChange={setWeight} step={weightIncrement} min={0} max={500} format={(n) => `${formatNumber(n, locale, 2)} ${weightUnit}`} />
+          </View>
         ) : null}
         <Text variant="caption">{t('routines.targets.rpe')}</Text>
         <View style={styles.rpe}>
@@ -143,6 +150,7 @@ export const TargetSheet = forwardRef<TargetSheetHandle>(function TargetSheet(_,
             <Chip key={v} label={String(v).replace('.', ',')} selected={rpe === v} size="sm" onPress={() => setRpe(rpe === v ? null : v)} />
           ))}
         </View>
+        <Text variant="caption">{t('workout.setTypeSheetTitle')}</Text>
         <SegmentedControl
           options={(['W', 'N', 'F', 'D'] as SetType[]).map((k) => ({ key: k, label: t(`setTypes.short.${k}`) }))}
           value={setType}
@@ -156,6 +164,7 @@ export const TargetSheet = forwardRef<TargetSheetHandle>(function TargetSheet(_,
 
 const styles = StyleSheet.create({
   content: { gap: space.md, paddingVertical: space.sm },
+  field: { gap: space.xs },
   range: { gap: space.sm },
   rpe: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
 });

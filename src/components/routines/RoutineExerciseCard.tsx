@@ -30,16 +30,16 @@ export function RoutineExerciseCard({
         <Pressable accessibilityRole="button" onPress={onPress}>
           <Text variant="headline">{view?.name ?? re.exerciseId}</Text>
         </Pressable>
-        {re.restSeconds != null ? (
-          <Text variant="caption" tone="t3">
-            {t('routines.detail.rest', { time: formatChrono(re.restSeconds) })}
-          </Text>
-        ) : null}
         {re.sets.map((s, idx) => (
           <Text key={s.id} variant="caption">
             {t('routines.detail.setLine', { n: idx + 1, target: formatTarget(s as never, (view?.measureType as never) ?? 'weight_reps', weightUnit) })}
           </Text>
         ))}
+        {re.restSeconds != null ? (
+          <Text variant="caption" tone="t3">
+            {t('routines.detail.rest', { time: formatChrono(re.restSeconds) })}
+          </Text>
+        ) : null}
       </Card>
     </View>
   );
@@ -48,5 +48,5 @@ export function RoutineExerciseCard({
 const styles = StyleSheet.create({
   exerciseWrap: { flexDirection: 'row', gap: space.sm },
   supersetBar: { width: 4, borderRadius: radius.pill, alignSelf: 'stretch' },
-  exerciseCard: { flex: 1, gap: 6, padding: space.md },
+  exerciseCard: { flex: 1, gap: 6 },
 });
