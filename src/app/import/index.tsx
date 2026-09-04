@@ -37,6 +37,9 @@ export default function ImportScreen() {
   const params = useLocalSearchParams<{ source?: string; from?: string }>();
   const [source, setSource] = useState<ImportSource | null>(isSource(params.source) ? params.source : null);
   const from = typeof params.from === 'string' ? params.from : null;
+  const fromOnboarding = from === 'onboarding';
+  const returnTo = fromOnboarding ? '/onboarding/backup' : from;
+  const setSettings = useSettings((s) => s.set);
   const weightUnit = useSettings((s) => s.weightUnit);
   const distanceUnit = useSettings((s) => s.distanceUnit);
   const status = useImportStore((s) => s.status);
@@ -50,11 +53,16 @@ export default function ImportScreen() {
     [parsed, index, prior],
   );
 
+  const goFresh = () => {
+    setSettings({ onboardingStep: 'backup' });
+    router.push('/onboarding/backup');
+  };
+
   const onPickFile = async () => {
     const picked = await pickCsvFile();
     if (!picked) return;
     const store = useImportStore.getState();
-    store.beginParsing('hevy', picked.fileName, from);
+    store.beginParsing('hevy', picked.fileName, returnTo);
     await new Promise((r) => setTimeout(r, 0));
     try {
       const layout = detectSourceFromText(picked.text);
@@ -68,7 +76,7 @@ export default function ImportScreen() {
         return;
       }
       setSource(layout);
-      store.beginParsing(layout, picked.fileName, from);
+      store.beginParsing(layout, picked.fileName, returnTo);
       store.setParsed(result);
     } catch {
       store.setError('parse');
@@ -163,6 +171,7 @@ export default function ImportScreen() {
             </Text>
           </Pressable>
         ))}
+        {fromOnboarding ? <Button title={t('import.startFresh')} variant="ghost" size="md" onPress={goFresh} /> : null}
       </Screen>
     );
   }
@@ -195,6 +204,7 @@ export default function ImportScreen() {
           setSource(null);
         }}
       />
+      {fromOnboarding ? <Button title={t('import.startFresh')} variant="ghost" size="md" onPress={goFresh} /> : null}
     </Screen>
   );
 }

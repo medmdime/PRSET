@@ -12,30 +12,41 @@ import type { WorkoutTree } from '@/db/repo/workouts'
 import type { AppLocale } from '@/lib/locale'
 import { space } from '@/theme/tokens';
 
-interface Props {
+interface HeaderProps {
   workout: WorkoutTree;
   locale: AppLocale;
+}
+
+interface MenuProps {
   onEdit: () => void;
   onSaveRoutine: () => void;
   onShare: () => void;
   onDelete: () => void;
 }
 
-/** Header of the workout detail: date range + ⋯ menu (edit · save routine · share · delete). */
-export function DetailHeader({ workout, locale, onEdit, onSaveRoutine, onShare, onDelete }: Props) {
+/** Date line of the workout detail (the title lives in the `Screen` app bar). */
+export function DetailHeader({ workout, locale }: HeaderProps) {
   const { t } = useTranslation()
-  const menuRef = useRef<SheetHandle>(null)
   const dateLocale = locale === 'en' ? enUS : fr
   const date = format(new Date(workout.startedAt), 'EEE d MMM yyyy', { locale: dateLocale })
   const start = format(new Date(workout.startedAt), 'HH:mm', { locale: dateLocale })
   const end = workout.endedAt ? format(new Date(workout.endedAt), 'HH:mm', { locale: dateLocale }) : '—'
 
   return (
-    <View style={styles.row}>
-      <Text variant="caption" tone="t3">
-        {t('workoutDetail.dateRange', { date, start, end })}
-      </Text>
-      <IconButton icon="more-horizontal" label={t('common.moreActions')} size={36} onPress={() => menuRef.current?.present()} />
+    <Text variant="caption" tone="t3">
+      {t('workoutDetail.dateRange', { date, start, end })}
+    </Text>
+  )
+}
+
+/** ⋯ menu of the workout detail (edit · save routine · share · delete). Rendered in the `Screen` app-bar row via `accessory`. */
+export function DetailMenuButton({ onEdit, onSaveRoutine, onShare, onDelete }: MenuProps) {
+  const { t } = useTranslation()
+  const menuRef = useRef<SheetHandle>(null)
+
+  return (
+    <View>
+      <IconButton icon="more-horizontal" label={t('common.moreActions')} size={44} onPress={() => menuRef.current?.present()} />
       <Sheet ref={menuRef} snapPoints={['30%']}>
         <View style={styles.menu}>
           <Button title={t('workout.actions.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); onEdit() }} />
@@ -49,6 +60,5 @@ export function DetailHeader({ workout, locale, onEdit, onSaveRoutine, onShare, 
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   menu: { gap: space.sm },
 })

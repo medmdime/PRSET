@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { DragList } from '@/components/ui/DragList';
+import { IconDragHandle } from '@/components/ui/icons';
+import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import { useActiveWorkout } from '@/store/active-workout';
 import { resolveExercise } from '@/catalog/index';
 import { groupColourIndex } from '@/domain/supersets';
@@ -15,13 +17,15 @@ import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
 import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
-import { SUPERSET, radius, space } from '@/theme/tokens';
+import { SUPERSET, radius, screenMargin, space } from '@/theme/tokens';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ReorderScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const locale = useLocale();
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const workout = useActiveWorkout((s) => s.workout);
   const reorder = useActiveWorkout((s) => s.reorder);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
@@ -35,7 +39,7 @@ export default function ReorderScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
         <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />
         <Text variant="headline">{t('workout.reorder.title')}</Text>
@@ -53,15 +57,13 @@ export default function ReorderScreen() {
           return (
             <View style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }]}>
               {bar ? <View style={[styles.groupBar, { backgroundColor: bar }]} /> : null}
-              <Text variant="bodySm" accessibilityRole="button" accessibilityLabel={t('workout.reorder.handleA11y', { name })}>
-                ≡
-              </Text>
-              <View style={{ flex: 1 }}>
-                <Text variant="headline">{name}</Text>
-                <Text variant="caption" tone="t3">
-                  {item.sets.length} sets
-                </Text>
+              <View style={styles.handle} accessible accessibilityRole="button" accessibilityLabel={t('workout.reorder.handleA11y', { name })}>
+                <IconDragHandle size={24} color={c.t3} />
               </View>
+              <ExerciseThumb name={name} mediaKey={view?.media ?? null} size={32} />
+              <Text variant="headline" numberOfLines={1} ellipsizeMode="tail" style={styles.name}>
+                {name}
+              </Text>
             </View>
           );
         }}
@@ -71,8 +73,10 @@ export default function ReorderScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: space.lg, gap: space.lg },
+  container: { flex: 1, paddingHorizontal: screenMargin, gap: space.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.card },
   groupBar: { width: 4, alignSelf: 'stretch', borderRadius: radius.pill },
+  handle: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  name: { flex: 1, minWidth: 0 },
 });

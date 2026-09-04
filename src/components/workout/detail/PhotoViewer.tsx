@@ -1,19 +1,53 @@
 import React from 'react'
-import { Modal, Pressable, StyleSheet } from 'react-native'
+import { Dimensions, FlatList, Modal, StyleSheet, View } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { Image } from 'expo-image'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-/** Full-screen photo viewer for the workout detail (tap anywhere to close). */
-export function PhotoViewer({ uri, onClose }: { uri: string | null; onClose: () => void }) {
+import { IconButton } from '@/components/ui/IconButton'
+import { screenMargin } from '@/theme/tokens'
+
+interface ViewerPhoto {
+  id: string;
+  uri: string;
+}
+
+interface Props {
+  photos: ViewerPhoto[];
+  index: number | null;
+  onClose: () => void;
+}
+
+/** Full-screen photo viewer for the workout detail: pages horizontally between photos, ✕ to close. */
+export function PhotoViewer({ photos, index, onClose }: Props) {
+  const { t } = useTranslation()
+  const insets = useSafeAreaInsets()
+  const width = Dimensions.get('window').width
   return (
-    <Modal visible={uri != null} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Close" style={styles.backdrop} onPress={onClose}>
-        {uri ? <Image source={{ uri }} contentFit="contain" style={styles.img} /> : null}
-      </Pressable>
+    <Modal visible={index != null} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.backdrop}>
+        {index != null ? (
+          <FlatList
+            data={photos}
+            keyExtractor={(item) => item.id}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            initialScrollIndex={index}
+            getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+            renderItem={({ item }) => <Image source={{ uri: item.uri }} contentFit="contain" style={[styles.img, { width }]} />}
+          />
+        ) : null}
+        <View style={[styles.close, { top: insets.top + 8, right: screenMargin }]}>
+          <IconButton icon="close" label={t('common.close')} size={44} onPress={onClose} />
+        </View>
+      </View>
     </Modal>
   )
 }
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', alignItems: 'center', justifyContent: 'center' },
-  img: { width: '100%', height: '100%' },
+  img: { height: '100%' },
+  close: { position: 'absolute' },
 })

@@ -3,11 +3,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
-import { Chip } from '@/components/ui/Chip';
 import { IconChevronRight } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
+import { buildExerciseRowA11y } from '@/components/exercises/row-a11y';
 import type { ExerciseView } from '@/catalog/types';
 
 export const ExerciseRow = React.memo(function ExerciseRow({
@@ -25,10 +25,19 @@ export const ExerciseRow = React.memo(function ExerciseRow({
   const { c } = useTheme();
   const { t } = useTranslation();
   const selected = selectedOrder != null;
+  const accessibilityLabel = buildExerciseRowA11y({
+    base: t('exercises.rowA11y', {
+      name: view.name,
+      muscle: t(`muscles.${view.primaryMuscle}`),
+      equipment: t(`equipment.${view.equipment}`),
+    }),
+    customSuffix: view.isCustom ? t('exercises.customA11y') : null,
+    selectedSuffix: selected ? t('exercises.selectedPosition', { n: selectedOrder }) : null,
+  });
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={view.name}
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }]}
     >
@@ -38,7 +47,13 @@ export const ExerciseRow = React.memo(function ExerciseRow({
           <Text variant="headline" numberOfLines={1} style={styles.name}>
             {view.name}
           </Text>
-          {view.isCustom ? <Chip label={t('exercises.custom')} size="sm" selected={false} /> : null}
+          {view.isCustom ? (
+            <View style={[styles.perso, { backgroundColor: c.s2 }]}>
+              <Text variant="micro" tone="t2">
+                {t('exercises.custom')}
+              </Text>
+            </View>
+          ) : null}
         </View>
         <Text variant="caption" tone="t3">
           {t(`muscles.${view.primaryMuscle}`)} · {t(`equipment.${view.equipment}`)}
@@ -70,11 +85,12 @@ export const ExerciseRow = React.memo(function ExerciseRow({
 });
 
 const styles = StyleSheet.create({
-  row: { height: 56, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderWidth: 1, borderRadius: radius.md },
+  row: { height: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderWidth: 1, borderRadius: radius.md },
   thumb: { width: 40, height: 40 },
   texts: { flex: 1, gap: 2 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { flexShrink: 1 },
+  perso: { height: 20, paddingHorizontal: space.sm, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   box: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   order: { textAlign: 'center' },
 });

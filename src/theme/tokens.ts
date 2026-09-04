@@ -117,6 +117,10 @@ export const type = {
   caption: { fontFamily: fonts.sansMedium, fontSize: 13, lineHeight: 18, letterSpacing: -0.13 },
   /** 11 / 1.2 / +0.02em, uppercase — column labels (SÉRIE, KG, REPS), section labels */
   micro: { fontFamily: fonts.sansBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.66, textTransform: 'uppercase' as const },
+  /** 10 caps / 700 / tracking 6 % — rest banner label (board) */
+  microSm: { fontFamily: fonts.sansBold, fontSize: 10, lineHeight: 12, letterSpacing: 0.6, textTransform: 'uppercase' as const },
+  /** 12 / 700 — rest banner actions (−15 s / +15 s / Passer, board) */
+  labelSm: { fontFamily: fonts.sansBold, fontSize: 12, lineHeight: 16, letterSpacing: -0.24 },
   /** 18 / 1.2 — tabular numbers: mandatory in the logger */
   num: { fontFamily: fonts.sansSemiBold, fontSize: 18, lineHeight: 22, letterSpacing: -0.36, fontVariant: ['tabular-nums'] as const },
   /** 30 / 1.13 — summary figures, celebration */
@@ -138,7 +142,7 @@ export const type = {
 // ── Grid & shapes ────────────────────────────────────────────────────
 
 /** Radii: board contract — CTA 8 · ghost 4 · card 12 · control 12 · row 10 (legacy keys kept) */
-export const radius = { xs: 4, sm: 8, md: 12, lg: 16, sheet: 24, pill: 999, cta: 8, ghost: 4, card: 12, control: 12, row: 10 } as const;
+export const radius = { xs: 4, sm: 8, md: 12, lg: 16, sheet: 24, pill: 999, cta: 8, ghost: 4, card: 12, control: 12, row: 10, pillSm: 9 } as const;
 
 /** 4-pt grid. Intermediate values are not invented. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 40 } as const;

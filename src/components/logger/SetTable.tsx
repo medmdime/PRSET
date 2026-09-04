@@ -42,7 +42,7 @@ export function SetTable({
     <View style={styles.container}>
       <View style={styles.header}>
         {cols.map((c) => (
-          <Text key={c.key} variant="micro" tone="t3" style={{ width: c.width, textAlign: 'center' }}>
+          <Text key={c.key} variant="micro" tone="t2" style={{ width: c.width, textAlign: 'center' }}>
             {t(c.label)}
           </Text>
         ))}
@@ -78,5 +78,5 @@ export function SetTable({
 
 const styles = StyleSheet.create({
   container: { gap: space.xs },
-  header: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.xs },
+  header: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.sm },
 });

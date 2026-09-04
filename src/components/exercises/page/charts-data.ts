@@ -77,3 +77,18 @@ export function distancePoints(entries: HistoryEntry[]): LinePoint[] {
     return { t: e.workout.startedAt, v, workoutId: e.workout.id };
   });
 }
+
+/** Pace of the workout in min/km: total completed duration over total completed distance (cardio). */
+export function pacePoints(entries: HistoryEntry[]): LinePoint[] {
+  return entries.map((e) => {
+    let distanceM = 0;
+    let durationS = 0;
+    for (const s of e.sets) {
+      if (!s.completed) continue;
+      distanceM += s.distanceM ?? 0;
+      durationS += s.durationS ?? 0;
+    }
+    const v = distanceM > 0 ? durationS / 60 / (distanceM / 1000) : 0;
+    return { t: e.workout.startedAt, v, workoutId: e.workout.id };
+  });
+}

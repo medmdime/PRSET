@@ -5,7 +5,7 @@ import { db } from '@/db/client';
 import * as workoutsRepo from '@/db/repo/workouts';
 import { setExercisePrefs } from '@/db/repo/exercises';
 import type { WorkoutTargetSet, WorkoutTree } from '@/db/repo/workouts';
-import { formatChrono } from '@/domain/calc';
+import { formatChrono, pastChronoLabel } from '@/domain/calc';
 import { defaultTitleKey } from '@/domain/workout-title';
 import { countSets, nextSupersetGroup } from '@/domain/active-workout-helpers';
 import { deviceId } from '@/lib/device';
@@ -858,6 +858,7 @@ export function useChrono(): string {
   const workout = useActiveWorkout((s) => s.workout);
   const mode = useActiveWorkout((s) => s.mode);
   const frozenDurationS = useActiveWorkout((s) => s.frozenDurationS);
+  const summaryEndedAt = useActiveWorkout((s) => s.summaryDraft?.endedAt);
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
     if (!workout || mode === 'edit' || mode === 'past') return;
@@ -867,8 +868,8 @@ export function useChrono(): string {
   if (!workout) return formatChrono(0);
   // Edit mode: frozen chrono (endedAt − startedAt), never ticks.
   if (mode === 'edit') return formatChrono(frozenDurationS);
-  // Past mode (spec 03.12): chrono frozen at 0, never ticks.
-  if (mode === 'past') return formatChrono(0);
+  // Past mode (spec 03.12): "—" until an end time is set, never ticks.
+  if (mode === 'past') return pastChronoLabel(workout.startedAt, summaryEndedAt);
   const elapsed = Math.max(0, Math.floor((nowMs - workout.startedAt) / 1000));
   return formatChrono(elapsed);
 }

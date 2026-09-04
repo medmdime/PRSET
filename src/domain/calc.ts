@@ -75,6 +75,10 @@ export const formatChrono = (totalSeconds: number): string => {
   return `${h > 0 ? `${h}:` : ''}${mm}:${String(sec).padStart(2, '0')}`;
 };
 
+/** Past-log chrono (spec 03 §3.2): "—" until an end time is set, else the duration. */
+export const pastChronoLabel = (startedAt: number, endedAt: number | null | undefined): string =>
+  endedAt == null ? '—' : formatChrono(workoutDurationS(startedAt, endedAt));
+
 /** "1 h 12" / "48 min" for stat chips and Strava descriptions. */
 export const formatDurationHuman = (totalSeconds: number, locale: 'fr' | 'en' = 'fr'): string => {
   const s = Math.max(0, Math.floor(totalSeconds));

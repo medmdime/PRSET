@@ -1,6 +1,6 @@
 # G-003 · Onboarding backup and restore flow to spec (shared RestoreFlow)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/01-onboarding.md` §Backup/Restore (lines 285-330), `docs/screens/09-support-import-backup.md` §R1 (lines 220-260)
@@ -24,12 +24,19 @@ Make the onboarding backup step and the settings restore route real: no `common.
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "common.soon" src/app/onboarding/backup.tsx` → 0 matches.
-- [ ] `grep -n "RestoreFlow" src/app/onboarding/backup.tsx src/app/settings/backup/restore.tsx` → both import it.
-- [ ] `grep -n "found\|notFound\|restoring\|done" src/components/backup/RestoreFlow.tsx` shows the state machine.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -rn "common.soon" src/app/onboarding/backup.tsx` → 0 matches.
+- [x] `grep -n "RestoreFlow" src/app/onboarding/backup.tsx src/app/settings/backup/restore.tsx` → both import it.
+- [x] `grep -n "found\|notFound\|restoring\|done" src/components/backup/RestoreFlow.tsx` shows the state machine.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Shared `RestoreFlow` (spec 09 §R1) used by onboarding restore and the new
+  `/settings/backup/restore` route; restore merges via `sync('restore')`, never
+  overwrites. Offline goes through `expo-network` (STACK API, not NetInfo).
+- White Google button uses the `c.primary`/`c.ink` tokens (no literal) so it is
+  white in the default dark register; propose-mode dock is now "Plus tard".
+- `settings/_layout.tsx` lists no screens, so no registration change was needed.
+- // TODO(visual): human eye on the found Card, the restoring Sheet, and the
+  propose-mode dock (single "Plus tard" primary + branded Google button in body).

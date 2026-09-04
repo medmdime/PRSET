@@ -38,12 +38,9 @@ export function UpdateRoutineSheet({
           {t('workout.updateRoutine.body')}
         </Text>
         {diffs.map((d) => (
-          <View key={d.exerciseId} style={styles.row}>
-            <Text variant="bodySm">{d.name}</Text>
-            <Text variant="caption" tone="t3">
-              {d.from} → {d.to}
-            </Text>
-          </View>
+          <Text key={d.exerciseId} variant="bodySm">
+            {t('workout.updateRoutine.row', { exercise: d.name, from: d.from, to: d.to })}
+          </Text>
         ))}
         <Button title={t('workout.updateRoutine.confirm')} variant="primary" size="md" onPress={onConfirm} />
         <Button title={t('workout.updateRoutine.keep')} variant="ghost" size="md" onPress={onCancel} />
@@ -54,5 +51,4 @@ export function UpdateRoutineSheet({
 
 const styles = StyleSheet.create({
   content: { gap: space.md, padding: space.lg },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });
