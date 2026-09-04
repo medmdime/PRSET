@@ -1,6 +1,6 @@
 # G-002 · Kit fixes from the completeness audit (Toggle, SegmentedControl, Section, micro token, DragList, ChartFrame, periods)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** —
 - **Spec:** `docs/DESIGN.md` §"Board values (2026-09-03)", `docs/screens/08-settings.md` §rows, `docs/screens/04-routines.md` §reorder
@@ -35,11 +35,11 @@ Fix defects in shared kit components so every screen that uses them snaps to the
 
 ## Acceptance criteria
 
-- [ ] `grep -n "minHeight: 56\|accessibilityRole=\"switch\"" src/components/ui/Toggle.tsx` → 2 matches.
-- [ ] `grep -n "chevron-up\|chevron-down" src/components/ui/DragList.tsx` → 0 matches; `grep -n "accessibilityActions" src/components/ui/DragList.tsx` ≥ 1.
-- [ ] `grep -n "sansBold" src/theme/tokens.ts` includes the `micro` line.
-- [ ] `grep -n "'1M'" src/components/charts/period.ts` ≥ 2.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "minHeight: 56\|accessibilityRole=\"switch\"" src/components/ui/Toggle.tsx` → 2 matches.
+- [x] `grep -n "chevron-up\|chevron-down" src/components/ui/DragList.tsx` → 0 matches; `grep -n "accessibilityActions" src/components/ui/DragList.tsx` ≥ 1.
+- [x] `grep -n "sansBold" src/theme/tokens.ts` includes the `micro` line.
+- [x] `grep -n "'1M'" src/components/charts/period.ts` ≥ 2.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Out of scope
 
@@ -47,4 +47,8 @@ Fix defects in shared kit components so every screen that uses them snaps to the
 
 ## Notes (filled by the implementer)
 
--
+All 7 plan steps implemented in the 7 scoped kit files. No i18n additions needed: `common.moveUp`/`moveDown` and
+`periods.1M` (+ label) already exist in fr.json and en.json. `DashboardPeriod` (settings store) intentionally left
+unchanged — it is a separate union without 1M and nothing in scope asks for it. `PERIODS` order is now
+chronological (`1M` first); existing defaults (`'3M'`) are untouched.
+// TODO(visual): human should check Toggle row alignment inside a Section card, SegmentedControl thumb contrast on s1 cards, and the ChartFrame empty state without CTA.
