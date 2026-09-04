@@ -91,6 +91,7 @@
       "remaining_other": "Plus que {{count}} séances pour garder ton streak.",
       "weekDone": "Objectif de la semaine atteint 💪",
       "editGoal": "Modifier mon objectif",
+      "sectionLabel": "CETTE SEMAINE",
       "title": "🔥 {{count}} semaine"
     },
     "delete": {

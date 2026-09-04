@@ -91,6 +91,7 @@
       "remaining_other": "{{count}} more workouts to keep your streak.",
       "weekDone": "Weekly goal reached 💪",
       "editGoal": "Change my goal",
+      "sectionLabel": "THIS WEEK",
       "title": "🔥 {{count}} week"
     },
     "delete": {
