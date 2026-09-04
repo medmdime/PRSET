@@ -80,6 +80,7 @@ export default function AboutScreen() {
       {__DEV__ ? (
         <Section title={t('settings.pages.about.devTools')}>
           <Row label={t('settings.pages.about.devKit')} chevron onPress={() => router.push('/dev/kit')} />
+          <Row label={t('settings.pages.about.devMedia')} chevron onPress={() => router.push('/dev/media')} />
           <Row label={t('settings.pages.about.devSeed')} chevron onPress={() => router.push('/dev/seed')} />
           <Row label={t('settings.pages.about.devSilhouette')} chevron onPress={() => router.push('/dev/silhouette')} />
         </Section>

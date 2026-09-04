@@ -101,21 +101,27 @@ function FramesHeader({ mediaKey, primary, secondary, name }: MediaProps) {
     <Animated.View entering={reduceMotion ? undefined : FadeIn.duration(ENTER_MS).easing(EASE_OUT)} style={[styles.mediaWrap, enterStyle]}>
       <Image
         source={{ uri: frames[0] }}
-        cachePolicy="disk"
+        cachePolicy="memory-disk"
         contentFit="cover"
-        transition={200}
+        transition={150}
         recyclingKey={mediaKey ?? ''}
         style={[StyleSheet.absoluteFill, { borderRadius: radius.lg }]}
-        onError={() => setFailed(true)}
+        onError={(e) => {
+          if (__DEV__) console.warn('[media]', frames[0], e.error)
+          setFailed(true)
+        }}
       />
       <AnimatedImage
         source={{ uri: frames[1] }}
-        cachePolicy="disk"
+        cachePolicy="memory-disk"
         contentFit="cover"
-        transition={200}
+        transition={150}
         recyclingKey={`${mediaKey ?? ''}:1`}
         style={[StyleSheet.absoluteFill, { borderRadius: radius.lg }, frameStyle]}
-        onError={() => setFailed(true)}
+        onError={(e) => {
+          if (__DEV__) console.warn('[media]', frames[1], e.error)
+          setFailed(true)
+        }}
       />
     </Animated.View>
   )
@@ -145,11 +151,15 @@ function GifHeader({ gif, mediaKey, primary, secondary, name }: { gif: string } 
       ) : null}
       <Image
         source={{ uri: gif }}
-        cachePolicy="disk"
+        cachePolicy="memory-disk"
         contentFit="contain"
+        transition={150}
         autoplay={!reduceMotion}
         onLoad={() => setLoaded(true)}
-        onError={() => setFailed(true)}
+        onError={(e) => {
+          if (__DEV__) console.warn('[media]', gif, e.error)
+          setFailed(true)
+        }}
         style={styles.media}
       />
     </View>
