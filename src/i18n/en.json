@@ -807,7 +807,8 @@
         "deleteDriveBody": "Deletes the backup file and photos from your Drive. This phone keeps its data.",
         "deleteDriveConfirm2": "Really delete? This cannot be undone.",
         "deleted": "Drive backup deleted",
-        "lastError": "Last attempt failed: {{reason}}"
+        "lastError": "Last attempt failed: {{reason}}",
+        "title": "Backup"
       },
       "units": {
         "weight": "Weight",

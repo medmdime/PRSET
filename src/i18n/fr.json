@@ -807,7 +807,8 @@
         "deleteDriveBody": "Supprime le fichier de sauvegarde et les photos de ton Drive. Ce téléphone garde ses données.",
         "deleteDriveConfirm2": "Vraiment supprimer ? Cette action est définitive.",
         "deleted": "Sauvegarde Drive supprimée",
-        "lastError": "Dernière tentative échouée : {{reason}}"
+        "lastError": "Dernière tentative échouée : {{reason}}",
+        "title": "Sauvegarde"
       },
       "units": {
         "weight": "Poids",

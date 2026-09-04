@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Linking } from 'react-native';
@@ -5,7 +6,6 @@ import { AccessibilityInfo, Linking } from 'react-native';
 import { Row } from '@/components/settings/Row';
 import { Section } from '@/components/settings/Section';
 import { SegmentedRow } from '@/components/settings/SegmentedRow';
-import { SettingsBack } from '@/components/settings/SettingsBack';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -36,6 +36,11 @@ const getHighContrast = () => AccessibilityInfo.isHighTextContrastEnabled?.() ??
 /** S4 · Apparence (screen spec 08). A11y rows mirror the OS settings (read-only). */
 export default function AppearanceScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/settings');
+  };
   const theme = useSettings((s) => s.theme);
   const set = useSettings((s) => s.set);
   const reduceTransparency = useSettings((s) => s.a11yReduceTransparency);
@@ -51,7 +56,7 @@ export default function AppearanceScreen() {
   const effContrast = effectiveA11y(systemContrast, highContrast);
 
   return (
-    <Screen title={t('settings.appearance')} accessory={<SettingsBack />}>
+    <Screen title={t('settings.appearance')} back={goBack}>
       <Section>
         <SegmentedRow
           label={t('settings.pages.appearance.theme')}

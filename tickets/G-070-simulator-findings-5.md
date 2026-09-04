@@ -1,6 +1,6 @@
 # G-070 · Simulator findings, round 5 (settings sub-pages: back on the left, segmented rows overflow, long titles)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-050, G-047, G-051
 - **Spec:** `docs/screens/08-settings.md` §common anatomy, `docs/DESIGN.md` board table

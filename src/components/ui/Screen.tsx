@@ -42,7 +42,7 @@ export function Screen({ title, accessory, fixed, back, backIcon, backLabel, chi
     title || backButton ? (
       <View style={styles.titleRow}>
         {backButton}
-        <View style={styles.titleContent}>{typeof title === 'string' ? <Text variant="screenTitle">{title}</Text> : title}</View>
+        <View style={styles.titleContent}>{typeof title === 'string' ? <Text variant="screenTitle" numberOfLines={2}>{title}</Text> : title}</View>
         {accessory}
       </View>
     ) : null;
