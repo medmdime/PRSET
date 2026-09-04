@@ -1,6 +1,6 @@
 # G-005 · Onboarding questionnaire steps to spec (frequency stepper, preview animation, cards radius)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/01-onboarding.md` lines 185-210
@@ -23,11 +23,14 @@ Make the questionnaire steps match the spec pixel values and behaviours. Every n
 
 ## Acceptance criteria
 
-- [ ] `grep -n "borderRadius: 16" src/components/onboarding/*.tsx` → 0 matches.
-- [ ] `grep -n "withSpring" src/components/onboarding/FrequencyPreview.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "borderRadius: 16" src/components/onboarding/*.tsx` → 0 matches.
+- [x] `grep -n "withSpring" src/components/onboarding/FrequencyPreview.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- FrequencyStep shows the plain number in the Stepper (no `format`), announces the goal sentence via `accessibilityLabel`, duplicated `numXl` Text deleted; unit line pluralised via `t('...unit', { count })`.
+- FrequencyPreview bars all use `c.t1` with `opacity 0.4` below goal; bar height/opacity and goal-line position spring with `withSpring(..., spring('snappy'))` (reduce motion via `ReduceMotion.System`); chart a11y is the goal sentence, visible legend unchanged. Stepper kit still renders its central value in `type.num`, not `type.numXl` — left untouched (`Stepper.tsx` is read-only shared kit); needs a kit change if the spec pixel size is enforced.
+- ExperienceStep cards use `radius.card` + `space.lg`; UI-only change so no new test.
+// TODO(visual): human eye on the preview spring feel and goal-line position on device (feel can't be judged from code).
