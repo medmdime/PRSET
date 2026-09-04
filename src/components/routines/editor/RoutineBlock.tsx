@@ -93,7 +93,7 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
       <Card style={styles.card}>
         <View style={styles.header}>
           <ExerciseThumb name={view?.name ?? block.exerciseId} mediaKey={view?.media ?? null} size={40} />
-          <Pressable style={styles.name} onPress={() => router.push(`/exercise/${block.exerciseId}` as never)}>
+              <Pressable style={styles.name} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: block.exerciseId } })}>
             <Text variant="headline" numberOfLines={1}>
               {view?.name ?? block.exerciseId}
             </Text>
@@ -160,7 +160,7 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
             onPress={() => {
               setPendingReplace(localId);
               menuRef.current?.dismiss();
-              router.push('/exercise/pick?mode=routine' as never);
+              router.push({ pathname: '/exercise/pick', params: { mode: 'routine' } });
             }}
           />
           <Button

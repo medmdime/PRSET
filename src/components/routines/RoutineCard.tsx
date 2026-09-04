@@ -35,7 +35,7 @@ export function RoutineCard({ routine, onStart, onMenu }: { routine: RoutineTree
   const last = routine.lastUsedAt ? t('routines.card.lastUsed', { time: relativeDays(routine.lastUsedAt, now, locale) }) : t('routines.card.neverUsed');
   return (
     <Card>
-      <PressableScale accessibilityRole="button" accessibilityLabel={t('routines.card.a11y', { title: routine.title, count: routine.exercises.length })} onPress={() => router.push(`/routine/${routine.id}` as never)}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={t('routines.card.a11y', { title: routine.title, count: routine.exercises.length })} onPress={() => router.push({ pathname: '/routine/[id]', params: { id: routine.id } })}>
         <Text variant="hSm">{routine.title}</Text>
         <Text variant="caption" tone="t3" numberOfLines={2}>
           {preview}

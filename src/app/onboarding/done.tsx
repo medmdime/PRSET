@@ -38,7 +38,7 @@ export default function DoneScreen() {
       secondaryTitle={t('onboarding.done.explorePrograms')}
       onSecondary={() => {
         router.replace('/(tabs)/routines');
-        router.push('/routine/programs' as never);
+        router.push('/routine/programs');
       }}
     >
       <View style={styles.hero}>

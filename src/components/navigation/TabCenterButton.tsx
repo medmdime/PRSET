@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { spring } from '@/theme/motion';
-import {SHADOW, radius, space} from '@/theme/tokens';
+import { radius, shadows, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { Text } from '../ui/Text';
@@ -29,11 +29,7 @@ export function TabCenterButton({ focused, onPress, label }: { focused: boolean;
           { backgroundColor: c.primary },
           scheme === 'dark'
             ? {
-                shadowColor: SHADOW,
-                shadowOffset: { width: 0, height: 8 },
-                shadowOpacity: 0.5,
-                shadowRadius: 24,
-                elevation: 8,
+                boxShadow: shadows.tabDisc,
               }
             : null,
           animated,

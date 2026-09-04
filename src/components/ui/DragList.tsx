@@ -2,7 +2,15 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { LinearTransition, runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, {
+  LinearTransition,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  type SharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptics } from '@/lib/haptics';
 import { moveChunk } from '@/domain/reorder';
@@ -19,20 +27,25 @@ export interface DragListProps<T> {
 
 const FALLBACK_ROW_H = 64;
 
-/** Pure helper: which index a drag ending `dy` points below/above should land on. */
-function resolveTarget<T>(items: T[], heights: Record<string, number>, getKey: (item: T) => string, start: number, dy: number): number {
+/**
+ * Which index a drag of `dy` from `start` resolves to, walking the shared
+ * height table. Runs on the UI thread (called from the gesture worklet and
+ * from `useAnimatedReaction`), so JS is never involved per frame.
+ */
+function resolveTarget(keys: string[], heights: Record<string, number>, start: number, dy: number): number {
+  'worklet';
   const dir = dy >= 0 ? 1 : -1;
   let remaining = Math.abs(dy);
   let target = start;
   if (dir === 1) {
-    for (let i = start; i < items.length - 1 && remaining > 0; i++) {
-      const h = heights[getKey(items[i] as T)] ?? FALLBACK_ROW_H;
+    for (let i = start; i < keys.length - 1 && remaining > 0; i++) {
+      const h = heights[keys[i] as string] ?? FALLBACK_ROW_H;
       remaining -= h;
       if (remaining >= 0) target = i + 1;
     }
   } else {
     for (let i = start; i > 0 && remaining > 0; i--) {
-      const h = heights[getKey(items[i - 1] as T)] ?? FALLBACK_ROW_H;
+      const h = heights[keys[i - 1] as string] ?? FALLBACK_ROW_H;
       remaining -= h;
       if (remaining >= 0) target = i - 1;
     }
@@ -46,12 +59,15 @@ export function DragList<T>({ data, keyExtractor, renderItem, onReorder, chunkOf
   const dataIds = data.map(keyExtractor).join('|');
   const [ordered, setOrdered] = useState(data);
   const orderedRef = useRef(ordered);
-  const heightsRef = useRef<Record<string, number>>({});
-  const sessionRef = useRef({ start: 0, last: 0 });
+  // Shared height table + key order, read by the worklet that resolves the
+  // drop target. Written from layout callbacks and when the order changes.
+  const heightsSv = useSharedValue<Record<string, number>>({});
+  const keysSv = useSharedValue<string[]>([]);
 
   useEffect(() => {
     orderedRef.current = ordered;
-  }, [ordered]);
+    keysSv.set(ordered.map(keyExtractor));
+  }, [ordered, keysSv, keyExtractor]);
 
   // Resync when `data` changes: the order derives from the data ids.
   useEffect(() => {
@@ -71,21 +87,15 @@ export function DragList<T>({ data, keyExtractor, renderItem, onReorder, chunkOf
     [chunkFn, keyExtractor, onReorder],
   );
 
-  const handleBegin = useCallback((index: number) => {
-    sessionRef.current = { start: index, last: index };
+  const handleBegin = useCallback(() => {
     haptics.rigid();
   }, []);
 
-  const handleDrag = useCallback(
-    (dy: number) => {
-      const session = sessionRef.current;
-      const target = resolveTarget(orderedRef.current, heightsRef.current, keyExtractor, session.start, dy);
-      if (target !== session.last) {
-        sessionRef.current = { start: session.start, last: target };
-        applyMove(session.start, target);
-      }
+  const handleTarget = useCallback(
+    (fromIndex: number, toIndex: number) => {
+      applyMove(fromIndex, toIndex);
     },
-    [applyMove, keyExtractor],
+    [applyMove],
   );
 
   const handleDrop = useCallback(() => {
@@ -110,9 +120,12 @@ export function DragList<T>({ data, keyExtractor, renderItem, onReorder, chunkOf
     [applyMove, chunkFn],
   );
 
-  const recordHeight = useCallback((itemKey: string, height: number) => {
-    heightsRef.current[itemKey] = height;
-  }, []);
+  const recordHeight = useCallback(
+    (itemKey: string, height: number) => {
+      heightsSv.set({ ...heightsSv.get(), [itemKey]: height });
+    },
+    [heightsSv],
+  );
 
   return (
     <View style={styles.container}>
@@ -121,8 +134,10 @@ export function DragList<T>({ data, keyExtractor, renderItem, onReorder, chunkOf
           key={keyExtractor(item)}
           itemKey={keyExtractor(item)}
           index={idx}
+          heightsSv={heightsSv}
+          keysSv={keysSv}
           onBegin={handleBegin}
-          onDrag={handleDrag}
+          onTarget={handleTarget}
           onDrop={handleDrop}
           onMoveUp={handleMoveUp}
           onMoveDown={handleMoveDown}
@@ -155,8 +170,10 @@ function DragRow<T>({
   item,
   itemKey,
   index,
+  heightsSv,
+  keysSv,
   onBegin,
-  onDrag,
+  onTarget,
   onDrop,
   onMoveUp,
   onMoveDown,
@@ -168,8 +185,10 @@ function DragRow<T>({
   item: T;
   itemKey: string;
   index: number;
-  onBegin: (index: number) => void;
-  onDrag: (dy: number) => void;
+  heightsSv: SharedValue<Record<string, number>>;
+  keysSv: SharedValue<string[]>;
+  onBegin: () => void;
+  onTarget: (fromIndex: number, toIndex: number) => void;
   onDrop: () => void;
   onMoveUp: (index: number) => void;
   onMoveDown: (index: number) => void;
@@ -181,17 +200,34 @@ function DragRow<T>({
   const [isActive, setIsActive] = useState(false);
   const scale = useSharedValue(1);
   const indexSv = useSharedValue(index);
+  // Drag session, all on the UI thread: the finger offset, the start index and
+  // a snapshot of the key order taken at grab time.
+  const dySv = useSharedValue(0);
+  const startSv = useSharedValue(index);
+  const keysSnapSv = useSharedValue<string[]>([]);
 
   useEffect(() => {
     indexSv.set(index);
-  }, [index, indexSv]);
+    startSv.set(index);
+  }, [index, indexSv, startSv]);
 
   const setActive = useCallback((value: boolean) => {
     setIsActive(value);
   }, []);
 
+  // The resolved target is derived on the UI thread; JS is scheduled only
+  // when it changes, never per frame.
+  useAnimatedReaction(
+    () => resolveTarget(keysSnapSv.get(), heightsSv.get(), startSv.get(), dySv.get()),
+    (cur, prev) => {
+      if (prev == null || cur === prev) return;
+      scheduleOnRN(onTarget, startSv.get(), cur);
+    },
+    [onTarget],
+  );
+
   // Created once per row identity: the worklet only touches shared values and
-  // crosses to React state through runOnJS — never reads React state directly.
+  // crosses to React through scheduleOnRN — never reads React state directly.
   const gesture = useMemo(
     () =>
       Gesture.Pan()
@@ -199,18 +235,22 @@ function DragRow<T>({
         .maxPointers(1)
         .onStart(() => {
           scale.set(withSpring(1.03, spring('reorder')));
-          runOnJS(onBegin)(indexSv.get());
-          runOnJS(setActive)(true);
+          keysSnapSv.set(keysSv.get());
+          startSv.set(indexSv.get());
+          dySv.set(0);
+          scheduleOnRN(onBegin);
+          scheduleOnRN(setActive, true);
         })
         .onUpdate((e) => {
-          runOnJS(onDrag)(e.translationY);
+          dySv.set(e.translationY);
         })
-        .onEnd(() => {
-          scale.set(withSpring(1, spring('reorder')));
-          runOnJS(setActive)(false);
-          runOnJS(onDrop)();
+        .onEnd((e) => {
+          // Drop carries the release velocity so the settle keeps momentum.
+          scale.set(withSpring(1, spring('reorder', { velocity: e.velocityY / 1000 })));
+          scheduleOnRN(setActive, false);
+          scheduleOnRN(onDrop);
         }),
-    [scale, indexSv, onBegin, onDrag, onDrop, setActive],
+    [scale, indexSv, dySv, startSv, keysSv, keysSnapSv, onBegin, onDrop, setActive],
   );
 
   const animatedLift = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));

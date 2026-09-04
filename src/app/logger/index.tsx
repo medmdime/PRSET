@@ -104,19 +104,19 @@ export default function LoggerScreen() {
   // black screen on the simulator). Skipped for a past-log request: the
   // date sheet owns that empty state instead.
   useEffect(() => {
-    if (!workout && pastDate !== '1') router.replace('/(tabs)/workout' as never);
-  }, [workout, router, pastDate]);
+    if (!workout && !isPastRequest) router.replace('/(tabs)/workout');
+  }, [workout, router, isPastRequest]);
 
   // Past-log entry (G-065): no active workout + `?pastDate=1` presents the
   // T-055 date sheet on mount. Confirming calls `startPast` exactly as from
   // Accueil (mode 'past': frozen chrono, no rest timer); dismissing without
   // a workout returns to Accueil (see onPastSheetDismiss).
   useEffect(() => {
-    if (pastDate === '1' && !workout) pastSheetRef.current?.open();
-  }, [pastDate, workout]);
+    if (isPastRequest && !workout) pastSheetRef.current?.open();
+  }, [isPastRequest, workout]);
 
   const onPastSheetDismiss = () => {
-    if (!useActiveWorkout.getState().workout) router.replace('/(tabs)' as never);
+    if (!useActiveWorkout.getState().workout) router.replace('/(tabs)');
   };
 
   // Edit mode (T-024): ✕ becomes « Annuler » — a true cancel, the DB rows
@@ -134,17 +134,19 @@ export default function LoggerScreen() {
     }
   };
 
+  // Hardware back mirrors ✕ (G-063): minimise with the same transition
+  // instead of popping the stack — except with the keyboard open (blur).
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (focusedField) {
         blur();
         return true;
       }
-      router.back();
+      minimise();
       return true;
     });
     return () => sub.remove();
-  }, [router, focusedField, blur]);
+  }, [focusedField, blur, minimise]);
 
   if (!workout) {
     // Past-log request: the sheet above is presented on mount; cancelling
@@ -210,7 +212,7 @@ export default function LoggerScreen() {
           />
         </View>
       ) : (
-        <LoggerFooter onAddExercise={() => router.push('/logger/pick-exercise?mode=add' as never)} />
+        <LoggerFooter onAddExercise={() => router.push({ pathname: '/exercise/pick', params: { mode: 'add' } })} />
       )}
       <NumericKeyboard />
       <PlateCalculatorSheet />

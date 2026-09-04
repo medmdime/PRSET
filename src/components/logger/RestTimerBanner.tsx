@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
@@ -11,7 +11,7 @@ import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
-import { spring } from '@/theme/motion';
+import { EASE_OUT, duration } from '@/theme/motion';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useTimer, useTimerRemaining } from '@/store/timer';
@@ -28,18 +28,10 @@ export function RestTimerBanner() {
   const skip = useTimer((s) => s.skip);
   const onEnded = useTimer((s) => s.onEnded);
   const remaining = useTimerRemaining();
-  const height = useSharedValue(0);
-  const opacity = useSharedValue(0);
-  const contentHeight = useSharedValue(0);
   const sheetRef = useRef<RestQuickSetHandle>(null);
   const endedRef = useRef(false);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const customs = useMemo(() => (custom as unknown as typeof exercises.$inferSelect[]) ?? [], [custom]);
-
-  useEffect(() => {
-    height.set(withSpring(active ? contentHeight.get() : 0, spring('sheet')));
-    opacity.set(withSpring(active ? 1 : 0, spring('sheet')));
-  }, [active, height, opacity, contentHeight]);
 
   useEffect(() => {
     if (remaining === 0 && active && !endedRef.current) {
@@ -53,21 +45,6 @@ export function RestTimerBanner() {
     }
     if (remaining !== 0) endedRef.current = false;
   }, [remaining, active, onEnded]);
-
-  const onContentLayout = (e: LayoutChangeEvent) => {
-    const h = e.nativeEvent.layout.height;
-    if (h > 0) {
-      contentHeight.set(h);
-      if (active) height.set(withSpring(h, spring('sheet')));
-      else height.set(0);
-    }
-  };
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    height: height.get(),
-    opacity: opacity.get(),
-    overflow: 'hidden' as const,
-  }));
 
   const view = useMemo(() => {
     if (!active) return null;
@@ -92,15 +69,14 @@ export function RestTimerBanner() {
 
   return (
     <>
-      <Animated.View
-        style={[
-          styles.card,
-          animatedStyle,
-          { backgroundColor: c.s2, borderColor: c.line, marginBottom: active ? 4 : 0 },
-        ]}
-      >
-        {active ? (
-          <View style={styles.row} onLayout={onContentLayout}>
+      {active ? (
+        <Animated.View
+          entering={FadeIn.duration(duration.fast).easing(EASE_OUT)}
+          exiting={FadeOut.duration(duration.fast).easing(EASE_OUT)}
+          layout={LinearTransition.springify().dampingRatio(1).duration(duration.slow)}
+          style={[styles.card, { backgroundColor: c.s2, borderColor: c.line, marginBottom: 4 }]}
+        >
+          <View style={styles.row}>
             <TimerRing remainingS={remaining ?? 0} totalS={active.totalS} size={40} />
             <View style={styles.middle}>
               <Text variant="microSm" tone="t3" numberOfLines={1}>
@@ -140,8 +116,8 @@ export function RestTimerBanner() {
               <Text variant="labelSm">{t('workout.timer.skip')}</Text>
             </Pressable>
           </View>
-        ) : null}
-      </Animated.View>
+        </Animated.View>
+      ) : null}
       {active ? (
         <RestQuickSetSheet ref={sheetRef} workoutExerciseId={active.workoutExerciseId} exerciseId={active.exerciseId} currentTotal={active.totalS} />
       ) : null}

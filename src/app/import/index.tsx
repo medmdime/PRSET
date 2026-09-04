@@ -100,7 +100,7 @@ export default function ImportScreen() {
       notifyTitle: t('import.progress.notificationTitle'),
       notifyBody: (n) => t('import.progress.notificationBody', { count: n, source: sourceLabel(parsed.source) }),
     });
-    router.push('/import/progress' as never);
+    router.push('/import/progress');
   };
 
   if (status === 'error') {
@@ -150,7 +150,7 @@ export default function ImportScreen() {
         <Button
           title={toMap > 0 ? t('import.mapCta', { count: toMap }) : t('import.import', { count: parsed.workouts.length })}
           size="lg"
-          onPress={() => (toMap > 0 ? router.push('/import/mapping' as never) : onImportDirect())}
+          onPress={() => (toMap > 0 ? router.push('/import/mapping') : onImportDirect())}
         />
         <Button title={t('import.otherFile')} variant="ghost" size="sm" onPress={() => useImportStore.getState().reset()} />
       </Screen>

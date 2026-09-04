@@ -71,7 +71,7 @@ export function ProfileHeader() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('profile.edit.changePhoto')}
-          onPress={() => router.push('/profile/edit' as never)}
+          onPress={() => router.push('/profile/edit')}
         >
           <Avatar uri={avatarUri} name={name || '?'} size={64} />
         </Pressable>
@@ -106,7 +106,7 @@ export function ProfileHeader() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('profile.workouts_other', { count: summary.workouts })}
-            onPress={() => router.push('/profile/history' as never)}
+            onPress={() => router.push('/profile/history')}
             style={styles.column}
           >
             <Text variant="numLg" tabular>

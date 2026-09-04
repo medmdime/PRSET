@@ -43,7 +43,10 @@ const INSTAGRAM_STORIES_URL = 'instagram-stories://share';
 export default function ShareScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { workoutId } = useLocalSearchParams<{ workoutId: string }>();
+  const { workoutId: workoutIdParam } = useLocalSearchParams<{ workoutId: string }>();
+  // Param validation (G-063): a missing or malformed id yields no source,
+  // which renders the not-found EmptyState below instead of crashing.
+  const workoutId = typeof workoutIdParam === 'string' && workoutIdParam.length > 0 ? workoutIdParam : null;
   const unit = useSettings((s) => s.weightUnit);
   const setSettings = useSettings((s) => s.set);
   const stravaConnected = useSettings((s) => s.stravaConnected);
@@ -78,8 +81,9 @@ export default function ShareScreen() {
   const showStravaPrompt = !stravaConnected && !stravaPromptShown && (completed?.length ?? 0) <= 1;
 
   const source = useMemo(() => {
+    if (!workoutId) return null;
     const u: WeightUnit = unit;
-    return buildShareSource(db, workoutId as string, {
+    return buildShareSource(db, workoutId, {
       unit: u,
       nameOf: (id) => index.find((v) => v.id === id)?.name ?? id,
       measureOf: (id) => (index.find((v) => v.id === id)?.measureType ?? 'weight_reps') as MeasureType,
@@ -175,7 +179,7 @@ export default function ShareScreen() {
           onConnect={() => {
             // Proposed once, never again — even when leaving for the settings (spec 16.9).
             setSettings({ stravaPromptShown: true });
-            router.push('/settings/integrations' as never);
+            router.push('/settings/integrations');
           }}
           onLater={() => setSettings({ stravaPromptShown: true })}
         />

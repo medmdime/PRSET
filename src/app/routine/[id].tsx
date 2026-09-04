@@ -38,7 +38,10 @@ export default function RoutineDetailScreen() {
   const locale = useLocale();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
-  const id = params.id as string;
+  // Param validation (G-063): expo-router may hand an array or undefined;
+  // anything but a non-empty string renders the not-found EmptyState below.
+  const idParam = params.id;
+  const id = typeof idParam === 'string' && idParam.length > 0 ? idParam : null;
   const weightUnit = useSettings((s) => s.weightUnit);
   const restDefaultS = useSettings((s) => s.restDefaultS);
   const menuRef = useRef<RoutineMenuSheetHandle>(null);
@@ -81,6 +84,7 @@ export default function RoutineDetailScreen() {
   const muscleCaption = primaries.map((m) => t(`muscles.${m}`)).join(' · ');
 
   const onStart = async () => {
+    if (!id) return;
     const active = useActiveWorkout.getState().workout;
     if (active) {
       const ok = await confirm({ title: t('workout.alreadyActiveTitle'), body: t('workout.inProgressHint'), confirmLabel: t('workout.alreadyActiveReplace'), cancelLabel: t('workout.alreadyActiveResume') });
@@ -89,7 +93,7 @@ export default function RoutineDetailScreen() {
     }
     try {
       await useActiveWorkout.getState().startFromRoutine(id);
-      router.push('/logger' as never);
+      router.push('/logger');
     } catch (e) {
       showToast({ message: (e as Error).message });
     }
@@ -116,12 +120,12 @@ export default function RoutineDetailScreen() {
         {routine.exercises.length === 0 ? (
           <Card style={styles.emptyCard}>
             <Text variant="bodySm">{t('routines.card.noExercises')}</Text>
-            <Button title={t('common.edit')} variant="ghost" size="sm" onPress={() => router.push(`/routine/edit?id=${routine.id}` as never)} />
+            <Button title={t('common.edit')} variant="ghost" size="sm" onPress={() => router.push({ pathname: '/routine/edit', params: { id: routine.id } })} />
           </Card>
         ) : null}
         {routine.exercises.map((re) => {
           const view = resolveExercise(re.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
-          return <RoutineExerciseCard key={re.id} re={re} view={view} weightUnit={weightUnit} onPress={() => router.push(`/exercise/${re.exerciseId}` as never)} />;
+          return <RoutineExerciseCard key={re.id} re={re} view={view} weightUnit={weightUnit} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: re.exerciseId } })} />;
         })}
       </ScrollView>
       <View style={styles.footer}>

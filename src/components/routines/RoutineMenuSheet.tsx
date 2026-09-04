@@ -49,7 +49,7 @@ export const RoutineMenuSheet = forwardRef<RoutineMenuSheetHandle, { onMove: (ro
           <DropdownMenu.Overlay style={styles.overlay} />
           <DropdownMenu.Content align="end" sideOffset={4} style={StyleSheet.flatten([styles.menu, menuColors])}>
             <DropdownMenu.Item textValue={t('common.edit')} style={styles.item} onPress={() => {
-              if (routineId) router.push(`/routine/edit?id=${routineId}` as never);
+              if (routineId) router.push({ pathname: '/routine/edit', params: { id: routineId } });
             }}>
               <Text variant="bodySm">{t('common.edit')}</Text>
             </DropdownMenu.Item>

@@ -71,7 +71,7 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
 
   if (compact) {
     return (
-      <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } } as never)}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } })}>
         <Card style={styles.compact}>
           <View style={styles.compactRow}>
             <Text variant="headline" numberOfLines={1} style={styles.title}>
@@ -99,7 +99,7 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
   // positioned over the header's reserved slot (G-066).
   return (
     <View style={styles.shell}>
-      <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } } as never)}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } })}>
         <Card style={styles.card}>
           <View style={styles.header}>
             <Text variant="headline" numberOfLines={1} style={styles.title}>

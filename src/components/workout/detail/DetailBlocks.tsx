@@ -138,7 +138,7 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
             // without the param the raw "{{weight}}" stays visible (G-066).
             const kindLabel = r.kind === 'reps_at_weight' && r.weightKg != null ? t('records.kind.reps_at_weight', { weight: formatWeight(r.weightKg, unit, { locale }) }) : t(`records.kind.${r.kind}`)
             return (
-              <Pressable key={r.id} accessibilityRole="button" onPress={() => router.push(`/exercise/${r.exerciseId}?tab=records` as never)} style={styles.recordRow}>
+              <Pressable key={r.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: r.exerciseId, tab: 'records' } })} style={styles.recordRow}>
                 <View style={styles.recordMain}>
                   <Text variant="headline" numberOfLines={1}>
                     {views[r.exerciseId]?.name ?? r.exerciseId}

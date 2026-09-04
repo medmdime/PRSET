@@ -36,7 +36,7 @@ export const WorkoutSettingsSheet = React.forwardRef<SheetHandle, object>((_prop
   const openAllSettings = () => {
     const handle = ref as unknown as { current?: SheetHandle | null };
     handle?.current?.dismiss();
-    setTimeout(() => router.push('/settings/workout' as never), 250);
+    setTimeout(() => router.push('/settings/workout'), 250);
   };
 
   return (

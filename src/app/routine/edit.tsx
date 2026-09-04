@@ -124,7 +124,7 @@ export default function RoutineEditScreen() {
             renderItem={({ item }) => <RoutineBlock localId={item.localId} onOpenTarget={(lid, sid) => targetRef.current?.present(lid, sid)} />}
           />
         )}
-        <Button title={t('workout.addExercise')} variant="secondary" size="md" onPress={() => router.push('/exercise/pick?mode=routine' as never)} />
+        <Button title={t('workout.addExercise')} variant="secondary" size="md" onPress={() => router.push({ pathname: '/exercise/pick', params: { mode: 'routine' } })} />
       </ScrollView>
       <TargetSheet ref={targetRef} />
     </Screen>

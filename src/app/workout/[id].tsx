@@ -63,7 +63,7 @@ export default function WorkoutDetailScreen() {
 
   // The active workout lives in /logger: viewing it here redirects there.
   useEffect(() => {
-    if (activeId != null && activeId === id) router.replace('/logger' as never)
+    if (activeId != null && activeId === id) router.replace('/logger')
   }, [activeId, id, router])
 
   const viewingActive = activeId != null && activeId === id
@@ -114,12 +114,12 @@ export default function WorkoutDetailScreen() {
       <Screen
         back
         title={workout.title}
-        accessory={<DetailMenuButton onEdit={onEdit} onSaveRoutine={onSaveRoutine} onShare={() => router.push(`/logger/share?workoutId=${id}` as never)} onDelete={() => void onDelete()} />}
+        accessory={<DetailMenuButton onEdit={onEdit} onSaveRoutine={onSaveRoutine} onShare={() => router.push({ pathname: '/logger/share', params: { workoutId: id } })} onDelete={() => void onDelete()} />}
         contentContainerStyle={{ paddingBottom: bottomInset + DOCK_RESERVE }}
         style={styles.scroll}
       >
         <DetailHeader workout={workout} locale={locale} />
-        <DetailBlocks workout={workout} views={views} unit={weightUnit} onOpenExercise={(eid) => router.push(`/exercise/${eid}` as never)} onOpenPhoto={onOpenPhoto} />
+        <DetailBlocks workout={workout} views={views} unit={weightUnit} onOpenExercise={(eid) => router.push({ pathname: '/exercise/[id]', params: { id: eid } })} onOpenPhoto={onOpenPhoto} />
       </Screen>
       <DetailActions onRepeat={onRepeat} />
       <PhotoViewer photos={workout.photos} index={viewerIndex} onClose={() => setViewerIndex(null)} />

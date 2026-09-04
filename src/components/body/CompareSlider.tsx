@@ -65,7 +65,11 @@ export const CompareSlider = forwardRef<View, CompareSliderProps>(function Compa
     [W, slider, start],
   );
 
-  const clipStyle = useAnimatedStyle(() => ({ width: W - slider.get() }));
+  const clipShift = useAnimatedStyle(() => ({ transform: [{ translateX: slider.get() }] }));
+  // Counter-translation keeps the inner photo aligned with the full-size photo
+  // behind it while the static-width clip window slides: the visible slice is
+  // always [slider, W], with no width animation.
+  const innerShift = useAnimatedStyle(() => ({ transform: [{ translateX: -slider.get() }] }));
   const handleStyle = useAnimatedStyle(() => ({ transform: [{ translateX: slider.get() }] }));
 
   const adjust = (dir: 1 | -1) => {
@@ -94,8 +98,10 @@ export const CompareSlider = forwardRef<View, CompareSliderProps>(function Compa
           onAccessibilityAction={(e) => adjust(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
         >
           <SyncedImage table="progress_photos" id={left.id} uri={left.uri} style={StyleSheet.absoluteFill} contentFit="cover" />
-          <Animated.View style={[styles.rightClip, clipStyle]}>
-            <SyncedImage table="progress_photos" id={right.id} uri={right.uri} style={{ position: 'absolute', right: 0, top: 0, width: W, height: H }} contentFit="cover" />
+          <Animated.View style={[styles.rightClip, clipShift]}>
+            <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H }, innerShift]}>
+              <SyncedImage table="progress_photos" id={right.id} uri={right.uri} style={{ width: W, height: H }} contentFit="cover" />
+            </Animated.View>
           </Animated.View>
           <Animated.View pointerEvents="none" style={[styles.handle, handleStyle]}>
             <View style={[styles.line, { backgroundColor: c.edge }]} />
@@ -129,7 +135,7 @@ export const CompareSlider = forwardRef<View, CompareSliderProps>(function Compa
 CompareSlider.displayName = 'CompareSlider';
 
 const styles = StyleSheet.create({
-  rightClip: { position: 'absolute', right: 0, top: 0, bottom: 0, overflow: 'hidden' },
+  rightClip: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, overflow: 'hidden' },
   handle: { position: 'absolute', top: 0, bottom: 0, left: -16, width: 32, alignItems: 'center', justifyContent: 'center' },
   line: { position: 'absolute', top: 0, bottom: 0, width: 2 },
   grab: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
