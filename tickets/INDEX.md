@@ -145,6 +145,32 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 |---|---|---|---|---|
 | G-001 | Kit additions (icons, Screen back, Field prefix, Button loading, Stepper a11y) | — | S | todo |
 | G-002 | Kit fixes (Toggle, SegmentedControl, Section, micro, DragList, ChartFrame, periods) | — | S | todo |
+| G-003 | Onboarding backup and restore flow to spec (shared RestoreFlow) | G-001, G-002 | S | todo |
+| G-004 | Onboarding import and permissions screens to spec | G-001, G-002 | S | todo |
+| G-005 | Onboarding questionnaire steps to spec (frequency stepper, preview animation, cards radius) | G-001, G-002 | S | todo |
+| G-006 | Onboarding done and profile steps to spec | G-001, G-002 | S | todo |
+| G-007 | Onboarding shell: chrome app bar, icon back, gestures, animated progress, dock clearance | G-001, G-002 | S | todo |
+| G-008 | Onboarding intro pager to spec | G-001, G-002 | S | todo |
+| G-009 | Home workout card to spec | G-001, G-002 | S | todo |
+| G-010 | Home list screen to spec (pagination, anchored menu, margins, delete keys, undo) | G-001, G-002 | S | todo |
+| G-011 | Workout detail screen shell to spec (back, docked CTA, redirect, viewer) | G-001, G-002 | S | todo |
+| G-012 | Workout detail blocks to spec (table, records, muscles, description, photos, order) | G-001, G-002 | S | todo |
+| G-013 | Home streak badge and support card to spec | G-001, G-002 | S | todo |
+| G-014 | Logger summary screen to spec | G-001, G-002 | S | todo |
+| G-015 | Logger celebration and share screens to spec | G-001, G-002 | S | todo |
+| G-016 | Logger set table to the board (gap, radius, tint, ring, header tone, ✓ header key) | G-001, G-002 | S | todo |
+| G-017 | Numeric keyboard to the board (key veil, stepper 48, numXl, haptic, sheet radius token) | G-001, G-002 | S | todo |
+| G-018 | Rest timer banner to the board (label 10 caps, radius 9, action type, context caption, custom names) | G-001, G-002 | S | todo |
+| G-019 | Logger exercise block and settings sheet to spec | G-001, G-002 | S | todo |
+| G-020 | Logger exercise menu: bar options and in-place superset selection | G-001, G-002 | S | todo |
+| G-021 | Logger chrome leftovers: reorder screen, hub Répéter, header chevron, minimise gesture, past chrono | G-001, G-002 | S | todo |
+| G-022 | Plate calculator sheet to spec (custom bar, i18n lists, drawing a11y) | G-001, G-002 | S | todo |
+| G-023 | Exercise picker and row to spec (title, returnTo, sort menu, no debounce, dock, a11y, margins) | G-001, G-002 | S | todo |
+| G-024 | Exercises tab list: persisted sort, layout maths, result-count announce | G-001, G-002 | S | todo |
+| G-025 | Exercise page shell and About tab to spec | G-001, G-002 | S | todo |
+| G-026 | Exercise Charts tab to spec (1M period, tooltip link, deltas, previous best, cardio toggle, tonnes) | G-001, G-002 | S | todo |
+| G-027 | Exercise Records and History tabs to spec | G-001, G-002 | S | todo |
+| G-028 | Custom exercise editor to spec | G-001, G-002 | S | todo |
 
 ## Suggested night order (a single agent)
 
