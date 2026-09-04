@@ -1,6 +1,6 @@
 # G-047 · Settings › Séance page to spec (Autre bar, rest wheel, sound preview, plate inventory sheet)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/08-settings.md` lines 165-235
