@@ -1,6 +1,6 @@
 # G-065 · Logger opens in past-log mode from `/logger?pastDate=1`
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-010, G-021
 - **Spec:** `docs/screens/02-home.md` (empty state ghost link → `/logger?pastDate=1`), `docs/screens/03-logger.md` §past log (T-024)
