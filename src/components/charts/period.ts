@@ -2,14 +2,15 @@ import { subMonths } from 'date-fns';
 
 import { weekStartOf } from '@/domain/streak';
 
-export type Period = '8S' | '3M' | '6M' | '1A' | 'all';
-export const PERIODS: Period[] = ['8S', '3M', '6M', '1A', 'all'];
+export type Period = '1M' | '8S' | '3M' | '6M' | '1A' | 'all';
+export const PERIODS: Period[] = ['1M', '8S', '3M', '6M', '1A', 'all'];
 
 const DAY_MS = 86_400_000;
 
 /** Local start (ms) of the window for a period; `null` for 'all' (spec 06.3). */
 export function periodStart(period: Period, now: number = Date.now()): number | null {
   if (period === 'all') return null;
+  if (period === '1M') return now - 30 * DAY_MS;
   if (period === '8S') return weekStartOf(now).getTime() - 8 * 7 * DAY_MS;
   if (period === '3M') return subMonths(new Date(now), 3).getTime();
   if (period === '6M') return subMonths(new Date(now), 6).getTime();

@@ -50,7 +50,7 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.track, { backgroundColor: c.s1, borderRadius: radius.pill, padding: space.xs, height: 36 }]}
+      style={[styles.track, { backgroundColor: c.s2, borderRadius: radius.pill, padding: space.xs, height: 36 }]}
     >
       {selectedWidth > 0 ? (
         <Animated.View
