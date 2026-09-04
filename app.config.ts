@@ -117,6 +117,13 @@ const config: ExpoConfig = {
     //   1.19.0 is incompatible with RN 0.86 New Architecture, so no iOS health
     //   plugin is declared here.
     'react-native-health-connect',
+    // H-010: Live Activity widget extension (local module
+    // `modules/prset-live-activity` + `plugins/withLiveActivity.ts`): adds the
+    // `PRSETWidget` target (WidgetKit/ActivityKit), the
+    // `NSSupportsLiveActivities` key and the `group.app.prset.mobile` App
+    // Group on the app and the widget. The T-016 notification remains the
+    // behaviour wherever the module is unavailable (Expo Go, old iOS).
+    './plugins/withLiveActivity',
     '@react-native-community/datetimepicker',
   ],
   experiments: {
