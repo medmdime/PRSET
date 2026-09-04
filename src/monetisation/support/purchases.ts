@@ -25,12 +25,13 @@ const TIER_RANK: Record<SupportTier, number> = { small: 0, medium: 1, large: 2 }
 
 const TIERS: SupportTier[] = ['small', 'medium', 'large'];
 
-/** Static prices shown when the store is unreachable or unconfigured (buttons disabled). */
-const FALLBACK_PRICES: Record<SupportTier, string> = { small: '4,99 €', medium: '9,99 €', large: '19,99 €' };
-
 export interface TierOffer {
   tier: SupportTier;
-  price: string;
+  /**
+   * Localised store price. Null when the offering is missing/offline/unconfigured —
+   * the screen resolves `support.priceFallback.*` and disables purchase.
+   */
+  price: string | null;
   /** Null when the offering is missing/offline/unconfigured — the screen then disables purchase. */
   pkg: PurchasesPackage | null;
 }
@@ -75,7 +76,7 @@ export function configurePurchases(): boolean {
 }
 
 function fallbackOffers(): TierOffer[] {
-  return TIERS.map((tier) => ({ tier, price: FALLBACK_PRICES[tier]!, pkg: null }));
+  return TIERS.map((tier) => ({ tier, price: null, pkg: null }));
 }
 
 async function supportOffering() {
@@ -85,7 +86,7 @@ async function supportOffering() {
 }
 
 /**
- * Tier prices from the `support` offering. Falls back to static prices with
+ * Tier prices from the `support` offering. Returns `price: null` with
  * `pkg: null` when unconfigured, offline, or when the offering is missing.
  */
 export async function loadTiers(): Promise<TierOffer[]> {
@@ -97,7 +98,7 @@ export async function loadTiers(): Promise<TierOffer[]> {
     if (!offering) return fallbackOffers();
     return TIERS.map((tier) => {
       const pkg = offering.availablePackages.find((p) => p.identifier === tier) ?? null;
-      return { tier, price: pkg?.product.priceString ?? FALLBACK_PRICES[tier]!, pkg };
+      return { tier, price: pkg?.product.priceString ?? null, pkg };
     });
   } catch {
     return fallbackOffers();

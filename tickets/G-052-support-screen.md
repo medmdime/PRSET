@@ -1,6 +1,6 @@
 # G-052 · Support screen to spec (price fallback keys, thanks + again, loading, wordmark, hero bleed, label offset, tier emoji)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/09-support-import-backup.md` lines 15-60

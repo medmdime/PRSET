@@ -3,7 +3,9 @@ import * as WebBrowser from 'expo-web-browser';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { Wordmark } from '@/components/brand/Wordmark';
 import { ThanksState } from '@/components/support/ThanksState';
 import { TierPicker } from '@/components/support/TierPicker';
 import { Button } from '@/components/ui/Button';
@@ -15,7 +17,7 @@ import { showExternalDonationLink } from '@/monetisation/support/policy';
 import { loadTiers, restore, support, type SupportTier, type TierOffer } from '@/monetisation/support/purchases';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
-import { GLOW, radius, space } from '@/theme/tokens';
+import { GLOW, screenMargin, space } from '@/theme/tokens';
 
 /** U1 · Soutenir PRSET (T-091). Never blocking: ✕ always visible, nothing is gated by support. */
 export default function SupportScreen() {
@@ -41,7 +43,7 @@ export default function SupportScreen() {
 
   const priceOf = (tier: SupportTier): string => {
     const found = offers?.find((o) => o.tier === tier);
-    if (found) return found.price;
+    if (found?.price) return found.price;
     if (tier === 'small') return t('support.priceFallback.small');
     if (tier === 'medium') return t('support.priceFallback.medium');
     return t('support.priceFallback.large');
@@ -49,7 +51,9 @@ export default function SupportScreen() {
   const available = offers != null && offers.every((o) => o.pkg != null);
   const tierName = (tier: SupportTier) =>
     tier === 'small' ? t('support.small') : tier === 'medium' ? t('support.medium') : t('support.large');
-  const showThanks = supporterSince != null && !buyAgain;
+  // "Soutenir à nouveau" keeps ThanksState mounted and appends the picker below.
+  const showThanks = supporterSince != null;
+  const showPicker = !showThanks || buyAgain;
 
   const onSupport = () => {
     if (!available || busy) return;
@@ -84,45 +88,55 @@ export default function SupportScreen() {
   return (
     <Screen>
       <View style={styles.hero}>
-        <View style={[styles.glow, { backgroundColor: GLOW.pink }]} />
-        <View style={[styles.glow2, { backgroundColor: GLOW.periwinkle }]} />
+        <Svg width="100%" height={260} style={styles.nappe}>
+          <Defs>
+            <LinearGradient id="supportGlow" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={GLOW.pink} stopOpacity={1} />
+              <Stop offset="0.55" stopColor={GLOW.periwinkle} stopOpacity={0.6} />
+              <Stop offset="1" stopColor={GLOW.periwinkle} stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Rect x={0} y={0} width="100%" height={260} fill="url(#supportGlow)" />
+        </Svg>
         <View style={styles.closeRow}>
           <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
         </View>
-        <Text variant="headline" align="center">
-          PRSET
-        </Text>
-        <Text variant="h" align="center">
-          {t('support.title')}
-        </Text>
-        <Text variant="bodySm" tone="t2" align="center">
-          {t('support.body')}
-        </Text>
+        <View style={styles.heroText}>
+          <Wordmark size={28} />
+          <Text variant="h" align="center">
+            {t('support.title')}
+          </Text>
+          <Text variant="bodySm" tone="t2" align="center">
+            {t('support.body')}
+          </Text>
+        </View>
       </View>
 
-      {showThanks ? (
+      {showThanks && supporterSince != null ? (
         <ThanksState
           since={supporterSince}
           tierName={supporterTier ? tierName(supporterTier) : ''}
+          tier={supporterTier}
           showAgain={buyAgain}
           onAgain={() => setBuyAgain(true)}
         />
-      ) : (
+      ) : null}
+      {showPicker ? (
         <>
           <TierPicker
             options={(['small', 'medium', 'large'] as SupportTier[]).map((tier) => ({ tier, price: priceOf(tier) }))}
             selected={selected}
             onSelect={setSelected}
           />
-          <Button title={t('support.cta', { price: priceOf(selected) })} size="lg" disabled={!available || busy} onPress={onSupport} />
+          <Button title={t('support.cta', { price: priceOf(selected) })} size="lg" loading={busy} disabled={!available} onPress={onSupport} />
         </>
-      )}
+      ) : null}
 
-      {available ? null : (
+      {offers != null && !available ? (
         <Text variant="caption" tone="t3" align="center">
           {t('support.unavailable')}
         </Text>
-      )}
+      ) : null}
       <Text variant="caption" tone="t3" align="center">
         {t('support.oneTime')}
       </Text>
@@ -139,9 +153,10 @@ export default function SupportScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { minHeight: 260, alignItems: 'center', justifyContent: 'center', gap: space.sm, overflow: 'hidden', borderRadius: radius.card },
-  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: '70%', opacity: 0.5, borderBottomLeftRadius: 999, borderBottomRightRadius: 999 },
-  glow2: { position: 'absolute', top: 40, left: 40, right: 40, height: 160, opacity: 0.3, borderRadius: radius.pill },
-  closeRow: { position: 'absolute', top: 0, left: 0 },
+  // Full-bleed nappe: negative screen margins, no radius, 260 tall.
+  hero: { minHeight: 260, marginHorizontal: -screenMargin, justifyContent: 'center', overflow: 'hidden' },
+  nappe: { position: 'absolute', top: 0, left: 0, right: 0 },
+  closeRow: { position: 'absolute', top: space.sm, left: screenMargin },
+  heroText: { alignItems: 'center', gap: space.sm, paddingHorizontal: screenMargin },
   bmc: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });
