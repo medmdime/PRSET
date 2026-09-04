@@ -1,10 +1,12 @@
-// Deep-link runtime (ticket T-112 §2): cold-start (`getInitialURL`) and
-// foreground (`url` events) links resolve through `src/lib/links.ts` and push
-// the matching route. Navigation waits for the DB gate and onboarding: a link
-// received earlier is stashed in this module and replayed after `done`.
+// Deep-link runtime (ticket T-112 §2, G-063): cold-start (`getInitialURL`) and
+// foreground (`url` events) links resolve through `src/lib/links.ts`. Route
+// navigation itself is owned by `src/app/+native-intent.tsx`
+// (`redirectSystemPath`); this hook keeps only the Strava-code side effect
+// (token exchange) and status toasts — never a second `router.push`.
+// A link received before the DB gate / onboarding is stashed in this module
+// and replayed after `done`. Never throws on unknown `prset://` paths.
 // Mounted once in `src/app/_layout.tsx`.
 
-import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,16 +16,20 @@ import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 import { useUiStore } from '@/store/ui';
 
-import { parseAppLink, routeFor, shouldStashLink, type AppLink } from './links';
+import { parseAppLink, shouldStashLink, type AppLink } from './links';
 
 /** Link received before the app could navigate: replayed once the gates pass. */
 let pendingLink: AppLink | null = null;
 
-async function navigate(link: AppLink, t: (key: string) => string): Promise<void> {
+async function navigate(link: AppLink | null, t: (key: string) => string): Promise<void> {
+  // `parseAppLink` never returns null today, but an unknown `prset://` path
+  // must never throw here: guard and let `+native-intent` resolve it.
+  if (!link) return;
   if (link.kind === 'strava-callback') {
     // Cold-start case: the Strava approve redirect relaunched a killed app
     // instead of resolving `openAuthSessionAsync` — finish the token exchange
-    // here (T-100), then land back on Intégrations like the warm flow.
+    // here (T-100). Navigation is owned by `+native-intent` → the
+    // `/localhost/strava` screen, which lands back on Intégrations.
     if (link.code) {
       try {
         await completeStravaConnect(link.code);
@@ -31,17 +37,10 @@ async function navigate(link: AppLink, t: (key: string) => string): Promise<void
         showToast({ message: t('strava.error.strava') });
       }
     }
-    router.replace('/settings/integrations');
     return;
   }
   if (link.kind === 'routine-import') showToast({ message: t('links.openingRoutine') });
-  const href = routeFor(link);
-  if (!href) {
-    showToast({ message: t('links.unknown') });
-    router.push('/(tabs)/workout' as never);
-    return;
-  }
-  router.push(href);
+  if (link.kind === 'unknown') showToast({ message: t('links.unknown') });
 }
 
 export function useDeepLinks(): void {
