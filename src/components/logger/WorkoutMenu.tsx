@@ -42,7 +42,7 @@ export function WorkoutMenu({ onClose }: { onClose: () => void }) {
               useActiveWorkout.getState().cancelEdit();
               onClose();
               router.dismissAll();
-              router.replace('/(tabs)');
+              router.replace('/(tabs)/(home)');
               showToast({ message: t('workout.delete.done') });
             }
           }}

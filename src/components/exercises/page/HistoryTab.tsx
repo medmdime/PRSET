@@ -76,7 +76,7 @@ export function HistoryTab({ exerciseId, measureType, unit }: { exerciseId: stri
       <EmptyState
         title={t('exercises.page.emptyHistory.title')}
         body={t('exercises.emptyChart')}
-        cta={{ title: t('workout.startEmpty'), onPress: () => router.push('/(tabs)/workout') }}
+        cta={{ title: t('workout.startEmpty'), onPress: () => router.push('/(tabs)/(workout)/workout') }}
       />
     );
   }

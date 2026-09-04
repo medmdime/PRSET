@@ -7,7 +7,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import * as Linking from 'expo-linking';
 import * as Sharing from 'expo-sharing';
@@ -146,12 +146,15 @@ export default function ShareScreen() {
   ];
 
   return (
+    <>
+    {/* H-013: compact native header with a close control replaces the custom
+        header row. */}
+    <Stack.Screen
+      options={{
+        headerLeft: () => <IconButton icon="close" label={t('common.close')} size={36} onPress={() => router.back()} />,
+      }}
+    />
     <Screen>
-      <View style={styles.header}>
-        <IconButton icon="x" label={t('common.close')} size={44} onPress={() => router.back()} />
-        <Text variant="headline">{t('workout.share.title')}</Text>
-        <View style={styles.headerSpacer} />
-      </View>
       <SegmentedControl options={[{ key: 'story', label: t('workout.share.formatStory') }, { key: 'post', label: t('workout.share.formatPost') }]} value={format} onChange={(k) => setFormat(k as ShareFormat)} />
       <View style={styles.preview}>
         {capturing ? <ActivityIndicator /> : null}
@@ -190,12 +193,11 @@ export default function ShareScreen() {
         </View>
       ) : null}
     </Screen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerSpacer: { width: 44 },
   preview: { alignItems: 'center', gap: space.sm },
   row: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
   buttons: { gap: space.sm, marginTop: space.md },

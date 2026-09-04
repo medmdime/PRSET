@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FlatList, Pressable, StyleSheet, View } from 'react-native'
+import { FlatList, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated'
@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Screen } from '@/components/ui/Screen'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { Wordmark } from '@/components/brand/Wordmark'
 import { StreakBadge } from '@/components/home/StreakBadge'
 import { SupportCard } from '@/components/home/SupportCard'
 import { WorkoutCard } from '@/components/home/WorkoutCard'
@@ -157,23 +156,21 @@ export default function HomeScreen() {
       <EmptyState
         title={t('home.emptyTitle')}
         body={t('home.emptyBody')}
-        cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout'), size: 'lg' }}
+        cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/(workout)/workout'), size: 'lg' }}
       />
       <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push({ pathname: '/logger', params: { pastDate: '1' } })} />
     </>
   ) : null
 
   return (
-    <Screen
-      title={
-        <Pressable accessibilityRole="button" accessibilityLabel={t('app.name')} onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}>
-          <Wordmark size={34} />
-        </Pressable>
-      }
-      accessory={<StreakBadge />}
-      fixed
-      glow
-    >
+    // H-013: the native large title replaces the branded Wordmark header
+    // (tap-to-top on the wordmark goes with it); the streak badge moves into
+    // the content. The inner list drives the large-title collapse.
+    // H-006: lava-nappe glow behind the screen.
+    <Screen fixed glow>
+      <View style={styles.top}>
+        <StreakBadge />
+      </View>
       {!isReady ? (
         <View style={styles.skeletons}>
           {Array.from({ length: 6 }).map((_, i) => (
@@ -188,6 +185,7 @@ export default function HomeScreen() {
           data={list}
           keyExtractor={(item) => item.id}
           contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
+          contentInsetAdjustmentBehavior="automatic"
           renderItem={renderItem}
           getItemLayout={getItemLayout}
           windowSize={7}
@@ -210,6 +208,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  top: { paddingHorizontal: screenMargin, alignItems: 'flex-start' },
   list: { gap: space.md, paddingHorizontal: screenMargin },
   item: { gap: space.md },
   footer: { gap: space.md },

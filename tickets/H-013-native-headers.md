@@ -1,6 +1,6 @@
 # H-013 · Native stack headers with large titles on every screen
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** H-006, H-007, H-012
 - **Spec:** `.agents/skills/expo-router/SKILL.md` (native Stack, page titles, headers and toolbars, header search bars), `docs/DESIGN.md` board table (screen title Cabinet Grotesk 34)
@@ -24,11 +24,13 @@ The custom header row feels non-native and buggy. Use the native stack header ev
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "headerLargeTitle: true" src/app | wc -l` ≥ 8; `grep -rn "headerSearchBarOptions" src/app/\(tabs\)` ≥ 1.
-- [ ] `grep -n "screenTitle" src/components/ui/Screen.tsx` → 0 (no custom title row).
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "headerLargeTitle: true" src/app | wc -l` ≥ 8; `grep -rn "headerSearchBarOptions" src/app/\(tabs\)` ≥ 1.
+- [x] `grep -n "screenTitle" src/components/ui/Screen.tsx` → 0 (no custom title row).
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Per-tab Stack groups (`(tabs)/(home|routines|workout|exercises|profile)/_layout.tsx`, expo-router recommended, URLs unchanged, structure documented in `docs/ROUTES.md`); shared styling per layout: transparent + `systemChromeMaterial(Dark|Light)` blur, `t1` tint, large Cabinet Grotesk 34 / collapsed 17 semibold, shadow off. Root + settings/import/logger layouts declare the rest; editors (exercise/routine/profile) and summary/share use compact native headers with Annuler/Enregistrer/close. `headerBackTitleVisible` does not exist in the installed native-stack types (checked `.d.ts`) — `headerBackButtonDisplayMode: 'minimal'` is the chevron-only equivalent.
+- Kept custom chrome with `headerShown: false`: logger index/celebration/reorder (live LoggerHeader), routine detail app bar, exercise picker, routine import sheet, onboarding shell — a native header cannot host their stateful bars without a major refactor. Routines folder button and home streak badge stay in content (need local sheet refs); `Screen` title/back/accessory props are deprecated-ignored (40+ call sites left for follow-ups); deep-linking straight to a sub-screen loses the old replace-to-parent fallback. `SettingsBack` never existed. Out-of-scope one-liners this required: `AppTabBar` group-name mapping, `ExerciseListControls`/`ExerciseListView` (item 4's custom-field removal).
+- // TODO(visual): large-title collapse + blur translucency on device, esp. fixed screens with inner lists; headerRight crowding in body/photos selecting mode; exercise page native large name vs in-content h name; settings sub-screens use large titles (iOS convention is compact) — confirm intended.

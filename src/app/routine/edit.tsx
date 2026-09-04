@@ -1,16 +1,16 @@
 // Routine editor route (spec 04.2). Thin: fields + DragList of
 // RoutineBlock (superset groups move as one) + add-exercise. Header
-// actions live in the compact `ModalHeader` app bar; Target sheet below.
+// actions live in the compact native header (H-013); Target sheet below.
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
-import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Field } from '@/components/ui/Field';
-import { Screen, ModalHeader } from '@/components/ui/Screen';
+import { Screen } from '@/components/ui/Screen';
 import { DragList } from '@/components/ui/DragList';
 import { RoutineBlock } from '@/components/routines/editor/RoutineBlock';
 import { TargetSheet, type TargetSheetHandle } from '@/components/routines/editor/TargetSheet';
@@ -100,16 +100,17 @@ export default function RoutineEditScreen() {
   };
 
   return (
-    <Screen
-      fixed
-      header={
-        <ModalHeader
-          title={id ? t('routines.editor.editTitle') : t('routines.editor.newTitle')}
-          leading={<Button title={t('common.cancel')} variant="ghost" size="sm" onPress={onCancel} />}
-          trailing={<Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />}
-        />
-      }
-    >
+    <>
+    {/* H-013: compact editor header — Annuler / Enregistrer live in the
+        native header instead of the custom ModalHeader. */}
+    <Stack.Screen
+      options={{
+        title: id ? t('routines.editor.editTitle') : t('routines.editor.newTitle'),
+        headerLeft: () => <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={onCancel} />,
+        headerRight: () => <Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />,
+      }}
+    />
+    <Screen fixed>
       <ScrollView contentContainerStyle={styles.content}>
         <Field label={t('routines.editor.titlePlaceholder')} value={titleValue} onChangeText={(v) => { setTitleLocal(v); setTitleError(false); }} onBlur={commitTitle} placeholder={t('routines.editor.titlePlaceholder')} maxLength={60} error={titleError ? t('routines.editor.errorTitle') : undefined} />
         <Field label={t('routines.editor.notePlaceholder')} value={noteValue} onChangeText={setNoteLocal} onBlur={commitNote} placeholder={t('routines.editor.notePlaceholder')} multiline maxLength={500} />
@@ -128,6 +129,7 @@ export default function RoutineEditScreen() {
       </ScrollView>
       <TargetSheet ref={targetRef} />
     </Screen>
+    </>
   );
 }
 

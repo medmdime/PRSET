@@ -34,7 +34,7 @@ export default function SettingsIndex() {
     defaultVisibility === 'public' ? t('visibility.public') : defaultVisibility === 'followers' ? t('visibility.followers') : t('visibility.private');
   const goBack = () => {
     if (router.canGoBack()) router.back();
-    else router.replace('/(tabs)/profile');
+    else router.replace('/(tabs)/(profile)/profile');
   };
 
   return (

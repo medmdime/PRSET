@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { Screen } from '@/components/ui/Screen'
@@ -69,7 +69,7 @@ export default function WorkoutDetailScreen() {
   const viewingActive = activeId != null && activeId === id
   if (viewingActive || !ready) {
     return (
-      <Screen back>
+      <Screen>
         <Skeleton height={96} />
         <Skeleton height={180} />
         <Skeleton height={180} />
@@ -79,9 +79,12 @@ export default function WorkoutDetailScreen() {
 
   if (!workout) {
     return (
-      <Screen back>
-        <EmptyState title={t('workoutDetail.notFoundTitle')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
-      </Screen>
+      <>
+        <Stack.Screen options={{ title: t('workoutDetail.notFoundTitle') }} />
+        <Screen>
+          <EmptyState title={t('workoutDetail.notFoundTitle')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
+        </Screen>
+      </>
     )
   }
 
@@ -111,10 +114,14 @@ export default function WorkoutDetailScreen() {
   // scroll content reserves its height (G-066).
   return (
     <View style={[styles.root, { backgroundColor: c.bg }]}>
+      {/* H-013: native header carries the workout title + ⋯ menu. */}
+      <Stack.Screen
+        options={{
+          title: workout.title,
+          headerRight: () => <DetailMenuButton onEdit={onEdit} onSaveRoutine={onSaveRoutine} onShare={() => router.push({ pathname: '/logger/share', params: { workoutId: id } })} onDelete={() => void onDelete()} />,
+        }}
+      />
       <Screen
-        back
-        title={workout.title}
-        accessory={<DetailMenuButton onEdit={onEdit} onSaveRoutine={onSaveRoutine} onShare={() => router.push({ pathname: '/logger/share', params: { workoutId: id } })} onDelete={() => void onDelete()} />}
         contentContainerStyle={{ paddingBottom: bottomInset + DOCK_RESERVE }}
         style={styles.scroll}
       >

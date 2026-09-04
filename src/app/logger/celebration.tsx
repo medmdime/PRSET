@@ -89,7 +89,7 @@ export default function CelebrationScreen() {
     // dismiss the modal stack first so back never returns here.
     router.dismissAll();
     if (workoutId) router.replace({ pathname: '/workout/[id]', params: { id: workoutId } });
-    else router.replace('/(tabs)/workout');
+    else router.replace('/(tabs)/(workout)/workout');
   }, [router, workoutId]);
 
   useEffect(() => {
@@ -110,7 +110,7 @@ export default function CelebrationScreen() {
             title: t('tabs.workout'),
             onPress: () => {
               router.dismissAll();
-              router.replace('/(tabs)/workout');
+              router.replace('/(tabs)/(workout)/workout');
             },
           }}
         />

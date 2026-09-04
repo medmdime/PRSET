@@ -34,7 +34,7 @@ import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { ThemeFade } from '@/theme/ThemeFade';
 import { useAppFonts } from '@/theme/fonts';
 import { WorkoutPresentationProvider } from '@/components/logger/WorkoutPresentationProvider';
-import { space } from '@/theme/tokens';
+import { space, fonts } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -125,6 +125,24 @@ function Root() {
     return () => sub.remove();
   }, [dbReady]);
   const { c, scheme } = useTheme();
+  const { t } = useTranslation();
+  // H-013: pushed screens get the native header (large titles, blurred
+  // chrome, `t1` tint, chevron-only back). Tab roots own their Stack inside
+  // each `(tabs)/(…)` group; nested stacks (settings/import/logger) declare
+  // their own screens — only their parent entries are listed here.
+  // `headerBackTitleVisible` does not exist in the installed native-stack
+  // types (verified in `node_modules`): `minimal` display mode is the
+  // chevron-only equivalent.
+  const nativeHeaders = {
+    headerTransparent: true,
+    headerBlurEffect: (scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight') as 'systemChromeMaterialDark' | 'systemChromeMaterialLight',
+    headerTintColor: c.t1,
+    headerBackButtonDisplayMode: 'minimal' as const,
+    headerLargeTitle: true,
+    headerLargeTitleStyle: { fontFamily: fonts.display, fontSize: 34 },
+    headerTitleStyle: { fontFamily: fonts.sansSemiBold, fontSize: 17 },
+    headerShadowVisible: false,
+  };
   // Onboarding gate (G-063): the tabs exist only after onboarding, onboarding
   // only before. `Stack.Protected` (verified in `node_modules/expo-router`)
   // enforces it structurally; `index.tsx` keeps the resume-step redirect.
@@ -133,31 +151,72 @@ function Root() {
     <BootGate fontsReady={fontsReady}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <ThemeFade />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
+      <Stack screenOptions={{ ...nativeHeaders, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
         <Stack.Protected guard={onboardingDone}>
-          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!onboardingDone}>
-          <Stack.Screen name="onboarding" options={{ gestureEnabled: true }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: true }} />
         </Stack.Protected>
+        {/* Nested stacks render their own headers; the entries stay chromeless. */}
+        {/* Logger keeps H-007 sheet modal presentation with H-013 chromeless entry. */}
         <Stack.Screen
           name="logger"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
+          options={{
+            headerShown: false,
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+            gestureEnabled: true,
+            sheetGrabberVisible: true,
+          }}
         />
-        <Stack.Screen
-          name="exercise/[id]"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
-        />
+        <Stack.Screen name="settings" options={{ headerShown: false }} />
+        <Stack.Screen name="import" options={{ headerShown: false }} />
+        {/* Editors declare compact headers themselves (Annuler/Enregistrer need local state). */}
+        <Stack.Screen name="exercise/edit" options={{ headerLargeTitle: false }} />
+        <Stack.Screen name="routine/edit" options={{ headerLargeTitle: false }} />
+        <Stack.Screen name="profile/edit" options={{ headerLargeTitle: false }} />
+        {/* Custom chrome kept (out of scope): picker as sheet modal, routine detail app bar. */}
         <Stack.Screen
           name="exercise/pick"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
+          options={{
+            headerShown: false,
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+            gestureEnabled: true,
+            sheetGrabberVisible: true,
+          }}
         />
-        <Stack.Screen name="routine/import" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="routine/[id]" options={{ headerShown: false }} />
+        {/* Titles self-declared in the screens (dynamic names); sheet modal from main. */}
+        <Stack.Screen
+          name="exercise/[id]"
+          options={{
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+            gestureEnabled: true,
+            sheetGrabberVisible: true,
+          }}
+        />
+        <Stack.Screen name="workout/[id]" />
+        <Stack.Screen name="routine/program/[id]" />
+        <Stack.Screen name="body/[kind]" />
+        <Stack.Screen name="routine/programs" options={{ title: t('routines.programs.title') }} />
+        <Stack.Screen name="profile/calendar" options={{ title: t('calendar.title') }} />
+        <Stack.Screen name="profile/history" options={{ title: t('history.title') }} />
+        <Stack.Screen name="profile/records" options={{ title: t('profile.records') }} />
+        <Stack.Screen name="body/index" options={{ title: t('body.title') }} />
+        <Stack.Screen name="body/photos" options={{ title: t('photos.title') }} />
+        <Stack.Screen name="body/compare" options={{ title: t('photos.compareTitle') }} />
+        <Stack.Screen name="localhost/strava" options={{ title: t('common.loading') }} />
+        <Stack.Screen name="+not-found" options={{ title: t('links.unknown') }} />
+        {/* Sheet-style modal with its own chrome (handle + dismiss): no native header. */}
+        <Stack.Screen name="routine/import" options={{ presentation: 'modal', headerShown: false }} />
         {/* expo-router rejects Fragment children of Stack: one conditional per dev screen */}
-        {__DEV__ ? <Stack.Screen name="dev/kit" options={{ headerShown: false }} /> : null}
-        {__DEV__ ? <Stack.Screen name="dev/charts" options={{ headerShown: false }} /> : null}
-        {__DEV__ ? <Stack.Screen name="dev/seed" options={{ headerShown: false }} /> : null}
-        {__DEV__ ? <Stack.Screen name="dev/silhouette" options={{ headerShown: false }} /> : null}
+        {__DEV__ ? <Stack.Screen name="dev/kit" options={{ title: 'UI Kit' }} /> : null}
+        {__DEV__ ? <Stack.Screen name="dev/charts" options={{ title: 'Charts' }} /> : null}
+        {__DEV__ ? <Stack.Screen name="dev/seed" options={{ title: 'Seed' }} /> : null}
+        {__DEV__ ? <Stack.Screen name="dev/silhouette" options={{ title: 'Silhouette' }} /> : null}
       </Stack>
       <ToastHost />
       <DialogHost />

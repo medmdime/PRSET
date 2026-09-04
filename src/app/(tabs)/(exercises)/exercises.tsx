@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Keyboard } from 'react-native';
-import { useRouter } from 'expo-router';
+import { AccessibilityInfo, Keyboard, type NativeSyntheticEvent, type TextInputFocusEventData } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ExerciseFilterSheet, type ExerciseFilterSheetHandle } from '@/components/exercises/ExerciseFilterSheet';
@@ -10,7 +10,6 @@ import { ExerciseListView, type ListItem } from '@/components/exercises/Exercise
 import { applyFilters } from '@/catalog/filter';
 import { searchIndex } from '@/catalog/index';
 import type { ExerciseView } from '@/catalog/types';
-import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import type { Equipment, Muscle } from '@/domain/enums';
 import { useExerciseIndex, useUsageStats } from '@/hooks/use-exercise-index';
@@ -74,6 +73,13 @@ export default function ExercisesScreen() {
   const layout = useMemo(() => buildExerciseListLayout(items.map((it) => it.type)), [items]);
   const sticky = useMemo(() => items.map((it, i) => (it.type === 'header' ? i : -1)).filter((i) => i >= 0), [items]);
 
+  // H-013: the query lives in the native header search bar
+  // (`headerSearchBarOptions`) instead of the custom field. The callback is
+  // stable so re-renders never reset the native field.
+  const handleSearchChange = useCallback((event: NativeSyntheticEvent<TextInputFocusEventData>) => {
+    setQuery(event.nativeEvent.text);
+  }, []);
+
   // G-067: the search field never autofocuses (spec 05.1 has no autofocus),
   // so returning from an exercise page cannot re-open the keyboard. The
   // result count is announced once on submit — not on every keystroke — and
@@ -84,16 +90,24 @@ export default function ExercisesScreen() {
   }, [filtered.length, t]);
 
   return (
-    <Screen
-      title={t('exercises.title')}
-      accessory={<IconButton icon="plus" label={t('exercises.create')} size={44} onPress={() => router.push('/exercise/edit')} />}
-      fixed
-      glow
-    >
+    <>
+      <Stack.Screen
+        options={{
+          headerSearchBarOptions: {
+            placeholder: t('exercises.searchPlaceholder'),
+            cancelButtonText: t('common.cancel'),
+            hideWhenScrolling: false,
+            onChangeText: handleSearchChange,
+            onSearchButtonPress: (event) => {
+              handleSearchChange(event);
+              handleSubmit();
+            },
+            onCancelButtonPress: () => setQuery(''),
+          },
+        }}
+      />
+    <Screen fixed glow>
       <ExerciseListControls
-        query={query}
-        onQueryChange={setQuery}
-        onSubmit={handleSubmit}
         sort={sort}
         onSortChange={handleSortChange}
         muscles={[...muscles]}
@@ -115,6 +129,7 @@ export default function ExercisesScreen() {
       />
       <ExerciseFilterSheet ref={muscleSheet} kind="muscle" selected={[...muscles]} onChange={(next) => setMuscles(new Set(next as Muscle[]))} count={filtered.length} />
       <ExerciseFilterSheet ref={equipSheet} kind="equipment" selected={[...equipment]} onChange={(next) => setEquipment(new Set(next as Equipment[]))} count={filtered.length} />
-    </Screen>
+      </Screen>
+    </>
   );
 }
