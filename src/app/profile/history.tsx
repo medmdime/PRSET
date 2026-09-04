@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 
-import { useHistorySections, type RoutineFilter } from './use-history-sections';
+import { useHistorySections, type RoutineFilter } from '@/components/profile/use-history-sections';
 import { WorkoutCard } from '@/components/home/WorkoutCard';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
