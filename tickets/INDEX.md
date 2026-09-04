@@ -210,6 +210,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-065 | Logger opens in past-log mode from `/logger?pastDate=1` | G-010, G-021 | S | done |
 | G-066 | Simulator findings with seed data (card tap, number formatting, detail layout, period control, a11y roles) | G-009, G-010, G-011, G-012, G-034, G-035, G-056 | S | done |
 | G-067 | Simulator findings, round 2 (keyboard panel, set rows, exercise page, routines margins, folder a11y, tab hit areas) | G-016, G-017, G-023, G-025, G-026, G-029, G-031, G-055, G-066 | S | done |
+| G-068 | Simulator findings, round 3 (save exit, summary records line and a11y, keyboard height, row overflow, captions, dead handler, notification crash guard) | G-014, G-015, G-017, G-063, G-066, G-067 | S | todo |
 
 ## Suggested night order (a single agent)
 
