@@ -32,9 +32,14 @@ export interface FieldProps extends Omit<TextInputProps, 'value' | 'onChangeText
   inputRef?: React.Ref<TextInput>;
 }
 
-export function Field({ label, value, onChangeText, placeholder, error, left, right, multiline, maxLength, inSheet, inputRef, style, ...rest }: FieldProps) {
+export function Field({ label, value, onChangeText, placeholder, error, left, right, multiline, maxLength, inSheet, inputRef, style, returnKeyType, blurOnSubmit, ...rest }: FieldProps) {
   const { c } = useTheme();
   const [focused, setFocused] = useState(false);
+  // I-003: the keyboard goes down easily — single-line fields default to
+  // `returnKeyType="done"` + `blurOnSubmit`; multiline keeps the newline key
+  // and stays open (no input accessory anywhere, drag dismiss is enough).
+  const resolvedReturnKeyType = returnKeyType ?? (multiline ? undefined : 'done');
+  const resolvedBlurOnSubmit = blurOnSubmit ?? !multiline;
   return (
     <View style={styles.container}>
       {label ? (
@@ -68,6 +73,8 @@ export function Field({ label, value, onChangeText, placeholder, error, left, ri
             onBlur={() => setFocused(false)}
             multiline={multiline}
             maxLength={maxLength}
+            returnKeyType={resolvedReturnKeyType}
+            blurOnSubmit={resolvedBlurOnSubmit}
             style={[styles.input, type.body, { color: c.t1 }]}
             {...rest}
           />
@@ -82,6 +89,8 @@ export function Field({ label, value, onChangeText, placeholder, error, left, ri
             onBlur={() => setFocused(false)}
             multiline={multiline}
             maxLength={maxLength}
+            returnKeyType={resolvedReturnKeyType}
+            blurOnSubmit={resolvedBlurOnSubmit}
             style={[styles.input, type.body, { color: c.t1 }]}
             {...rest}
           />
