@@ -1,6 +1,6 @@
 # G-035 · Dashboard frame and sessions / volume / reps cards to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/06-profile-stats.md` lines 50-56 and 90-135
@@ -23,11 +23,14 @@ Fix the dashboard section label, empty CTA, reorder eye toggle and the three top
 
 ## Acceptance criteria
 
-- [ ] `grep -n "toUpperCase\|dashboard.thisWeek" src/components/dashboard/*.tsx` → 0.
-- [ ] `grep -n "tooltipLabel" src/components/charts/BarChart.tsx src/components/dashboard/SessionsCard.tsx` ≥ 2; `grep -n "eye" src/components/dashboard/Dashboard.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "toUpperCase\|dashboard.thisWeek" src/components/dashboard/*.tsx` → 0.
+- [x] `grep -n "tooltipLabel" src/components/charts/BarChart.tsx src/components/dashboard/SessionsCard.tsx` ≥ 2; `grep -n "eye" src/components/dashboard/Dashboard.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Section label now `t('profile.dashboard')` (micro caps handles uppercase); empty state CTA `workout.startEmpty` pushes `/(tabs)/workout`; hide uses 44pt `eye-off` IconButton top-right.
+- Sessions goal is a `Chip sm` on the title row; `BarChart tooltipLabel` drives `dashboard.tooltip.week` caption; Volume subtitle is `volume.thisWeek` with tonnes; Reps passes numeric `count` + formatted `value` with strings switched to `{{value}}`.
+- No new pure logic (formatting reuses `formatWeight`/`formatNumber`, covered); `bun run check` green 546 pass 0 fail.
+// TODO(visual): confirm eye toggle placement top-right and goal Chip alignment on the Sessions title row at 390pt + font scale 1.3.

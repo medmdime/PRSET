@@ -23,8 +23,9 @@ export function VolumeCard({ weeks }: { weeks: WeekStat[] }) {
     <Card>
       <ChartFrame
         title={t('dashboard.volume.title')}
-        subtitle={`${t('dashboard.volume.subtitle')} · ${t('dashboard.thisWeek')}`}
-        headline={formatWeight(current?.volumeKg ?? 0, unit, { tonnes: true, locale })}
+        subtitle={t('dashboard.volume.thisWeek', {
+          value: formatWeight(current?.volumeKg ?? 0, unit, { tonnes: true, locale }),
+        })}
       >
         <BarChart data={data} formatValue={(v) => formatWeight(v, unit, { tonnes: true, locale })} />
       </ChartFrame>

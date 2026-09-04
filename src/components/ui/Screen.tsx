@@ -19,9 +19,12 @@ export interface ScreenProps extends ScrollViewProps {
   children?: React.ReactNode;
   /** Show a back chevron at the start of the title row. `true` goes back (or home), a function is called as is. */
   back?: boolean | (() => void);
+  /** Override the back icon (e.g. `close` when the screen is presented as a modal) with its a11y label. */
+  backIcon?: 'chevron-left' | 'close';
+  backLabel?: string;
 }
 
-export function Screen({ title, accessory, fixed, back, children, contentContainerStyle, style, ...rest }: ScreenProps) {
+export function Screen({ title, accessory, fixed, back, backIcon, backLabel, children, contentContainerStyle, style, ...rest }: ScreenProps) {
   const { c } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -34,7 +37,7 @@ export function Screen({ title, accessory, fixed, back, children, contentContain
     if (router.canGoBack()) router.back();
     else router.replace('/(tabs)');
   };
-  const backButton = back ? <IconButton icon="chevron-left" size={44} label={t('common.back')} onPress={goBack} /> : null;
+  const backButton = back ? <IconButton icon={backIcon ?? 'chevron-left'} size={44} label={backLabel ?? t('common.back')} onPress={goBack} /> : null;
   const header =
     title || backButton ? (
       <View style={styles.titleRow}>

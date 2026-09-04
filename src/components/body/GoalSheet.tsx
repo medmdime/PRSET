@@ -55,7 +55,7 @@ export const GoalSheet = forwardRef<GoalSheetHandle>(function GoalSheet(_props, 
   const onSave = () => {
     const canonical = parseInput(kind, text, units);
     if (canonical == null) {
-      setError(t('body.entry.invalid'));
+      setError(t('errors.invalidNumber'));
       return;
     }
     setError(null);
@@ -86,7 +86,7 @@ export const GoalSheet = forwardRef<GoalSheetHandle>(function GoalSheet(_props, 
       <View style={styles.content}>
         <View style={styles.toolbar}>
           <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => sheetRef.current?.dismiss()} />
-          <Text variant="hSm">{t('body.detail.goal')}</Text>
+          <Text variant="hSm">{t('body.goal.title')}</Text>
           <Button title={t('common.ok')} variant="primary" size="sm" onPress={onSave} />
         </View>
         <Field
@@ -101,6 +101,7 @@ export const GoalSheet = forwardRef<GoalSheetHandle>(function GoalSheet(_props, 
           keyboardType="decimal-pad"
           autoFocus
           returnKeyType="done"
+          style={styles.valueField}
           right={
             <Text variant="caption" tone="t3">
               {unitLabel}
@@ -108,7 +109,7 @@ export const GoalSheet = forwardRef<GoalSheetHandle>(function GoalSheet(_props, 
           }
         />
         <Text variant="caption" tone="t3">
-          {t('body.detail.goalHint')}
+          {t('body.goal.hint')}
         </Text>
         {currentGoal != null ? <Button title={t('body.goal.remove')} variant="destructive" size="md" onPress={onRemove} /> : null}
       </View>
@@ -121,4 +122,5 @@ GoalSheet.displayName = 'GoalSheet';
 const styles = StyleSheet.create({
   content: { gap: space.md },
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
+  valueField: { minHeight: 56 },
 });

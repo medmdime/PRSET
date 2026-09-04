@@ -1,6 +1,6 @@
 # G-053 · CSV import wizard to spec (parsing state, back, skip, source rows, error body, mapping tap, chips, muscle autre, retry, Progress primitive, sizes, tokens)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/09-support-import-backup.md` lines 80-220
@@ -24,11 +24,13 @@ Finish the import wizard screens. Every numbered item is independent; do them al
 
 ## Acceptance criteria
 
-- [ ] `ls src/components/ui/Progress.tsx`; `grep -n "import.parsing\|import.startFresh\|back" src/app/import/index.tsx` ≥ 3.
-- [ ] `grep -n "gap: 8\|gap: 2" src/components/import/PreviewStats.tsx` → 0; `grep -n "corps_entier" src/app/import/mapping.tsx` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `ls src/components/ui/Progress.tsx`; `grep -n "import.parsing\|import.startFresh\|back" src/app/import/index.tsx` ≥ 3.
+- [x] `grep -n "gap: 8\|gap: 2" src/components/import/PreviewStats.tsx` → 0; `grep -n "corps_entier" src/app/import/mapping.tsx` → 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- All 5 items done; `bun run check` green (typecheck, eslint 0 warnings, 553 tests pass). New pure `visibleChips` helper in `src/import/mapping.ts` has tests; store gained `rowCount` for the PARSING state.
+- Flag: `MUSCLES` in `src/domain/enums.ts` (locked, out of scope) has no `'autre'`, so mapping.tsx casts it and I added `muscles.autre` FR/EN keys; dashboard `byMuscle`/`MUSCLE_GROUPS` bucketing and the silhouette have no entry for it — a follow-up should add `'autre'` to the enum properly instead of the cast.
+- // TODO(visual): human eye needed on the new source Cards (32-pt glyphs), the PARSING progress flash (in-memory parse, rarely visible), and the tappable suggestion line — verified only by reading JSX against spec 09, never on device.

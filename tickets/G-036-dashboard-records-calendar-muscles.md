@@ -1,6 +1,6 @@
 # G-036 · Dashboard records / calendar heatmap / muscles cards to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/06-profile-stats.md` lines 138-170
@@ -22,11 +22,15 @@ Fix the records, heatmap and muscles cards. Every numbered item is independent; 
 
 ## Acceptance criteria
 
-- [ ] `grep -n "dashboard.records.empty\|common.seeAll\|dateCaption" src/components/dashboard/RecordsCard.tsx` ≥ 3.
-- [ ] `grep -n "columns={20}\|dashboard.tooltip.day" src/components/dashboard/CalendarCard.tsx src/components/dashboard/dashboard-data.ts` ≥ 2; `grep -n "size={200}" src/components/dashboard/MusclesCard.tsx` = 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "dashboard.records.empty\|common.seeAll\|dateCaption" src/components/dashboard/RecordsCard.tsx` ≥ 3.
+- [x] `grep -n "columns={20}\|dashboard.tooltip.day" src/components/dashboard/CalendarCard.tsx src/components/dashboard/dashboard-data.ts` ≥ 2; `grep -n "size={200}" src/components/dashboard/MusclesCard.tsx` = 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- RecordsCard no longer uses the generic ChartFrame empty state: empty copy is inline `bodySm t3` (`dashboard.records.empty`); title row has `common.seeAll` → `/profile/records`; rows are h56 with `headline` name, `caption` kind+date via `dateCaption()`, `num` value, delta in a `Chip`.
+- Deviation: the delta `Chip` uses the default Chip styling — `src/components/ui/Chip.tsx` (shared kit, out of ticket scope) has no success-tone variant, so the pill is not green; noted instead of touching the shared file.
+- CalendarCard heatmap is now one row (`columns={20}`, frame height 120 → 32); `HeatWeek` carries real `count`/`volumeKg`/`start` (from `weeklyStats`) and each cell label is `t('dashboard.tooltip.day', …)`; new test covers counts/volume/levels.
+- Donut is `size={200}` with a computed 18-pt ring (`innerRadius = (size−36)/size`, 82 % at 200, still 70 % at the 120 default); legend rows have a colour swatch and use `dashboard.split.legendRow` (`charts.legendRow` left unused in the dict).
+- // TODO(visual): confirm the one-row 20-cell heatmap fits 390-pt width, the 200-pt donut + legend layout, and record-row density on device.

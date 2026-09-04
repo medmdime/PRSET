@@ -67,6 +67,19 @@ describe('computeDashboardData', () => {
     expect(all.split.total).toBe(4);
     expect(a.records).toHaveLength(b.records.length);
   });
+
+  test('heatWeeks carry real counts and volume for the tooltip label', () => {
+    const { db } = seed();
+    const d = computeDashboardData(db, { period: '8S', weekStart: 'monday', now: NOW });
+    expect(d.heatWeeks).toHaveLength(20);
+    expect(d.heatWeeks.reduce((s, w) => s + w.count, 0)).toBe(4);
+    expect(d.heatWeeks.reduce((s, w) => s + w.volumeKg, 0)).toBeGreaterThan(0);
+    for (const w of d.heatWeeks) {
+      expect(typeof w.start).toBe('number');
+      expect(w.label).toContain(String(w.count));
+      expect(w.level).toBe(w.count <= 0 ? 0 : w.count === 1 ? 1 : w.count === 2 ? 2 : w.count === 3 ? 3 : 4);
+    }
+  });
 });
 
 describe('formatSessionsAverage', () => {

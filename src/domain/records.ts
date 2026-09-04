@@ -15,9 +15,29 @@ export interface ExerciseBests {
   sessionVolumeKg: number | null;
   /** best reps per weight tier (kg → reps) */
   repsAtWeight: Record<string, number>;
+  /** when/where maxWeightKg was achieved (spec 05.2 d: card caption → workout) */
+  maxWeightAt: number | null;
+  maxWeightWorkoutId: string | null;
+  /** when/where e1rmKg was achieved */
+  e1rmAt: number | null;
+  e1rmWorkoutId: string | null;
+  /** when/where sessionVolumeKg was achieved */
+  sessionVolumeAt: number | null;
+  sessionVolumeWorkoutId: string | null;
 }
 
-export const emptyBests = (): ExerciseBests => ({ maxWeightKg: null, e1rmKg: null, sessionVolumeKg: null, repsAtWeight: {} });
+export const emptyBests = (): ExerciseBests => ({
+  maxWeightKg: null,
+  e1rmKg: null,
+  sessionVolumeKg: null,
+  repsAtWeight: {},
+  maxWeightAt: null,
+  maxWeightWorkoutId: null,
+  e1rmAt: null,
+  e1rmWorkoutId: null,
+  sessionVolumeAt: null,
+  sessionVolumeWorkoutId: null,
+});
 
 /** Key for the reps-at-weight table; weights are rounded to 0.25 kg to survive float noise. */
 export const weightKey = (kg: number) => String(Math.round(kg * 4) / 4);
@@ -35,11 +55,17 @@ export interface RecordHit {
 
 /**
  * Fold a list of historical working sets (all completed workouts of ONE
- * exercise, any order) into the bests table.
+ * exercise, any order) into the bests table. Each workout may carry its
+ * `achievedAt` (startedAt) and `workoutId` so cards can caption the date
+ * and link to the workout (spec 05.2 d); absent → provenance stays null.
  */
-export function buildBests(history: { sets: SetLike[]; measureType: MeasureType }[]): ExerciseBests {
+export function buildBests(
+  history: { sets: SetLike[]; measureType: MeasureType; achievedAt?: number; workoutId?: string }[],
+): ExerciseBests {
   const b = emptyBests();
   for (const workout of history) {
+    const achievedAt = workout.achievedAt ?? null;
+    const workoutId = workout.workoutId ?? null;
     let volume = 0;
     for (const s of workout.sets) {
       if (!isWorkingSet(s)) continue;
@@ -47,16 +73,28 @@ export function buildBests(history: { sets: SetLike[]; measureType: MeasureType 
       if (workout.measureType === 'weight_reps' || workout.measureType === 'reps') {
         const w = s.weightKg ?? 0;
         const r = s.reps ?? 0;
-        if (w > 0 && (b.maxWeightKg == null || w > b.maxWeightKg)) b.maxWeightKg = w;
+        if (w > 0 && (b.maxWeightKg == null || w > b.maxWeightKg)) {
+          b.maxWeightKg = w;
+          b.maxWeightAt = achievedAt;
+          b.maxWeightWorkoutId = workoutId;
+        }
         const e = w > 0 && r > 0 ? epley1RM(w, r) : null;
-        if (e != null && (b.e1rmKg == null || e > b.e1rmKg)) b.e1rmKg = e;
+        if (e != null && (b.e1rmKg == null || e > b.e1rmKg)) {
+          b.e1rmKg = e;
+          b.e1rmAt = achievedAt;
+          b.e1rmWorkoutId = workoutId;
+        }
         if (w > 0 && r > 0) {
           const k = weightKey(w);
           if ((b.repsAtWeight[k] ?? 0) < r) b.repsAtWeight[k] = r;
         }
       }
     }
-    if (volume > 0 && (b.sessionVolumeKg == null || volume > b.sessionVolumeKg)) b.sessionVolumeKg = volume;
+    if (volume > 0 && (b.sessionVolumeKg == null || volume > b.sessionVolumeKg)) {
+      b.sessionVolumeKg = volume;
+      b.sessionVolumeAt = achievedAt;
+      b.sessionVolumeWorkoutId = workoutId;
+    }
   }
   return b;
 }
@@ -104,6 +142,21 @@ export function detectRecords(currentSets: SetLike[], measureType: MeasureType, 
     hits.push({ kind: 'session_volume', value: volume, previous: bests.sessionVolumeKg });
   }
   return hits;
+}
+
+/**
+ * Celebration hero order (spec 03 §3.11): e1rm > max_weight >
+ * reps_at_weight > session_volume. Unknown kinds sort last.
+ */
+export const RECORD_KIND_PRIORITY: readonly PrKind[] = ['e1rm', 'max_weight', 'reps_at_weight', 'session_volume'];
+
+/** Comparator for celebration records: lower rank (higher priority) first. Stable for equal kinds. */
+export function compareRecordKinds(a: { kind: string }, b: { kind: string }): number {
+  const rank = (kind: string): number => {
+    const i = (RECORD_KIND_PRIORITY as readonly string[]).indexOf(kind);
+    return i < 0 ? RECORD_KIND_PRIORITY.length : i;
+  };
+  return rank(a.kind) - rank(b.kind);
 }
 
 /** Keep only the LAST hit per (exerciseId, kind, weightKg) — that is the value to persist. */

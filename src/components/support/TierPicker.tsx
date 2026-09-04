@@ -9,7 +9,8 @@ import type { SupportTier } from '@/monetisation/support/purchases';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
-const EMOJI: Record<SupportTier, string> = { small: '☕', medium: '🍽️', large: '🏋️' };
+/** Tier emoji, shared with `ThanksState` for the thanked-state tier label (G-052). */
+export const EMOJI: Record<SupportTier, string> = { small: '☕', medium: '🍽️', large: '🏋️' };
 
 export interface TierOption {
   tier: SupportTier;
@@ -58,7 +59,7 @@ export function TierPicker({ options, selected, onSelect }: TierPickerProps) {
                 <Text variant="numLg" align="center" numberOfLines={1} adjustsFontSizeToFit>
                   {opt.price}
                 </Text>
-                <Text variant="caption" tone="t3" align="center">
+                <Text variant="caption" tone="t3" align="center" numberOfLines={2}>
                   {hint(opt.tier)}
                 </Text>
               </Card>
@@ -71,9 +72,9 @@ export function TierPicker({ options, selected, onSelect }: TierPickerProps) {
 }
 
 const styles = StyleSheet.create({
-  label: { marginBottom: space.sm },
-  row: { flexDirection: 'row', gap: space.sm },
+  label: { marginTop: space.xl, marginBottom: space.sm },
+  row: { flexDirection: 'row', gap: space.sm, alignItems: 'stretch' },
   cell: { flex: 1 },
-  card: { height: 120, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  emoji: { fontSize: 24, lineHeight: 28 },
+  card: { minHeight: 120, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  emoji: { fontSize: 28, lineHeight: 34 },
 });

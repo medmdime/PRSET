@@ -1,12 +1,16 @@
-// Share image 3.11 (spec 03 §3.11, ticket T-023).
+// Share image 3.12 (spec 03 §3.12, ticket T-023, G-015).
 // Preview and export render the same ShareCard: view-shot captures the
-// full-size card for Enregistrer / Partager. Instagram direct link needs a
-// pasteboard native module — the share sheet covers it (see TODO below).
+// full-size card for Enregistrer / Partager / Instagram. Instagram opens via
+// the instagram-stories://share deep link when the app is installed (gated by
+// canOpenURL); there is no pasteboard sticker module, so the captured PNG is
+// handed to the system sheet when the deep link fails.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import * as Linking from 'expo-linking';
+import * as Sharing from 'expo-sharing';
 
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -32,7 +36,9 @@ import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 import { space } from '@/theme/tokens';
 
-type CaptureAction = 'save' | 'share';
+type CaptureAction = 'save' | 'share' | 'instagram';
+
+const INSTAGRAM_STORIES_URL = 'instagram-stories://share';
 
 export default function ShareScreen() {
   const { t } = useTranslation();
@@ -50,6 +56,19 @@ export default function ShareScreen() {
   const [background, setBackground] = useState<ShareBackground>('black');
   const [flags, setFlags] = useState({ title: true, duration: true, volume: true, records: true, exercises: true });
   const [capturing, setCapturing] = useState<CaptureAction | null>(null);
+  const [instagramAvailable, setInstagramAvailable] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    Linking.canOpenURL(INSTAGRAM_STORIES_URL)
+      .then((ok) => {
+        if (live) setInstagramAvailable(ok);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // One-time Strava prompt (spec 16.9, T-101 step 5): proposed once, after the
   // first saved workout, never to connected users.
@@ -86,6 +105,12 @@ export default function ShareScreen() {
           if (capturing === 'save') {
             const res = await saveShareImage(uri);
             showToast({ message: t(res === 'saved' ? 'workout.share.savedToast' : 'workout.share.permissionDenied') });
+          } else if (capturing === 'instagram') {
+            try {
+              await Linking.openURL(INSTAGRAM_STORIES_URL);
+            } catch {
+              await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: t('workout.share.title') });
+            }
           } else {
             await shareImage(uri, t('workout.share.title'));
           }
@@ -141,7 +166,9 @@ export default function ShareScreen() {
       <View style={styles.buttons}>
         <Button title={t('workout.share.shareSheet')} variant="primary" size="lg" disabled={capturing != null} onPress={() => setCapturing('share')} />
         <Button title={t('workout.share.saveImage')} variant="secondary" size="md" disabled={capturing != null} onPress={() => setCapturing('save')} />
-        {/* TODO(native): Instagram Stories direct link needs a pasteboard native module; the system sheet lists Instagram. */}
+        {!instagramAvailable ? null : (
+          <Button title={t('workout.share.instagram')} variant="secondary" size="md" disabled={capturing != null} onPress={() => setCapturing('instagram')} />
+        )}
       </View>
       {!showStravaPrompt ? null : (
         <StravaPrompt

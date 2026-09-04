@@ -8,7 +8,7 @@ import { spring } from '@/theme/motion';
 
 import { Card } from './Card';
 import { Text } from './Text';
-import { space } from '@/theme/tokens';
+import { space, screenMargin } from '@/theme/tokens';
 
 export function ToastHost() {
   const current = useToastStore((s) => s.current);
@@ -66,8 +66,8 @@ export function ToastHost() {
 }
 
 const styles = StyleSheet.create({
-  host: { position: 'absolute', left: 16, right: 16, alignItems: 'center', zIndex: 100 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, maxWidth: 480 },
+  host: { position: 'absolute', left: screenMargin, right: screenMargin, alignItems: 'center', zIndex: 100 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, maxWidth: 480, borderRadius: 14 },
   message: { flex: 1 },
   action: { paddingHorizontal: space.sm, paddingVertical: space.sm, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

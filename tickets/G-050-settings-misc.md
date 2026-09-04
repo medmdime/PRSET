@@ -1,6 +1,6 @@
 # G-050 · Settings index, about, licences, integrations, back button, segmented rows, Strava queue key
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/08-settings.md` lines 60-75, 335-360, 395-430
@@ -28,11 +28,13 @@ Close the small settings gaps in one pass. Every numbered item is independent; d
 
 ## Acceptance criteria
 
-- [ ] `grep -n "common.soon\|soon" src/app/settings/about.tsx` → 0; `grep -n "‹" src/components/settings/SettingsBack.tsx` → 0.
-- [ ] `ls src/data/licenses.json scripts/build-licenses.ts`; `grep -n "0.1.0" src/components/settings/VersionFooter.tsx` → 0; `grep -n "healthSection" src/app/settings/integrations.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "common.soon\|soon" src/app/settings/about.tsx` → 0; `grep -n "‹" src/components/settings/SettingsBack.tsx` → 0.
+- [x] `ls src/data/licenses.json scripts/build-licenses.ts`; `grep -n "0.1.0" src/components/settings/VersionFooter.tsx` → 0; `grep -n "healthSection" src/app/settings/integrations.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Done all 9 items in the Context files: `Screen back` (left) on index/about/licenses/integrations; `SettingsBack` kept as a thin `IconChevronLeft 24` wrapper with the `canGoBack` fallback for the other settings pages (units/workout/appearance/notifications/data/backup/danger/faq/support/plates/sharing), which parallel scope rules forbade touching — a follow-up ticket should migrate them to `Screen back`.
+- `STORE_URL_IOS` uses an App Store search URL (no store ID assigned yet); terms/privacy point at `${REPO_URL}/blob/main/docs/legal/` though `docs/legal/` does not exist yet.
+// TODO(visual): human check of SegmentedRow 120-pt control (3-option sharing row may squeeze), 💛 leading on Support rows, SANTÉ label spacing, and the generated 82-row licences list.

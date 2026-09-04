@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { SetLike } from './calc';
-import { buildBests, detectRecords, emptyBests, finalRecords, formatRecordDelta, formatRecordValue, musclesOf, recordSetIndices } from './records';
+import { buildBests, compareRecordKinds, detectRecords, emptyBests, finalRecords, formatRecordDelta, formatRecordValue, musclesOf, recordSetIndices } from './records';
 
 const set = (weightKg: number, reps: number, setType: SetLike['setType'] = 'N', completed = true): SetLike => ({ weightKg, reps, setType, completed });
 
@@ -18,6 +18,29 @@ describe('buildBests', () => {
     expect(b.repsAtWeight['85']).toBe(5);
     expect(b.repsAtWeight['70']).toBe(12);
     expect(b.repsAtWeight['40']).toBeUndefined(); // warm-up ignored
+  });
+
+  test('tracks achievedAt and workoutId provenance per best (spec 05.2 d)', () => {
+    const b = buildBests([
+      { measureType: 'weight_reps', sets: [set(80, 8)], achievedAt: 1000, workoutId: 'w1' },
+      { measureType: 'weight_reps', sets: [set(90, 5), set(90, 5)], achievedAt: 2000, workoutId: 'w2' },
+    ]);
+    expect(b.maxWeightKg).toBe(90);
+    expect(b.maxWeightAt).toBe(2000);
+    expect(b.maxWeightWorkoutId).toBe('w2');
+    expect(b.e1rmWorkoutId).toBe('w2'); // 90×5 (105) beats 80×8 (101.3)
+    expect(b.sessionVolumeKg).toBe(900);
+    expect(b.sessionVolumeAt).toBe(2000);
+    expect(b.sessionVolumeWorkoutId).toBe('w2');
+  });
+
+  test('provenance stays null when history carries no workout info', () => {
+    const b = buildBests([{ measureType: 'weight_reps', sets: [set(80, 8)] }]);
+    expect(b.maxWeightKg).toBe(80);
+    expect(b.maxWeightAt).toBeNull();
+    expect(b.maxWeightWorkoutId).toBeNull();
+    expect(b.e1rmAt).toBeNull();
+    expect(b.sessionVolumeWorkoutId).toBeNull();
   });
 });
 
@@ -67,6 +90,17 @@ describe('detectRecords (spec 03.4 live detection)', () => {
 
   test('duration and cardio exercises produce no records in V1', () => {
     expect(detectRecords([{ setType: 'N', completed: true, weightKg: null, reps: null, durationS: 120 }], 'duration', emptyBests())).toEqual([]);
+  });
+});
+
+describe('compareRecordKinds (spec 03 §3.11 hero order)', () => {
+  test('sorts e1rm > max_weight > reps_at_weight > session_volume', () => {
+    const kinds = [{ kind: 'session_volume' }, { kind: 'reps_at_weight' }, { kind: 'max_weight' }, { kind: 'e1rm' }];
+    expect([...kinds].sort(compareRecordKinds).map((r) => r.kind)).toEqual(['e1rm', 'max_weight', 'reps_at_weight', 'session_volume']);
+  });
+
+  test('unknown kinds sort last', () => {
+    expect(compareRecordKinds({ kind: 'nope' }, { kind: 'session_volume' })).toBeGreaterThan(0);
   });
 });
 

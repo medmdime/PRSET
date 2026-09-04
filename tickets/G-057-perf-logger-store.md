@@ -1,6 +1,6 @@
 # G-057 · Performance: active-workout store, workout tree query, rest-timer tick, batched bests
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-014, G-016, G-017, G-020, G-021
 - **Spec:** Callstack RN best practices (js-lists, js-react-compiler, js-animations-reanimated)
@@ -24,11 +24,13 @@ Take the heavy work off the logger keystroke path. Every numbered item is indepe
 
 ## Acceptance criteria
 
-- [ ] `grep -n "getActiveWorkout(db)" src/store/active-workout.ts` shows no call inside `updateSet`; `grep -n "250" src/store/timer.ts` → 0.
-- [ ] `grep -n "inArray" src/db/repo/workouts.ts` ≥ 2; `grep -n "getBestsFor" src/db/repo/records.ts src/app/logger/summary.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; changed pure logic keeps or extends its tests.
+- [x] `grep -n "getActiveWorkout(db)" src/store/active-workout.ts` shows no call inside `updateSet`; `grep -n "250" src/store/timer.ts` → 0.
+- [x] `grep -n "inArray" src/db/repo/workouts.ts` ≥ 2; `grep -n "getBestsFor" src/db/repo/records.ts src/app/logger/summary.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; changed pure logic keeps or extends its tests.
 
 ## Notes (filled by the implementer)
 
--
+- updateSet is now optimistic-only with per-setId merged patches flushed debounced (~300 ms) and synchronously before toggleSet/finish/abandon plus an AppState background listener (dynamic import, no static RN import in the store); no re-read on the keystroke path; only the owning exercise block is rebuilt.
+- assembleTree uses one inArray sets query grouped in JS; getBestsFor batches bests with getBests-identical semantics and summary.tsx calls it once; timer ticks at 1000 ms. New tests: getBestsFor equivalence + assembleTree multi-block ordering. No store-level bun test: the zustand store needs RN/MMKV and has no harness (repo tests cover the pure logic).
+- // TODO(visual): human should confirm the logger feels jank-free while typing and the rest timer still flips within a second of expiry.

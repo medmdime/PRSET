@@ -1,6 +1,6 @@
 # G-025 · Exercise page shell and About tab to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/05-exercises.md` §Exercise page, §About
@@ -24,11 +24,14 @@ Fix the exercise page header, sticky tabs, add button and About tab. Every numbe
 
 ## Acceptance criteria
 
-- [ ] `grep -n "back\|stickyHeaderIndices" src/app/exercise/\[id\].tsx` ≥ 2; `grep -n "router.push(./logger" src/app/exercise/\[id\].tsx` → 0.
-- [ ] `grep -n "measureTypes\." src/app/exercise/\[id\].tsx` ≥ 1; `grep -n "variant=\"micro\"" src/components/exercises/page/AboutTab.tsx` ≥ 3.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "back\|stickyHeaderIndices" src/app/exercise/\[id\].tsx` ≥ 2; `grep -n "router.push(./logger" src/app/exercise/\[id\].tsx` → 0.
+- [x] `grep -n "measureTypes\." src/app/exercise/\[id\].tsx` ≥ 1; `grep -n "variant=\"micro\"" src/components/exercises/page/AboutTab.tsx` ≥ 3.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Screen gained optional `backIcon`/`backLabel` (pure addition, G-001 style); the page uses `?modal=1` to render ✕ + `common.close`, removes the nested ScrollView/title duplication, and sticks the tabs at index 2 over `c.bg`. Routine-editor-open wins over active-workout in `onAdd`; no `router.push('/logger')`.
+- Region tap shows the `muscles.*` name via toast (no tooltip primitive in the kit); `?tab=` deep links (e.g. `?tab=records`) are still ignored — pre-existing, out of scope.
+- No new pure logic (all presentational), so no new test file; sticky behaviour and the 20-pt margin need a human eye.
+// TODO(visual): confirm the SegmentedControl sticks under the app bar and the Perso pill/silhouette-160 layout match board 4.2.

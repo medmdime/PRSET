@@ -1,3 +1,10 @@
+/**
+ * Toggle one block id in the in-place superset pick selection (spec 03 §3.9).
+ */
+export function toggleSupersetPick(selected: string[], id: string): string[] {
+  return selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
+}
+
 export function nextGroup(blocks: { supersetGroup: number | null }[]): number {
   const max = Math.max(0, ...blocks.map((b) => b.supersetGroup ?? 0));
   return max + 1;

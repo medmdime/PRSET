@@ -31,9 +31,8 @@ export function SetTable({
   const { t } = useTranslation();
   const weightUnit = useSettings((s) => s.weightUnit);
   const showRpe = useSettings((s) => s.showRpe);
-  const focused = useLoggerUi((s) => s.focusedField);
-  const setFocus = useLoggerUi((s) => s.setFocus);
-  const blur = useLoggerUi((s) => s.blur);
+  // G-058: no focusedField subscription here — each SetRow subscribes to its
+  // own slice, so focus changes no longer re-render the whole table.
   const previous = usePreviousPerformance(exerciseId);
   const { indices } = useLiveRecords(workoutExerciseId, exerciseId, view?.measureType ?? 'weight_reps', sets);
   const display = displayNumbers(sets);
@@ -62,12 +61,15 @@ export function SetTable({
             target={tar}
             isRecord={indices.has(idx)}
             showRpe={showRpe}
-            focused={focused}
             workoutExerciseId={workoutExerciseId}
             setNumber={(display[idx] as number) ?? idx + 1}
             onFocus={(field) => {
-              if (focused?.setId === s.id && focused?.field === field) blur();
-              else setFocus({ setId: s.id, field });
+              // getState, not a subscription: the table stays out of the
+              // focus render path (flush-before-switch lives in the store).
+              const ui = useLoggerUi.getState();
+              const cur = ui.focusedField;
+              if (cur?.setId === s.id && cur?.field === field) ui.blur();
+              else ui.setFocus({ setId: s.id, field });
             }}
           />
         );
