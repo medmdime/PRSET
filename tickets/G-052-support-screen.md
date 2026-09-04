@@ -1,6 +1,6 @@
 # G-052 · Support screen to spec (price fallback keys, thanks + again, loading, wordmark, hero bleed, label offset, tier emoji)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/09-support-import-backup.md` lines 15-60
@@ -26,11 +26,13 @@ Fix the support screen states. Every numbered item is independent; do them all. 
 
 ## Acceptance criteria
 
-- [ ] `grep -n "FALLBACK_PRICES\|4,99" src/monetisation/support/purchases.ts` → 0; `grep -n "support.priceFallback" src/app/settings/support.tsx` ≥ 1.
-- [ ] `grep -n "loading={busy}\|Wordmark size={28}\|-screenMargin" src/app/settings/support.tsx` ≥ 3.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "FALLBACK_PRICES\|4,99" src/monetisation/support/purchases.ts` → 0; `grep -n "support.priceFallback" src/app/settings/support.tsx` ≥ 1.
+- [x] `grep -n "loading={busy}\|Wordmark size={28}\|-screenMargin" src/app/settings/support.tsx` ≥ 3.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- `TierOffer.price` is now `string | null`; offline fallback returns null prices so the screen resolves `support.priceFallback.*` (FR/EN keys already existed). No new i18n keys, no new deps, gradient via react-native-svg (STACK-listed) following the `onboarding/done.tsx` nappe pattern.
+- ThanksState stays mounted for supporters; "Soutenir à nouveau" appends TierPicker + CTA below. `support.unavailable` only renders once offers loaded and unusable (no flash on open).
+- // TODO(visual): hero gradient softness/✕ placement on the full-bleed 260-pt nappe, and tier-card equal heights/emoji visibility, need a human simulator pass — verified by code read only.
