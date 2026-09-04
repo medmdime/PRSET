@@ -913,7 +913,11 @@
         "licenseNotice": "PRSET est distribué sous licence GPL-3.0. Les bibliothèques ci-dessous ont leurs propres licences.",
         "terms": "Conditions d'utilisation",
         "privacy": "Politique de confidentialité",
-        "footer": "Gratuit, sans pub, open source. Fait en France."
+        "footer": "Gratuit, sans pub, open source. Fait en France.",
+        "devTools": "Outils dev",
+        "devKit": "Kit UI",
+        "devSeed": "Données de démo",
+        "devSilhouette": "Silhouette"
       },
       "danger": {
         "title": "Effacer toutes mes données locales",
