@@ -1,0 +1,43 @@
+# I-007 · Exercise GIFs and thumbnails do not show on the phone
+
+- **Status:** todo
+- **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
+- **Depends on:** H-011
+- **Spec:** `docs/STACK.md` (expo-image), `src/lib/media.ts`
+- **Estimate:** S
+
+## Goal
+
+On the simulator the GymVisual GIF (exercise page header) and JPG thumbnails load; on the user's iPhone 15 Pro
+nothing shows. Make the pipeline robust and observable: correct URLs for every media key, disk cache, a clear
+error fallback, and a dev diagnostic screen that shows the resolved URL and the load result so the user can
+report it.
+
+## Context you need
+
+`src/lib/media.ts` (`mediaUrl`, `gv:` / `fedb:` keys, `EXPO_PUBLIC_MEDIA_BASE_URL`), `src/components/exercises/ExerciseMedia.tsx`,
+`src/components/exercises/ExerciseThumb.tsx`, `src/app/dev/` (add `media.tsx`), `src/app/settings/about.tsx` (dev tools rows),
+`app.config.ts` (check no ATS restriction blocks `raw.githubusercontent.com`), `scripts/catalog/*` (how `media` keys are produced).
+
+## Implementation plan
+
+1. Unit tests in `src/lib/media.test.ts`: `mediaUrl('gv:0001-abcd', 'gif')` and `'thumb'` produce the exact raw GitHub
+   URLs (`videos/<key>.gif`, `images/<key>.jpg` — confirm the folder names against the dataset README in the catalog script);
+   unknown keys → null; keys with spaces/uppercase are encoded.
+2. `ExerciseMedia` / `ExerciseThumb`: `expo-image` `cachePolicy="memory-disk"`, `transition={150}`, `onError` → fall back to
+   the initials tile and, in `__DEV__`, `console.warn('[media]', url, error)`; never leave a blank square.
+3. Dev diagnostic `src/app/dev/media.tsx` (reachable from Réglages › À propos › Outils dev, `__DEV__` only): shows the
+   base URL in use, the first 3 catalogue keys, their resolved URLs, loads them and prints ok / error + status.
+4. Prefetch the thumbnails of the exercises of the active workout when the logger opens (`Image.prefetch`, best-effort).
+
+## Acceptance criteria
+
+- [ ] `grep -n "gv:" src/lib/media.test.ts | wc -l` ≥ 2.
+- [ ] `grep -n "onError" src/components/exercises/ExerciseMedia.tsx src/components/exercises/ExerciseThumb.tsx | wc -l` ≥ 2.
+- [ ] `ls src/app/dev/media.tsx` exists and `grep -n "dev/media" src/app/settings/about.tsx` ≥ 1 (add the i18n key `settings.pages.about.devMedia` FR+EN).
+- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [ ] `bun run check` passes with 0 warnings.
+
+## Notes (filled by the implementer)
+
+-
