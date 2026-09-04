@@ -1,6 +1,6 @@
 # I-007 · Exercise GIFs and thumbnails do not show on the phone
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-011
 - **Spec:** `docs/STACK.md` (expo-image), `src/lib/media.ts`
@@ -32,12 +32,15 @@ report it.
 
 ## Acceptance criteria
 
-- [ ] `grep -n "gv:" src/lib/media.test.ts | wc -l` ≥ 2.
-- [ ] `grep -n "onError" src/components/exercises/ExerciseMedia.tsx src/components/exercises/ExerciseThumb.tsx | wc -l` ≥ 2.
-- [ ] `ls src/app/dev/media.tsx` exists and `grep -n "dev/media" src/app/settings/about.tsx` ≥ 1 (add the i18n key `settings.pages.about.devMedia` FR+EN).
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "gv:" src/lib/media.test.ts | wc -l` ≥ 2.
+- [x] `grep -n "onError" src/components/exercises/ExerciseMedia.tsx src/components/exercises/ExerciseThumb.tsx | wc -l` ≥ 2.
+- [x] `ls src/app/dev/media.tsx` exists and `grep -n "dev/media" src/app/settings/about.tsx` ≥ 1 (add the i18n key `settings.pages.about.devMedia` FR+EN).
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- `mediaUrl`: `gv:` ids are now percent-encoded (spaces → %20, case preserved for GitHub paths); unknown `scheme:` prefixes and blank keys → null so the initials tile renders instead of a broken CDN request. Folder names kept as `videos/` + `images/` per `docs/STACK.md`/H-011 (no dataset README vendored in the repo to re-confirm against).
+- Both media components use `cachePolicy="memory-disk"` + `transition={150}`, log `console.warn('[media]', url, error)` in `__DEV__` on error, and keep the silhouette/initials fallback — never a blank square. `app.config.ts` sets no `NSAppTransportSecurity`, so default ATS (HTTPS ok) does not block `raw.githubusercontent.com`.
+- New `__DEV__`-only `/dev/media` screen (About › Outils dev, i18n `settings.pages.about.devMedia` FR+EN) shows both base URLs, the first 3 catalogue keys with resolved URLs, and per-URL prefetch ok/error. The logger warms the active workout's thumbs once per workout id (best-effort).
+- // TODO(visual): on the iPhone 15 Pro, open Réglages › À propos › Outils dev › Médias and confirm each row reports ok, then check one exercise page header GIF and one list thumbnail render.
