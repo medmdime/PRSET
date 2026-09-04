@@ -1,6 +1,6 @@
 # G-072 · Editor app bars (compact modal header) and a dev-tools entry in À propos
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-028, G-030, G-050, G-056
 - **Spec:** `docs/screens/04-routines.md` §editor app bar ("Annuler | Nouvelle routine | [Enregistrer]"), `docs/screens/05-exercises.md` §editor, `docs/DESIGN.md` board table (Logger app bar: title 17/600)
@@ -22,11 +22,14 @@ The routine and exercise editors render their 34-pt screen title next to Annuler
 
 ## Acceptance criteria
 
-- [ ] `grep -n "modal\|ModalHeader" src/components/ui/Screen.tsx src/app/routine/edit.tsx src/app/exercise/edit.tsx` ≥ 3.
-- [ ] `grep -n "__DEV__" src/app/settings/about.tsx` ≥ 1 and `grep -n "dev/seed" src/app/settings/about.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "modal\|ModalHeader" src/components/ui/Screen.tsx src/app/routine/edit.tsx src/app/exercise/edit.tsx` ≥ 3.
+- [x] `grep -n "__DEV__" src/app/settings/about.tsx` ≥ 1 and `grep -n "dev/seed" src/app/settings/about.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Added `ModalHeader` (h56, headline 17/600 centred, 1 line + ellipsis) to `Screen.tsx` plus a `header` slot; both editors use it with ghost-sm Annuler / success-sm Enregistrer (disabled until valid).
+- `about.tsx` renders the "Outils dev" Section only under `__DEV__` (routes already guarded in `_layout.tsx`); new FR+EN keys appended at the end of `settings.pages.about`.
+- `bun run check` green (617 pass, 0 fail, eslint 0 problems).
+- // TODO(visual): confirm at font scale 1.3 that "Nouvelle routine"/"Nouvel exercice" truncate with ellipsis and Annuler/Enregistrer never wrap on a 390-pt viewport.
