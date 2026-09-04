@@ -132,7 +132,8 @@
       "time": "Time",
       "km": "Km",
       "plusKg": "+Kg",
-      "minusKg": "−Kg"
+      "minusKg": "−Kg",
+      "check": "✓"
     },
     "setTypes": {
       "W": "Warm-up",

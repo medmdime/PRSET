@@ -132,7 +132,8 @@
       "time": "Temps",
       "km": "Km",
       "plusKg": "+Kg",
-      "minusKg": "−Kg"
+      "minusKg": "−Kg",
+      "check": "✓"
     },
     "setTypes": {
       "W": "Échauffement",

@@ -1,6 +1,6 @@
 # G-016 · Logger set table to the board (gap, radius, tint, ring, header tone, ✓ header key)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/DESIGN.md` board table "Set table", `docs/screens/03-logger.md` lines 60-70
