@@ -9,6 +9,7 @@ import { LineChart } from '@/components/charts/LineChart';
 import { IntroMockSetTable } from '@/components/onboarding/IntroMockSetTable';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { GlowBackground } from '@/components/ui/GlowBackground';
 import { Text } from '@/components/ui/Text';
 import { IconCloud, IconFileText, IconPhone } from '@/components/ui/icons';
 import { haptics } from '@/lib/haptics';
@@ -125,6 +126,8 @@ export default function IntroScreen() {
 
   return (
     <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 24 }]}>
+      {/* H-006: lava-nappe glow behind the slides; page background stays c.bg. */}
+      <GlowBackground />
       <FlatList
         ref={listRef}
         data={SLIDES}
