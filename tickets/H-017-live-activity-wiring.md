@@ -1,6 +1,6 @@
 # H-017 · Live Activity: mount the widget-action listener and finish the TS wiring
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** H-010, H-007, H-013
 - **Spec:** `tickets/H-010-live-activity-native.md` Notes ("Left: mount useWidgetActions() next to useLiveActivity() in src/app/_layout.tsx")
