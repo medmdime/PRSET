@@ -192,7 +192,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-047 | Settings › Séance page to spec (Autre bar, rest wheel, sound preview, plate inventory sheet) | G-001, G-002 | S | done |
 | G-048 | Google backup card and backup page to spec (intro block, Google button, restore entry, rows, totals, double confirm, Wi-Fi toggle, feedback, error keys, offline banner) | G-001, G-002 | S | done |
 | G-049 | Settings › Données page to spec (sections, last import, cache size, export toast, keys, import entry) | G-001, G-002 | S | done |
-| G-050 | Settings index, about, licences, integrations, back button, segmented rows, Strava queue key | G-001, G-002 | S | todo |
+| G-050 | Settings index, about, licences, integrations, back button, segmented rows, Strava queue key | G-001, G-002 | S | done |
 | G-051 | Appearance fade, a11y rows, danger confirmation sheet, full wipe | G-001, G-002 | S | todo |
 | G-052 | Support screen to spec (price fallback keys, thanks + again, loading, wordmark, hero bleed, label offset, tier emoji) | G-001, G-002 | S | todo |
 | G-053 | CSV import wizard to spec (parsing state, back, skip, source rows, error body, mapping tap, chips, muscle autre, retry, Progress primitive, sizes, tokens) | G-001, G-002 | S | todo |
