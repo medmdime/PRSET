@@ -196,7 +196,7 @@ export const MeasurementEntrySheet = forwardRef<MeasurementEntrySheetHandle, { o
         </Text>
         {shownPhoto ? (
           <View style={styles.photoRow}>
-            <Image source={{ uri: shownPhoto }} style={styles.thumb} contentFit="cover" />
+            <Image source={{ uri: shownPhoto }} cachePolicy="disk" style={styles.thumb} contentFit="cover" />
             <Button
               title={t('common.remove')}
               variant="ghost"

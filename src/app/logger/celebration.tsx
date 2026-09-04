@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -39,13 +39,14 @@ export default function CelebrationScreen() {
   const customs = (custom ?? []) as unknown as typeof exercises.$inferSelect[];
 
   // Hero = first of the kind-sorted list; the list shows the rest in the same order (spec 03 §3.11).
-  const records = (() => {
+  // DB read stays out of render: computed once per workoutId (G-060).
+  const records = useMemo(() => {
     try {
       return [...listRecords(db, { workoutId })].sort(compareRecordKinds);
     } catch {
       return [];
     }
-  })();
+  }, [workoutId]);
   const first = records[0];
   const record = useCelebrationRecord(first, customs, locale, unit);
 

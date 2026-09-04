@@ -110,7 +110,7 @@ export const ProgressPhotoSheet = forwardRef<ProgressPhotoSheetHandle, { onSaved
           </View>
         ) : (
           <View style={styles.previewWrap}>
-            <Image source={{ uri: pickedUri }} style={styles.preview} contentFit="cover" />
+            <Image source={{ uri: pickedUri }} cachePolicy="disk" style={styles.preview} contentFit="cover" />
             <Button title={t('common.remove')} variant="ghost" size="sm" onPress={onCancelPick} />
           </View>
         )}

@@ -29,6 +29,17 @@ export default function RoutineEditScreen() {
   const draft = useRoutineEditor((s) => s.draft);
   const targetRef = useRef<TargetSheetHandle>(null);
   const [titleError, setTitleError] = useState(false);
+  // Local text drafts: keystrokes stay native-local, the store commits on blur
+  // (and is flushed before save) so every keystroke stops re-rendering the list (G-060).
+  const [titleLocal, setTitleLocal] = useState<string | null>(null);
+  const [noteLocal, setNoteLocal] = useState<string | null>(null);
+  // Drop stale keystroke drafts when another routine opens on the same instance (G-060).
+  const [draftKey, setDraftKey] = useState(id);
+  if (draftKey !== id) {
+    setDraftKey(id);
+    setTitleLocal(null);
+    setNoteLocal(null);
+  }
 
   useEffect(() => {
     useRoutineEditor.getState().load(db, id ?? null);
@@ -47,7 +58,21 @@ export default function RoutineEditScreen() {
   }, [navigation, t]);
 
   if (!draft) return null;
-  const canSave = draft.title.trim().length > 0 && draft.exercises.length > 0;
+  const titleValue = titleLocal ?? draft.title;
+  const noteValue = noteLocal ?? draft.note ?? '';
+  const commitTitle = () => {
+    if (titleLocal != null) {
+      useRoutineEditor.getState().setTitle(titleLocal);
+      setTitleLocal(null);
+    }
+  };
+  const commitNote = () => {
+    if (noteLocal != null) {
+      useRoutineEditor.getState().setNote(noteLocal || null);
+      setNoteLocal(null);
+    }
+  };
+  const canSave = titleValue.trim().length > 0 && draft.exercises.length > 0;
   const onCancel = () => {
     if (!draft.dirty) return router.back();
     confirm({ title: t('routines.editor.discardTitle'), body: t('routines.editor.discardBody'), confirmLabel: t('routines.editor.discard'), cancelLabel: t('common.cancel') }).then((ok) => {
@@ -55,7 +80,13 @@ export default function RoutineEditScreen() {
     });
   };
   const onSave = () => {
-    if (!draft.title.trim()) {
+    // Flush pending blur drafts so save never loses the in-focus keystrokes.
+    if (titleLocal != null) useRoutineEditor.getState().setTitle(titleLocal);
+    if (noteLocal != null) useRoutineEditor.getState().setNote(noteLocal || null);
+    const nextTitle = titleLocal ?? draft.title;
+    setTitleLocal(null);
+    setNoteLocal(null);
+    if (!nextTitle.trim()) {
       setTitleError(true);
       return;
     }
@@ -80,8 +111,8 @@ export default function RoutineEditScreen() {
       }
     >
       <ScrollView contentContainerStyle={styles.content}>
-        <Field label={t('routines.editor.titlePlaceholder')} value={draft.title} onChangeText={(v) => { setTitleError(false); useRoutineEditor.getState().setTitle(v); }} placeholder={t('routines.editor.titlePlaceholder')} maxLength={60} error={titleError ? t('routines.editor.errorTitle') : undefined} />
-        <Field label={t('routines.editor.notePlaceholder')} value={draft.note ?? ''} onChangeText={(v) => useRoutineEditor.getState().setNote(v || null)} placeholder={t('routines.editor.notePlaceholder')} multiline maxLength={500} />
+        <Field label={t('routines.editor.titlePlaceholder')} value={titleValue} onChangeText={(v) => { setTitleLocal(v); setTitleError(false); }} onBlur={commitTitle} placeholder={t('routines.editor.titlePlaceholder')} maxLength={60} error={titleError ? t('routines.editor.errorTitle') : undefined} />
+        <Field label={t('routines.editor.notePlaceholder')} value={noteValue} onChangeText={setNoteLocal} onBlur={commitNote} placeholder={t('routines.editor.notePlaceholder')} multiline maxLength={500} />
         {draft.exercises.length === 0 ? (
           <EmptyState title={t('routines.editor.emptyExercises')} />
         ) : (
