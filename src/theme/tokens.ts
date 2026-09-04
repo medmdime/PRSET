@@ -247,6 +247,15 @@ export const GOLD = '#F2B92C';
 /** Shadow colour for the raised centre tab disc (dark only). */
 export const SHADOW = '#000000';
 
+/**
+ * Elevation tokens as `boxShadow` strings (RN 0.86 supports `boxShadow` —
+ * never legacy shadow props or `elevation`, which re-render every frame when
+ * animated). Board value for the centre tab disc: 0 8 24 rgba(0,0,0,.5).
+ */
+export const shadows = {
+  tabDisc: '0 8px 24px rgba(0,0,0,0.5)',
+} as const;
+
 /** Official Google brand colours — only for the Google sign-in mark. */
 export const BRAND = { googleBlue: '#4285F4', googleRed: '#EA4335', googleYellow: '#FBBC05', googleGreen: '#34A853' } as const;
 

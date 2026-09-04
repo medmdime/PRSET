@@ -2,7 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, runOnJS } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
@@ -43,14 +44,14 @@ export function MinimisedWorkoutBanner() {
     .onEnd((e) => {
       const target = projectToAnchor(dragY.get(), e.velocityY, [0, -300]);
       if (target === -300) {
-        dragY.set(withSpring(0, spring('workoutBanner')));
-        runOnJS(expand)();
+        dragY.set(withSpring(0, spring('workoutBanner', { velocity: e.velocityY })));
+        scheduleOnRN(expand);
       } else {
-        dragY.set(withSpring(0, spring('workoutBanner')));
+        dragY.set(withSpring(0, spring('workoutBanner', { velocity: e.velocityY })));
       }
     });
 
-  const tap = Gesture.Tap().onEnd(() => runOnJS(expand)());
+  const tap = Gesture.Tap().onEnd(() => scheduleOnRN(expand));
 
   const composed = Gesture.Exclusive(pan, tap);
 

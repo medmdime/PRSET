@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
 
@@ -61,7 +62,7 @@ export default function CelebrationScreen() {
     (v, prev) => {
       if (prev != null && prev > 1 && v <= 1 && !fired.get()) {
         fired.set(true);
-        runOnJS(haptics.success)();
+        scheduleOnRN(haptics.success);
       }
     },
   );
