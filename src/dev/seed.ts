@@ -5,20 +5,37 @@
 import { getProgram } from '@/catalog/programs';
 import type { MeasurementKind } from '@/domain/enums';
 import type { AppDb } from '@/db/types';
-import { addMeasurement, deleteMeasurement, listMeasurements } from '@/db/repo/measurements';
+import { addMeasurement, deleteMeasurement } from '@/db/repo/measurements';
 import {
   createFolder,
   createRoutine,
   deleteFolder,
   deleteRoutine,
-  listRoutines,
   setRoutineExercises,
   type RoutineExerciseInput,
 } from '@/db/repo/routines';
-import { deleteWorkout, insertCompletedWorkout, listWorkouts } from '@/db/repo/workouts';
+import { deleteWorkout, insertCompletedWorkout } from '@/db/repo/workouts';
+import { kv, kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 
-/** Prefix tagging every row the seed creates, so the wipe is exact. */
-export const SEED_TAG = '[SEED]';
+/**
+ * Every id the seed created, recorded in MMKV under `dev.seed.ids`.
+ * Titles look real (no tag), so the wipe deletes exactly these ids
+ * instead of matching a prefix.
+ */
+export interface SeedIds {
+  folderId: string | null;
+  routineIds: string[];
+  workoutIds: string[];
+  measurementIds: string[];
+}
+
+const EMPTY_IDS: SeedIds = { folderId: null, routineIds: [], workoutIds: [], measurementIds: [] };
+
+/** How many seeded rows are currently recorded (shown on the dev screen). */
+export function countSeededRows(): number {
+  const ids = kvGetJSON<SeedIds>('dev.seed.ids', EMPTY_IDS);
+  return (ids.folderId ? 1 : 0) + ids.routineIds.length + ids.workoutIds.length + ids.measurementIds.length;
+}
 
 const DAY = 86_400_000;
 
@@ -173,16 +190,16 @@ export function buildSeedPlan(now: number): SeedPlan {
     const startedAt = now - daysAgo * DAY;
     const isLatestPush = i === 12;
     return {
-      title: `${SEED_TAG} ${kind}`,
+      title: kind,
       routineTitle: kind,
       startedAt,
       endedAt: startedAt + 75 * 60_000,
-      description: isLatestPush ? `${SEED_TAG} Evening session, felt strong` : null,
+      description: isLatestPush ? 'Evening session, felt strong' : null,
       exercises: tableFor(kind).map((ex, idx) => ({
         exerciseId: ex.id,
         sets: setsOf(ex.base + ex.step * levelFor(kind, k, idx, ex.id)),
         supersetGroup: isLatestPush && idx >= 3 ? 1 : null,
-        note: isLatestPush && idx === 0 ? `${SEED_TAG} kept a slight arch` : null,
+        note: isLatestPush && idx === 0 ? 'kept a slight arch' : null,
       })),
     };
   });
@@ -190,8 +207,8 @@ export function buildSeedPlan(now: number): SeedPlan {
   // Routine targets track the latest session weights (main lift + focus
   // exercise peaked one step above baseline, accessories stalled at it).
   const routines: SeedRoutine[] = (['Push', 'Pull', 'Legs'] as const).map((kind) => ({
-    title: `${SEED_TAG} ${kind}`,
-    note: `${SEED_TAG} demo routine`,
+    title: kind,
+    note: null,
     exercises: tableFor(kind).map((ex, idx) => ({
       exerciseId: ex.id,
       targetWeightKg: ex.base + ex.step * (idx <= 1 ? 1 : 0),
@@ -213,7 +230,7 @@ export function buildSeedPlan(now: number): SeedPlan {
   measurements.push({ kind: 'waist', value: 84, measuredAt: now });
 
   return {
-    folderName: `${SEED_TAG} PPL`,
+    folderName: 'PPL',
     routines,
     program: { programId: 'debutant-full-body-3j', routineIndex: 0 },
     workouts,
@@ -226,6 +243,7 @@ export function buildSeedPlan(now: number): SeedPlan {
 export function applySeed(db: AppDb, plan: SeedPlan): SeedCounts {
   const folder = createFolder(db, plan.folderName);
   const routineIdByTitle = new Map<string, string>();
+  const routineIds: string[] = [];
 
   for (const routine of plan.routines) {
     const created = createRoutine(db, { title: routine.title, note: routine.note ?? null, folderId: folder.id });
@@ -241,7 +259,8 @@ export function applySeed(db: AppDb, plan: SeedPlan): SeedCounts {
       })),
     }));
     setRoutineExercises(db, created.id, inputs);
-    routineIdByTitle.set(routine.title.replace(`${SEED_TAG} `, ''), created.id);
+    routineIdByTitle.set(routine.title, created.id);
+    routineIds.push(created.id);
   }
 
   // One routine copied from a bundled program template (tagged for the wipe).
@@ -250,8 +269,8 @@ export function applySeed(db: AppDb, plan: SeedPlan): SeedCounts {
     const entry = program.routines[plan.program.routineIndex];
     if (entry) {
       const created = createRoutine(db, {
-        title: `${SEED_TAG} ${entry.title} (program)`,
-        note: `${SEED_TAG} from program ${program.id}`,
+        title: entry.title,
+        note: entry.note ?? null,
         folderId: folder.id,
       });
       const inputs: RoutineExerciseInput[] = entry.exercises.map((ex, idx) => ({
@@ -272,11 +291,13 @@ export function applySeed(db: AppDb, plan: SeedPlan): SeedCounts {
         })),
       }));
       setRoutineExercises(db, created.id, inputs);
+      routineIds.push(created.id);
     }
   }
 
+  const workoutIds: string[] = [];
   for (const workout of plan.workouts) {
-    insertCompletedWorkout(db, {
+    const inserted = insertCompletedWorkout(db, {
       workout: {
         title: workout.title,
         startedAt: workout.startedAt,
@@ -299,41 +320,38 @@ export function applySeed(db: AppDb, plan: SeedPlan): SeedCounts {
         })),
       })),
     });
+    workoutIds.push(inserted.id);
   }
 
+  const measurementIds: string[] = [];
   for (const measurement of plan.measurements) {
-    addMeasurement(db, {
+    const row = addMeasurement(db, {
       kind: measurement.kind,
       value: measurement.value,
       measuredAt: measurement.measuredAt,
-      note: `${SEED_TAG} demo`,
+      note: null,
     });
+    measurementIds.push(row.id);
   }
 
-  const routineCount = listRoutines(db, { includeArchived: true }).filter((r) => r.title.startsWith(SEED_TAG)).length;
-  return { workouts: plan.workouts.length, routines: routineCount, measurements: plan.measurements.length };
+  const ids: SeedIds = { folderId: folder.id, routineIds, workoutIds, measurementIds };
+  kvSetJSON('dev.seed.ids', ids);
+  return { workouts: workoutIds.length, routines: routineIds.length, measurements: measurementIds.length };
 }
 
-/** Soft-delete exactly what the seed created; derived records recompute. */
+/** Soft-delete exactly the recorded ids; derived records recompute. */
 export function wipeSeed(db: AppDb): WipeCounts {
-  const seededWorkouts = listWorkouts(db).filter((w) => w.title.startsWith(SEED_TAG));
-  for (const workout of seededWorkouts) deleteWorkout(db, workout.id);
+  const ids = kvGetJSON<SeedIds>('dev.seed.ids', EMPTY_IDS);
+  for (const id of ids.workoutIds) deleteWorkout(db, id);
+  for (const id of ids.routineIds) deleteRoutine(db, id);
+  for (const id of ids.measurementIds) deleteMeasurement(db, id);
+  if (ids.folderId) deleteFolder(db, ids.folderId);
+  kv().remove('dev.seed.ids');
 
-  const seededRoutines = listRoutines(db, { includeArchived: true }).filter((r) => r.title.startsWith(SEED_TAG));
-  const folderIds = new Set<string>();
-  for (const routine of seededRoutines) {
-    if (routine.folderId) folderIds.add(routine.folderId);
-    deleteRoutine(db, routine.id);
-  }
-  for (const folderId of folderIds) deleteFolder(db, folderId);
-
-  const kinds: MeasurementKind[] = ['weight', 'waist'];
-  let measurements = 0;
-  for (const kind of kinds) {
-    const seeded = listMeasurements(db, kind).filter((m) => m.note?.startsWith(SEED_TAG) ?? false);
-    for (const row of seeded) deleteMeasurement(db, row.id);
-    measurements += seeded.length;
-  }
-
-  return { workouts: seededWorkouts.length, routines: seededRoutines.length, measurements, folders: folderIds.size };
+  return {
+    workouts: ids.workoutIds.length,
+    routines: ids.routineIds.length,
+    measurements: ids.measurementIds.length,
+    folders: ids.folderId ? 1 : 0,
+  };
 }

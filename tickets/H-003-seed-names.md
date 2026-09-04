@@ -1,6 +1,6 @@
 # H-003 · Seed data with real names and an invisible marker
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-056, G-066
 - **Spec:** `tickets/G-056-dev-seed.md`
