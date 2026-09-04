@@ -995,7 +995,7 @@
     "profile": {
       "title": "What should we call you?",
       "subtitle": "Stored on your phone only.",
-      "avatarA11y": "Profile photo, tap to choose a photo",
+      "avatarA11y": "Avatar with your initials",
       "addPhoto": "Add a photo",
       "changePhoto": "Change photo",
       "username": "Username",

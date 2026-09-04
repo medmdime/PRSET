@@ -1,4 +1,5 @@
-import React from 'react';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
+import React, { useContext } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -94,11 +95,20 @@ export function Screen({
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
+  // H-021: the native stack publishes its live header height (0 when the
+  // screen is chromeless: onboarding, logger, custom app bars). Scroll views
+  // are already inset by the transparent header through
+  // `contentInsetAdjustmentBehavior="automatic"`, so they only keep a small
+  // gap; fixed screens carry the header height themselves. Before this the
+  // status-bar inset was added on top of the automatic one (double gap under
+  // every large title).
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  const topPad = headerHeight > 0 ? (fixed ? headerHeight + space.sm : space.sm) : insets.top + 8;
 
   if (fixed) {
     return (
       <View
-        style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
+        style={[styles.fill, { backgroundColor: c.bg, paddingTop: topPad, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
       >
         {glow ? <GlowBackground /> : null}
         {header ? <View style={styles.margins}>{header}</View> : null}
@@ -115,7 +125,7 @@ export function Screen({
         <ScrollView
           {...rest}
           style={[styles.fill, style]}
-          contentContainerStyle={[styles.margins, { paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
+          contentContainerStyle={[styles.margins, { paddingTop: topPad, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
         >
@@ -129,7 +139,7 @@ export function Screen({
     <ScrollView
       {...rest}
       style={[styles.fill, { backgroundColor: c.bg }, style]}
-      contentContainerStyle={[styles.margins, { paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
+      contentContainerStyle={[styles.margins, { paddingTop: topPad, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
     >

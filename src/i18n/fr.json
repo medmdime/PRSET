@@ -995,7 +995,7 @@
     "profile": {
       "title": "Comment on t'appelle ?",
       "subtitle": "Uniquement sur ton téléphone.",
-      "avatarA11y": "Photo de profil, toucher pour choisir une photo",
+      "avatarA11y": "Avatar avec tes initiales",
       "addPhoto": "Ajouter une photo",
       "changePhoto": "Changer la photo",
       "username": "Pseudo",
