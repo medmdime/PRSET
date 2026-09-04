@@ -1,4 +1,4 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -34,6 +34,13 @@ const DEFAULTS: Record<ReminderKind, WeeklyReminderCfg> = {
   workout: { days: [1, 3, 5], hour: 18, minute: 0 },
   weighin: { days: [1], hour: 8, minute: 0 },
 };
+
+/** H-012: the drop-in picker has no `minuteInterval`, so round to 5 min in code. */
+function roundToFiveMinutes(d: Date): Date {
+  const out = new Date(d);
+  out.setMinutes(Math.round(out.getMinutes() / 5) * 5, 0, 0);
+  return out;
+}
 
 /**
  * One reminder row for Réglages › Notifications (T-062, called by T-110's
@@ -157,10 +164,12 @@ export function ReminderRow({ kind }: { kind: ReminderKind }) {
               value={timeValue}
               mode="time"
               display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-              onChange={(_, d) => {
+              onValueChange={(_, d) => {
                 if (Platform.OS === 'android') setPickingTime(false);
-                if (d) void write({ ...cfg, hour: d.getHours(), minute: d.getMinutes() });
+                const rounded = roundToFiveMinutes(d);
+                void write({ ...cfg, hour: rounded.getHours(), minute: rounded.getMinutes() });
               }}
+              onDismiss={() => setPickingTime(false)}
             />
           ) : null}
         </View>

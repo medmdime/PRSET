@@ -19,7 +19,7 @@ import { FolderRow } from '@/components/routines/FolderRow';
 import { FolderSheet, type FolderSheetHandle } from '@/components/routines/FolderSheet';
 import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
 import { RoutineCard } from '@/components/routines/RoutineCard';
-import { RoutineMenuSheet, type RoutineMenuSheetHandle } from '@/components/routines/RoutineMenuSheet';
+import { RoutineShareSheet, type RoutineShareSheetHandle } from '@/components/routines/RoutineShareSheet';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 import { db } from '@/db/client';
 import { deleteFolder, reorderRoutines, type RoutineTree } from '@/db/repo/routines';
@@ -43,7 +43,7 @@ export default function RoutinesScreen() {
   const { routines: trees, folders: folderRows, loading } = useRoutines();
   const [open, setOpen] = useState<Record<string, boolean>>(() => kvGetJSON<Record<string, boolean>>('routines.expandedFolders', {}));
   const folderRef = useRef<FolderSheetHandle>(null);
-  const menuRef = useRef<RoutineMenuSheetHandle>(null);
+  const shareRef = useRef<RoutineShareSheetHandle>(null);
   const moveRef = useRef<MoveRoutineSheetHandle>(null);
 
   const byFolder = useMemo(() => {
@@ -99,14 +99,14 @@ export default function RoutinesScreen() {
     ({ item }: { item: RoutinesRow }) => {
       if (item.kind === 'routine') {
         const r = item.routine;
-        return <RoutineCard routine={r} onStart={() => start(r.id)} onMenu={() => menuRef.current?.present(r.id)} />;
+        return <RoutineCard routine={r} onStart={() => start(r.id)} onMove={(id) => moveRef.current?.present(id)} onShare={(id) => shareRef.current?.present(id)} />;
       }
       const folder = item.folder;
       return (
         <FolderRow folder={folder} count={byFolder.get(folder.id)?.length ?? 0} expanded={!!open[folder.id]} onToggle={() => toggle(folder.id)}
           onRename={() => folderRef.current?.presentRename(folder)} onDelete={() => askDeleteFolder(folder)}>
           <DragList data={byFolder.get(folder.id) ?? []} keyExtractor={(r) => r.id} onReorder={(ids) => reorderRoutines(db, folder.id, ids)}
-            renderItem={({ item: r }) => <RoutineCard routine={r} onStart={() => start(r.id)} onMenu={() => menuRef.current?.present(r.id)} />}
+            renderItem={({ item: r }) => <RoutineCard routine={r} onStart={() => start(r.id)} onMove={(id) => moveRef.current?.present(id)} onShare={(id) => shareRef.current?.present(id)} />}
           />
         </FolderRow>
       );
@@ -179,7 +179,7 @@ export default function RoutinesScreen() {
         />
       </View>
       <FolderSheet ref={folderRef} />
-      <RoutineMenuSheet ref={menuRef} onMove={(id) => moveRef.current?.present(id)} />
+      <RoutineShareSheet ref={shareRef} />
       <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
     </Screen>
   );

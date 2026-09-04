@@ -5,16 +5,6 @@
     "license": "MIT"
   },
   {
-    "name": "@gorhom/bottom-sheet",
-    "version": "^5.2.14",
-    "license": "MIT"
-  },
-  {
-    "name": "@react-native-community/datetimepicker",
-    "version": "9.1.0",
-    "license": "MIT"
-  },
-  {
     "name": "@react-native-google-signin/google-signin",
     "version": "^16.1.4",
     "license": "MIT"
@@ -46,11 +36,6 @@
   },
   {
     "name": "@rn-primitives/dialog",
-    "version": "^1.5.2",
-    "license": "MIT"
-  },
-  {
-    "name": "@rn-primitives/dropdown-menu",
     "version": "^1.5.2",
     "license": "MIT"
   },

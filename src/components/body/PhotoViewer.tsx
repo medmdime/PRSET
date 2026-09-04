@@ -1,7 +1,7 @@
 // Full-screen progress-photo viewer (spec 07.5, G-044): swipe between photos
 // (list + index), SyncedImage restore path, ✕ + ⋯ menu (pose/date/delete).
 
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 import React, { useState } from 'react';
@@ -150,10 +150,11 @@ export function PhotoViewer({
               mode="date"
               display={Platform.OS === 'ios' ? 'spinner' : 'default'}
               maximumDate={new Date()}
-              onChange={(_, d) => {
-                if (d) updateProgressPhoto(db, photo.id, { takenAt: Math.min(d.getTime(), Date.now()) });
+              onValueChange={(_, d) => {
+                updateProgressPhoto(db, photo.id, { takenAt: Math.min(d.getTime(), Date.now()) });
                 if (Platform.OS === 'android') setDateOpen(false);
               }}
+              onDismiss={() => setDateOpen(false)}
             />
           ) : null}
           <Text variant="caption" tone="t3">

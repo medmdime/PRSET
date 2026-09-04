@@ -11,7 +11,6 @@ import { and, asc, eq, isNull } from 'drizzle-orm';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
@@ -21,7 +20,9 @@ import { useLocale } from '@/lib/locale';
 import { relativeDays } from '@/lib/relative-time';
 import { space } from '@/theme/tokens';
 
-export function RoutineCard({ routine, onStart, onMenu }: { routine: RoutineTree; onStart: () => void; onMenu: () => void }) {
+import { RoutineMenu } from './RoutineMenu';
+
+export function RoutineCard({ routine, onStart, onMove, onShare }: { routine: RoutineTree; onStart: () => void; onMove: (routineId: string) => void; onShare: (routineId: string) => void }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const router = useRouter();
@@ -62,7 +63,7 @@ export function RoutineCard({ routine, onStart, onMenu }: { routine: RoutineTree
         </Text>
         <View style={styles.actions}>
           <Button title={t('workout.start')} size="sm" variant="secondary" onPress={onStart} />
-          <IconButton icon="more-horizontal" label={t('common.options')} size={44} onPress={onMenu} />
+          <RoutineMenu routineId={routine.id} onMove={onMove} onShare={onShare} />
         </View>
       </View>
     </Card>

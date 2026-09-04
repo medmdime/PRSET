@@ -1,4 +1,4 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 import { useRouter } from 'expo-router';
@@ -169,10 +169,12 @@ export default function EditProfileScreen() {
             value={birthDate ?? new Date()}
             mode="date"
             display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-            onChange={(_, d) => {
+            maximumDate={new Date()}
+            onValueChange={(_, d) => {
               if (Platform.OS === 'android') setShowPicker(false);
-              if (d) setBirthDate(d);
+              setBirthDate(d);
             }}
+            onDismiss={() => setShowPicker(false)}
           />
         ) : null}
         {showPicker && Platform.OS === 'ios' ? (

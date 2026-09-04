@@ -37,6 +37,12 @@ const rowExitingAnimation = FadeOut.springify()
   .dampingRatio(uiSpring.dampingRatio ?? 1)
   .duration(uiSpring.duration ?? 320)
 
+/**
+ * The card ⋯ menu lives in WorkoutCard (native MenuView, H-012): exactly
+ * Partager / Modifier / Supprimer (spec 02-home). The screen only provides
+ * the three actions.
+ */
+
 export default function HomeScreen() {
   const { t } = useTranslation()
   const router = useRouter()
@@ -111,9 +117,6 @@ export default function HomeScreen() {
     requestAnimationFrame(() => setRefreshing(false))
   }
 
-  // The card ⋯ menu lives in `WorkoutCard` (H-001): each card owns its own
-  // DropdownMenu trigger, so the screen only passes the three actions
-  // (Partager / Modifier / Supprimer, spec 02-home) through props.
   const onShare = useCallback((workout: Workout) => {
     router.push({ pathname: '/logger/share', params: { workoutId: workout.id } })
   }, [router])
@@ -134,7 +137,12 @@ export default function HomeScreen() {
 
   const renderItem = useCallback(
     ({ item, index }: { item: Workout; index: number }) => (
-      <Animated.View layout={rowLayoutAnimation} exiting={rowExitingAnimation} collapsable={false} style={styles.item}>
+      <Animated.View
+        layout={rowLayoutAnimation}
+        exiting={rowExitingAnimation}
+        collapsable={false}
+        style={styles.item}
+      >
         <WorkoutCard workout={item} preview={previews[item.id]} onShare={() => onShare(item)} onEdit={() => onEdit(item)} onDelete={() => onDelete(item)} />
         {index === 2 ? <SupportCard /> : null}
       </Animated.View>

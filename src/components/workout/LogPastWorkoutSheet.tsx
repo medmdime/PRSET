@@ -1,6 +1,6 @@
 import React, { useImperativeHandle, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -91,8 +91,8 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, L
           mode="date"
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           maximumDate={new Date()}
-          onChange={(_, d) => {
-            if (d) setAt(d.getTime());
+          onValueChange={(_, d) => {
+            setAt(d.getTime());
           }}
         />
         <Text variant="caption" tone="t2">
@@ -102,8 +102,8 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, L
           value={new Date(at)}
           mode="time"
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          onChange={(_, d) => {
-            if (d) setAt(d.getTime());
+          onValueChange={(_, d) => {
+            setAt(d.getTime());
           }}
         />
         <Button title={t('history.pastSheet.start')} variant="primary" size="md" onPress={() => void onStart()} />

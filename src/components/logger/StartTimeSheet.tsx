@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useTranslation } from 'react-i18next';
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
@@ -31,7 +31,7 @@ export const StartTimeSheet = React.forwardRef<SheetHandle, object>((_props, ref
     <Sheet ref={ref as React.Ref<SheetHandle>} snapPoints={['50%']}>
       <View style={styles.content}>
         <Text variant="headline">{t('workout.adjustStart.title')}</Text>
-        <DateTimePicker value={date} mode="datetime" display={Platform.OS === 'ios' ? 'spinner' : 'default'} maximumDate={new Date()} minimumDate={new Date(Date.now() - 24 * 3600 * 1000)} onChange={(_, d) => d && setDate(d)} />
+        <DateTimePicker value={date} mode="datetime" display={Platform.OS === 'ios' ? 'spinner' : 'default'} maximumDate={new Date()} minimumDate={new Date(Date.now() - 24 * 3600 * 1000)} onValueChange={(_, d) => setDate(d)} />
         <Button title={t('common.save')} variant="primary" size="md" onPress={onConfirm} />
         <Button title={t('common.cancel')} variant="ghost" size="md" onPress={() => (ref as React.RefObject<SheetHandle>).current?.dismiss()} />
       </View>
