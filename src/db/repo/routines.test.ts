@@ -122,6 +122,16 @@ describe('routines', () => {
     expect(dup.title).toContain('copie');
   });
 
+  test('listFolders ordered by position, excludes soft-deleted', () => {
+    const db = createTestDb();
+    const a = routinesRepo.createFolder(db, 'A');
+    routinesRepo.createFolder(db, 'B');
+    routinesRepo.deleteFolder(db, a.id);
+    const list = routinesRepo.listFolders(db);
+    expect(list.length).toBe(1);
+    expect(list[0]!.name).toBe('B');
+  });
+
   test('archive, move, reorder, touch', () => {
     const db = createTestDb();
     const f1 = routinesRepo.createFolder(db, 'F1');

@@ -1,6 +1,6 @@
 # G-032 · Programs grid and program detail to spec
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/04-routines.md` lines 225-260, `docs/DESIGN.md` board table
