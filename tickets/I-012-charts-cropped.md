@@ -1,6 +1,6 @@
 # I-012 · Profile charts are cropped on iPhone 15 Pro: charts measure their container
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-020
 - **Spec:** `docs/screens/06-profile-stats.md`, `specs/11-design-system.md` §11.9 (charts)
@@ -27,11 +27,13 @@ bar / label must stay inside the card padding.
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "useWindowDimensions\|Dimensions.get" src/components/charts src/components/dashboard | wc -l` = 0.
-- [ ] `grep -n "onLayout" src/components/charts/BarChart.tsx src/components/charts/LineChart.tsx | wc -l` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "useWindowDimensions\|Dimensions.get" src/components/charts src/components/dashboard | wc -l` = 0.
+- [x] `grep -n "onLayout" src/components/charts/BarChart.tsx src/components/charts/LineChart.tsx | wc -l` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Bar/LineChart now measure their container (`onLayout`, initial 0 → chart gated until measured) and never read the window; right `domainPadding` reserves half an x-axis label (`chartLayout` in `src/domain/charts.ts`, 4 tests green) so the last bar/label stays inside the card; goal pills are clamped into the canvas.
+- No `useWindowDimensions`/`Dimensions` use existed in charts/dashboard (grep = 0 before and after); other screens' uses are out of scope and untouched.
+// TODO(visual): confirm on a 393-pt device that the last bar/label and the goal pill sit fully inside the card padding, in dark and light.

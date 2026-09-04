@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Circle, DashPathEffect, Path, RoundedRect, Skia, Text as SkiaText, useFont } from '@shopify/react-native-skia';
 import Animated, { useDerivedValue, useReducedMotion } from 'react-native-reanimated';
@@ -7,6 +7,7 @@ import { Bar, CartesianChart, useChartPressState } from 'victory-native';
 
 import InterRegular from '@/assets/fonts/Inter-Regular.ttf';
 import { Text } from '@/components/ui/Text';
+import { chartLayout } from '@/domain/charts';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { xTicks } from './period';
@@ -41,7 +42,7 @@ export interface BarChartProps<T extends BarDatum = BarDatum> {
 const ANIM = { type: 'spring', dampingRatio: 1, duration: 400 } as const;
 type Anim = typeof ANIM;
 
-function GoalLine({ y, left, right, color, bg, font, label }: { y: number; left: number; right: number; color: string; bg: string; font: ReturnType<typeof useFont>; label: string }) {
+function GoalLine({ y, left, right, top, color, bg, font, label }: { y: number; left: number; right: number; top: number; color: string; bg: string; font: ReturnType<typeof useFont>; label: string }) {
   const path = useMemo(() => {
     const b = Skia.PathBuilder.Make();
     b.moveTo(left, y);
@@ -50,9 +51,12 @@ function GoalLine({ y, left, right, color, bg, font, label }: { y: number; left:
   }, [left, right, y]);
   const width = font ? font.measureText(label).width : 0;
   // Right-aligned label above the dotted line on a `c.bg` rect (2-pt padding)
-  // so it stays legible over bars (F-011 §2).
+  // so it stays legible over bars (F-011 §2). Clamped so the pill stays
+  // inside the canvas (I-012): x never left of `left`, pill never above `top`.
   const PAD = 2;
   const textH = font ? font.getSize() + 4 : 0;
+  const x = Math.max(left + PAD, right - width - 6);
+  const pillY = Math.max(top, y - 8 - textH - PAD);
   return (
     <>
       <Path path={path} style="stroke" strokeWidth={1.5} strokeCap="round" color={color}>
@@ -60,8 +64,8 @@ function GoalLine({ y, left, right, color, bg, font, label }: { y: number; left:
       </Path>
       {font ? (
         <>
-          <RoundedRect x={right - width - 6 - PAD} y={y - 8 - textH - PAD} width={width + PAD * 2} height={textH + PAD * 2} r={4} color={bg} />
-          <SkiaText x={right - width - 6} y={y - 8} text={label} font={font} color={color} />
+          <RoundedRect x={x - PAD} y={pillY} width={width + PAD * 2} height={textH + PAD * 2} r={4} color={bg} />
+          <SkiaText x={x} y={pillY + textH + PAD} text={label} font={font} color={color} />
         </>
       ) : null}
     </>
@@ -91,15 +95,26 @@ export function BarChart<T extends BarDatum = BarDatum>({ data, goal, formatValu
 
   const valueLabel = useCallback((v: number) => (formatValue ? formatValue(v) : String(v)), [formatValue]);
 
+  // I-012: the chart sizes from its own container, never from the window.
+  // Initial width 0 → render nothing until measured so the first frame never
+  // draws a wrong-width canvas. The right domain padding reserves half an
+  // x-axis label so the last bar / label stays inside the card.
+  const [containerWidth, setContainerWidth] = useState(0);
+  const onContainerLayout = useCallback((e: LayoutChangeEvent) => {
+    setContainerWidth(e.nativeEvent.layout.width);
+  }, []);
+  const rightInset = chartLayout(containerWidth, data.length).rightInset;
+
   return (
-    <View style={styles.wrap}>
+    <View style={styles.wrap} onLayout={onContainerLayout}>
       <View style={{ height }}>
+        {containerWidth > 0 ? (
         <CartesianChart
           data={rows}
           xKey="key"
           yKeys={yKeys}
           domain={domain}
-          domainPadding={{ left: 12, right: 12, top: 16, bottom: 16 }}
+          domainPadding={{ left: 12, right: Math.max(12, rightInset), top: 16, bottom: 16 }}
           chartPressState={state}
           onChartBoundsChange={(b) => tooltip.bounds.set(b)}
           xAxis={{
@@ -115,7 +130,7 @@ export function BarChart<T extends BarDatum = BarDatum>({ data, goal, formatValu
         >
           {({ points, chartBounds, yScale }) => (
             <>
-              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} color={c.t2} bg={c.bg} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
+              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} top={chartBounds.top} color={c.t2} bg={c.bg} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
               <Bar points={points.v} chartBounds={chartBounds} innerPadding={0.4} roundedCorners={{ topLeft: 6, topRight: 6 }} color={c.t1} animate={animate} />
               <Bar points={points.vdim} chartBounds={chartBounds} innerPadding={0.4} roundedCorners={{ topLeft: 6, topRight: 6 }} color={c.t1} opacity={0.35} animate={animate} />
               {data.map((d, i) => {
@@ -126,6 +141,7 @@ export function BarChart<T extends BarDatum = BarDatum>({ data, goal, formatValu
             </>
           )}
         </CartesianChart>
+        ) : null}
         {isActive && tooltip.active ? (
           <Animated.View pointerEvents="box-none" onLayout={tooltip.onTooltipLayout} style={[styles.tooltip, tooltip.style]}>
             <Tooltip
