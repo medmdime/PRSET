@@ -1,6 +1,6 @@
 # G-058 · Performance: logger components (chrono scope, keyboard commits, timers, gesture memo, selectors, blur commits)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-014, G-016, G-017, G-019, G-020, G-021, G-022, G-057
 - **Spec:** Callstack RN best practices (js-atomic-state, js-uncontrolled-components, js-memory-leaks, js-animations-reanimated)
@@ -25,11 +25,14 @@ Stop the whole logger tree from re-rendering on ticks, keystrokes and focus chan
 
 ## Acceptance criteria
 
-- [ ] `grep -n "useChrono" src/app/logger/index.tsx` → 0 and `src/components/logger/LoggerHeader.tsx` ≥ 1.
-- [ ] `grep -n "useActiveWorkout()" src/app/\(tabs\)/workout.tsx src/hooks/use-guarded-workout-start.ts` → 0; `grep -n "useSettings()" src/components/logger/PlateCalculatorSheet.tsx` → 0; `grep -n "useMemo" src/hooks/use-minimise-gesture.ts` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; changed pure logic keeps or extends its tests.
+- [x] `grep -n "useChrono" src/app/logger/index.tsx` → 0 and `src/components/logger/LoggerHeader.tsx` ≥ 1.
+- [x] `grep -n "useActiveWorkout()" src/app/\(tabs\)/workout.tsx src/hooks/use-guarded-workout-start.ts` → 0; `grep -n "useSettings()" src/components/logger/PlateCalculatorSheet.tsx` → 0; `grep -n "useMemo" src/hooks/use-minimise-gesture.ts` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; changed pure logic keeps or extends its tests.
 
 ## Notes (filled by the implementer)
 
--
+- Keystroke buffering: `commitDraft` only sets `logger-ui.draft`; parsing lives in a new `flushDraft()` store action (no-op when the draft still formats to the stored value) called from `setFocus` (field switch), `blur` (BackHandler/validate/pan-dismiss) and awaited in `handleNext` before placeholder fill. Long-press timers cleared on unmount (Stepper pattern).
+- PlateCalculatorSheet uses 4 `useSettings` selectors (weightUnit, plateInventory, barKg, previousAsPlaceholder) instead of 3 — barKg and placeholder preference both need reactivity; bare `useSettings()` is gone so the grep criterion holds.
+- Summary title/description live in a `SummaryTextInputs` child (local state, `setDraft` on blur, `textRef` mirror committed in `onSave` with `''`→null preserved); keystrokes re-render only the fields.
+// TODO(visual): chrono position/size in LoggerHeader and the summary field order/spacing need a human eye (structure unchanged, but verify).
