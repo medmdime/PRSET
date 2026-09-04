@@ -173,7 +173,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-028 | Custom exercise editor to spec | G-001, G-002 | S | todo |
 | G-029 | Routines tab to spec (order, active-workout dialog, app-bar icons, explorer card, single scroll, folder drag, loading, margins) | G-001, G-002 | S | done |
 | G-030 | Routine editor to spec (header actions, target sheet, target rows, add-set, empty state, save exit) | G-001, G-002 | S | done |
-| G-031 | Routine detail, menu, move sheet and folder row to spec | G-001, G-002 | S | todo |
+| G-031 | Routine detail, menu, move sheet and folder row to spec | G-001, G-002 | S | done |
 | G-032 | Programs grid and program detail to spec | G-001, G-002 | S | todo |
 | G-033 | Routine import as a sheet with the spec keys | G-001, G-002 | S | todo |
 | G-034 | Profile header to spec (3 counters, streak chip, avatar, share text, in-app browser, icon gear, shortcut tone) | G-001, G-002 | S | todo |

@@ -1,6 +1,6 @@
 # G-031 · Routine detail, menu, move sheet and folder row to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/04-routines.md` lines 40-62 and 185-212, `docs/DESIGN.md` board table
@@ -25,11 +25,13 @@ Make the routine detail and its sheets match the spec. Every numbered item is in
 
 ## Acceptance criteria
 
-- [ ] `grep -n "padding: space.md\|space.lg" src/app/routine/\[id\].tsx src/components/routines/RoutineExerciseCard.tsx` → 0.
-- [ ] `grep -n "dropdown-menu\|IconTrash" src/components/routines/RoutineMenuSheet.tsx` ≥ 2; `grep -n "collapsible\|LinearTransition" src/components/routines/FolderRow.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "padding: space.md\|space.lg" src/app/routine/\[id\].tsx src/components/routines/RoutineExerciseCard.tsx` → 0.
+- [x] `grep -n "dropdown-menu\|IconTrash" src/components/routines/RoutineMenuSheet.tsx` ≥ 2; `grep -n "collapsible\|LinearTransition" src/components/routines/FolderRow.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Detail reads via `useRoutines()` (reactive; archived routines fall to notFound EmptyState); `MoveRoutineSheet.present(id, folderId?)` stays backward-compatible so tab/workout callers are untouched; no new pure domain logic, hence no new test.
+- All 6 items implemented; `bun run check` green (540 pass, 0 fail, lint 0 warnings).
+- // TODO(visual): the dropdown menu opens from a zero-size programmatic trigger at the sheet mount point, not pixel-anchored to the ⋯ button — a human should confirm placement on device; likewise confirm the folder expand fade+layout feel.
