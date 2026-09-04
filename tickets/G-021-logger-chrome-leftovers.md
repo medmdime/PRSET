@@ -1,6 +1,6 @@
 # G-021 · Logger chrome leftovers: reorder screen, hub Répéter, header chevron, minimise gesture, past chrono
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/03-logger.md` lines 20-26, 43-45, 230-238

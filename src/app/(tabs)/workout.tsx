@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { IconRepeat } from '@/components/ui/icons';
 import { FolderRow } from '@/components/routines/FolderRow';
 import { FolderSheet, type FolderSheetHandle } from '@/components/routines/FolderSheet';
 import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
@@ -86,7 +87,9 @@ export default function WorkoutHubScreen() {
     return (
       <Screen title={t('workout.hubTitle')}>
         <InProgressCard />
-        <Button title={t('workout.repeatLast')} variant="secondary" size="md" onPress={handleRepeat} disabled />
+        {hasHistory ? (
+          <Button title={t('workout.repeatLast')} variant="ghost" size="md" leading={<IconRepeat size={16} />} onPress={handleRepeat} disabled />
+        ) : null}
         <Text variant="micro" tone="t3">
           {t('workout.myRoutines')}
         </Text>
@@ -101,7 +104,9 @@ export default function WorkoutHubScreen() {
   return (
     <Screen title={t('workout.hubTitle')}>
       <Button title={t('workout.startEmpty')} size="lg" onPress={handleStartEmpty} />
-      <Button title={t('workout.repeatLast')} variant="secondary" size="md" onPress={handleRepeat} disabled={!hasHistory} />
+      {hasHistory ? (
+        <Button title={t('workout.repeatLast')} variant="ghost" size="md" leading={<IconRepeat size={16} />} onPress={handleRepeat} />
+      ) : null}
       <Text variant="micro" tone="t3">
         {t('workout.myRoutines')}
       </Text>

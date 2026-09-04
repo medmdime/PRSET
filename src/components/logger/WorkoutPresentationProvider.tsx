@@ -21,14 +21,19 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
     router.push('/logger' as never);
   }, [progress, router]);
 
+  // Hoisted so the worklet never creates an arrow: runOnJS takes this stable ref.
+  const back = useCallback(() => {
+    router.back();
+  }, [router]);
+
   const minimise = useCallback(() => {
     // router.back() runs after the spring settles so the exit is a single gesture.
     progress.set(
       withSpring(0, spring('workoutBanner'), (finished) => {
-        if (finished) runOnJS(() => router.back())();
+        if (finished) runOnJS(back)();
       }),
     );
-  }, [progress, router]);
+  }, [progress, back]);
 
   return (
     <WorkoutPresentationContext.Provider value={{ progress, expand, minimise }}>{children}</WorkoutPresentationContext.Provider>
