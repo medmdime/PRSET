@@ -37,6 +37,7 @@ export default function HomeScreen() {
   )
   const [extra, setExtra] = useState<Workout[]>([])
   const [hasMore, setHasMore] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [menuFor, setMenuFor] = useState<Workout | null>(null)
   const menuRef = useRef<SheetHandle>(null)
@@ -55,17 +56,24 @@ export default function HomeScreen() {
   }, [list])
 
   const loadMore = () => {
-    if (!hasMore || list.length === 0) return
-    const before = list[list.length - 1]!.startedAt
-    const page = listWorkouts(db, { limit: PAGE, before }).filter((w) => w.status === 'completed')
-    setExtra((prev) => [...prev, ...page.filter((w) => !prev.some((p) => p.id === w.id))])
-    if (page.length < PAGE) setHasMore(false)
+    if (!hasMore || loadingMore || list.length === 0) return
+    // Flip to loading first so the footer Skeletons paint for at least a
+    // frame; the SQLite read itself is synchronous.
+    setLoadingMore(true)
+    requestAnimationFrame(() => {
+      const before = list[list.length - 1]!.startedAt
+      const page = listWorkouts(db, { limit: PAGE, before }).filter((w) => w.status === 'completed')
+      setExtra((prev) => [...prev, ...page.filter((w) => !prev.some((p) => p.id === w.id))])
+      if (page.length < PAGE) setHasMore(false)
+      setLoadingMore(false)
+    })
   }
 
   const onRefresh = () => {
     setRefreshing(true)
     setExtra([])
     setHasMore(true)
+    setLoadingMore(false)
     requestAnimationFrame(() => setRefreshing(false))
   }
 
@@ -144,8 +152,15 @@ export default function HomeScreen() {
           )}
           refreshing={refreshing}
           onRefresh={onRefresh}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.5}
           ListFooterComponent={
-            hasMore && list.length >= PAGE ? <Button title={t('common.loadMore')} variant="ghost" size="md" onPress={loadMore} /> : null
+            loadingMore ? (
+              <View style={styles.footer}>
+                <Skeleton height={CARD_H} radius={12} />
+                <Skeleton height={CARD_H} radius={12} />
+              </View>
+            ) : null
           }
         />
       )}
@@ -167,6 +182,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   list: { gap: space.md, paddingHorizontal: space.lg },
   item: { gap: space.md },
+  footer: { gap: space.md },
   skeletons: { gap: space.md, paddingHorizontal: space.lg },
   menu: { gap: space.sm },
 })

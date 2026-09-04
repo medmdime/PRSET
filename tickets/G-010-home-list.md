@@ -1,6 +1,6 @@
 # G-010 · Home list screen to spec (pagination, anchored menu, margins, delete keys, undo)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/02-home.md` lines 36-66 and 150-156
