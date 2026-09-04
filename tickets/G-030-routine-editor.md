@@ -1,6 +1,6 @@
 # G-030 · Routine editor to spec (header actions, target sheet, target rows, add-set, empty state, save exit)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/04-routines.md` lines 95-160
