@@ -374,7 +374,11 @@
     "detail": {
       "notFound": "Workout not found"
     },
-    "routineSaved": "Routine created: {{title}}"
+    "routineSaved": "Routine created: {{title}}",
+    "activeExists": {
+      "title": "A workout is already in progress",
+      "body": "Resume the current workout and finish it before starting another one."
+    }
   },
   "plates": {
     "title": "Plate calculator",

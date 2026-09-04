@@ -374,7 +374,11 @@
     "detail": {
       "notFound": "Séance introuvable"
     },
-    "routineSaved": "Routine créée : {{title}}"
+    "routineSaved": "Routine créée : {{title}}",
+    "activeExists": {
+      "title": "Une séance est déjà en cours",
+      "body": "Reprends la séance en cours pour la terminer avant d'en démarrer une autre."
+    }
   },
   "plates": {
     "title": "Calculatrice de plaques",
