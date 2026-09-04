@@ -7,7 +7,7 @@ export type QuestionnaireStep = 1 | 2 | 3 | 4;
 
 export type OnboardingTarget =
   | { route: 'workout' }
-  | { route: 'intro' | 'profile' | 'permissions' | 'import' | 'backup' | 'done' }
+  | { route: 'intro' | 'profile' | 'permissions' | 'import' | 'backup' | 'support' | 'done' }
   | { route: 'questionnaire'; step: QuestionnaireStep };
 
 /** Where the splash gate sends the user (spec 01 §0.1, ticket T-070). */
@@ -28,6 +28,8 @@ export function resolveOnboardingTarget(state: {
       return { route: 'import' };
     case 'backup':
       return { route: 'backup' };
+    case 'support':
+      return { route: 'support' };
     case 'done':
       return { route: 'done' };
     case 'intro':

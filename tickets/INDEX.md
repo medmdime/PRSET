@@ -272,5 +272,5 @@ T-113 → T-114 → T-115
 | I-009 | Native headers on every page, native blur, iOS 26 glass buttons, compact title font | H-013, H-019, H-021 | M | done |
 | I-010 | Bottom tab bar: transparent blur, no separator line, no shadow | H-002 | XS | done |
 | I-012 | Profile charts are cropped on iPhone 15 Pro: charts measure their container | H-020 | S | done |
-| I-013 | Onboarding: a « Soutenir PRSET » step with the three amounts, skippable | G-063, H-008 | S | todo |
+| I-013 | Onboarding: a « Soutenir PRSET » step with the three amounts, skippable | G-063, H-008 | S | done |
 | I-014 | Background: two generated images (dark, light) with a slow drift instead of the Skia canvas | H-023 | S | doing |

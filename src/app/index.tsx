@@ -24,6 +24,8 @@ export default function Index() {
       return <Redirect href="/onboarding/import" />;
     case 'backup':
       return <Redirect href="/onboarding/backup" />;
+    case 'support':
+      return <Redirect href="/onboarding/support" />;
     case 'done':
       return <Redirect href="/onboarding/done" />;
     case 'intro':
