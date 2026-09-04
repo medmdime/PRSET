@@ -73,11 +73,11 @@ function CardMenuContent({ workout }: { workout: Workout }) {
   const onDelete = async () => {
     const target = workout
     close()
-    const body = target.stravaState === 'sent' ? `${t('workout.delete.body')}\n${t('strava.deleteWarning')}` : t('workout.delete.body')
-    const ok = await confirm({ title: t('workout.delete.title'), body, confirmLabel: t('workout.delete.confirm'), cancelLabel: t('common.cancel'), destructive: true })
+    const body = target.stravaState === 'sent' ? `${t('workoutDetail.deleteBody')}\n${t('strava.deleteWarning')}` : t('workoutDetail.deleteBody')
+    const ok = await confirm({ title: t('workoutDetail.deleteTitle'), body, confirmLabel: t('workout.delete.confirm'), cancelLabel: t('common.cancel'), destructive: true })
     if (ok) {
       deleteWorkout(db, target.id)
-      showToast({ message: t('workout.delete.done'), action: { label: t('common.undo'), onPress: () => restoreWorkout(db, target.id) } })
+      showToast({ message: t('home.deletedToast'), durationMs: 5000, action: { label: t('common.undo'), onPress: () => restoreWorkout(db, target.id) } })
     }
   }
 
