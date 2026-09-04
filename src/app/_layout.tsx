@@ -133,6 +133,7 @@ function Root() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: true }} />
         <Stack.Screen name="logger" options={{ animation: 'none' }} />
+        <Stack.Screen name="routine/import" options={{ presentation: 'modal' }} />
         {/* expo-router rejects Fragment children of Stack: one conditional per dev screen */}
         {__DEV__ ? <Stack.Screen name="dev/kit" options={{ headerShown: false }} /> : null}
         {__DEV__ ? <Stack.Screen name="dev/charts" options={{ headerShown: false }} /> : null}

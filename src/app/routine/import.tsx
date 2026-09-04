@@ -1,8 +1,8 @@
-// Routine import sheet (spec 04 §4.5, ticket T-034 §3): modal route reached
+// Routine import sheet (spec 04 §4.5, ticket G-033): modal route reached
 // through `prset://routine/import?d=…` or a `.prset-routine.json` file
-// (`fileUri`). Shows the preview, then « Ajouter » creates an independent
-// copy and lands on the new routine. Invalid content shows a message, never
-// a crash.
+// (`fileUri`). Sheet chrome (handle, radius.sheet, c.s2) with ✕ dismiss;
+// « Ajouter » creates an independent copy and lands on the new routine.
+// Invalid content shows a message, never a crash.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { File } from 'expo-file-system';
@@ -12,17 +12,38 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { db } from '@/db/client';
 import { showToast } from '@/store/toast';
 import { importRoutineFile, unknownExerciseIds } from '@/share/routine-import';
 import { decodeLink, fromRoutineFile, type RoutineFile } from '@/share/routine-file';
-import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
 
 const PREVIEW_LINES = 8;
 
 type State = { status: 'loading' } | { status: 'invalid' } | { status: 'ready'; file: RoutineFile; unknown: number };
+
+/** Sheet chrome shared by the three states: handle + hSm title + ✕ (common.close). */
+function ImportSheet({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
+  const { c } = useTheme();
+  const router = useRouter();
+  return (
+    <Screen style={[styles.sheet, { backgroundColor: c.s2, borderColor: c.line }]}>
+      <View style={[styles.handle, { backgroundColor: c.t4 }]} />
+      <View style={styles.header}>
+        <Text variant="hSm" style={styles.title}>
+          {t('routines.share.importTitle')}
+        </Text>
+        <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
+      </View>
+      {children}
+    </Screen>
+  );
+}
 
 export default function RoutineImportScreen() {
   const { t } = useTranslation();
@@ -54,22 +75,22 @@ export default function RoutineImportScreen() {
 
   if (state.status === 'loading') {
     return (
-      <Screen title={t('routines.share.importTitle')}>
+      <ImportSheet>
         <Text variant="body" tone="t3">
           {t('common.loading')}
         </Text>
-      </Screen>
+      </ImportSheet>
     );
   }
 
   if (state.status === 'invalid') {
     return (
-      <Screen title={t('routines.share.importTitle')}>
+      <ImportSheet>
         <Text variant="body" tone="t2">
           {t('routines.share.invalidFile')}
         </Text>
-        <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} />
-      </Screen>
+        <Button title={t('common.cancel')} variant="ghost" onPress={() => router.back()} />
+      </ImportSheet>
     );
   }
 
@@ -79,7 +100,7 @@ export default function RoutineImportScreen() {
   const hidden = file.routine.exercises.length - shown.length;
 
   return (
-    <Screen title={t('routines.share.importTitle')}>
+    <ImportSheet>
       <Card>
         <Text variant="hSm">{file.routine.title}</Text>
         {file.routine.sharedBy ? (
@@ -124,11 +145,15 @@ export default function RoutineImportScreen() {
         }}
       />
       <Button title={t('common.cancel')} variant="ghost" onPress={() => router.back()} />
-    </Screen>
+    </ImportSheet>
   );
 }
 
 const styles = StyleSheet.create({
+  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderWidth: StyleSheet.hairlineWidth },
+  handle: { width: 36, height: 4, borderRadius: radius.pill, alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  title: { flex: 1 },
   list: { gap: space.xs, marginTop: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   name: { flex: 1 },
