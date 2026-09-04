@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { contiguousChunks, groupColourIndex, groupLabel, isLastInGroup, nextGroup, normaliseGroups } from './supersets';
+import { contiguousChunks, groupColourIndex, groupLabel, isLastInGroup, nextGroup, normaliseGroups, toggleSupersetPick } from './supersets';
 
 describe('supersets', () => {
   test('nextGroup', () => {
@@ -33,5 +33,21 @@ describe('supersets', () => {
     const chunks = contiguousChunks(blocks as never);
     expect(chunks.length).toBe(3);
     expect(chunks[0]!.length).toBe(2);
+  });
+});
+
+// In-place superset pick selection (G-020, spec 03 §3.9).
+describe('toggleSupersetPick', () => {
+  test('adds an id that is not selected', () => {
+    expect(toggleSupersetPick([], 'a')).toEqual(['a']);
+    expect(toggleSupersetPick(['a'], 'b')).toEqual(['a', 'b']);
+  });
+
+  test('removes an id that is already selected', () => {
+    expect(toggleSupersetPick(['a', 'b'], 'a')).toEqual(['b']);
+  });
+
+  test('toggling twice restores the list', () => {
+    expect(toggleSupersetPick(toggleSupersetPick(['a'], 'b'), 'b')).toEqual(['a']);
   });
 });

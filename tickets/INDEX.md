@@ -162,7 +162,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-017 | Numeric keyboard to the board (key veil, stepper 48, numXl, haptic, sheet radius token) | G-001, G-002 | S | done |
 | G-018 | Rest timer banner to the board (label 10 caps, radius 9, action type, context caption, custom names) | G-001, G-002 | S | done |
 | G-019 | Logger exercise block and settings sheet to spec | G-001, G-002 | S | done |
-| G-020 | Logger exercise menu: bar options and in-place superset selection | G-001, G-002 | S | todo |
+| G-020 | Logger exercise menu: bar options and in-place superset selection | G-001, G-002 | S | done |
 | G-021 | Logger chrome leftovers: reorder screen, hub Répéter, header chevron, minimise gesture, past chrono | G-001, G-002 | S | done |
 | G-022 | Plate calculator sheet to spec (custom bar, i18n lists, drawing a11y) | G-001, G-002 | S | done |
 | G-023 | Exercise picker and row to spec (title, returnTo, sort menu, no debounce, dock, a11y, margins) | G-001, G-002 | S | done |
