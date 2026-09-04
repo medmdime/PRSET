@@ -4,6 +4,7 @@ import { and, desc, eq, isNull } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { workouts, type Workout } from '@/db/schema';
+import { intensityOf } from '@/domain/calendar';
 import { dayKey } from '@/domain/streak';
 
 export interface CalendarMonth {
@@ -11,20 +12,12 @@ export interface CalendarMonth {
   date: Date;
   count: number;
   volumeKg: number;
-  /** dayKey → intensity 0–3 (volume quartiles of the month). */
-  days: Record<string, { intensity: number }>;
+  /** dayKey → intensity 0–4 (volume quintiles of the month) + count/volume for a11y. */
+  days: Record<string, { intensity: number; count: number; volumeKg: number }>;
 }
 
 function monthKeyOf(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
-
-function intensityOf(volume: number, quartiles: number[]): number {
-  if (volume <= 0) return 0;
-  if (volume >= (quartiles[2] ?? 0)) return 3;
-  if (volume >= (quartiles[1] ?? 0)) return 2;
-  if (volume >= (quartiles[0] ?? 0)) return 1;
-  return 0;
 }
 
 /**
@@ -72,10 +65,10 @@ export function useCalendarMonths() {
       }
       vols.sort((a, b) => a - b);
       const q = (p: number) => vols[Math.min(vols.length - 1, Math.floor(p * vols.length))] ?? 0;
-      const quartiles = [q(0.25), q(0.5), q(0.75)];
-      const days: Record<string, { intensity: number }> = {};
+      const quintiles = [q(0.2), q(0.4), q(0.6), q(0.8)];
+      const days: Record<string, { intensity: number; count: number; volumeKg: number }> = {};
       for (const [day, v] of byDay) {
-        if (day.startsWith(prefix)) days[day] = { intensity: intensityOf(v.volumeKg, quartiles) };
+        if (day.startsWith(prefix)) days[day] = { intensity: intensityOf(v.volumeKg, quintiles), count: v.count, volumeKg: v.volumeKg };
       }
       months.push({ key, date: new Date(cursor), count, volumeKg, days });
       cursor.setMonth(cursor.getMonth() - 1);

@@ -1,6 +1,6 @@
 # G-044 · Progress photos grid, tile, viewer and add sheet to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/07-body.md` lines 165-215
@@ -23,11 +23,14 @@ Make B5 / B6 and the viewer match the spec. Every numbered item is independent; 
 
 ## Acceptance criteria
 
-- [ ] `grep -n "compareBar" src/app/body/photos.tsx` → 0; `grep -n "photos.compareNow\|screenMargin\|photosPrivateNoteSeen" src/app/body/photos.tsx` ≥ 3.
-- [ ] `grep -n "SyncedImage\|photos.changePose" src/components/body/PhotoViewer.tsx` ≥ 2; `grep -n "photos.noWeight" src/components/body/ProgressPhotoSheet.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "compareBar" src/app/body/photos.tsx` → 0; `grep -n "photos.compareNow\|screenMargin\|photosPrivateNoteSeen" src/app/body/photos.tsx` ≥ 3.
+- [x] `grep -n "SyncedImage\|photos.changePose" src/components/body/PhotoViewer.tsx` ≥ 2; `grep -n "photos.noWeight" src/components/body/ProgressPhotoSheet.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- All 4 plan items done; settings gained `photosPrivateNoteSeen` (v11 migration) and `lastPhotoPose`; new pure `poseShortLabel()` (F/P/D) tested in `domain/photos.test.ts`.
+- Viewer uses an inline ⋯ menu (no portal, Modal-safe) instead of DropdownMenu; pose/date editors reveal inline; swipe is a paging FlatList.
+- Scrim uses `withAlpha(c.bg, 0.4)` (hex literals warn) so it is exact 40 % black in dark and adapts in light.
+// TODO(visual): check B5 grid density, tile scrim legibility, viewer swipe paging, and sheet ✕ overlay placement on device.

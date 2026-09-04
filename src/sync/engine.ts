@@ -29,7 +29,7 @@ import {
 
 export type SyncReason = 'foreground' | 'workout-saved' | 'manual' | 'restore';
 export type SyncOutcome = 'skipped-offline' | 'skipped-not-connected' | 'ok' | 'error';
-export type SyncErrorCode = 'auth' | 'network' | 'conflict' | 'format' | 'unknown';
+export type SyncErrorCode = 'auth' | 'network' | 'conflict' | 'format' | 'quota' | 'unknown';
 
 interface DriveDeps {
   find: (token: string) => Promise<DriveFileRef | null>;
@@ -89,10 +89,34 @@ function toErrorCode(error: unknown): SyncErrorCode {
   if (error instanceof DriveAuthError) return 'auth';
   if (error instanceof DriveConflictError) return 'conflict';
   if (error instanceof BackupFormatError) return 'format';
-  if (error instanceof DriveError) return 'unknown';
   const message = error instanceof Error ? error.message : String(error);
+  // Drive reports a full disk as 403 storageQuotaExceeded / 412 is a
+  // conflict, 507 insufficient storage (spec 08 §S1 `errors.driveQuota`).
+  if (/quota|storage.*exceed|insufficient storage|\(507\)| 507/i.test(message)) return 'quota';
+  if (error instanceof DriveError) return 'unknown';
   if (/network|fetch|not connected|offline|ENOTFOUND|EAI_AGAIN|timed out/i.test(message)) return 'network';
   return 'unknown';
+}
+
+/**
+ * Reason label for the backup error row (spec 08 §S1): every `SyncErrorCode`
+ * maps to an `errors.*` key. Version conflicts have no dedicated copy and
+ * fall back to `errors.unknown` (the row already offers a retry).
+ */
+export function syncErrorKey(code: SyncErrorCode): string {
+  switch (code) {
+    case 'auth':
+      return 'errors.driveAuth';
+    case 'network':
+      return 'errors.offline';
+    case 'format':
+      return 'errors.backupCorrupt';
+    case 'quota':
+      return 'errors.driveQuota';
+    case 'conflict':
+    case 'unknown':
+      return 'errors.unknown';
+  }
 }
 
 function refOf(found: DriveFileRef | null, etag: string | null): DriveFileRef | null {

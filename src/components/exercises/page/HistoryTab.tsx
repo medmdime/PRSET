@@ -101,7 +101,7 @@ export function HistoryTab({ exerciseId, measureType, unit }: { exerciseId: stri
                 </Text>
               ))}
               <Text variant="micro" tone="t3" style={styles.col}>
-                {t('workout.rpe')}
+                {t('workout.columns.rpe')}
               </Text>
               <View style={styles.col} />
             </View>
@@ -115,7 +115,12 @@ export function HistoryTab({ exerciseId, measureType, unit }: { exerciseId: stri
                     {c.cell}
                   </Text>
                 ))}
-                <Text variant="caption" tabular style={styles.col}>
+                <Text
+                  variant="caption"
+                  tabular
+                  style={styles.col}
+                  accessibilityLabel={s.rpe != null ? `${t('workout.columns.rpe')} ${s.rpe}` : undefined}
+                >
                   {s.rpe != null ? String(s.rpe) : '—'}
                 </Text>
                 <View style={styles.col}>{s.prFlags && (s.prFlags as unknown as string[]).length > 0 ? <Text>🏆</Text> : null}</View>

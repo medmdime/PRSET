@@ -1,6 +1,6 @@
 # G-038 · Calendar screen to spec (today ring, a11y labels, 5 dot steps, single header, margins, locale) + hooks out of the routes folder
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/06-profile-stats.md` lines 188-216
@@ -23,11 +23,14 @@ Fix the month calendar and remove the expo-router warning caused by hooks living
 
 ## Acceptance criteria
 
-- [ ] `ls src/app/profile/*.ts` → no files (only .tsx routes); `grep -rn "use-calendar-months\|use-history-sections" src/app/profile/*.tsx` shows `@/components/profile/…` imports.
-- [ ] `grep -n "calendar.dayA11y\|c.edge" src/components/charts/MonthCalendar.tsx` ≥ 2; `grep -n "space.lg" src/app/profile/calendar.tsx` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `ls src/app/profile/*.ts` → no files (only .tsx routes); `grep -rn "use-calendar-months\|use-history-sections" src/app/profile/*.tsx` shows `@/components/profile/…` imports.
+- [x] `grep -n "calendar.dayA11y\|c.edge" src/components/charts/MonthCalendar.tsx` ≥ 2; `grep -n "space.lg" src/app/profile/calendar.tsx` → 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Moved both hooks with `git mv` to `src/components/profile/`; imports updated in `calendar.tsx`/`history.tsx`. Pure `intensityOf` (now 0–4 over quintiles) and `calendarDotSize` live in new `src/domain/calendar.ts` per the every-formula-in-domain rule, tested by `calendar.test.ts`.
+- `MonthCalendar` days carry `count`/`volumeKg` (optional so the dev preview still typechecks); today cell gets a `c.edge` hairline ring; duplicated month headline removed.
+- `calendar.tsx` uses `screenMargin` (20) paddings and locale-aware `formatWeight` with `tonnes`; day sheet empty state uses `calendar.emptyDay` (keys already existed in FR+EN).
+- All criteria verified by command; on-device pixel check of the today ring and 6–12 pt dots was not possible (no simulator).

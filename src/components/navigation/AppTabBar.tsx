@@ -37,7 +37,7 @@ export function AppTabBar(props: Record<string, unknown>) {
       {!reduceTransparency ? (
         <BlurView
           tint={scheme === 'light' ? 'light' : 'dark'}
-          intensity={40}
+          intensity={24}
           blurMethod="dimezisBlurView"
           style={StyleSheet.absoluteFill}
         />

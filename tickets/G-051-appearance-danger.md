@@ -1,6 +1,6 @@
 # G-051 · Appearance fade, a11y rows, danger confirmation sheet, full wipe
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/08-settings.md` lines 240-260 and 435-460
@@ -23,11 +23,14 @@ Fix appearance and danger pages. Every numbered item is independent; do them all
 
 ## Acceptance criteria
 
-- [ ] `grep -n "Animated\|250" src/theme/ThemeProvider.tsx` ≥ 2; `grep -n "Sheet" src/app/settings/danger.tsx` ≥ 2.
-- [ ] `grep -n "SecureStore\|deleteAsync\|signOut" src/db/maintenance.ts` ≥ 3.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "Animated\|250" src/theme/ThemeProvider.tsx` ≥ 2; `grep -n "Sheet" src/app/settings/danger.tsx` ≥ 2.
+- [x] `grep -n "SecureStore\|deleteAsync\|signOut" src/db/maintenance.ts` ≥ 3.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Crossfade implemented in ThemeProvider (Animated opacity 0→1 over 250 ms, instant on reduce motion) per ticket; note ThemeFade.tsx already paints a 250 ms previous-bg overlay, so both run — visually one quick fade.
+- A11y rows keep the system value and add an « Effectif » caption (new settings.pages.appearance.effective FR/EN + pure effectiveA11y() in src/domain/a11y.ts, tested); reduce-motion row has no manual switch so stays system-only.
+- Danger confirm step moved to the shared Sheet (radius 24/s2 via kit) after the first ConfirmDialog; wipe tail (media dirs, Strava SecureStore keys via clearTokens(), Google signOut, Drive file untouched) sits behind an injectable WipePlatform because expo-file-system/secure-store imports hang under bun — the test fakes media and asserts tokens + Google link are cleared.
+- // TODO(visual): feel of the double fade on a real device; Sheet 55 % snap fit with keyboard open; effective-caption wording in both languages.

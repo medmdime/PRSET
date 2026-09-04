@@ -49,6 +49,20 @@ describe('measurements', () => {
     expect(measurementsRepo.weightOnDay(db, d2)).toBeNull();
   });
 
+  test('linkWeightToPhotosOnDay backfills same-day live photos', () => {
+    const db = createTestDb();
+    const t = new Date('2026-09-01T10:00:00').getTime();
+    const t2 = new Date('2026-09-02T10:00:00').getTime();
+    const sameDay = measurementsRepo.addProgressPhoto(db, { uri: 'file://a.jpg', takenAt: t + 1000, pose: 'front' });
+    const otherDay = measurementsRepo.addProgressPhoto(db, { uri: 'file://b.jpg', takenAt: t2, pose: 'side' });
+    const deleted = measurementsRepo.addProgressPhoto(db, { uri: 'file://c.jpg', takenAt: t + 2000, pose: 'back' });
+    measurementsRepo.deleteProgressPhoto(db, deleted.id);
+    const n = measurementsRepo.linkWeightToPhotosOnDay(db, t + 3600_000, 78.4);
+    expect(n).toBe(1);
+    expect(measurementsRepo.getProgressPhoto(db, sameDay.id)?.weightKg).toBe(78.4);
+    expect(measurementsRepo.getProgressPhoto(db, otherDay.id)?.weightKg).toBeNull();
+  });
+
   test('listProgressPhotos ordered desc', () => {
     const db = createTestDb();
     measurementsRepo.addProgressPhoto(db, { uri: 'file://1.jpg', takenAt: 1000, pose: 'front' });

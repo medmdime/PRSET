@@ -9,9 +9,9 @@ import { captureRef } from 'react-native-view-shot';
 import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 
-/** Capture the share card view as a full-resolution PNG tmpfile. */
-export async function captureShareImage(ref: RefObject<View | null>): Promise<string> {
-  return captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile' });
+/** Capture the share card view as a full-resolution PNG tmpfile, optionally resized (e.g. the 1080x1350 photo export). */
+export async function captureShareImage(ref: RefObject<View | null>, size?: { width: number; height: number }): Promise<string> {
+  return captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile', ...(size ?? {}) });
 }
 
 /** Save to the photo library (add-only permission); 'denied' → link to settings. */

@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
 import type { DistanceUnit, LengthUnit, WeightUnit } from '@/domain/calc';
-import type { MeasurementKind, Visibility } from '@/domain/enums';
+import type { MeasurementKind, PhotoPose, Visibility } from '@/domain/enums';
 import { DEFAULT_BAR_KG, DEFAULT_INVENTORY, type PlateInventoryItem } from '@/domain/plates';
 import type { WeekStart } from '@/domain/streak';
 import { kv } from '@/lib/mmkv';
@@ -124,6 +124,10 @@ export interface Settings {
 
   // Progress photos comparator (spec 07.4, T-061): watermark on export.
   photoWatermark: boolean;
+  /** B5 privacy caption shown only on first open (spec 07.5, G-044). */
+  photosPrivateNoteSeen: boolean;
+  /** Last used pose, default for the B6 sheet (spec 07.6, G-044). */
+  lastPhotoPose: PhotoPose;
 }
 
 export type DashboardCardId =
@@ -229,6 +233,8 @@ export const DEFAULT_SETTINGS: Settings = {
   dashboardPeriod: '8S',
 
   photoWatermark: false,
+  photosPrivateNoteSeen: false,
+  lastPhotoPose: 'front',
 };
 
 interface SettingsStore extends Settings {
@@ -252,7 +258,7 @@ export const useSettings = create<SettingsStore>()(
     {
       name: 'settings',
       storage: createJSONStorage(() => mmkvStorage),
-      version: 10,
+      version: 11,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<Settings>;
         if (version < 2) {
@@ -289,6 +295,10 @@ export const useSettings = create<SettingsStore>()(
         if (version < 10) {
           state.photoSyncCellular ??= false;
           state.photoSyncPaused ??= false;
+        }
+        if (version < 11) {
+          state.photosPrivateNoteSeen ??= false;
+          state.lastPhotoPose ??= 'front';
         }
         return state as Settings;
       },

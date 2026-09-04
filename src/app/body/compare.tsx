@@ -1,10 +1,11 @@
 // B7 comparator (spec 07.7, T-061): side-by-side slider, delta, watermarked export.
-// Photos stay on device; only an explicit export writes a PNG to the library.
+// Photos stay on device; export captures at 1080x1350, writes a PNG to the library
+// on explicit export, then opens the share sheet.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as MediaLibrary from 'expo-media-library';
 import React, { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
@@ -14,7 +15,6 @@ import { enUS, fr } from 'date-fns/locale';
 import { CompareSlider } from '@/components/body/CompareSlider';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
@@ -74,7 +74,7 @@ export default function CompareScreen() {
     setExporting(true);
     void (async () => {
       try {
-        const uri = await captureShareImage(exportRef);
+        const uri = await captureShareImage(exportRef, { width: 1080, height: 1350 });
         const current = await MediaLibrary.getPermissionsAsync();
         let granted = current.status === 'granted';
         if (!granted) {
@@ -97,12 +97,11 @@ export default function CompareScreen() {
   };
 
   return (
-    <Screen>
-      <View style={styles.header}>
-        <IconButton icon="close" label={t('common.close')} size={44} onPress={() => router.back()} />
-        <Text variant="headline">{t('photos.compareTitle')}</Text>
-        <Button title={t('photos.export')} variant="ghost" size="sm" disabled={exporting} onPress={onExport} />
-      </View>
+    <Screen
+      title={t('photos.compareTitle')}
+      back={() => router.back()}
+      accessory={<Button title={t('photos.export')} variant="ghost" size="sm" disabled={exporting} onPress={onExport} />}
+    >
       {exporting ? <ActivityIndicator /> : null}
       <CompareSlider ref={exportRef} left={left} right={right} leftLabel={chipLabel(left, weightUnit, locale)} rightLabel={chipLabel(right, weightUnit, locale)} watermark={watermark} />
       <Text variant="caption" tone="t3" align="center">
@@ -118,7 +117,3 @@ export default function CompareScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-});
