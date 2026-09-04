@@ -1,6 +1,6 @@
 // Imports audit trail — tiny helpers used by CSV import (T-071).
 
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 
 import { imports, workouts } from '@/db/schema';
 import type { AppDb } from '@/db/types';
@@ -34,6 +34,20 @@ export function importedWorkoutExists(db: AppDb, source: ImportSource, startedAt
     .where(and(eq(workouts.importSource, source), eq(workouts.startedAt, startedAt), eq(workouts.title, title), isNull(workouts.deletedAt)))
     .get();
   return !!row;
+}
+
+/**
+ * Most recent non-deleted import (spec 08 S8 caption "Dernier import",
+ * G-049 §2). Undefined when nothing was ever imported.
+ */
+export function getLastImport(db: AppDb): typeof imports.$inferSelect | undefined {
+  return db
+    .select()
+    .from(imports)
+    .where(isNull(imports.deletedAt))
+    .orderBy(desc(imports.importedAt))
+    .limit(1)
+    .get() as typeof imports.$inferSelect | undefined;
 }
 
 /**

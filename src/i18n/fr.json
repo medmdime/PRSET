@@ -527,12 +527,6 @@
       "link": "Copier le lien",
       "copied": "Lien copié",
       "tooLarge": "Routine trop lourde pour un lien — envoie le fichier"
-    },
-    "import": {
-      "title": "Ajouter à mes routines",
-      "add": "Ajouter",
-      "invalid": "Ce fichier de routine est invalide",
-      "added": "Routine ajoutée à tes routines"
     }
   },
   "exercises": {
@@ -654,13 +648,15 @@
     },
     "empty": "Aucun exercice ne correspond.",
     "emptyCreate": "Créer « {{query}} »",
+    "resultCount_one": "{{count}} exercice",
+    "resultCount_other": "{{count}} exercices",
     "selectedPosition": "sélectionné en position {{n}}"
   },
   "profile": {
     "title": "Profil",
     "dashboard": "Statistiques",
     "calendar": "Calendrier",
-    "history": "Historique des séances",
+    "history": "Historique",
     "measures": "Mesures",
     "records": "Tous mes records",
     "settings": "Réglages",
@@ -703,7 +699,8 @@
       },
       "birthDate": "Date de naissance",
       "birthDateHint": "16 ans minimum. Servira aux statistiques comparatives.",
-      "toastSaved": "Profil enregistré"
+      "toastSaved": "Profil enregistré",
+      "linkError": "Lien invalide"
     },
     "goals": {
       "muscle": "Prendre du muscle",
@@ -732,7 +729,7 @@
   "sync": {
     "now": "Sauvegarder maintenant",
     "restore": "Restaurer depuis Drive",
-    "restoreConfirm": "Écraser ce téléphone avec la sauvegarde Drive ? Tes données locales plus récentes seront conservées quand elles sont plus récentes.",
+    "restoreConfirm": "La sauvegarde sera fusionnée avec ce téléphone : rien n'est écrasé, les données les plus récentes de chaque côté sont conservées.",
     "deleteBackup": "Supprimer la sauvegarde Drive",
     "deleteConfirm": "Supprimer définitivement la sauvegarde de ton Drive ? Ce téléphone garde ses données.",
     "auto": "Sauvegarde automatique",
@@ -1359,7 +1356,7 @@
     "filterExerciseAll": "Exercice : tous",
     "filterExerciseNamed": "Exercice : {{name}}",
     "filterKindAll": "Type : tous",
-    "empty": "Pas encore de record. Termine une séance !"
+    "empty": "Pas encore de record — chaque série validée peut en être un."
   },
   "muscles": {
     "pectoraux": "Pectoraux",

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { clampSlider, compareDelta, groupPhotosByMonth, orderForCompare, rubberBandSlider, type PhotoLike } from './photos';
+import { clampSlider, compareDelta, groupPhotosByMonth, orderForCompare, poseShortLabel, rubberBandSlider, type PhotoLike } from './photos';
 
 const p = (id: string, takenAt: number, weightKg: number | null = null): PhotoLike => ({ id, takenAt, pose: 'front', weightKg });
 
@@ -72,5 +72,13 @@ describe('rubberBandSlider', () => {
 
   test('zero width stays at 0', () => {
     expect(rubberBandSlider(-50, 0)).toBe(0);
+  });
+});
+
+describe('poseShortLabel', () => {
+  test('front/side/back map to F/P/D', () => {
+    expect(poseShortLabel('front')).toBe('F');
+    expect(poseShortLabel('side')).toBe('P');
+    expect(poseShortLabel('back')).toBe('D');
   });
 });

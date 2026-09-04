@@ -527,12 +527,6 @@
       "link": "Copy the link",
       "copied": "Link copied",
       "tooLarge": "Routine too large for a link — send the file instead"
-    },
-    "import": {
-      "title": "Add to my routines",
-      "add": "Add",
-      "invalid": "This routine file is invalid",
-      "added": "Routine added to your routines"
     }
   },
   "exercises": {
@@ -654,13 +648,15 @@
     },
     "empty": "No exercise matches.",
     "emptyCreate": "Create “{{query}}”",
+    "resultCount_one": "{{count}} exercise",
+    "resultCount_other": "{{count}} exercises",
     "selectedPosition": "selected at position {{n}}"
   },
   "profile": {
     "title": "Profile",
     "dashboard": "Statistics",
     "calendar": "Calendar",
-    "history": "Workout history",
+    "history": "History",
     "measures": "Measurements",
     "records": "All my records",
     "settings": "Settings",
@@ -703,7 +699,8 @@
       },
       "birthDate": "Date of birth",
       "birthDateHint": "16 years minimum. Used for comparative statistics.",
-      "toastSaved": "Profile saved"
+      "toastSaved": "Profile saved",
+      "linkError": "Invalid link"
     },
     "goals": {
       "muscle": "Build muscle",
@@ -732,7 +729,7 @@
   "sync": {
     "now": "Back up now",
     "restore": "Restore from Drive",
-    "restoreConfirm": "Overwrite this phone with the Drive backup? Newer local data is kept when it is more recent.",
+    "restoreConfirm": "The backup will be merged with this phone: nothing is overwritten, the newest data on each side is kept.",
     "deleteBackup": "Delete the Drive backup",
     "deleteConfirm": "Permanently delete the backup from your Drive? This phone keeps its data.",
     "auto": "Automatic backup",
@@ -1359,7 +1356,7 @@
     "filterExerciseAll": "Exercise: all",
     "filterExerciseNamed": "Exercise: {{name}}",
     "filterKindAll": "Type: all",
-    "empty": "No records yet. Finish a workout!"
+    "empty": "No records yet — every completed set could be one."
   },
   "muscles": {
     "pectoraux": "Chest",

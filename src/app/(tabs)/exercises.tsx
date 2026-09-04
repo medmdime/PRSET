@@ -1,10 +1,12 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ExerciseFilterSheet, type ExerciseFilterSheetHandle } from '@/components/exercises/ExerciseFilterSheet';
+import { buildExerciseListLayout } from '@/components/exercises/exercise-list-layout';
 import { ExerciseListControls } from '@/components/exercises/ExerciseListControls';
-import { ExerciseListView, HEADER_H, ROW_H, type ListItem } from '@/components/exercises/ExerciseListView';
+import { ExerciseListView, type ListItem } from '@/components/exercises/ExerciseListView';
 import { applyFilters } from '@/catalog/filter';
 import { searchIndex } from '@/catalog/index';
 import type { ExerciseView } from '@/catalog/types';
@@ -12,8 +14,15 @@ import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import type { Equipment, Muscle } from '@/domain/enums';
 import { useExerciseIndex, useUsageStats } from '@/hooks/use-exercise-index';
+import { kv } from '@/lib/mmkv';
 
 type Sort = 'alpha' | 'frequent' | 'recent';
+
+const SORT_KEY = 'exercises.sort';
+
+function isSort(value: unknown): value is Sort {
+  return value === 'alpha' || value === 'frequent' || value === 'recent';
+}
 
 export default function ExercisesScreen() {
   const { t } = useTranslation();
@@ -23,7 +32,14 @@ export default function ExercisesScreen() {
   const [query, setQuery] = useState('');
   const [muscles, setMuscles] = useState<Set<Muscle>>(new Set());
   const [equipment, setEquipment] = useState<Set<Equipment>>(new Set());
-  const [sort, setSort] = useState<Sort>('alpha');
+  const [sort, setSort] = useState<Sort>(() => {
+    const saved = kv().getString(SORT_KEY);
+    return isSort(saved) ? saved : 'alpha';
+  });
+  const handleSortChange = (next: Sort) => {
+    setSort(next);
+    kv().set(SORT_KEY, next);
+  };
   const muscleSheet = useRef<ExerciseFilterSheetHandle>(null);
   const equipSheet = useRef<ExerciseFilterSheetHandle>(null);
 
@@ -55,11 +71,15 @@ export default function ExercisesScreen() {
     return out;
   }, [filtered, query, sort]);
 
-  const layout = useMemo(() => {
-    const lengths = items.map((it) => (it.type === 'header' ? HEADER_H : ROW_H));
-    return lengths.map((length, i) => ({ length, offset: lengths.slice(0, i).reduce((s, l) => s + l, 0), index: 0 }));
-  }, [items]);
+  const layout = useMemo(() => buildExerciseListLayout(items.map((it) => it.type)), [items]);
   const sticky = useMemo(() => items.map((it, i) => (it.type === 'header' ? i : -1)).filter((i) => i >= 0), [items]);
+
+  const announcedQuery = useRef(query);
+  useEffect(() => {
+    if (announcedQuery.current === query) return;
+    announcedQuery.current = query;
+    AccessibilityInfo.announceForAccessibility(t('exercises.resultCount', { count: filtered.length }));
+  }, [query, filtered.length, t]);
 
   return (
     <Screen
@@ -71,7 +91,7 @@ export default function ExercisesScreen() {
         query={query}
         onQueryChange={setQuery}
         sort={sort}
-        onSortChange={setSort}
+        onSortChange={handleSortChange}
         muscles={[...muscles]}
         equipment={[...equipment]}
         onRemoveMuscle={(m) => setMuscles((prev) => { const n = new Set(prev); n.delete(m); return n; })}

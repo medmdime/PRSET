@@ -71,3 +71,8 @@ export function rubberBandSlider(x: number, width: number, factor = 0.35): numbe
   if (x > width) return width + (x - width) * factor;
   return x;
 }
+
+/** One-letter pose chip for the B5 grid tile (spec 07.5: F / P / D). */
+export function poseShortLabel(pose: PhotoPose): 'F' | 'P' | 'D' {
+  return pose === 'front' ? 'F' : pose === 'side' ? 'P' : 'D';
+}

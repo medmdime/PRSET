@@ -1,6 +1,6 @@
 # G-015 · Logger celebration and share screens to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/03-logger.md` lines 315-350
@@ -22,11 +22,13 @@ Fix the celebration hero order and exits, and add the Instagram Stories share bu
 
 ## Acceptance criteria
 
-- [ ] `grep -n "TODO" src/app/logger/share.tsx` → 0; `grep -n "workout.share.instagram" src/app/logger/share.tsx` ≥ 1.
-- [ ] `grep -n "session_volume" src/domain/records.ts src/domain/records.test.ts` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "TODO" src/app/logger/share.tsx` → 0; `grep -n "workout.share.instagram" src/app/logger/share.tsx` ≥ 1.
+- [x] `grep -n "session_volume" src/domain/records.ts src/domain/records.test.ts` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Celebration hero now sorts via `compareRecordKinds` in `src/domain/records.ts` (priority e1rm > max_weight > reps_at_weight > session_volume, unknown kinds last); "Plus tard" + hardware back replace to `/workout/{workoutId}` per spec 03 §3.11.
+- Instagram button (secondary md, existing `workout.share.instagram` key) renders only when `canOpenURL('instagram-stories://share')` is true; tap captures the ShareCard PNG then opens the deep link, falling back to `expo-sharing`'s sheet on failure. Pasteboard-less path: no sticker payload is attached (needs a native module), the PNG goes through the system sheet instead.
+// TODO(visual): human should check the celebration hero order with 2+ records, the Instagram button visibility on a device with Instagram installed, and the captured image layout.

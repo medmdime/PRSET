@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { db } from '@/db/client';
-import { deleteWorkout } from '@/db/repo/workouts';
+import { deleteWorkout, restoreWorkout } from '@/db/repo/workouts';
 import type { StravaState } from '@/domain/enums';
 import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
@@ -41,9 +41,9 @@ export function useWorkoutActions() {
    */
   const removeWorkout = async (id: string, stravaState?: StravaState) => {
     const body =
-      stravaState === 'sent' ? `${t('workout.delete.body')}\n${t('strava.deleteWarning')}` : t('workout.delete.body');
+      stravaState === 'sent' ? `${t('workoutDetail.deleteBody')}\n${t('strava.deleteWarning')}` : t('workoutDetail.deleteBody');
     const ok = await confirm({
-      title: t('workout.delete.title'),
+      title: t('workoutDetail.deleteTitle'),
       body,
       confirmLabel: t('workout.delete.confirm'),
       cancelLabel: t('common.cancel'),
@@ -51,7 +51,7 @@ export function useWorkoutActions() {
     });
     if (ok) {
       deleteWorkout(db, id);
-      showToast({ message: t('workout.delete.done') });
+      showToast({ message: t('home.deletedToast'), durationMs: 5000, action: { label: t('common.undo'), onPress: () => restoreWorkout(db, id) } });
       return true;
     }
     return false;
