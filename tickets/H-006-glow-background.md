@@ -1,6 +1,6 @@
 # H-006 · Glow background (the board's lava nappe) on the main screens
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-064
 - **Spec:** `design/PRSET-Planche.dc.html` (`@keyframes prsetLavaA…D`, the four `radial-gradient` blobs with `filter: blur(48–58px)` inside a 560-pt top region masked by `linear-gradient(#000 60%, transparent)`), `docs/DESIGN.md` §Materials, `.agents/skills/expo-animation/SKILL.md`
@@ -23,10 +23,14 @@ new `src/components/ui/GlowBackground.tsx` (`@shopify/react-native-skia` `Canvas
 
 ## Acceptance criteria
 
-- [ ] `ls src/components/ui/GlowBackground.tsx`; `grep -n "lavaPink\|lavaTeal" src/theme/tokens.ts` ≥ 2; `grep -rln "glow" src/app/\(tabs\) src/app/onboarding src/app/logger` ≥ 8.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `ls src/components/ui/GlowBackground.tsx`; `grep -n "lavaPink\|lavaTeal" src/theme/tokens.ts` ≥ 2; `grep -rln "glow" src/app/\(tabs\) src/app/onboarding src/app/logger` ≥ 8.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- GlowBackground is one Skia Canvas (420 pt, blur 52, alpha mask opaque to 60 %) with four lava-blob Circles driven by UI-thread Reanimated loops (78–112 s, EASE_IN_OUT); no React re-render per frame, static pose under Reduce Motion. No Skia→View fallback: single-canvas cost is the ticket's primary option.
+- Mounted via `Screen glow` on hub/home/routines/exercises/profile/summary, directly in onboarding intro and done-hero, and in celebration where it replaces the two static pink Views (support hero untouched, keeps its own nappe).
+- // TODO(visual): confirm on device that the logger list scroll and tab switch hold 60 fps with the glow mounted, and that blob drift reads as the board's lava nappe in dark and light.
+
+// TODO(visual): human eye check — glow fade, drift subtlety, and text contrast over blobs on the 9 screens.
