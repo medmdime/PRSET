@@ -1,6 +1,6 @@
 # I-009 · Native headers on every page, native blur, iOS 26 glass buttons, compact title font
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-013, H-019, H-021
 - **Spec:** `.agents/skills/expo-router/SKILL.md` (headers), `docs/DESIGN.md` §Type (Cabinet Grotesk titles)

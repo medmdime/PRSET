@@ -217,7 +217,7 @@ export default function ImportScreen() {
     <Stack.Screen
       options={{
         title: t('import.title', { source: sourceLabel(source) }),
-        headerLeft: () => <IconButton icon="chevron-left" label={t('common.back')} size={36} onPress={goTutorialBack} />,
+        headerLeft: () => <IconButton icon="chevron-left" label={t('common.back')} size={36} variant="header" onPress={goTutorialBack} />,
       }}
     />
     <Screen>

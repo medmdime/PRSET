@@ -34,8 +34,8 @@ import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { ThemeFade } from '@/theme/ThemeFade';
 import { useAppFonts } from '@/theme/fonts';
 import { WorkoutPresentationProvider } from '@/components/logger/WorkoutPresentationProvider';
-import { space, fonts } from '@/theme/tokens';
-import { headerBlur } from '@/components/navigation/native-header';
+import { space } from '@/theme/tokens';
+import { nativeHeaderOptions } from '@/components/navigation/native-header';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -133,17 +133,10 @@ function Root() {
   // their own screens — only their parent entries are listed here.
   // `headerBackTitleVisible` does not exist in the installed native-stack
   // types (verified in `node_modules`): `minimal` display mode is the
-  // chevron-only equivalent.
-  const nativeHeaders = {
-    headerTransparent: true,
-    ...headerBlur(scheme),
-    headerTintColor: c.t1,
-    headerBackButtonDisplayMode: 'minimal' as const,
-    headerLargeTitle: true,
-    headerLargeTitleStyle: { fontFamily: fonts.display, fontSize: 34 },
-    headerTitleStyle: { fontFamily: fonts.sansSemiBold, fontSize: 17 },
-    headerShadowVisible: false,
-  };
+  // chevron-only equivalent. I-009: the options object is shared with the
+  // nine stacks (`nativeHeaderOptions`) so the compact title uses the
+  // display font everywhere.
+  const nativeHeaders = nativeHeaderOptions(c, scheme);
   // Onboarding gate (G-063): the tabs exist only after onboarding, onboarding
   // only before. `Stack.Protected` (verified in `node_modules/expo-router`)
   // enforces it structurally; `index.tsx` keeps the resume-step redirect.
@@ -177,18 +170,19 @@ function Root() {
         <Stack.Screen name="exercise/edit" options={{ headerLargeTitle: false }} />
         <Stack.Screen name="routine/edit" options={{ headerLargeTitle: false }} />
         <Stack.Screen name="profile/edit" options={{ headerLargeTitle: false }} />
-        {/* Custom chrome kept (out of scope): picker as sheet modal, routine detail app bar. */}
+        {/* I-009: the picker and routine detail declare their own native
+            headers (title, close/menu, search); the entries keep the sheet
+            modal presentation only. */}
         <Stack.Screen
           name="exercise/pick"
           options={{
-            headerShown: false,
             presentation: 'modal',
             animation: 'slide_from_bottom',
             gestureEnabled: true,
             sheetGrabberVisible: true,
           }}
         />
-        <Stack.Screen name="routine/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="routine/[id]" />
         {/* Titles self-declared in the screens (dynamic names); sheet modal from main. */}
         <Stack.Screen
           name="exercise/[id]"
@@ -211,8 +205,12 @@ function Root() {
         <Stack.Screen name="body/compare" options={{ title: t('photos.compareTitle') }} />
         <Stack.Screen name="localhost/strava" options={{ title: t('common.loading') }} />
         <Stack.Screen name="+not-found" options={{ title: t('links.unknown') }} />
-        {/* Sheet-style modal with its own chrome (handle + dismiss): no native header. */}
-        <Stack.Screen name="routine/import" options={{ presentation: 'modal', headerShown: false }} />
+        {/* I-009: sheet-style modal with a native header (title + close);
+            the sheet chrome (handle, dismiss) is the native grabber. */}
+        <Stack.Screen
+          name="routine/import"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
+        />
         {/* expo-router rejects Fragment children of Stack: one conditional per dev screen */}
         {__DEV__ ? <Stack.Screen name="dev/kit" options={{ title: 'UI Kit' }} /> : null}
         {__DEV__ ? <Stack.Screen name="dev/charts" options={{ title: 'Charts' }} /> : null}

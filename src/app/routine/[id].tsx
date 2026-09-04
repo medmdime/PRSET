@@ -1,10 +1,11 @@
-// Routine detail (spec 04.3): back + ⋯ app bar, muscles caption, summary,
-// silhouette, exercise cards (superset bar, tap → exercise page), sticky
-// "Démarrer la séance" with the active-workout guard dialog.
+// Routine detail (spec 04.3): native header (routine name, ⋯ menu),
+// muscles caption, summary, silhouette, exercise cards (superset bar,
+// tap → exercise page), sticky "Démarrer la séance" with the
+// active-workout guard dialog.
 
 import React, { useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
@@ -12,11 +13,11 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { RoutineDetailAppBar } from '@/components/routines/RoutineDetailAppBar';
 import { RoutineExerciseCard } from '@/components/routines/RoutineExerciseCard';
 import { Silhouette } from '@/components/silhouette/Silhouette';
 import { FolderSheet, type FolderSheetHandle } from '@/components/routines/FolderSheet';
 import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
+import { RoutineMenu } from '@/components/routines/RoutineMenu';
 import { RoutineShareSheet, type RoutineShareSheetHandle } from '@/components/routines/RoutineShareSheet';
 import { resolveExercise } from '@/catalog/index';
 import { estimateRoutineDurationS } from '@/domain/calc';
@@ -53,19 +54,25 @@ export default function RoutineDetailScreen() {
 
   if (loading && !routine) {
     return (
-      <Screen>
-        <Text variant="caption" tone="t3">
-          {t('common.loading')}
-        </Text>
-      </Screen>
+      <>
+        <Stack.Screen options={{ title: t('routines.title') }} />
+        <Screen>
+          <Text variant="caption" tone="t3">
+            {t('common.loading')}
+          </Text>
+        </Screen>
+      </>
     );
   }
 
   if (!routine) {
     return (
-      <Screen>
-        <EmptyState title={t('routines.detail.notFound')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
-      </Screen>
+      <>
+        <Stack.Screen options={{ title: t('routines.detail.notFound') }} />
+        <Screen>
+          <EmptyState title={t('routines.detail.notFound')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
+        </Screen>
+      </>
     );
   }
 
@@ -100,9 +107,18 @@ export default function RoutineDetailScreen() {
   };
 
   return (
-    <Screen fixed contentContainerStyle={styles.screen}>
-      <RoutineDetailAppBar title={routine.title} onBack={() => router.back()} routineId={routine.id} onMove={(rid) => moveRef.current?.present(rid, routine.folderId)} onShare={(rid) => shareRef.current?.present(rid)} />
-      <ScrollView contentContainerStyle={styles.content}>
+    <>
+      {/* I-009: native header carries the routine name (large title) + the
+          existing RoutineMenu trigger; the custom app bar is gone. */}
+      <Stack.Screen
+        options={{
+          title: routine.title,
+          headerLargeTitle: true,
+          headerRight: () => <RoutineMenu routineId={routine.id} onMove={(rid) => moveRef.current?.present(rid, routine.folderId)} onShare={(rid) => shareRef.current?.present(rid)} />,
+        }}
+      />
+      <Screen fixed contentContainerStyle={styles.screen}>
+        <ScrollView contentContainerStyle={styles.content}>
         {muscleCaption ? (
           <Text variant="caption" tone="t3">
             {muscleCaption}
@@ -134,7 +150,8 @@ export default function RoutineDetailScreen() {
       <RoutineShareSheet ref={shareRef} />
       <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
       <FolderSheet ref={folderRef} />
-    </Screen>
+      </Screen>
+    </>
   );
 }
 

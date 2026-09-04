@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import type { ColorScheme } from '@/theme/tokens';
+import { fonts, type ColorScheme, type Palette } from '@/theme/tokens';
 
 /**
  * iOS 26 draws the scroll-edge effect under a transparent header itself;
@@ -8,10 +8,39 @@ import type { ColorScheme } from '@/theme/tokens';
  * warns about it on every screen. Older iOS still needs the blur for the
  * transparent header to read as chrome. One helper so the nine stacks agree.
  */
-const IOS_MAJOR = Platform.OS === 'ios' ? parseInt(String(Platform.Version), 10) : 0;
+export const IOS_MAJOR = Platform.OS === 'ios' ? parseInt(String(Platform.Version), 10) : 0;
 export const HEADER_BLUR_NEEDED = Platform.OS === 'ios' && IOS_MAJOR > 0 && IOS_MAJOR < 26;
+
+/**
+ * First iOS major whose native header draws liquid-glass bubbles around
+ * header buttons (I-009). `IconButton variant="header"` renders the icon
+ * only there so the native bubble is the only chrome; below it keeps the
+ * circle.
+ */
+export const HEADER_GLASS_IOS_MAJOR = 26;
 
 export function headerBlur(scheme: ColorScheme): { headerBlurEffect?: 'systemChromeMaterialDark' | 'systemChromeMaterialLight' } {
   if (!HEADER_BLUR_NEEDED) return {};
   return { headerBlurEffect: scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight' };
+}
+
+/**
+ * Shared stack `screenOptions` (I-009): blurred transparent chrome, `t1`
+ * tint, chevron-only back, large display title collapsing to the compact
+ * display title (Cabinet Grotesk in both sizes — the family ships Medium
+ * only, which is the semibold-equivalent weight). Every stack spreads this
+ * so the nine layouts stop duplicating the options.
+ */
+export function nativeHeaderOptions(c: Palette, scheme: ColorScheme) {
+  return {
+    headerTransparent: true,
+    ...headerBlur(scheme),
+    headerTintColor: c.t1,
+    headerBackButtonDisplayMode: 'minimal' as const,
+    headerLargeTitle: true,
+    headerLargeTitleStyle: { fontFamily: fonts.display, fontSize: 34 },
+    headerTitleStyle: { fontFamily: fonts.display, fontSize: 17 },
+    headerShadowVisible: false,
+    contentStyle: { backgroundColor: c.bg },
+  };
 }
