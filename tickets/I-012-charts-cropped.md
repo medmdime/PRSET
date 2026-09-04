@@ -1,6 +1,6 @@
 # I-012 · Profile charts are cropped on iPhone 15 Pro: charts measure their container
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-020
 - **Spec:** `docs/screens/06-profile-stats.md`, `specs/11-design-system.md` §11.9 (charts)
