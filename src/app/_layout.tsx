@@ -21,6 +21,7 @@ import { pullWeightIfNeeded } from '@/integrations/health/sync';
 import { importStravaActivities } from '@/integrations/strava/import';
 import { processQueue } from '@/integrations/strava/queue';
 import { useLiveActivity } from '@/integrations/live-activity/use-live-activity';
+import { useWidgetActions } from '@/integrations/live-activity/use-widget-actions';
 import { configureHandler } from '@/lib/notifications';
 import { useDeepLinks } from '@/lib/use-deep-links';
 import { useRemindersOnLaunch } from '@/lib/use-reminders-on-launch';
@@ -72,6 +73,7 @@ function Root() {
   useRemindersOnLaunch();
   useSyncTriggers();
   useLiveActivity();
+  useWidgetActions();
   useEffect(() => {
     configureHandler();
     // Google Sign-In warm-up (T-080): configure once, then silent re-auth in

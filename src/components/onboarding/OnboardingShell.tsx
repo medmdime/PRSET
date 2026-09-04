@@ -11,7 +11,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, screenMargin, space } from '@/theme/tokens';
+import { radius, screenMargin, space, withAlpha } from '@/theme/tokens';
 
 export interface OnboardingShellProps {
   children: React.ReactNode;
@@ -27,10 +27,11 @@ export interface OnboardingShellProps {
   onSecondary?: () => void;
 }
 
-/** 56-pt app-bar row below the status-bar inset (spec 01 shell); the 2-pt
- * progress track sits directly under it, full width. */
+/** 56-pt app-bar row below the status-bar inset (board 0.8): back 44 ·
+ * progress track (flex, 4 pt, veil 14 % with white fill) · step caption.
+ * The screen title starts 16 pt below the row. */
 const APP_BAR_HEIGHT = 56;
-const PROGRESS_HEIGHT = 2;
+const PROGRESS_HEIGHT = 4;
 export function OnboardingShell({
   children,
   stepLabel,
@@ -87,21 +88,26 @@ export function OnboardingShell({
           ) : (
             <View style={styles.backSpacer} />
           )}
-          {stepLabel ? (
+          {progress !== undefined ? (
+            <View style={[styles.track, { backgroundColor: withAlpha(c.t1, 0.14) }]}>
+              <Animated.View style={[styles.bar, progressStyle, { backgroundColor: c.t1 }]} />
+            </View>
+          ) : stepLabel ? (
             <Text variant="micro" tone="t3">
               {stepLabel}
             </Text>
           ) : (
             <View />
           )}
-          <View style={styles.backSpacer} />
+          {progress !== undefined && stepLabel ? (
+            <Text variant="caption" tone="t3" tabular style={styles.stepCaption}>
+              {stepLabel}
+            </Text>
+          ) : (
+            <View style={styles.backSpacer} />
+          )}
         </View>
       </View>
-      {progress !== undefined ? (
-        <View style={[styles.track, { backgroundColor: c.s1 }]}>
-          <Animated.View style={[styles.bar, progressStyle, { backgroundColor: c.t1 }]} />
-        </View>
-      ) : null}
       <ScrollView
         style={styles.fill}
         contentContainerStyle={[styles.content, { paddingBottom: dockHeight + insets.bottom }]}
@@ -136,9 +142,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: screenMargin,
+    gap: space.md,
   },
   backSpacer: { width: 44 },
-  track: { height: PROGRESS_HEIGHT, overflow: 'hidden' },
+  track: { flex: 1, height: PROGRESS_HEIGHT, borderRadius: radius.pill, overflow: 'hidden' },
+  stepCaption: { fontSize: 12, lineHeight: 16 },
   content: { paddingHorizontal: screenMargin, gap: space.md, paddingTop: space.lg },
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: screenMargin, paddingTop: space.sm, gap: space.sm },
 });

@@ -136,7 +136,7 @@ export default function RoutinesScreen() {
 
   if (loading) {
     return (
-      <Screen title={t('routines.title')} accessory={accessory} fixed>
+      <Screen title={t('routines.title')} accessory={accessory} fixed glow>
         <View style={styles.content}>
           {explorer}
           {[0, 1, 2].map((i) => (
@@ -148,7 +148,7 @@ export default function RoutinesScreen() {
   }
   if (trees.length === 0 && folderRows.length === 0) {
     return (
-      <Screen title={t('routines.title')} accessory={accessory} fixed>
+      <Screen title={t('routines.title')} accessory={accessory} fixed glow>
         <View style={styles.content}>
           {explorer}
           <EmptyState
@@ -163,7 +163,7 @@ export default function RoutinesScreen() {
     );
   }
   return (
-    <Screen title={t('routines.title')} accessory={accessory} fixed>
+    <Screen title={t('routines.title')} accessory={accessory} fixed glow>
       {/* G-067: Screen fixed does not pad children — the whole list content
           sits in a screenMargin container; cards never exceed its width. */}
       <View style={styles.content}>

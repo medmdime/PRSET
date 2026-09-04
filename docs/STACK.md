@@ -41,7 +41,7 @@
 | Validation | **zod 4** | Catalogue source, programs, backup file, CSV rows. |
 | CSV | **papaparse 5** | Hevy / Strong import + export. |
 | Dates | **date-fns 4** (`fr` locale) | Never moment/dayjs. |
-| Exercise catalogue | Bundled JSON `src/catalog/catalog.json` built from `src/catalog/source/*.json` | 279 exercises today; photos/English text may be pulled from **free-exercise-db** (public domain). GIFs: none until licensed (GymVisual). |
+| Exercise catalogue | Bundled JSON `src/catalog/catalog.json` built from `src/catalog/source/*.json` | 310 exercises; localised names/steps in 10 languages (fr/en + es/it/tr/ru/zh/hi/pl/ko) and animated GIFs/JPGs pulled from **exercises-dataset** (MIT data) via `scripts/build-media-map.ts`. Media © Gym visual — gymvisual.com (attribution in the exercise About tab + licences screen). |
 
 ## 3. UI foundation — the "React Native Reusables" approach, without Tailwind
 

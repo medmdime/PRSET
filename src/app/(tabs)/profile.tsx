@@ -15,6 +15,7 @@ export default function ProfileScreen() {
   return (
     <Screen
       title={t('profile.title')}
+      glow
       accessory={<IconButton icon="settings" label={t('profile.settings')} size={44} onPress={() => router.push('/settings')} />}
     >
       <ProfileHeader />
