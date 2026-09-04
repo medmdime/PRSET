@@ -101,5 +101,5 @@ const styles = StyleSheet.create({
   stepNum: { width: 24 },
   stepText: { flex: 1 },
   altRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  altText: { gap: 2, flex: 1 },
+  altText: { gap: space.xxs, flex: 1 },
 });

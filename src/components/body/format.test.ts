@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { KG_PER_LB, CM_PER_INCH } from '@/domain/calc';
 
-import { delta30, displayValue, isMovingTowardGoal, parseInput, trend } from './format';
+import { delta30, displayValue, isGoalReached, isMovingTowardGoal, isTowardGoal, parseInput, trend } from './format';
 
 const kg = { weightUnit: 'kg' as const, lengthUnit: 'cm' as const };
 const imperial = { weightUnit: 'lb' as const, lengthUnit: 'in' as const };
@@ -101,5 +101,37 @@ describe('delta30', () => {
     const now = Date.now();
     expect(delta30([{ value: 78, measuredAt: now }], now)).toBeNull();
     expect(delta30([], now)).toBeNull();
+  });
+});
+
+describe('isGoalReached', () => {
+  test('losing: at or past the goal counts, above does not', () => {
+    expect(isGoalReached(80, 76, 76)).toBe(true);
+    expect(isGoalReached(80, 75.2, 76)).toBe(true);
+    expect(isGoalReached(80, 76.05, 76)).toBe(true);
+    expect(isGoalReached(80, 77, 76)).toBe(false);
+  });
+  test('gaining: at or past the goal counts, below does not', () => {
+    expect(isGoalReached(70, 76, 76)).toBe(true);
+    expect(isGoalReached(70, 76.8, 76)).toBe(true);
+    expect(isGoalReached(70, 75.95, 76)).toBe(true);
+    expect(isGoalReached(70, 75, 76)).toBe(false);
+  });
+  test('null inputs never reached', () => {
+    expect(isGoalReached(null, 76, 76)).toBe(false);
+    expect(isGoalReached(80, null, 76)).toBe(false);
+    expect(isGoalReached(80, 76, null)).toBe(false);
+  });
+});
+
+describe('isTowardGoal', () => {
+  test('step shrinking the gap counts', () => {
+    expect(isTowardGoal(80, 79, 76)).toBe(true);
+    expect(isTowardGoal(80, 80.5, 76)).toBe(false);
+    expect(isTowardGoal(70, 71, 76)).toBe(true);
+    expect(isTowardGoal(70, 69.5, 76)).toBe(false);
+  });
+  test('no goal never counts', () => {
+    expect(isTowardGoal(80, 79, null)).toBe(false);
   });
 });

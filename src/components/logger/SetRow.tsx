@@ -15,6 +15,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { formatChrono, formatNumber, kgToUnit } from '@/domain/calc';
 import { useActiveWorkout } from '@/store/active-workout';
 import { showToast } from '@/store/toast';
+import { useLoggerUi } from '@/store/logger-ui';
 import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import type { WorkoutSet } from '@/db/schema';
@@ -32,7 +33,6 @@ export function SetRow({
   isRecord,
   showRpe,
   onFocus,
-  focused,
   workoutExerciseId,
   setNumber,
 }: {
@@ -44,13 +44,15 @@ export function SetRow({
   target: { weightKg?: number | null; repsMin?: number | null; repsMax?: number | null; durationS?: number | null; distanceM?: number | null; rpe?: number | null } | null;
   isRecord: boolean;
   showRpe: boolean;
-  focused: { setId: string; field: string } | null;
   onFocus: (field: 'weight' | 'reps' | 'duration' | 'distance' | 'rpe') => void;
   workoutExerciseId: string;
   setNumber: number;
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
+  // G-058: per-row focus slice — rows whose set is not focused get null on
+  // every focus change and therefore do not re-render.
+  const focused = useLoggerUi((s) => (s.focusedField?.setId === set.id ? s.focusedField : null));
   const weightUnit = useSettings((s) => s.weightUnit);
   const previousAsPlaceholder = useSettings((s) => s.previousAsPlaceholder);
   const updateSet = useActiveWorkout((s) => s.updateSet);
@@ -286,9 +288,9 @@ const styles = StyleSheet.create({
   pressHighlight: { ...StyleSheet.absoluteFill },
   pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },
-  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderWidth: 1, borderRadius: radius.row },
+  typeRow: { flexDirection: 'row', alignItems: 'center', gap: space.s10, padding: space.s10, borderWidth: 1, borderRadius: radius.row },
   typeDot: { width: 10, height: 10, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
-  typeTexts: { flex: 1, gap: 2 },
+  typeTexts: { flex: 1, gap: space.xxs },
   check: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   badge: { width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginLeft: space.xs },
 });

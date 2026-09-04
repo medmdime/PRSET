@@ -11,7 +11,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { screenMargin, space } from '@/theme/tokens';
+import { radius, screenMargin, space } from '@/theme/tokens';
 
 export interface OnboardingShellProps {
   children: React.ReactNode;
@@ -121,7 +121,7 @@ export function OnboardingShell({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  bar: { height: '100%', borderRadius: 2 },
+  bar: { height: '100%', borderRadius: radius.progress },
   appbar: {
     height: 56,
     flexDirection: 'row',
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   },
   backSpacer: { width: 44 },
   progressRow: { paddingHorizontal: screenMargin, paddingBottom: space.sm },
-  track: { height: 4, borderRadius: 2, overflow: 'hidden' },
+  track: { height: 4, borderRadius: radius.progress, overflow: 'hidden' },
   content: { paddingHorizontal: screenMargin, gap: space.md, paddingTop: space.sm },
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: screenMargin, paddingTop: space.sm, gap: space.sm },
 });

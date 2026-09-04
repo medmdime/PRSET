@@ -1,19 +1,21 @@
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 
 import { ReminderRow } from '@/components/settings/ReminderRow';
 import { Row } from '@/components/settings/Row';
 import { Section } from '@/components/settings/Section';
 import { SettingsBack } from '@/components/settings/SettingsBack';
-import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
+import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
 import { db } from '@/db/client';
-import { cancelKind, getPermissionStatus, requestPermission } from '@/lib/notifications';
+import { cancelKind, getPermissionStatus } from '@/lib/notifications';
 import { applyStreakReminder } from '@/lib/reminders';
+import { askNotificationsWithExplainer } from '@/store/permissions';
 import { useSettings } from '@/store/settings';
+import { space } from '@/theme/tokens';
 
 type Perm = 'granted' | 'denied' | 'undetermined';
 
@@ -36,7 +38,8 @@ export default function NotificationsScreen() {
         await Linking.openSettings();
         return;
       }
-      await requestPermission();
+      // Explain-before-prompt: the OS prompt appears only after "Activer".
+      await askNotificationsWithExplainer();
       refresh();
     } else {
       await cancelKind('workoutReminder');
@@ -76,9 +79,21 @@ export default function NotificationsScreen() {
           value={notifStreak}
           onValueChange={onStreak}
         />
-        <Row label={t('settings.pages.notifications.timer')} value={t('settings.pages.notifications.timerAlways')} />
+        <View style={styles.preview}>
+          <Text variant="caption" tone="t3">
+            {t('permissions.streakPreview')}
+          </Text>
+        </View>
+        <Row
+          label={t('settings.pages.notifications.timer')}
+          value={t('settings.pages.notifications.timerAlways')}
+          caption={t('permissions.timerPreview', { exercise: 'Squat', n: 3 })}
+        />
       </Section>
-      {perm === 'denied' ? <Button title={t('settings.pages.appearance.openSystem')} variant="ghost" size="sm" onPress={() => void Linking.openSettings()} /> : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  preview: { paddingHorizontal: space.lg, paddingBottom: space.sm },
+});

@@ -27,8 +27,14 @@ export interface SheetHandle {
   dismiss(): void;
 }
 
+// Module-level default so every sheet shares one stable snap-points array (G-060).
+// NOTE: `containerHeight` is intentionally not passed: `BottomSheetModalProps`
+// omits it (deprecated upstream in favour of `containerLayoutState`), so passing
+// it would fail typecheck; the modal measures its container internally.
+const DEFAULT_SNAP: (string | number)[] = ['50%'];
+
 export const Sheet = forwardRef<SheetHandle, SheetProps>(function Sheet(
-  { snapPoints = ['50%'], detached = false, scrim = true, title, onDismiss, children },
+  { snapPoints = DEFAULT_SNAP, detached = false, scrim = true, title, onDismiss, children },
   ref,
 ) {
   const { c } = useTheme();

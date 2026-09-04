@@ -4,17 +4,17 @@
 import React, { forwardRef, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import { Card } from '@/components/ui/Card';
 import { SyncedImage } from '@/components/ui/SyncedImage';
 import { Text } from '@/components/ui/Text';
 import type { ProgressPhoto } from '@/db/schema';
-import { clampSlider } from '@/domain/photos';
+import { clampSlider, rubberBandSlider } from '@/domain/photos';
 import { DRAG_HYSTERESIS_PT, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 export interface CompareSliderProps {
   left: ProgressPhoto;
@@ -29,6 +29,7 @@ export const CompareSlider = forwardRef<View, CompareSliderProps>(function Compa
   const { t } = useTranslation();
   const { c } = useTheme();
   const [width, setWidth] = React.useState(0);
+  const [a11yNow, setA11yNow] = React.useState(50);
   const W = width > 0 ? width : 340;
   const H = (W * 3) / 4;
   const slider = useSharedValue(W / 2);
@@ -37,6 +38,15 @@ export const CompareSlider = forwardRef<View, CompareSliderProps>(function Compa
   React.useEffect(() => {
     if (width > 0) slider.set(width / 2);
   }, [width, slider]);
+
+  // Mirror the divider position (0-100) to the RN thread so the adjustable
+  // a11y value stays truthful; fires only when the rounded value changes.
+  useAnimatedReaction(
+    () => Math.round((clampSlider(slider.get(), W) / (W > 0 ? W : 1)) * 100),
+    (cur, prev) => {
+      if (cur !== prev) runOnJS(setA11yNow)(cur);
+    },
+  );
 
   const pan = useMemo(
     () =>
@@ -47,7 +57,10 @@ export const CompareSlider = forwardRef<View, CompareSliderProps>(function Compa
           start.set(slider.get());
         })
         .onUpdate((e) => {
-          slider.set(clampSlider(start.get() + e.translationX, W));
+          slider.set(rubberBandSlider(start.get() + e.translationX, W));
+        })
+        .onEnd(() => {
+          slider.set(withSpring(clampSlider(slider.get(), W), spring('ui')));
         }),
     [W, slider, start],
   );
@@ -68,7 +81,7 @@ export const CompareSlider = forwardRef<View, CompareSliderProps>(function Compa
         setWidth(w);
         onWidth?.(w);
       }}
-      style={{ width: '100%', height: H, backgroundColor: c.s1, borderRadius: 12, overflow: 'hidden' }}
+      style={{ width: '100%', height: H, backgroundColor: c.s1, borderRadius: radius.md, overflow: 'hidden' }}
     >
       <GestureDetector gesture={pan}>
         <View
@@ -76,7 +89,7 @@ export const CompareSlider = forwardRef<View, CompareSliderProps>(function Compa
           accessible
           accessibilityRole="adjustable"
           accessibilityLabel={t('photos.slider')}
-          accessibilityValue={{ min: 0, max: 100, now: 50 }}
+          accessibilityValue={{ min: 0, max: 100, now: a11yNow }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={(e) => adjust(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
         >
@@ -119,9 +132,9 @@ const styles = StyleSheet.create({
   rightClip: { position: 'absolute', right: 0, top: 0, bottom: 0, overflow: 'hidden' },
   handle: { position: 'absolute', top: 0, bottom: 0, left: -16, width: 32, alignItems: 'center', justifyContent: 'center' },
   line: { position: 'absolute', top: 0, bottom: 0, width: 2 },
-  grab: { width: 32, height: 32, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth },
+  grab: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   chips: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, flexDirection: 'row', justifyContent: 'space-between' },
-  chip: { paddingHorizontal: space.sm, paddingVertical: 6, borderRadius: 8 },
+  chip: { paddingHorizontal: space.sm, paddingVertical: space.s6, borderRadius: radius.sm },
   watermark: { position: 'absolute', right: space.sm, bottom: 48, opacity: 0.4 },
   watermarkText: { letterSpacing: 2 },
 });

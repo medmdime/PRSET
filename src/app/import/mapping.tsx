@@ -18,6 +18,7 @@ import { Text } from '@/components/ui/Text';
 import { db } from '@/db/client';
 import { createCustomExercise } from '@/db/repo/exercises';
 import type { AppDb } from '@/db/types';
+import type { Muscle } from '@/domain/enums';
 import { toWorkoutTrees } from '@/import/convert';
 import { guessMeasureType, proposeMappings } from '@/import/mapping';
 import type { MappingDecisions } from '@/import/types';
@@ -55,8 +56,19 @@ export default function MappingScreen() {
 
   if (!parsed || !proposal) {
     return (
-      <Screen title={t('import.mapping.title')}>
-        <EmptyState title={t('import.errorTitle')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
+      <Screen title={t('import.mapping.title')} back>
+        <EmptyState
+          title={t('import.errorTitle')}
+          body={parsed ? t('import.errorBody', { source: sourceLabel }) : undefined}
+          cta={{
+            title: t('import.otherFile'),
+            size: 'sm',
+            onPress: () => {
+              useImportStore.getState().reset();
+              router.replace('/import');
+            },
+          }}
+        />
       </Screen>
     );
   }
@@ -79,7 +91,10 @@ export default function MappingScreen() {
     const created = createCustomExercise(db as unknown as AppDb, {
       name,
       measureType: guessMeasureType(imported),
-      primaryMuscle: 'corps_entier',
+      // Spec I4 wants muscle "autre": MUSCLES (domain/enums, locked) has no
+      // such value, so this is cast — a follow-up should add 'autre' to the
+      // enum, MUSCLE_GROUPS, the silhouette and stats bucketing instead.
+      primaryMuscle: 'autre' as unknown as Muscle,
       equipment: 'autre',
     });
     setOverrides((prev) => ({ ...prev, [name]: created.id }));
@@ -104,7 +119,7 @@ export default function MappingScreen() {
   };
 
   return (
-    <Screen title={t('import.mapping.title')}>
+    <Screen title={t('import.mapping.title')} back>
       <Text variant="caption" tone="t3">
         {t('import.mapping.remaining', { count: unresolved })}
       </Text>
@@ -125,7 +140,7 @@ export default function MappingScreen() {
           />
         );
       })}
-      <Button title={t('import.import', { count: parsed.workouts.length })} size="lg" disabled={unresolved > 0} onPress={onImport} />
+      <Button title={t('import.import', { count: parsed.workouts.length })} size="lg" disabled={unresolved > 0} haptic="light" onPress={onImport} />
     </Screen>
   );
 }

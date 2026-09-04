@@ -42,7 +42,7 @@ export function UpdateRoutineSheet({
             {t('workout.updateRoutine.row', { exercise: d.name, from: d.from, to: d.to })}
           </Text>
         ))}
-        <Button title={t('workout.updateRoutine.confirm')} variant="primary" size="md" onPress={onConfirm} />
+        <Button title={t('workout.updateRoutine.confirm')} variant="primary" size="md" haptic="light" onPress={onConfirm} />
         <Button title={t('workout.updateRoutine.keep')} variant="ghost" size="md" onPress={onCancel} />
       </View>
     </Sheet>

@@ -2,9 +2,10 @@ import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
+import { PressableScale } from '@/components/ui/PressableScale';
 import type { PersonalRecord } from '@/db/schema';
 import { formatWeight } from '@/domain/calc';
 import { useLocale } from '@/lib/locale';
@@ -36,7 +37,7 @@ export function RecordRow({ record, exerciseName, onPress }: Props) {
   const date = format(new Date(record.achievedAt), 'd MMM yyyy', { locale: locale === 'en' ? enUS : fr });
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`${exerciseName}, ${kind}, ${value}`}
       onPress={onPress}
@@ -72,7 +73,7 @@ export function RecordRow({ record, exerciseName, onPress }: Props) {
           {date}
         </Text>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -92,6 +93,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  main: { flex: 1, gap: 2 },
-  right: { alignItems: 'flex-end', gap: 2 },
+  main: { flex: 1, gap: space.xxs },
+  right: { alignItems: 'flex-end', gap: space.xxs },
 });

@@ -1,11 +1,12 @@
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { format } from 'date-fns';
 
 import { BarChart } from '@/components/charts/BarChart';
 import { ChartFrame } from '@/components/charts/ChartFrame';
 import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
@@ -33,24 +34,17 @@ export function SessionsCard({ weeks, average }: { weeks: WeekStat[]; average: n
 
   return (
     <Card>
-      <ChartFrame
-        title={t('dashboard.sessions.title')}
-        subtitle={t('dashboard.sessions.average', { value: formatSessionsAverage(average, locale) })}
-        height={212}
-      >
-        <View style={styles.body}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('dashboard.sessions.goalTitle')}
-            hitSlop={8}
-            onPress={() => sheet.current?.present()}
-          >
-            <Text variant="caption" tone="t2">
-              {`${t('dashboard.sessions.goal', { n: goal })} ▾`}
-            </Text>
-          </Pressable>
-          <BarChart data={data} goal={goal} height={160} />
-        </View>
+      <View style={styles.titleRow}>
+        <Text variant="headline">{t('dashboard.sessions.title')}</Text>
+        <Chip label={t('dashboard.sessions.goal', { n: goal })} size="sm" onPress={() => sheet.current?.present()} />
+      </View>
+      <ChartFrame subtitle={t('dashboard.sessions.average', { value: formatSessionsAverage(average, locale) })} height={212}>
+        <BarChart
+          data={data}
+          goal={goal}
+          height={160}
+          tooltipLabel={(d) => t('dashboard.tooltip.week', { count: d.v, date: d.label })}
+        />
       </ChartFrame>
       <Sheet ref={sheet} title={t('dashboard.sessions.goalTitle')}>
         <Stepper value={goal} onChange={(n) => set({ weeklyGoal: n })} step={1} min={1} max={7} format={(n) => t('dashboard.sessions.goal', { n })} />
@@ -60,5 +54,5 @@ export function SessionsCard({ weeks, average }: { weeks: WeekStat[]; average: n
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
 });

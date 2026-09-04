@@ -145,10 +145,10 @@ export function ProfileHeader() {
 const styles = StyleSheet.create({
   root: { gap: space.md },
   identity: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
-  names: { flex: 1, gap: 2 },
+  names: { flex: 1, gap: space.xxs },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { flex: 1 },
   counters: { flexDirection: 'row', gap: space.sm },
-  column: { flex: 1, alignItems: 'center', gap: 2 },
+  column: { flex: 1, alignItems: 'center', gap: space.xxs },
   actions: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
 });

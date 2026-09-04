@@ -23,7 +23,8 @@ export function StreakBadge() {
   const weeklyGoal = useSettings((s) => s.weeklyGoal)
   const weekStart = useSettings((s) => s.weekStart)
   const { data: rows } = useLiveQuery(db.select().from(workouts).where(and(eq(workouts.status, 'completed'), isNull(workouts.deletedAt))))
-  const times = ((rows as unknown as typeof workouts.$inferSelect[]) ?? []).map((w) => w.startedAt)
+  // Built in a memo on `rows` so the dependent memos and the 60 s interval stop recomputing every render (G-060).
+  const times = useMemo(() => ((rows as unknown as typeof workouts.$inferSelect[]) ?? []).map((w) => w.startedAt), [rows])
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 60000)

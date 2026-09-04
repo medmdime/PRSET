@@ -533,4 +533,23 @@ describe('workouts', () => {
     expect(recordsRepo.getBests(db, ex.id).maxWeightKg).toBe(84);
     expect(workoutsRepo.exerciseHistory(db, ex.id).length).toBe(300);
   });
+
+  test('assembleTree batches sets: multi-exercise tree keeps sets ordered per block (G-057)', () => {
+    const db = createTestDb();
+    const exA = makeExercise(db, 'Bench');
+    const exB = makeExercise(db, 'Squat');
+    const w = workoutsRepo.startWorkout(db, { title: 'T' });
+    const weA = workoutsRepo.addWorkoutExercise(db, w.id, exA.id);
+    workoutsRepo.addSet(db, weA.id, { weightKg: 80, reps: 8, completed: false } as never);
+    workoutsRepo.addSet(db, weA.id, { weightKg: 85, reps: 6, completed: false } as never);
+    const weB = workoutsRepo.addWorkoutExercise(db, w.id, exB.id);
+    workoutsRepo.addSet(db, weB.id, { weightKg: 100, reps: 5, completed: false } as never);
+    const tree = workoutsRepo.getActiveWorkout(db)!;
+    expect(tree.exercises.length).toBe(2);
+    const blockA = tree.exercises.find((e) => e.id === weA.id)!;
+    const blockB = tree.exercises.find((e) => e.id === weB.id)!;
+    expect(blockA.sets.map((s) => s.weightKg)).toEqual([80, 85]);
+    expect(blockB.sets.map((s) => s.weightKg)).toEqual([100]);
+    expect(blockA.sets.map((s) => s.position)).toEqual([0, 1]);
+  });
 });

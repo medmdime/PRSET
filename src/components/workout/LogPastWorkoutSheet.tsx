@@ -17,12 +17,17 @@ export interface LogPastWorkoutSheetHandle {
   open: (dayPreset?: string) => void;
 }
 
+export interface LogPastWorkoutSheetProps {
+  /** Called when the sheet is dismissed (scrim, swipe, or after a confirmed start). */
+  onDismiss?: () => void;
+}
+
 /**
  * « Enregistrer une séance passée » (T-055, spec 03.10): date picker (default
  * today) + time picker (default now − 1 h) + title → `startPast` (mode 'past':
  * chrono frozen, no rest timer) → `/logger`. Blocked when a workout is active.
  */
-export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, object>(function LogPastWorkoutSheet(_props, ref) {
+export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, LogPastWorkoutSheetProps>(function LogPastWorkoutSheet({ onDismiss }, ref) {
   const { t } = useTranslation();
   const router = useRouter();
   const sheetRef = useRef<SheetHandle>(null);
@@ -75,7 +80,7 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, o
   };
 
   return (
-    <Sheet ref={sheetRef} snapPoints={['62%']} title={t('history.pastSheet.title')}>
+    <Sheet ref={sheetRef} snapPoints={['62%']} title={t('history.pastSheet.title')} onDismiss={onDismiss}>
       <View style={styles.content}>
         <Field label={t('history.pastSheet.title')} value={title} onChangeText={setTitle} maxLength={80} />
         <Text variant="caption" tone="t2">

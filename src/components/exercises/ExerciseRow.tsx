@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { IconChevronRight } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -35,7 +36,7 @@ export const ExerciseRow = React.memo(function ExerciseRow({
     selectedSuffix: selected ? t('exercises.selectedPosition', { n: selectedOrder }) : null,
   });
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
@@ -80,15 +81,15 @@ export const ExerciseRow = React.memo(function ExerciseRow({
       ) : (
         <IconChevronRight size={20} color={c.t3} />
       )}
-    </Pressable>
+    </PressableScale>
   );
 });
 
 const styles = StyleSheet.create({
   row: { height: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderWidth: 1, borderRadius: radius.md },
   thumb: { width: 40, height: 40 },
-  texts: { flex: 1, gap: 2 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  texts: { flex: 1, gap: space.xxs },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.s6 },
   name: { flexShrink: 1 },
   perso: { height: 20, paddingHorizontal: space.sm, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   box: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },

@@ -52,6 +52,9 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
   const supersetRef = useRef<SheetHandle>(null);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const [noteOpen, setNoteOpen] = useState(false);
+  // Local note draft: keystrokes stay local, the store commits on blur (G-060).
+  // No reset needed: the list keys items by localId, so an instance never changes block.
+  const [noteDraft, setNoteDraft] = useState<string | null>(null);
   const [moving, setMoving] = useState(false);
   const [restDraft, setRestDraft] = useState<number | null>(null);
   const [useDefault, setUseDefault] = useState(false);
@@ -133,8 +136,20 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
             <Button title={t('common.validate')} variant="primary" size="sm" onPress={() => setMoving(false)} />
           </View>
         ) : null}
-        {noteOpen || block.note ? (
-          <Field label={t('routines.editor.exerciseNote')} value={block.note ?? ''} onChangeText={(v) => setBlockNote(localId, v || null)} placeholder={t('routines.editor.exerciseNote')} onBlur={() => setNoteOpen(false)} />
+        {noteOpen || block.note || noteDraft != null ? (
+          <Field
+            label={t('routines.editor.exerciseNote')}
+            value={noteDraft ?? block.note ?? ''}
+            onChangeText={setNoteDraft}
+            onBlur={() => {
+              if (noteDraft != null) {
+                setBlockNote(localId, noteDraft || null);
+                setNoteDraft(null);
+              }
+              setNoteOpen(false);
+            }}
+            placeholder={t('routines.editor.exerciseNote')}
+          />
         ) : null}
       </Card>
       <Sheet ref={menuRef} snapPoints={['50%']}>

@@ -43,7 +43,7 @@ export function SummaryPhotos({
             }}
             style={[styles.thumb, { backgroundColor: c.s1 }]}
           >
-            <Image source={{ uri }} contentFit="cover" transition={150} style={styles.img} />
+            <Image source={{ uri }} cachePolicy="disk" contentFit="cover" transition={150} style={styles.img} />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('common.remove')}
