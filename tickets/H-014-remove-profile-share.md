@@ -1,6 +1,6 @@
 # H-014 · Remove the profile share (no social layer)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** —
 - **Spec:** `docs/screens/06-profile-stats.md` §header
