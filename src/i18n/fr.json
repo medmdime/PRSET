@@ -647,7 +647,8 @@
       "private": "Exercice perso — visible uniquement par toi"
     },
     "empty": "Aucun exercice ne correspond.",
-    "emptyCreate": "Créer « {{query}} »"
+    "emptyCreate": "Créer « {{query}} »",
+    "selectedPosition": "sélectionné en position {{n}}"
   },
   "profile": {
     "title": "Profil",

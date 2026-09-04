@@ -1,6 +1,6 @@
 # G-023 · Exercise picker and row to spec (title, returnTo, sort menu, no debounce, dock, a11y, margins)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/03-logger.md` lines 150-175, `docs/screens/05-exercises.md` §rows and §picker
