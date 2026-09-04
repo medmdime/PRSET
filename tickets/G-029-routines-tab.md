@@ -1,6 +1,6 @@
 # G-029 · Routines tab to spec (order, active-workout dialog, app-bar icons, explorer card, single scroll, folder drag, loading, margins)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/04-routines.md` lines 25-70, `docs/DESIGN.md` board table
