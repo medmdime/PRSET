@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/Button'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
 import { Screen } from '@/components/ui/Screen'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -33,7 +34,9 @@ export default function ExercisePage() {
   const router = useRouter()
   const { c } = useTheme()
   const params = useLocalSearchParams<{ id: string; modal?: string }>()
-  const id = params.id as string
+  // Param validation (G-063): expo-router may hand an array or undefined.
+  const idParam = params.id
+  const id = typeof idParam === 'string' && idParam.length > 0 ? idParam : null
   // `?modal=1` marks the sheet presentation (logger block name, routine editor):
   // the leading control is then ✕ (common.close) instead of ‹.
   const isModal = params.modal === '1'
@@ -42,10 +45,18 @@ export default function ExercisePage() {
   const [tab, setTab] = useState<Tab>('about')
   const menuRef = useRef<SheetHandle>(null)
   const view = index.find((v) => v.id === id) ?? null
-  const raw = getCatalogExercise(id)
+  const raw = id ? getCatalogExercise(id) : undefined
   const active = useActiveWorkout((s) => s.workout)
   const addExercise = useActiveWorkout((s) => s.addExercises)
   const routineOpen = useRoutineEditor((s) => s.draft !== null)
+
+  if (!id) {
+    return (
+      <Screen back title={t('common.error')}>
+        <EmptyState title={t('exercises.page.notFound')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
+      </Screen>
+    )
+  }
 
   if (!isReady || !view) {
     return (

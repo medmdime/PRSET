@@ -7,6 +7,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
 
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Text } from '@/components/ui/Text';
 import { CelebrationConfetti } from '@/components/logger/CelebrationConfetti';
 import { CelebrationRecordList } from '@/components/logger/CelebrationRecordList';
@@ -26,7 +27,10 @@ export default function CelebrationScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{ workoutId: string }>();
-  const workoutId = params.workoutId as string;
+  // Param validation (G-063): a missing or malformed id renders the
+  // not-found state instead of querying records with garbage.
+  const workoutIdParam = params.workoutId;
+  const workoutId = typeof workoutIdParam === 'string' && workoutIdParam.length > 0 ? workoutIdParam : null;
   const locale = useLocale();
   const unit = useSettings((s) => s.weightUnit);
   const reduceMotion = useReducedMotion();
@@ -40,6 +44,7 @@ export default function CelebrationScreen() {
 
   // Hero = first of the kind-sorted list; the list shows the rest in the same order (spec 03 §3.11).
   const records = (() => {
+    if (!workoutId) return [];
     try {
       return [...listRecords(db, { workoutId })].sort(compareRecordKinds);
     } catch {
@@ -79,7 +84,8 @@ export default function CelebrationScreen() {
     // Leave the logger stack entirely before landing on the detail (G-063):
     // dismiss the modal stack first so back never returns here.
     router.dismissAll();
-    router.replace({ pathname: '/workout/[id]', params: { id: workoutId } });
+    if (workoutId) router.replace({ pathname: '/workout/[id]', params: { id: workoutId } });
+    else router.replace('/(tabs)/workout');
   }, [router, workoutId]);
 
   useEffect(() => {
@@ -89,6 +95,24 @@ export default function CelebrationScreen() {
     });
     return () => sub.remove();
   }, [handleLater]);
+
+  if (!workoutId) {
+    // Invalid id (G-063): the not-found state, same exit as everywhere else.
+    return (
+      <View style={[styles.container, { backgroundColor: DARK.bg }]}>
+        <EmptyState
+          title={t('workout.detail.notFound')}
+          cta={{
+            title: t('tabs.workout'),
+            onPress: () => {
+              router.dismissAll();
+              router.replace('/(tabs)/workout');
+            },
+          }}
+        />
+      </View>
+    );
+  }
 
   if (!first) {
     // Design decision (T-111): the celebration keeps the black ground in both registers.
@@ -122,7 +146,7 @@ export default function CelebrationScreen() {
         </Text>
         <CelebrationRecordList records={records} nameOf={record.nameOf} unit={unit} expanded={expanded} onExpand={() => setExpanded(true)} />
         <View style={styles.buttons}>
-          <Button title={t('workout.celebration.share')} variant="primary" size="lg" onPress={() => router.push({ pathname: '/logger/share', params: { workoutId } })} style={{ backgroundColor: DARK.primary }} textColor={DARK.ink} />
+          <Button title={t('workout.celebration.share')} variant="primary" size="lg" onPress={() => { if (workoutId) router.push({ pathname: '/logger/share', params: { workoutId } }); }} style={{ backgroundColor: DARK.primary }} textColor={DARK.ink} />
           <Button title={t('common.later')} variant="ghost" size="md" onPress={handleLater} style={{ borderColor: DARK.edge }} textColor={DARK.t1} />
         </View>
       </ScrollView>
