@@ -199,6 +199,10 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-054 | Permission explainer for photos and camera (P2) wired into photo pickers | G-001, G-002 | S | todo |
 | G-055 | Chrome to the board: tab bar blur and shadow, centre label tone, toast radius and inset, Field s2 and type, Chip s2 | G-001, G-002 | S | todo |
 | G-056 | Dev seed data screen (/dev/seed) for testing populated screens | G-001, G-002 | S | todo |
+| G-057 | Performance: active-workout store, workout tree query, rest-timer tick, batched bests | G-014, G-016, G-017, G-020, G-021 | S | todo |
+| G-058 | Performance: logger components (chrono scope, keyboard commits, timers, gesture memo, selectors, blur commits) | G-014, G-016, G-017, G-019, G-020, G-021, G-022, G-057 | S | todo |
+| G-059 | Performance: long lists (exercises, records, calendar, history, home, routines, photos) and thumb timer | G-010, G-023, G-024, G-029, G-038, G-039, G-044 | S | todo |
+| G-060 | Performance and hygiene: render-time side effects, unstable defaults, blur commits, expo-image, Metro tree shaking | G-013, G-015, G-028, G-030 | S | todo |
 
 ## Suggested night order (a single agent)
 
