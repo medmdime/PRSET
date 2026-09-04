@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Vibration, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +8,6 @@ import { RadioSheet, type RadioOption } from '@/components/settings/RadioSheet';
 import { Row } from '@/components/settings/Row';
 import { Section } from '@/components/settings/Section';
 import { SegmentedRow } from '@/components/settings/SegmentedRow';
-import { SettingsBack } from '@/components/settings/SettingsBack';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Screen } from '@/components/ui/Screen';
@@ -32,6 +32,11 @@ const WHEEL_ITEM_H = 48;
 export default function WorkoutScreen() {
   const { t } = useTranslation();
   const { c } = useTheme();
+  const router = useRouter();
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/settings');
+  };
   const restDefaultS = useSettings((s) => s.restDefaultS);
   const restAutoStart = useSettings((s) => s.restAutoStart);
   const timerVibration = useSettings((s) => s.timerVibration);
@@ -93,7 +98,7 @@ export default function WorkoutScreen() {
   };
 
   return (
-    <Screen title={t('settings.workout')} accessory={<SettingsBack />}>
+    <Screen title={t('settings.workout')} back={goBack}>
       <Section title={t('settings.pages.workout.timerSection')}>
         <Row label={t('settings.pages.workout.restDefault')} value={formatRest(restDefaultS)} chevron onPress={openRest} />
         <Toggle label={t('settings.pages.workout.restAutoStart')} value={restAutoStart} onValueChange={(v) => set({ restAutoStart: v })} />

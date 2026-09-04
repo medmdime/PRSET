@@ -3,7 +3,6 @@ import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { SettingsBack } from '@/components/settings/SettingsBack';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
@@ -59,8 +58,13 @@ export default function DangerScreen() {
     setTyped('');
   };
 
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/settings');
+  };
+
   return (
-    <Screen title={t('settings.danger')} accessory={<SettingsBack />}>
+    <Screen title={t('settings.danger')} back={goBack}>
       <Card>
         <View style={styles.stack}>
           <Text variant="hSm" tone="fail">

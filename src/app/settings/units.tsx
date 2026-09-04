@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -5,7 +6,6 @@ import { RadioSheet, type RadioOption } from '@/components/settings/RadioSheet';
 import { Row } from '@/components/settings/Row';
 import { Section } from '@/components/settings/Section';
 import { SegmentedRow } from '@/components/settings/SegmentedRow';
-import { SettingsBack } from '@/components/settings/SettingsBack';
 import { Screen } from '@/components/ui/Screen';
 import type { SheetHandle } from '@/components/ui/Sheet';
 import { initI18n } from '@/i18n';
@@ -18,6 +18,11 @@ const LANG_OPTIONS: Language[] = ['system', 'fr', 'en'];
 /** S2 · Unités & format (screen spec 08). */
 export default function UnitsScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/settings');
+  };
   const weightUnit = useSettings((s) => s.weightUnit);
   const distanceUnit = useSettings((s) => s.distanceUnit);
   const lengthUnit = useSettings((s) => s.lengthUnit);
@@ -39,7 +44,7 @@ export default function UnitsScreen() {
   }));
 
   return (
-    <Screen title={t('settings.units')} accessory={<SettingsBack />}>
+    <Screen title={t('settings.units')} back={goBack}>
       <Section>
         <SegmentedRow
           label={t('settings.pages.units.weight')}

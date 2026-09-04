@@ -1,12 +1,11 @@
+import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 
 import { ReminderRow } from '@/components/settings/ReminderRow';
 import { Row } from '@/components/settings/Row';
 import { Section } from '@/components/settings/Section';
-import { SettingsBack } from '@/components/settings/SettingsBack';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
@@ -22,6 +21,11 @@ type Perm = 'granted' | 'denied' | 'undetermined';
 /** S5 · Notifications (screen spec 08). Day/hour pickers: T-062 ReminderRow. */
 export default function NotificationsScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/settings');
+  };
   const notifStreak = useSettings((s) => s.notifStreak);
   const set = useSettings((s) => s.set);
   const [perm, setPerm] = useState<Perm>('undetermined');
@@ -63,7 +67,7 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <Screen title={t('settings.notifications')} accessory={<SettingsBack />}>
+    <Screen title={t('settings.notifications')} back={goBack}>
       <Section>
         <Toggle label={t('settings.pages.notifications.master')} value={masterOn} onValueChange={(v) => void onMaster(v)} />
         {perm === 'denied' ? (

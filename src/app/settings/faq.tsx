@@ -1,8 +1,8 @@
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { SettingsBack } from '@/components/settings/SettingsBack';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { space } from '@/theme/tokens';
@@ -10,6 +10,11 @@ import { space } from '@/theme/tokens';
 /** FAQ: 8 static Q/A (screen spec 08 S9). */
 export default function FaqScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/settings');
+  };
   const items = [
     { q: t('settings.pages.faq.q1'), a: t('settings.pages.faq.a1') },
     { q: t('settings.pages.faq.q2'), a: t('settings.pages.faq.a2') },
@@ -22,7 +27,7 @@ export default function FaqScreen() {
   ];
 
   return (
-    <Screen title={t('settings.pages.faq.title')} accessory={<SettingsBack />}>
+    <Screen title={t('settings.pages.faq.title')} back={goBack}>
       {items.map((item) => (
         <View key={item.q} style={styles.item}>
           <Text variant="headline">{item.q}</Text>
