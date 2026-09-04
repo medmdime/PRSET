@@ -8,27 +8,42 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 
 import {
+  IconArrowDown,
+  IconArrowUp,
   IconBackspace,
+  IconBell,
   IconCalculator,
   IconCalendar,
   IconCamera,
+  IconCheck,
   IconChevronDown,
+  IconChevronLeft,
   IconChevronRight,
   IconChevronUp,
-  IconCheck,
   IconCircle,
   IconClose,
   IconDragHandle,
   IconDumbbell,
+  IconExternalLink,
+  IconEye,
+  IconEyeOff,
+  IconFileText,
   IconFlame,
   IconFolder,
+  IconHeart,
+  IconInfo,
+  IconLock,
   IconMinus,
   IconMoreHorizontal,
+  IconPhone,
+  IconPlay,
   IconPlus,
   IconRepeat,
   IconRuler,
   IconSearch,
+  IconSettings,
   IconShare,
+  IconStar,
   IconTimer,
   IconTrash,
   IconTrophy,
@@ -41,6 +56,7 @@ export type IconName =
   | 'chevron-down'
   | 'chevron-up'
   | 'chevron-right'
+  | 'chevron-left'
   | 'plus'
   | 'minus'
   | 'more-horizontal'
@@ -58,7 +74,21 @@ export type IconName =
   | 'calendar'
   | 'ruler'
   | 'trophy'
-  | 'drag-handle';
+  | 'drag-handle'
+  | 'bell'
+  | 'settings'
+  | 'eye'
+  | 'eye-off'
+  | 'play'
+  | 'external-link'
+  | 'info'
+  | 'star'
+  | 'phone'
+  | 'file-text'
+  | 'heart'
+  | 'lock'
+  | 'arrow-up'
+  | 'arrow-down';
 
 const map: Record<IconName, React.ComponentType<{ size?: number; color?: string }>> = {
   close: IconClose,
@@ -67,6 +97,7 @@ const map: Record<IconName, React.ComponentType<{ size?: number; color?: string 
   'chevron-down': IconChevronDown,
   'chevron-up': IconChevronUp,
   'chevron-right': IconChevronRight,
+  'chevron-left': IconChevronLeft,
   plus: IconPlus,
   minus: IconMinus,
   'more-horizontal': IconMoreHorizontal,
@@ -85,6 +116,20 @@ const map: Record<IconName, React.ComponentType<{ size?: number; color?: string 
   ruler: IconRuler,
   trophy: IconTrophy,
   'drag-handle': IconDragHandle,
+  bell: IconBell,
+  settings: IconSettings,
+  eye: IconEye,
+  'eye-off': IconEyeOff,
+  play: IconPlay,
+  'external-link': IconExternalLink,
+  info: IconInfo,
+  star: IconStar,
+  phone: IconPhone,
+  'file-text': IconFileText,
+  heart: IconHeart,
+  lock: IconLock,
+  'arrow-up': IconArrowUp,
+  'arrow-down': IconArrowDown,
 };
 
 export interface IconButtonProps {

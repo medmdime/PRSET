@@ -19,6 +19,8 @@ export { Stepper } from './Stepper';
 export type { StepperProps } from './Stepper';
 export { IconButton } from './IconButton';
 export type { IconButtonProps, IconName } from './IconButton';
+export { GoogleMark } from './GoogleMark';
+export type { GoogleMarkProps } from './GoogleMark';
 export { EmptyState } from './EmptyState';
 export type { EmptyStateProps } from './EmptyState';
 export { Skeleton } from './Skeleton';
