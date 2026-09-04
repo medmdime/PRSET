@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { FlatList, StyleSheet, View } from 'react-native'
+import { FlatList, Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import * as DropdownMenu from '@rn-primitives/dropdown-menu'
@@ -119,6 +119,7 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false)
   const [menu, setMenu] = useState<{ workout: Workout; pageX: number; pageY: number } | null>(null)
   const rowRefs = useRef(new Map<string, View>())
+  const listRef = useRef<FlatList<Workout> | null>(null)
   const logPastRef = useRef<LogPastWorkoutSheetHandle>(null)
   const isReady = rows !== undefined
 
@@ -170,7 +171,15 @@ export default function HomeScreen() {
   ) : null
 
   return (
-    <Screen title={<Wordmark size={34} />} accessory={<StreakBadge />} fixed>
+    <Screen
+      title={
+        <Pressable accessibilityRole="button" accessibilityLabel={t('app.name')} onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}>
+          <Wordmark size={34} />
+        </Pressable>
+      }
+      accessory={<StreakBadge />}
+      fixed
+    >
       {!isReady ? (
         <View style={styles.skeletons}>
           {Array.from({ length: 6 }).map((_, i) => (
@@ -181,6 +190,7 @@ export default function HomeScreen() {
         empty
       ) : (
         <FlatList
+          ref={listRef}
           data={list}
           keyExtractor={(item) => item.id}
           contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
