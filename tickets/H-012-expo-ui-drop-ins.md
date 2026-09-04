@@ -1,6 +1,6 @@
 # H-012 · Expo UI drop-ins: native BottomSheet, Menu and DateTimePicker replace gorhom, dropdown-menu and datetimepicker
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-073, H-001, H-007
 - **Spec:** `.agents/skills/expo-ui/SKILL.md` + `references/drop-in-replacements.md`, https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/{bottomsheet,menu,datetimepicker}/, `node_modules/@expo/ui/build/community/*/*.d.ts`
@@ -24,11 +24,14 @@ The user wants the native feel: sheets that move with the keyboard, real context
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "@gorhom/bottom-sheet\|@react-native-community/datetimepicker\|@rn-primitives/dropdown-menu" src package.json` → 0.
-- [ ] `grep -rn "@expo/ui/community/bottom-sheet" src/components/ui/Sheet.tsx` = 1; `grep -rln "@expo/ui/community/menu" src` ≥ 3; `grep -rln "@expo/ui/community/datetime-picker" src` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "@gorhom/bottom-sheet\|@react-native-community/datetimepicker\|@rn-primitives/dropdown-menu" src package.json` → 0.
+- [x] `grep -rn "@expo/ui/community/bottom-sheet" src/components/ui/Sheet.tsx` = 1; `grep -rln "@expo/ui/community/menu" src` ≥ 3; `grep -rln "@expo/ui/community/datetime-picker" src` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Sheet keeps its handle API on the native BottomSheet (`index={-1}`, `enablePanDownToClose`, `onClose`); the `.d.ts` states native sheets move with the keyboard automatically, so no KeyboardAvoidingView was added; `scrim` stays a no-op prop for caller compat.
+- Menus migrated in WorkoutCard, RoutineMenu (new; RoutineMenuSheet deleted, its 3 route callers now pass onMove/onShare with a screen-mounted RoutineShareSheet) and DetailHeader; ExerciseMenu stays a button list inside the logger Sheet because its actions open sub-sheets and its trigger lives in ExerciseBlock.tsx, outside this ticket's scope.
+- Stale `RoutineMenuSheet` mention in a RoutineShareSheet comment left untouched (out of scope); CLAUDE.md already carried the new `@expo/ui` rule so only STACK.md changed; `bun install` re-ran, lockfile clean.
+- // TODO(visual): human eye needed on device for sheet rising above the keyboard with a focused field, VoiceOver confinement in sheets, and native menu anchor positions on iOS/Android.
