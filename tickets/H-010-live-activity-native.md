@@ -1,6 +1,6 @@
 # H-010 · iOS Live Activity for the rest timer (ActivityKit widget through a local Expo module)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-057
 - **Spec:** `specs/14-architecture.md` §14.7, `tickets/T-114*.md` (analysis and the TS mirror layer), `.agents/skills/expo-module/SKILL.md` + `references/{native-module,config-plugin,module-config}.md`, `docs/STACK.md`
