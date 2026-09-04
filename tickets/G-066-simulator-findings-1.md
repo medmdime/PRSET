@@ -1,6 +1,6 @@
 # G-066 · Simulator findings with seed data (card tap, number formatting, detail layout, period control, a11y roles)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-009, G-010, G-011, G-012, G-034, G-035, G-056
 - **Spec:** `docs/screens/02-home.md`, `docs/screens/06-profile-stats.md`, `docs/DESIGN.md` board table
@@ -28,12 +28,16 @@ Defects seen by the tester on the simulator after seeding 14 workouts (`/dev/see
 
 ## Acceptance criteria
 
-- [ ] `grep -n "toBe('18 342 lb')\|12,4 t" src/domain/calc.test.ts` ≥ 1 (tests for both units).
-- [ ] `grep -n "adjustsFontSizeToFit" src/components/workout/detail/DetailBlocks.tsx` ≥ 1; `grep -n "{{weight}}\|weight:" src/components/workout/detail/DetailBlocks.tsx src/i18n/fr.json` shows the interpolation is passed.
-- [ ] `grep -n "'1M'" src/components/dashboard/*.tsx` → 0; `grep -n "accessibilityRole=\"tab\"" src/components/navigation/*.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "toBe('18 342 lb')\|12,4 t" src/domain/calc.test.ts` ≥ 1 (tests for both units).
+- [x] `grep -n "adjustsFontSizeToFit" src/components/workout/detail/DetailBlocks.tsx` ≥ 1; `grep -n "{{weight}}\|weight:" src/components/workout/detail/DetailBlocks.tsx src/i18n/fr.json` shows the interpolation is passed.
+- [x] `grep -n "'1M'" src/components/dashboard/*.tsx` → 0; `grep -n "accessibilityRole=\"tab\"" src/components/navigation/*.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Item 1 cause: nested Pressables — `Chip` always renders an enabled `Pressable` (RN `Pressability` claims the touch responder whenever not disabled, even with no `onPress` — verified in `node_modules`), and the ⋯ `IconButton` sat inside the card navigation `Pressable`, so the outer `onPress` never fired for taps landing on them. Fix in `WorkoutCard` only (shared `Chip` untouched per parallel-mode fence): static pills for chips, ⋯ as an absolutely-positioned sibling over a reserved header slot.
+- Item 2: `formatWeight` volume mode (`tonnes: true`) is now compact (kg ≥ 10 000 → 1-decimal tonnes, else 0 decimals incl. lb); point mode caps at 1 decimal. The change propagates to every caller (home chips, detail stats/records, profile counters, dashboard/share/strava); `formatSetShort` weights capped at 1 decimal too. Existing `220,46 lb` expectation updated to `220,5 lb`; relative expectations in `records/format.test.ts` unaffected.
+- Item 6: the CTA is docked as a sibling footer below the `Screen` scroll (absolute inside the `ScrollView` would scroll away); scroll content reserves `bottomInset + 96`. Item 7: `PeriodControl` takes `options`, dashboard passes `['8S','3M','6M','1A','all']`, Charts tab keeps `1M`. Item 8 needed no code: tab roles + selected state + button role were already in place, and `Screen` sets no label on the scroll container. Item 9: seed now plateaus, deloads once per kind (sessions 8–10, one deload week) and peaks the main lift last — measured via a scratch test (deleted): baselines 20, progressing sessions 4, plateaus/deloads 0, avg 6.0/workout; seed test green.
+// TODO(visual): card tap feel + ⋯ alignment on device (no simulator here).
+// TODO(visual): stats row single-line fit at max font scale, records rows, set-table columns, docked CTA overlap with banner — all set per spec, need a human glance.
