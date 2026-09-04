@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { NATIVE_UPDATE_DEBOUNCE_MS, createNativeSurface, isFreshWidgetAction, isNativeModuleAvailable, parseWidgetAction, selectSurfaceKind } from './native';
+import { routeSurfaceAction } from './bridge';
 import type { PrsetLiveActivityNative } from '../../../modules/prset-live-activity/src/index';
 import type { LiveTimerState } from './types';
 
@@ -101,6 +102,39 @@ describe('parseWidgetAction / isFreshWidgetAction', () => {
     expect(isFreshWidgetAction({ action: 'extend', at: 1000 }, 1000, 2000)).toBe(false);
     expect(isFreshWidgetAction({ action: 'extend', at: 500 }, 1000, 2000)).toBe(false);
     expect(isFreshWidgetAction({ action: 'extend', at: 1000 }, null, 1000 + 5 * 60 * 1000 + 1)).toBe(false);
+  });
+
+  test('widget taps reduce to the timer store calls (+15 s → adjust(15), Passer → skip)', async () => {
+    // Mirrors `pollOnce` in `use-widget-actions.ts`: the timer store itself
+    // is not bun-testable (expo-sqlite import chain), so the handlers stand
+    // in for `store.adjust` / `store.skip`.
+    const adjusted: number[] = [];
+    let skipped = 0;
+    const handlers = {
+      extend: (deltaS: number) => {
+        adjusted.push(deltaS);
+      },
+      skip: () => {
+        skipped += 1;
+      },
+    };
+    const apply = async (raw: unknown, lastAppliedAt: number | null, now: number): Promise<number | null> => {
+      const action = parseWidgetAction(raw);
+      if (action === null || !isFreshWidgetAction(action, lastAppliedAt, now)) return lastAppliedAt;
+      await routeSurfaceAction(action.action, {
+        extend: () => handlers.extend(15),
+        skip: () => handlers.skip(),
+      });
+      return action.at;
+    };
+    expect(await apply({ action: 'extend', at: 1000 }, null, 2000)).toBe(1000);
+    expect(adjusted).toEqual([15]);
+    expect(skipped).toBe(0);
+    // Same tap twice: idempotent, no second adjust.
+    expect(await apply({ action: 'extend', at: 1000 }, 1000, 2000)).toBe(1000);
+    expect(adjusted).toEqual([15]);
+    expect(await apply({ action: 'skip', at: 2000 }, 1000, 3000)).toBe(2000);
+    expect(skipped).toBe(1);
   });
 });
 

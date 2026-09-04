@@ -1,6 +1,6 @@
 # H-017 · Live Activity: mount the widget-action listener and finish the TS wiring
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** H-010, H-007, H-013
 - **Spec:** `tickets/H-010-live-activity-native.md` Notes ("Left: mount useWidgetActions() next to useLiveActivity() in src/app/_layout.tsx")
@@ -22,10 +22,13 @@ H-010 shipped the native module and widget but could not touch `src/app/_layout.
 
 ## Acceptance criteria
 
-- [ ] `grep -n "useWidgetActions\|useLiveActivity" src/app/_layout.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "useWidgetActions\|useLiveActivity" src/app/_layout.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Mounted `useWidgetActions()` next to `useLiveActivity()` in `Root()` (`src/app/_layout.tsx`); hook now polls only while a rest is live (`hasActive` gate, stops on end/skip) and no-ops off iOS 16.2+ via `isLiveActivitySupported`.
+- Tap application routes through `routeSurfaceAction` (extend → `adjust(15)`, skip → `skip()`); idempotency by `at` timestamp unchanged.
+- New composition test in `native.test.ts` covers the reducer (+15 s → adjust(15), Passer → skip, replay ignored); the zustand timer store itself is not bun-testable (expo-sqlite import chain), so handlers stand in for it.
+- // TODO(visual): on a physical iPhone, start a rest, tap +15 s / Passer in the island and confirm the in-app timer follows; background the app and confirm the poll applies on foreground.
