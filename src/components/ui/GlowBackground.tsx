@@ -28,10 +28,10 @@ interface BlobDef {
 }
 
 const BLOBS: readonly BlobDef[] = [
-  { color: GLOW.lavaPink, r: 180, bx: 0.3, by: 0.3, fx: 0.16, fy: 0.2, tx: -0.1, ty: 0.38, duration: 78000 },
-  { color: GLOW.lavaRose, r: 200, bx: 0.72, by: 0.28, fx: -0.2, fy: 0.26, tx: 0.14, ty: 0.46, duration: 92000 },
-  { color: GLOW.lavaPeriwinkle, r: 150, bx: 0.48, by: 0.4, fx: 0.18, fy: -0.16, tx: -0.14, ty: 0.1, duration: 104000 },
-  { color: GLOW.lavaTeal, r: 140, bx: 0.8, by: 0.55, fx: 0, fy: 0, tx: -0.16, ty: -0.22, duration: 112000 },
+  { color: GLOW.lavaPink, r: 234, bx: 0.3, by: 0.3, fx: 0.16, fy: 0.2, tx: -0.1, ty: 0.38, duration: 78000 },
+  { color: GLOW.lavaRose, r: 260, bx: 0.72, by: 0.28, fx: -0.2, fy: 0.26, tx: 0.14, ty: 0.46, duration: 92000 },
+  { color: GLOW.lavaPeriwinkle, r: 195, bx: 0.48, by: 0.4, fx: 0.18, fy: -0.16, tx: -0.14, ty: 0.1, duration: 104000 },
+  { color: GLOW.lavaTeal, r: 182, bx: 0.8, by: 0.55, fx: 0, fy: 0, tx: -0.16, ty: -0.22, duration: 112000 },
 ];
 
 /** One drifting blob: its centre is a UI-thread derived value Skia reads directly. */

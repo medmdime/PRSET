@@ -195,17 +195,19 @@ export const GLOW = {
 } as const;
 
 /**
- * Lava nappe geometry (H-006): 420-pt top region, one 52-pt GPU blur over
- * four blobs, blob opacity per register. Numbers only — no colour.
+ * Lava nappe geometry (H-006, H-018): 420-pt top region, one 44-pt GPU blur
+ * over four full-opacity blobs, blob opacity per register. Numbers only — no
+ * colour. Board: blobs are full-opacity circles blurred 48–58 px; the 44-pt
+ * single-canvas blur is the performance-adjusted equivalent.
  */
 export const GLOW_SURFACE = {
   /** Canvas height on phones (the board's 560-pt top region, above the fold). */
   height: 420,
   /** Single Skia blur over the four blobs (board: 48–58 px). */
-  blur: 52,
-  /** Blob opacity: blobs stay behind cards so text contrast is unchanged. */
-  opacityDark: 0.85,
-  opacityLight: 0.35,
+  blur: 44,
+  /** Blob opacity: full strength in dark so the nappe reads like the board. */
+  opacityDark: 1,
+  opacityLight: 0.6,
   /** The vertical fade mask holds the blobs fully opaque down to 60 % of the height. */
   maskOpaqueStop: 0.6,
 } as const;
@@ -214,6 +216,19 @@ export const GLOW_SURFACE = {
 export const GLOW_MASK = {
   solid: 'rgba(255,255,255,1)',
   clear: 'rgba(255,255,255,0)',
+} as const;
+
+/**
+ * Translucent chrome card material (H-018, from
+ * `design/PRSET-Planche.dc.html`: `background: rgba(10,10,12,.52);
+ * backdrop-filter: blur(22px) saturate(1.5); border: 1px solid
+ * rgba(255,255,255,.16)`). The fill and hairline live in the palette
+ * (`chrome` + `line`, themed per register); only the blur number lives here.
+ * `expo-blur` has no saturate step — intensity 22 is the whole effect.
+ */
+export const CHROME_CARD = {
+  /** `BlurView` intensity under the chrome fill (board: 22 px). */
+  blur: 22,
 } as const;
 
 export const GRADIENTS = {

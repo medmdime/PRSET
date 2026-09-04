@@ -240,7 +240,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | H-015 | Logger: deleting an exercise or a set must not crash | G-057, G-058, G-061 | S | todo |
 | H-016 | Gesture crash: spring() called inside UI-thread worklets | G-061, H-015 | XS | done |
 | H-017 | Live Activity: mount the widget-action listener and finish the TS wiring | H-010, H-007, H-013 | XS | done |
-| H-018 | Glow that reads like the board: stronger nappe and translucent chrome cards over it | H-006, H-013 | S | todo |
+| H-018 | Glow that reads like the board: stronger nappe and translucent chrome cards over it | H-006, H-013 | S | done |
 | H-019 | Polish fix-ups from the tester's E13 pass (accent, header blur, i18n boot, sheet dismiss) | H-002, H-012, H-013 | S | done |
 | H-020 | Skia: migrate the deprecated SkPath chains to Skia.PathBuilder (LogBox banner on Profil) | — | XS | todo |
 | H-021 | Content too low under native large titles (double inset); stale profile-photo label | H-013, H-004 | XS | done |

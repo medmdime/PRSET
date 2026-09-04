@@ -62,6 +62,14 @@ export default function WorkoutHubScreen() {
   }
   const rootRoutines = byFolder.get(null) ?? [];
 
+  // H-018: chrome only for the first 3 routine cards above the glow
+  // (≤ ~6 BlurViews on screen); the rest stay opaque.
+  const chromeIds = (() => {
+    const ids: string[] = [];
+    for (const f of folders) for (const r of byFolder.get(f.id) ?? []) ids.push(r.id);
+    for (const r of rootRoutines) ids.push(r.id);
+    return new Set(ids.slice(0, 3));
+  })();
   const routinesContent =
     routines.length === 0 ? (
       <EmptyState title={t('workout.hub.emptyRoutinesTitle')} body={t('workout.hub.emptyRoutinesBody')} cta={{ title: t('workout.hub.goToRoutines'), onPress: () => router.navigate('/(tabs)/(routines)/routines') }} />
@@ -72,13 +80,13 @@ export default function WorkoutHubScreen() {
           return (
             <FolderRow key={f.id} folder={f} count={list.length} expanded={expanded.has(f.id)} onToggle={() => toggleFolder(f.id)} onRename={() => folderRef.current?.presentRename(f)} onDelete={() => askDeleteFolder(f)}>
               {list.map((r) => (
-                <RoutineCard key={r.id} routine={r} onStart={() => handleStartRoutine(r.id)} onMove={(id) => moveRef.current?.present(id)} onShare={(id) => shareRef.current?.present(id)} />
+                <RoutineCard key={r.id} routine={r} chrome={chromeIds.has(r.id)} onStart={() => handleStartRoutine(r.id)} onMove={(id) => moveRef.current?.present(id)} onShare={(id) => shareRef.current?.present(id)} />
               ))}
             </FolderRow>
           );
         })}
         {rootRoutines.map((r) => (
-          <RoutineCard key={r.id} routine={r} onStart={() => handleStartRoutine(r.id)} onMove={(id) => moveRef.current?.present(id)} onShare={(id) => shareRef.current?.present(id)} />
+          <RoutineCard key={r.id} routine={r} chrome={chromeIds.has(r.id)} onStart={() => handleStartRoutine(r.id)} onMove={(id) => moveRef.current?.present(id)} onShare={(id) => shareRef.current?.present(id)} />
         ))}
       </View>
     );

@@ -96,10 +96,11 @@ export default function RoutinesScreen() {
   }, [t]);
 
   const renderRow = useCallback(
-    ({ item }: { item: RoutinesRow }) => {
+    ({ item, index }: { item: RoutinesRow; index: number }) => {
       if (item.kind === 'routine') {
         const r = item.routine;
-        return <RoutineCard routine={r} onStart={() => start(r.id)} onMove={(id) => moveRef.current?.present(id)} onShare={(id) => shareRef.current?.present(id)} />;
+        // H-018: chrome only for the first 3 rows (≤ ~6 BlurViews on screen).
+        return <RoutineCard routine={r} chrome={index < 3} onStart={() => start(r.id)} onMove={(id) => moveRef.current?.present(id)} onShare={(id) => shareRef.current?.present(id)} />;
       }
       const folder = item.folder;
       return (
@@ -124,7 +125,7 @@ export default function RoutinesScreen() {
     </View>
   );
   const explorer = (
-    <Card style={styles.explorerRow}>
+    <Card material="chrome" style={styles.explorerRow}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('routines.explore')}

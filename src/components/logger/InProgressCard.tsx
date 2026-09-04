@@ -20,7 +20,7 @@ export function InProgressCard() {
   const chrono = useChrono();
   if (!workout) return null;
   return (
-    <Card style={[styles.card, { borderColor: c.primary, borderWidth: 1 }]}>
+    <Card material="chrome" style={[styles.card, { borderColor: c.primary, borderWidth: 1 }]}>
       <Text variant="headline">{t('workout.inProgress')}</Text>
       <Text variant="num" tabular>
         {chrono}
