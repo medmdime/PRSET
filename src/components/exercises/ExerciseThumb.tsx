@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSeque
 
 import { Text } from '@/components/ui/Text'
 import { useTheme } from '@/theme/ThemeProvider'
-import { initials, mediaFrames } from '@/lib/media'
+import { initials, mediaFrames, mediaUrl } from '@/lib/media'
 import { EASE_IN_OUT } from '@/theme/motion'
 import { radius } from '@/theme/tokens'
 
@@ -14,16 +14,20 @@ const AnimatedImage = Animated.createAnimatedComponent(Image)
 
 const failed = new Set<string>()
 
-/** 600 ms crossfades for 3 s (five flips), then back to frame 0. */
+/** 600 ms crossfades for 3 s (five flips), then back to frame 0 (fedb tap-play, H-005). */
 const CROSSFADE_MS = 600
 const SETTLE_MS = 3200
+/** gv: tap-play shows the GIF for 3 s, then back to the JPG still (H-011). */
+const GIF_PLAY_MS = 3000
 
 /**
- * Exercise thumbnail (H-005): 44×44 radius 12 (40 in the logger), frame 0 of
- * the free-exercise-db pair on disk cache, initials placeholder until loaded
- * and when unmapped/offline. Tap crossfades frame 0 ↔ frame 1 on the UI
- * thread (Reanimated opacity, EASE_IN_OUT), then settles back on frame 0.
- * Static when reduce motion is on.
+ * Exercise thumbnail (H-005 + H-011): 44×44 radius 12 (40 in the logger),
+ * initials placeholder until loaded and when unmapped/offline.
+ * - `fedb:` keys: frame 0 of the free-exercise-db pair on disk cache; tap
+ *   crossfades frame 0 ↔ frame 1 on the UI thread (Reanimated opacity,
+ *   EASE_IN_OUT), then settles back on frame 0. Static when reduce motion is on.
+ * - `gv:` (and legacy) keys: JPG still on disk cache; tap plays the GIF
+ *   (expo-image animated) for 3 s, then returns to the still.
  */
 export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name: string; mediaKey: string | null; size?: number; playOnPress?: boolean }) {
   const { c } = useTheme()
@@ -41,24 +45,36 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
   const key = mediaKey ?? ''
   const frames = mediaFrames(mediaKey)
   const blocked = failed.has(key) || error
-  const playable = !!playOnPress && frames != null && !blocked && !reduceMotion
+  const thumb = !blocked ? mediaUrl(mediaKey, 'thumb') : null
+  const gif = !blocked ? mediaUrl(mediaKey, 'gif') : null
+  const isFedb = frames != null && !blocked
+  const playableFedb = !!playOnPress && isFedb && !reduceMotion
+  const playableGif = !!playOnPress && !isFedb && !!gif
+  const playable = playableFedb || playableGif
 
   const onPress = () => {
-    if (!playable || frames == null) return
+    if (!playable) return
+    if (isFedb && frames != null) {
+      setPlaying(true)
+      const ease = { duration: CROSSFADE_MS, easing: EASE_IN_OUT }
+      frame1Opacity.set(
+        withSequence(
+          withTiming(1, ease),
+          withTiming(0, ease),
+          withTiming(1, ease),
+          withTiming(0, ease),
+          withTiming(1, ease),
+          withTiming(0, { duration: 200, easing: EASE_IN_OUT }),
+        ),
+      )
+      if (timer.current) clearTimeout(timer.current)
+      timer.current = setTimeout(() => setPlaying(false), SETTLE_MS)
+      return
+    }
+    if (gif == null) return
     setPlaying(true)
-    const ease = { duration: CROSSFADE_MS, easing: EASE_IN_OUT }
-    frame1Opacity.set(
-      withSequence(
-        withTiming(1, ease),
-        withTiming(0, ease),
-        withTiming(1, ease),
-        withTiming(0, ease),
-        withTiming(1, ease),
-        withTiming(0, { duration: 200, easing: EASE_IN_OUT }),
-      ),
-    )
     if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => setPlaying(false), SETTLE_MS)
+    timer.current = setTimeout(() => setPlaying(false), GIF_PLAY_MS)
   }
 
   const onImageError = () => {
@@ -66,6 +82,7 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
     setError(true)
   }
 
+  const uri = playing && gif ? gif : thumb
   const content = (
     <>
       <View style={styles.initials}>
@@ -73,7 +90,7 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
           {initials(name)}
         </Text>
       </View>
-      {frames != null && !blocked ? (
+      {isFedb && frames != null ? (
         <>
           <Image
             source={{ uri: frames[0] }}
@@ -94,6 +111,17 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
             onError={onImageError}
           />
         </>
+      ) : uri ? (
+        <Image
+          source={{ uri }}
+          cachePolicy="disk"
+          contentFit="cover"
+          transition={playing ? 150 : 200}
+          recyclingKey={key}
+          autoplay={playing}
+          style={[StyleSheet.absoluteFill, { borderRadius: radius.md }]}
+          onError={onImageError}
+        />
       ) : null}
     </>
   )

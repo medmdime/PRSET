@@ -21,6 +21,11 @@ export interface SpringOverrides {
 }
 
 export function spring(name: SpringName, overrides: SpringOverrides = {}): WithSpringConfig {
+  'worklet';
+  // H-016: called from UI-thread worklets (gesture onEnd, useAnimatedStyle…).
+  // Without the directive the UI runtime refuses the call (worklets error).
+  // SPRINGS is a plain serialisable object, so the worklet captures it by
+  // value; JS behaviour is unchanged.
   const s = SPRINGS[name];
   return {
     dampingRatio: overrides.dampingRatio ?? s.dampingRatio,

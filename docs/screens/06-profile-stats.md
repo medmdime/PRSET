@@ -25,7 +25,7 @@
 │       @thomas_r                 │  ← caption c.t3
 │       Bio sur 2 lignes max…     │  ← body c.t2
 │       🔗 lien.fr                │  ← caption link (optional)
-│ [ Modifier le profil ] [ ↗ ]    │  ← Button secondary sm 36 · IconButton share 44
+│ [ Modifier le profil ]          │  ← Button secondary sm 36
 └─────────────────────────────────┘
 ┌─────────────────────────────────┐
 │  248        12,4 t      1 h 03  │  ← 3 counters: numLg + micro caps under (Séances · Volume total · Durée moyenne)
@@ -45,7 +45,6 @@
 | Header | Name / username / bio / link | data (settings.displayName / username / bio / link) | link opens in-app browser | username empty → "Ajoute un pseudo" (profile.addUsername) |
 | Header | Streak chip | `🔥 {{count}} sem.` (profile.streakWeeks) | tap → streak sheet (home.streakSheet, shared with Accueil) | 0 → chip hidden |
 | Header | Button secondary sm | Modifier le profil (profile.edit.title) | `/profile/edit` | — |
-| Header | IconButton share | a11y Partager mon profil (profile.share) | share sheet with text "{{name}} s'entraîne avec PRSET — {{workouts}} séances, {{volume}} soulevés" (profile.shareText) | no QR in V1 |
 | Counters | Card | Séances (profile.counters.workouts) · Volume total (profile.counters.volume) · Durée moyenne (profile.counters.avgDuration) | `totals(db)`; tap Séances → history | volume in tonnes format |
 | Shortcuts | Chips h 40 | Calendrier (profile.calendar) · Historique (profile.history) · Mesures (profile.measures) · Tous mes records (profile.records) | push routes `/profile/calendar`, `/profile/history`, `/body`, `/profile/records` | — |
 | Dashboard | Section label + PeriodControl | Statistiques (profile.dashboard) | period persisted `settings.dashboardPeriod` (add) | — |

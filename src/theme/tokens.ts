@@ -187,6 +187,33 @@ export const GLOW = {
   mauve: 'rgb(240, 182, 224)',
   periwinkle: 'rgb(150, 196, 255)',
   spearmint: 'rgb(133, 218, 220)',
+  /** Lava nappe blobs (H-006, from `design/PRSET-Planche.dc.html` keyframes prsetLavaA…D). Aliases of the four glow grounds. */
+  lavaPink: 'rgb(248, 196, 255)',
+  lavaRose: 'rgb(240, 182, 224)',
+  lavaPeriwinkle: 'rgb(150, 196, 255)',
+  lavaTeal: 'rgb(133, 218, 220)',
+} as const;
+
+/**
+ * Lava nappe geometry (H-006): 420-pt top region, one 52-pt GPU blur over
+ * four blobs, blob opacity per register. Numbers only — no colour.
+ */
+export const GLOW_SURFACE = {
+  /** Canvas height on phones (the board's 560-pt top region, above the fold). */
+  height: 420,
+  /** Single Skia blur over the four blobs (board: 48–58 px). */
+  blur: 52,
+  /** Blob opacity: blobs stay behind cards so text contrast is unchanged. */
+  opacityDark: 0.55,
+  opacityLight: 0.35,
+  /** The vertical fade mask holds the blobs fully opaque down to 60 % of the height. */
+  maskOpaqueStop: 0.6,
+} as const;
+
+/** Alpha-mask ends for the Skia fade (opaque white keeps, transparent drops). */
+export const GLOW_MASK = {
+  solid: 'rgba(255,255,255,1)',
+  clear: 'rgba(255,255,255,0)',
 } as const;
 
 export const GRADIENTS = {

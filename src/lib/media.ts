@@ -1,6 +1,9 @@
 /** Default origin of the free-exercise-db photos (H-005, Unlicense). */
 export const FEDB_RAW_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main';
 
+/** Default origin of the exercises-dataset files (H-011, MIT data, GymVisual media). */
+export const GV_RAW_BASE = 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main';
+
 /** Base URL for `fedb:` keys — override with a CDN mirror when licensed media exists. */
 export function fedbBaseUrl(): string {
   return process.env.EXPO_PUBLIC_MEDIA_BASE_URL ?? FEDB_RAW_BASE;
@@ -9,6 +12,11 @@ export function fedbBaseUrl(): string {
 /** True when the catalogue media key points at a free-exercise-db exercise. */
 export function isFedbKey(key: string | null): key is `fedb:${string}` {
   return key != null && key.startsWith('fedb:');
+}
+
+/** True when the catalogue media key points at an exercises-dataset entry (H-011). */
+export function isGvKey(key: string | null): key is `gv:${string}` {
+  return key != null && key.startsWith('gv:');
 }
 
 /**
@@ -24,11 +32,25 @@ export function mediaFrames(key: string | null): [string, string] | null {
   return [`${base}/exercises/${id}/0.jpg`, `${base}/exercises/${id}/1.jpg`];
 }
 
+/**
+ * Resolve an exercise media key to a URL (spec 15.9, H-005 + H-011).
+ * - `fedb:<id>` → free-exercise-db frame 0 (`thumb`) or frame 1 (`gif`).
+ * - `gv:<id>-<media_id>` → exercises-dataset file on GitHub raw: the animated
+ *   GIF (`videos/…gif`) or its JPG still (`images/…jpg`). Media © Gym visual.
+ * - legacy keys keep the old CDN layout.
+ * - `EXPO_PUBLIC_MEDIA_BASE_URL` overrides the remote base (self-hosted mirror).
+ */
 export function mediaUrl(key: string | null, kind: 'thumb' | 'gif' = 'gif'): string | null {
   if (!key) return null
   if (key.startsWith('file://') || key.startsWith('http://') || key.startsWith('https://')) return key
   const frames = mediaFrames(key);
   if (frames) return kind === 'thumb' ? frames[0] : frames[1];
+  if (key.startsWith('gv:')) {
+    const id = key.slice(3)
+    if (!id) return null
+    const base = process.env.EXPO_PUBLIC_MEDIA_BASE_URL ?? GV_RAW_BASE
+    return kind === 'thumb' ? `${base}/images/${id}.jpg` : `${base}/videos/${id}.gif`
+  }
   const base = process.env.EXPO_PUBLIC_MEDIA_BASE_URL ?? 'https://media.prset.app/exercises'
   return `${base}/${key}${kind === 'thumb' ? '-thumb.jpg' : '.gif'}`
 }
@@ -69,17 +91,44 @@ export async function clearMediaCache(): Promise<void> {
 
 /**
  * Warm the disk cache for one exercise (H-005 §5). Frame 0 always, frame 1
- * when `both` (exercise page). Fire-and-forget at the call site — failures
- * are silent (placeholder) and the promise never rejects.
+ * when `both` (exercise page); `gv:` keys warm the JPG still, plus the GIF
+ * when `both`. Fire-and-forget at the call site — failures are silent
+ * (placeholder) and the promise never rejects.
  */
 export async function prefetchMediaKey(key: string | null, both = false): Promise<void> {
   try {
     const frames = mediaFrames(key);
-    const urls = frames ? (both ? [...frames] : [frames[0]!]) : mediaUrl(key, 'thumb') ? [mediaUrl(key, 'thumb')!] : [];
+    const urls = frames
+      ? (both ? [...frames] : [frames[0]!])
+      : both && isGvKey(key)
+        ? [mediaUrl(key, 'thumb')!, mediaUrl(key, 'gif')!]
+        : mediaUrl(key, 'thumb')
+          ? [mediaUrl(key, 'thumb')!]
+          : [];
     if (urls.length === 0) return;
     const { Image } = await import('expo-image');
     await Image.prefetch(urls, 'disk');
   } catch {
     return;
+  }
+}
+
+/**
+ * Warm the disk cache for one media key (H-011): the page header prefetches the
+ * GIF so it loops immediately. `fedb:` keys warm both frames when `gif` is
+ * asked (the header loops them). Never throws — prefetch is best-effort.
+ */
+export async function prefetchMedia(key: string | null, kind: 'thumb' | 'gif' = 'gif'): Promise<void> {
+  if (isFedbKey(key)) {
+    await prefetchMediaKey(key, kind === 'gif')
+    return
+  }
+  const uri = mediaUrl(key, kind)
+  if (!uri || uri.startsWith('file://')) return
+  try {
+    const { Image } = await import('expo-image')
+    await Image.prefetch(uri, { cachePolicy: 'disk' })
+  } catch {
+    return
   }
 }

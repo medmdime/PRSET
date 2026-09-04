@@ -4,6 +4,41 @@ import { z } from 'zod';
 
 import { EQUIPMENT, MEASURE_TYPES, MUSCLES } from '@/domain/enums';
 
+/** GymVisual dataset locales stored in the `i18n` block (H-011): es/it/tr/ru/zh/hi/pl/ko. */
+export const DATASET_LOCALES = ['es', 'it', 'tr', 'ru', 'zh', 'hi', 'pl', 'ko'] as const;
+export type DatasetLocale = (typeof DATASET_LOCALES)[number];
+
+/** Localised catalogue text from the exercises-dataset (H-011). */
+export const DatasetI18nSchema = z.object({
+  /** Dataset names per language — empty: the dataset names are English-only. */
+  names: z
+    .object({
+      es: z.string().optional(),
+      it: z.string().optional(),
+      tr: z.string().optional(),
+      ru: z.string().optional(),
+      zh: z.string().optional(),
+      hi: z.string().optional(),
+      pl: z.string().optional(),
+      ko: z.string().optional(),
+    })
+    .default({}),
+  /** Localised instruction steps (`instruction_steps`) per language. */
+  steps: z
+    .object({
+      es: z.array(z.string()).optional(),
+      it: z.array(z.string()).optional(),
+      tr: z.array(z.string()).optional(),
+      ru: z.array(z.string()).optional(),
+      zh: z.array(z.string()).optional(),
+      hi: z.array(z.string()).optional(),
+      pl: z.array(z.string()).optional(),
+      ko: z.array(z.string()).optional(),
+    })
+    .default({}),
+});
+export type DatasetI18n = z.infer<typeof DatasetI18nSchema>;
+
 /** Hand-written source row (src/catalog/source/*.json). Short keys on purpose (spec 15.2). */
 export const CatalogSourceSchema = z.object({
   /** stable slug id, e.g. "developpe-couche-barre" — NEVER renamed once shipped */
@@ -32,6 +67,8 @@ export const CatalogSourceSchema = z.object({
   mistakes: z.object({ fr: z.array(z.string()), en: z.array(z.string()) }).nullable().default(null),
   /** media key (not a URL — spec 15.9); null until GIFs are licensed */
   media: z.string().nullable().default(null),
+  /** GymVisual dataset text, patched into the built catalogue by build-media-map (H-011) */
+  i18n: DatasetI18nSchema.default({ names: {}, steps: {} }),
 });
 export type CatalogSource = z.infer<typeof CatalogSourceSchema>;
 
@@ -63,6 +100,8 @@ export interface ExerciseView {
   isCustom: boolean;
   archived: boolean;
   media: string | null;
+  /** GymVisual dataset text (H-011); empty for custom exercises and unmapped rows */
+  i18n: DatasetI18n;
   q: string;
   qx: string;
 }

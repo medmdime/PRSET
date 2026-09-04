@@ -10,6 +10,7 @@ import { useBottomInset } from '@/components/navigation/BannerSlot';
 
 import { IconButton } from './IconButton';
 import { Text } from './Text';
+import { GlowBackground } from './GlowBackground';
 
 export interface ModalHeaderProps {
   title: string;
@@ -49,9 +50,11 @@ export interface ScreenProps extends ScrollViewProps {
   backLabel?: string;
   /** Custom header node rendered in place of the default title row (e.g. `<ModalHeader />` for editors). */
   header?: React.ReactNode;
+  /** Render the lava-nappe glow behind the top of the screen (H-006). Page background stays `c.bg`. */
+  glow?: boolean;
 }
 
-export function Screen({ title, accessory, fixed, back, backIcon, backLabel, header, children, contentContainerStyle, style, ...rest }: ScreenProps) {
+export function Screen({ title, accessory, fixed, back, backIcon, backLabel, header, glow, children, contentContainerStyle, style, ...rest }: ScreenProps) {
   const { c } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -80,8 +83,28 @@ export function Screen({ title, accessory, fixed, back, backIcon, backLabel, hea
       <View
         style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
       >
+        {glow ? <GlowBackground /> : null}
         {headerNode ? <View style={styles.margins}>{headerNode}</View> : null}
         {children}
+      </View>
+    );
+  }
+  if (glow) {
+    // The glow stays pinned above the fold while the list scrolls over it:
+    // the ScrollView itself is transparent, the page background stays c.bg.
+    return (
+      <View style={[styles.fill, { backgroundColor: c.bg }]}>
+        <GlowBackground />
+        <ScrollView
+          {...rest}
+          style={[styles.fill, style]}
+          contentContainerStyle={[styles.margins, { paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
+          contentInsetAdjustmentBehavior="never"
+          keyboardShouldPersistTaps="handled"
+        >
+          {headerNode}
+          {children}
+        </ScrollView>
       </View>
     );
   }

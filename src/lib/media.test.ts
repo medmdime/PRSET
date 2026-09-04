@@ -13,6 +13,17 @@ describe('mediaUrl', () => {
     expect(mediaUrl('abc', 'thumb')).toBe('https://media.prset.app/exercises/abc-thumb.jpg')
     expect(mediaUrl('abc', 'gif')).toBe('https://media.prset.app/exercises/abc.gif')
   })
+  test('gv: keys resolve to the exercises-dataset raw files', () => {
+    expect(mediaUrl('gv:0128-RJa4tCo', 'gif')).toBe(
+      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0128-RJa4tCo.gif',
+    )
+    expect(mediaUrl('gv:0128-RJa4tCo', 'thumb')).toBe(
+      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/0128-RJa4tCo.jpg',
+    )
+  })
+  test('gv: with an empty id', () => {
+    expect(mediaUrl('gv:')).toBeNull()
+  })
 })
 
 describe('fedb keys (H-005)', () => {

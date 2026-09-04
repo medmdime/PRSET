@@ -13,7 +13,8 @@ import { Text } from '@/components/ui/Text';
 import { CelebrationConfetti } from '@/components/logger/CelebrationConfetti';
 import { CelebrationRecordList } from '@/components/logger/CelebrationRecordList';
 import { GoldDisc } from '@/components/logger/GoldDisc';
-import {GLOW, DARK, radius, space} from '@/theme/tokens';
+import { GlowBackground } from '@/components/ui/GlowBackground';
+import { DARK, space } from '@/theme/tokens';
 import { spring } from '@/theme/motion';
 import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
@@ -128,8 +129,8 @@ export default function CelebrationScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: DARK.bg }]}>
-      <View style={[styles.glow, { backgroundColor: GLOW.pink, opacity: 0.55 }]} />
-      <View style={[styles.glow2, { backgroundColor: GLOW.mauve, opacity: 0.4 }]} />
+      {/* H-006: the static pink nappe is now the drifting lava glow; the black ground stays. */}
+      <GlowBackground />
       <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         <Animated.View style={[styles.discWrap, animatedDisc]}>
           <GoldDisc size={160} />
@@ -159,8 +160,6 @@ export default function CelebrationScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: '60%', borderBottomLeftRadius: radius.pill, borderBottomRightRadius: radius.pill },
-  glow2: { position: 'absolute', top: 40, left: 40, right: 40, height: 200, borderRadius: radius.pill, opacity: 0.3 },
   scroll: { flex: 1 },
   content: { alignItems: 'center', gap: space.md, padding: space.xl, paddingTop: space.s60 },
   discWrap: { marginTop: space.s20 },
