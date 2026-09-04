@@ -1,6 +1,6 @@
 # I-007 · Exercise GIFs and thumbnails do not show on the phone
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-011
 - **Spec:** `docs/STACK.md` (expo-image), `src/lib/media.ts`

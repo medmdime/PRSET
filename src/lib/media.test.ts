@@ -26,6 +26,31 @@ describe('mediaUrl', () => {
   })
 })
 
+describe('mediaUrl robustness (I-007)', () => {
+  test('gv:0001-abcd resolves to the exact raw GitHub files', () => {
+    expect(mediaUrl('gv:0001-abcd', 'gif')).toBe(
+      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0001-abcd.gif',
+    )
+    expect(mediaUrl('gv:0001-abcd', 'thumb')).toBe(
+      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/0001-abcd.jpg',
+    )
+  })
+  test('unknown keys resolve to null', () => {
+    expect(mediaUrl('xyz:123')).toBeNull()
+    expect(mediaUrl('gv:')).toBeNull()
+    expect(mediaUrl('   ')).toBeNull()
+    expect(mediaUrl('')).toBeNull()
+  })
+  test('gv: keys with spaces are percent-encoded, case is preserved', () => {
+    expect(mediaUrl('gv:Ab C-12', 'gif')).toBe(
+      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/Ab%20C-12.gif',
+    )
+    expect(mediaUrl('gv:Ab C-12', 'thumb')).toBe(
+      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/Ab%20C-12.jpg',
+    )
+  })
+})
+
 describe('fedb keys (H-005)', () => {
   test('isFedbKey', () => {
     expect(isFedbKey('fedb:Barbell_Squat')).toBe(true)
