@@ -1264,7 +1264,7 @@
     },
     "reps": {
       "title": "Répétitions",
-      "thisWeek": "{{count}} reps cette semaine"
+      "thisWeek": "{{value}} reps cette semaine"
     },
     "split": {
       "title": "Répartition",

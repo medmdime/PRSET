@@ -27,6 +27,8 @@ export interface BarChartProps {
   /** Dotted goal line at this y value with its value label. */
   goal?: number;
   formatValue?: (v: number) => string;
+  /** Custom caption for the press tooltip (e.g. sessions/week date line). Defaults to the datum label. */
+  tooltipLabel?: (d: BarDatum) => string;
   height?: number;
   /** Override the OS reduced-motion setting (dev preview toggle). */
   reducedMotion?: boolean;
@@ -63,7 +65,7 @@ function GoalLine({ y, left, right, color, bg, font, label }: { y: number; left:
 }
 
 /** Bars radius 6, width ≤ 60 % of the step, dotted goal line and press tooltip (spec 11.9). */
-export function BarChart({ data, goal, formatValue, height = 180, reducedMotion }: BarChartProps) {
+export function BarChart({ data, goal, formatValue, tooltipLabel, height = 180, reducedMotion }: BarChartProps) {
   const { c } = useTheme();
   const { t } = useTranslation();
   const reducedOS = useReducedMotion();
@@ -127,7 +129,7 @@ export function BarChart({ data, goal, formatValue, height = 180, reducedMotion 
                 {valueLabel(tooltip.active.v)}
               </Text>
               <Text variant="caption" tone="t3">
-                {tooltip.active.label}
+                {tooltipLabel ? tooltipLabel(tooltip.active) : tooltip.active.label}
               </Text>
             </Tooltip>
           </Animated.View>
