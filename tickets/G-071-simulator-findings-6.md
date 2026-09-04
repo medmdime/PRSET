@@ -1,6 +1,6 @@
 # G-071 · Simulator findings, round 6 (sheet portal outside ThemeProvider crash, folder card count, empty preview lines, Stepper value size)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-029, G-031, G-064, G-066
 - **Spec:** `docs/ARCHITECTURE.md` §providers, `docs/screens/02-home.md` §card preview, `docs/screens/04-routines.md`

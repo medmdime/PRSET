@@ -163,16 +163,16 @@ export default function RootLayout() {
   }, [language]);
   return (
     <GestureHandlerRootView style={styles.fill}>
-      <BottomSheetModalProvider>
+      <ThemeProvider>
         <SafeAreaProvider>
-          <ThemeProvider>
+          <BottomSheetModalProvider>
             <WorkoutPresentationProvider>
               <Root />
               <PortalHost />
             </WorkoutPresentationProvider>
-          </ThemeProvider>
+          </BottomSheetModalProvider>
         </SafeAreaProvider>
-      </BottomSheetModalProvider>
+      </ThemeProvider>
     </GestureHandlerRootView>
   );
 }

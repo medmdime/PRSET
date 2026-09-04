@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { haptics } from '@/lib/haptics';
 
 import { IconButton } from './IconButton';
-import { Text } from './Text';
+import { Text, type TextVariant } from './Text';
 import { nextValue } from './stepper-math';
 import { space } from '@/theme/tokens';
 
@@ -19,9 +19,11 @@ export interface StepperProps {
   max?: number;
   format?: (n: number) => string;
   accessibilityLabel?: string;
+  /** Central value type scale (spec 01 §frequency needs numXl). Default `num`. */
+  valueVariant?: TextVariant;
 }
 
-export function Stepper({ value, onChange, step, min, max, format, accessibilityLabel }: StepperProps) {
+export function Stepper({ value, onChange, step, min, max, format, accessibilityLabel, valueVariant = 'num' }: StepperProps) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { t } = useTranslation();
   const interval = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -82,7 +84,7 @@ export function Stepper({ value, onChange, step, min, max, format, accessibility
         onPressIn={() => startRepeat(-1)}
         onPressOut={stopRepeat}
       />
-      <Text variant="num" style={styles.value}>
+      <Text variant={valueVariant} style={styles.value}>
         {visibleValue}
       </Text>
       <IconButton

@@ -789,7 +789,12 @@ export function workoutCardPreviews(db: AppDb, workoutIds: string[]): Record<str
     }
   }
   for (const we of weRows) {
-    out[we.workoutId]!.exercises.push({ exerciseId: we.exerciseId, setCount: setCount.get(we.id) ?? 0 });
+    // G-071: skip exercises with no completed working sets (all dropped at
+    // finish) so the home card never lists "0 × …"; exerciseCount counts
+    // only exercises with at least one completed set.
+    const completed = setCount.get(we.id) ?? 0;
+    if (completed === 0) continue;
+    out[we.workoutId]!.exercises.push({ exerciseId: we.exerciseId, setCount: completed });
   }
   const photoRows = db
     .select()
