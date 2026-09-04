@@ -1,6 +1,6 @@
 # H-010 · iOS Live Activity for the rest timer (ActivityKit widget through a local Expo module)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-057
 - **Spec:** `specs/14-architecture.md` §14.7, `tickets/T-114*.md` (analysis and the TS mirror layer), `.agents/skills/expo-module/SKILL.md` + `references/{native-module,config-plugin,module-config}.md`, `docs/STACK.md`
@@ -24,11 +24,14 @@ new `modules/prset-live-activity/` (Expo module: `expo-module.config.json`, `ios
 
 ## Acceptance criteria
 
-- [ ] `ls modules/prset-live-activity/expo-module.config.json modules/prset-live-activity/ios/*.swift plugins/withLiveActivity.ts`; `grep -n "withLiveActivity" app.config.ts` ≥ 1; `grep -n "prset-live-activity\|Live Activity" docs/STACK.md` ≥ 1.
-- [ ] `grep -rn "isSupported\|startActivity\|start(" src/lib/live-activity*.ts src/store/timer.ts 2>/dev/null` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `ls modules/prset-live-activity/expo-module.config.json modules/prset-live-activity/ios/*.swift plugins/withLiveActivity.ts`; `grep -n "withLiveActivity" app.config.ts` ≥ 1; `grep -n "prset-live-activity\|Live Activity" docs/STACK.md` ≥ 1.
+- [x] `grep -rn "isSupported\|startActivity\|start(" src/lib/live-activity*.ts src/store/timer.ts 2>/dev/null` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Shipped: local Expo module `modules/prset-live-activity` (Swift `start`/`update`/`end`/`isSupported`/`takeWidgetAction`, shared `PrsetRestAttributes`, widget bundle + island/lock-screen view + +15 s/Passer intents via App Group `group.app.prset.mobile`); `plugins/withLiveActivity.ts` (plist, entitlements, hand-written `PRSETWidget` appex target — no `@bacons/apple-targets`, a new dep for one target unjustified when Expo's `xcode` object covers it); TS wiring (`native.ts` gate + 1.5 s trailing debounce, managed iOS surface with start-replay, `use-widget-actions.ts` polling into `timer.ts`, `src/lib/live-activity.ts` facade); 15 new tests green.
+- Left: mount `useWidgetActions()` next to `useLiveActivity()` in `src/app/_layout.tsx` (shared file, out of scope in parallel mode).
+- Device test (human, physical iPhone, iOS 17+): 1. `bunx expo prebuild --clean`, then `eas build --profile preview` (internal). 2. Apple Developer portal: enable the App Group `group.app.prset.mobile` on `app.prset.mobile` + `app.prset.mobile.widget`. 3. iPhone Settings › Face ID & Passcode / Live Activities ON. 4. Start a rest, lock the phone → island + banner count down natively; tap +15 s (in-app and island gain 15 s); background the app; Passer ends both; timer end dismisses the island immediately.
+- // TODO(visual): compare the island (ring + remaining + +15) and lock-screen expanded layout against the board "Hors de l'app · Dynamic Island" mock; Swift was written against documented APIs only — this Mac cannot compile iOS (ExpoModulesJSI CodeSign detritus).

@@ -1,21 +1,79 @@
-// iOS surface (T-114, spec 03 §3.9).
+// iOS surface (H-010, spec 03 §3.9).
 //
-// V1 ships WITHOUT a bundled ActivityKit widget extension: `expo-live-activity`
-// is unverified on SDK 57 (unknown `Text(timerInterval:)` countdown support and
-// config-plugin behaviour) and a hand-written Swift extension via
-// `@bacons/apple-targets` (+ App Intents for the +15 s / Passer buttons, +
-// `group.app.prset.mobile` suite) is ~1 week of native work that spec
-// `14-architecture.md` §14.7 explicitly marks postponable. Adding either
-// package now would also break the "no new dependency" guardrail.
-//
-// So this factory accepts an optional future native implementation and falls
-// back to the noop surface: T-016's local notification stays the behaviour and
-// nothing orphans. When the widget lands, pass it here — `select.ts` needs no
-// change.
+// `createIosSurface` keeps its T-114 contract (injected native or noop) so
+// existing tests and callers are unaffected. `createManagedIosSurface` is what
+// the app uses: it loads `prset-live-activity` asynchronously, buffers a
+// start/update that arrives before the load settles (a JS `import('expo')`
+// takes milliseconds at boot), replays it onto the debounced native surface,
+// and otherwise keeps the T-114 mirror layer — the T-016 local notification
+// stays the behaviour under Expo Go, on old iOS, or when the user disabled
+// Live Activities. Never throws into the timer.
 
-import type { TimerSurface } from './types';
+import { loadPrsetLiveActivity, type PrsetLiveActivityNative } from '../../../modules/prset-live-activity/src/index';
+import { createNativeSurface, isNativeModuleAvailable, type DebounceClock, type NativeSurface } from './native';
 import { createNoopSurface } from './noop';
+import type { LiveTimerState, TimerSurface } from './types';
 
 export function createIosSurface(native?: TimerSurface | null): TimerSurface {
   return native ?? createNoopSurface();
+}
+
+export type NativeLoader = () => Promise<PrsetLiveActivityNative | null>;
+
+/** The native `isSupported()` gate (OS 16.2+, activities enabled). Never throws. */
+async function checkSupported(mod: PrsetLiveActivityNative): Promise<boolean> {
+  try {
+    return await mod.isSupported();
+  } catch {
+    return false;
+  }
+}
+
+export function createManagedIosSurface(
+  loader: NativeLoader = loadPrsetLiveActivity,
+  clock?: DebounceClock,
+): TimerSurface {
+  const fallback = createNoopSurface();
+  let native: NativeSurface | null = null;
+  let settled = false;
+  let buffered: LiveTimerState | null = null;
+
+  void loader().then(
+    async (mod) => {
+      settled = true;
+      if (mod !== null && isNativeModuleAvailable(mod) && (await checkSupported(mod))) {
+        native = createNativeSurface(mod, clock);
+        if (buffered !== null) {
+          const replay = buffered;
+          buffered = null;
+          void native.start(replay);
+        }
+      } else {
+        buffered = null;
+      }
+    },
+    () => {
+      settled = true;
+      buffered = null;
+    },
+  );
+
+  return {
+    start: (state) => {
+      if (native) return native.start(state);
+      if (!settled) buffered = state;
+      return fallback.start(state);
+    },
+    update: (state) => {
+      if (native) return native.update(state);
+      if (!settled) buffered = state;
+      return fallback.update(state);
+    },
+    end: () => {
+      buffered = null;
+      if (native) return native.end();
+      return fallback.end();
+    },
+    onAction: (cb) => fallback.onAction(cb),
+  };
 }
