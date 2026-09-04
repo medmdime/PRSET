@@ -89,10 +89,9 @@ Common chrome for every onboarding screen (except splash and intro):
    Comment on t'appelle ?             type.h 24
    Uniquement sur ton téléphone.      type.caption, c.t3
 
-          ┌────────┐
-          │  T R   │                  avatar tile 96, radius 999, initials type.h on a colour derived
-          └────────┘                  from the username (hash → hue), or the chosen photo
-        Ajouter une photo             ghost sm 36 (link)
+           ┌────────┐
+           │  T R   │                  avatar tile 96, radius 999, initials type.h on a colour derived
+           └────────┘                  from the username (hash → hue). No photo (H-004): initials only.
 
    PSEUDO                             type.micro c.t3
    ┌───────────────────────────────┐
@@ -113,8 +112,7 @@ Common chrome for every onboarding screen (except splash and intro):
 | Zone | Element | Label FR (key) | Behaviour | Variants / states |
 |---|---|---|---|---|
 | Title | Text h / caption | Comment on t'appelle ? (onboarding.profile.title) · Uniquement sur ton téléphone. (onboarding.profile.subtitle) | — | — |
-| Avatar | Pressable 96 | — (a11y onboarding.profile.avatarA11y) | opens `ImagePicker` (gallery, 1:1 crop) → `settings.avatarUri` | initials fallback from username (first 2 chars) |
-| Avatar | ghost Button sm | Ajouter une photo (onboarding.profile.addPhoto) / Changer la photo (onboarding.profile.changePhoto) | same as above | label switches once a photo exists |
+| Avatar | View 96, non-tappable | — (a11y onboarding.profile.avatarA11y) | initials from username (first 2 chars); no photo picker (H-004: photo removed, `settings.avatarUri` kept but never read) | — |
 | Field 1 | Field, `autoCapitalize="none"`, maxLength 20 | Pseudo (onboarding.profile.username) placeholder (onboarding.profile.usernamePlaceholder) | lowercases as you type, strips invalid chars | hint (onboarding.profile.usernameHint); error (onboarding.profile.usernameError) when < 3 chars on blur |
 | Field 2 | Field, maxLength 40 | Nom affiché (optionnel) (onboarding.profile.displayName) | — | — |
 | Dock | primary Button lg | Continuer (common.continue) | saves `username`, `displayName`, `onboardingStep = 'questionnaire:1'` → `/onboarding/questionnaire?step=1` | disabled while invalid |

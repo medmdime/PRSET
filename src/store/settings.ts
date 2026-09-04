@@ -31,6 +31,7 @@ export interface Settings {
   username: string;
   displayName: string;
   bio: string;
+  /** Kept for backward compatibility (H-004): never read by the UI, initials avatar only. */
   avatarUri: string | null;
   link: string;
   experience: Experience | null;
