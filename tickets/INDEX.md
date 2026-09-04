@@ -186,7 +186,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-041 | Body hub screen to spec (reminder row, back, one empty state, tile quick-add, skeleton, sparkline, delta tone, no bottom CTA, health caption, font scale) | G-001, G-002 | S | done |
 | G-042 | Measurement entry and goal sheets to spec | G-001, G-002 | S | done |
 | G-043 | Measurement detail screen to spec (back, chart a11y, goal reached, skeleton, history rule + trash, raw points, goal key) | G-001, G-002 | S | todo |
-| G-044 | Progress photos grid, tile, viewer and add sheet to spec | G-001, G-002 | S | todo |
+| G-044 | Progress photos grid, tile, viewer and add sheet to spec | G-001, G-002 | S | done |
 | G-045 | Photo compare screen and slider to spec | G-001, G-002 | S | todo |
 | G-046 | Weigh-in reminder sheet, notifications page explainer, previews, time picker | G-001, G-002 | S | todo |
 | G-047 | Settings › Séance page to spec (Autre bar, rest wheel, sound preview, plate inventory sheet) | G-001, G-002 | S | todo |
