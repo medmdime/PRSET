@@ -8,7 +8,7 @@
 
 ## Goal
 
-The user will test the rest timer Live Activity on a real iPhone. Build the native side now: a local Expo module that starts, updates and ends an ActivityKit activity, and a WidgetKit extension that renders the rest ring, the countdown () and the +15 s / Passer intents; wire it to the existing TS mirror layer. This Mac cannot compile iOS today (CodeSign detritus error in ExpoModulesJSI), so the implementer must write it carefully against the documented APIs and leave precise device-test notes. Only touch the files listed in Context (plus `src/i18n/*.json` when a key is missing, and `docs/STACK.md` if a dependency changes). Check every API in `node_modules` before using it.
+The user will test the rest timer Live Activity on a real iPhone. Build the native side now: a local Expo module that starts, updates and ends an ActivityKit activity, and a WidgetKit extension that renders the rest ring, the countdown (SwiftUI `Text(timerInterval:)`) and the +15 s / Passer intents; wire it to the existing TS mirror layer. This Mac cannot compile iOS today (CodeSign detritus error in ExpoModulesJSI), so the implementer must write it carefully against the documented APIs and leave precise device-test notes. Only touch the files listed in Context (plus `src/i18n/*.json` when a key is missing, and `docs/STACK.md` if a dependency changes). Check every API in `node_modules` before using it.
 
 ## Context you need
 
