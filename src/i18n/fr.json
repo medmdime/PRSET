@@ -672,7 +672,7 @@
     "streakA11y_one": "Série de {{count}} semaine",
     "streakA11y_other": "Série de {{count}} semaines",
     "share": "Partager mon profil",
-    "shareText": "{{name}} s'entraîne avec PRSET : {{workouts}} séances, série de {{streak}} semaines.",
+    "shareText": "{{name}} s'entraîne avec PRSET — {{workouts}} séances, {{volume}} soulevés.",
     "counters": {
       "workouts": "Séances",
       "volume": "Volume total",
