@@ -857,7 +857,8 @@
         "increaseContrast": "Increase contrast",
         "system": "System: {{state}}",
         "followsPhone": "These follow your phone's settings.",
-        "openSystem": "Open system settings"
+        "openSystem": "Open system settings",
+        "effective": "Effective: {{state}}"
       },
       "notifications": {
         "master": "Notifications",
