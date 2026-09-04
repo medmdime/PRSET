@@ -1,6 +1,6 @@
 # G-038 · Calendar screen to spec (today ring, a11y labels, 5 dot steps, single header, margins, locale) + hooks out of the routes folder
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/06-profile-stats.md` lines 188-216
