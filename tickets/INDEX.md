@@ -217,7 +217,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-072 | Editor app bars (compact modal header) and a dev-tools entry in À propos | G-028, G-030, G-050, G-056 | S | done |
 | G-073 | Sheets with text fields: keyboard avoidance and accessibility exposure | G-071 | S | done |
 | G-074 | Onboarding dock stays reachable above the keyboard | G-006, G-007 | S | done |
-| G-075 | Onboarding shell: progress bar overlaps the back button | G-007 | S | todo |
+| G-075 | Onboarding shell: progress bar overlaps the back button | G-007 | S | done |
 
 ## Suggested night order (a single agent)
 

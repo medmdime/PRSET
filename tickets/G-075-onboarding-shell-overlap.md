@@ -1,6 +1,6 @@
 # G-075 · Onboarding shell: progress bar overlaps the back button
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-007
 - **Spec:** `docs/screens/01-onboarding.md` lines 10-30 (app bar 56 translucent chrome with ‹ 44; progress bar 2 pt under the app bar, animated)
@@ -21,10 +21,11 @@ On every questionnaire step the progress bar is drawn across the top of the scre
 
 ## Acceptance criteria
 
-- [ ] `grep -n "height: 56\|APP_BAR" src/components/onboarding/OnboardingShell.tsx` ≥ 1 and the progress track is rendered after the app bar row in the JSX.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "height: 56\|APP_BAR" src/components/onboarding/OnboardingShell.tsx` ≥ 1 and the progress track is rendered after the app bar row in the JSX.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- App bar is now a 56-pt row (APP_BAR_HEIGHT) below the status-bar inset via minHeight so large font scales grow instead of overlapping; 2-pt full-width progress track renders after the app-bar row; content starts 16 pt below the bar. Chrome translucent surface and spring-animated fill kept.
+- // TODO(visual): confirm on device at font scale 1.3 that the step caption never overlaps the back chevron and the bar sits clear under the app bar.
