@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts, radius, space } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
 
 import { Text } from './Text';
 
@@ -52,7 +52,7 @@ export function Field({ label, value, onChangeText, placeholder, error, left, ri
           onBlur={() => setFocused(false)}
           multiline={multiline}
           maxLength={maxLength}
-          style={[styles.input, { color: c.t1, fontFamily: fonts.sans }]}
+          style={[type.body, styles.input, { color: c.t1 }]}
           {...rest}
         />
         {right ? <View style={styles.right}>{right}</View> : null}
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   container: { gap: 6 },
   label: { marginLeft: 2 },
   inputWrap: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg },
-  input: { flex: 1, fontSize: 16, paddingVertical: space.md },
+  input: { flex: 1, paddingVertical: space.md },
   right: { marginLeft: space.sm },
   left: { marginRight: space.sm },
   multiline: { minHeight: 96, alignItems: 'flex-start', paddingTop: space.sm },

@@ -5,6 +5,7 @@ import { Image } from 'expo-image'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { IconButton } from '@/components/ui/IconButton'
+import { useTheme } from '@/theme/ThemeProvider'
 import { screenMargin } from '@/theme/tokens'
 
 interface ViewerPhoto {
@@ -21,11 +22,12 @@ interface Props {
 /** Full-screen photo viewer for the workout detail: pages horizontally between photos, ✕ to close. */
 export function PhotoViewer({ photos, index, onClose }: Props) {
   const { t } = useTranslation()
+  const { c } = useTheme()
   const insets = useSafeAreaInsets()
   const width = Dimensions.get('window').width
   return (
     <Modal visible={index != null} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, { backgroundColor: c.scrimStrong }]}>
         {index != null ? (
           <FlatList
             data={photos}
@@ -47,7 +49,7 @@ export function PhotoViewer({ photos, index, onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', alignItems: 'center', justifyContent: 'center' },
+  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   img: { height: '100%' },
   close: { position: 'absolute' },
 })

@@ -70,7 +70,7 @@ export function DialogHost() {
   };
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: 'rgba(0,0,0,0.6)' }]} accessibilityViewIsModal>
+    <View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: c.scrim }]} accessibilityViewIsModal>
       <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} accessibilityLabel="Fermer" />
       <Animated.View style={[animated, styles.cardWrap]}>
         <Card level={2} style={[styles.card, { borderColor: c.line, width: 320 }]} accessibilityRole="alert">

@@ -1,6 +1,6 @@
 # G-064 · Design-system drift: every colour, font-size, radius and off-grid spacing literal moved to tokens
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-055, G-057, G-058, G-059, G-060, G-061, G-062, G-063
 - **Spec:** `.agents/skills/expo-design-system/SKILL.md`, `docs/DESIGN.md` board table, `docs/CONVENTIONS.md`

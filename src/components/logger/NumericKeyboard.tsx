@@ -399,7 +399,7 @@ export function NumericKeyboard() {
                     <IconBackspace size={22} />
                   ) : (
                     // T-111: keys stay 72 × 56; the digit shrinks to fit at 130 % instead of clipping.
-                    <Text variant="num" style={{ fontSize: 22 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                    <Text variant="timer" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
                       {k}
                     </Text>
                   )}

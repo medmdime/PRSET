@@ -1,7 +1,7 @@
 // Onboarding profile helpers (spec 01 §0.7 adapted — local only, ticket T-070).
 // Pure: safe for bun tests (no React Native imports).
 
-import { GLOW } from '@/theme/tokens';
+import { GLOW, veilFromRgb } from '@/theme/tokens';
 import { isValidUsername, normalizeUsername } from './username';
 
 /** Username rule shared by onboarding and profile edit (spec 01 §0.7). */
@@ -45,7 +45,5 @@ export function avatarVeil(username: string): string {
   let hash = 0;
   for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
   const glow = VEILS[hash % VEILS.length] ?? VEILS[0] ?? 'rgb(255,255,255)';
-  const m = /rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/.exec(glow);
-  if (!m) return 'rgba(255,255,255,0.24)';
-  return `rgba(${m[1]},${m[2]},${m[3]},0.24)`;
+  return veilFromRgb(glow);
 }
