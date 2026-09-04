@@ -1,6 +1,7 @@
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import type { TextInput as GestureHandlerTextInput } from 'react-native-gesture-handler';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, type } from '@/theme/tokens';
@@ -23,9 +24,15 @@ export interface FieldProps extends Omit<TextInputProps, 'value' | 'onChangeText
    * `TextInput` inside a BottomSheetModal leaves the sheet under the keyboard.
    */
   inSheet?: boolean;
+  /**
+   * G-074: ref forwarded to the underlying input (both plain and sheet
+   * variants) so a form can move focus, e.g. return key "next" focuses the
+   * following field.
+   */
+  inputRef?: React.Ref<TextInput>;
 }
 
-export function Field({ label, value, onChangeText, placeholder, error, left, right, multiline, maxLength, inSheet, style, ...rest }: FieldProps) {
+export function Field({ label, value, onChangeText, placeholder, error, left, right, multiline, maxLength, inSheet, inputRef, style, ...rest }: FieldProps) {
   const { c } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
@@ -52,6 +59,9 @@ export function Field({ label, value, onChangeText, placeholder, error, left, ri
         {left ? <View style={styles.left}>{left}</View> : null}
         {inSheet ? (
           <BottomSheetTextInput
+            // G-074: gorhom types this ref as its own RNGH `TextInput`;
+            // at runtime it is the same native input as the RN `TextInput`.
+            ref={inputRef as unknown as React.Ref<GestureHandlerTextInput | undefined>}
             value={value}
             onChangeText={onChangeText}
             placeholder={placeholder}
@@ -65,6 +75,7 @@ export function Field({ label, value, onChangeText, placeholder, error, left, ri
           />
         ) : (
           <TextInput
+            ref={inputRef}
             value={value}
             onChangeText={onChangeText}
             placeholder={placeholder}
