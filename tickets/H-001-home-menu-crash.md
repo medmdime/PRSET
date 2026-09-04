@@ -1,6 +1,6 @@
 # H-001 · Home card ⋯ menu crashes (maximum update depth) — rebuild the anchored menu
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-010, G-066
 - **Spec:** `docs/screens/02-home.md` §card menu
