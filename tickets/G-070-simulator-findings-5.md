@@ -1,6 +1,6 @@
 # G-070 · Simulator findings, round 5 (settings sub-pages: back on the left, segmented rows overflow, long titles)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-050, G-047, G-051
 - **Spec:** `docs/screens/08-settings.md` §common anatomy, `docs/DESIGN.md` board table
@@ -22,11 +22,12 @@ Defects the tester saw on the settings sub-pages. Every numbered item is indepen
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "SettingsBack" src/app/settings` → 0; `grep -rn "back" src/app/settings/*.tsx | grep -c "Screen"` ≥ 12.
-- [ ] `grep -n "flexDirection: 'column'\|stacked\|fullWidth" src/components/settings/SegmentedRow.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "SettingsBack" src/app/settings` → 0; `grep -rn "back" src/app/settings/*.tsx | grep -c "Screen"` ≥ 12.
+- [x] `grep -n "flexDirection: 'column'\|stacked\|fullWidth" src/components/settings/SegmentedRow.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+All three items done: 9 sub-pages now use `Screen back={goBack}` (left, `/settings` fallback) and `SettingsBack.tsx` is deleted; `SegmentedRow` stacks the control full-width (36 pt + 8 gap) when options > 2 or label > 20 chars, keeping the inline 120-pt variant for 2 short options; backup screen title uses new `settings.pages.backup.title` ("Sauvegarde"/"Backup", index row keeps the long label) and `Screen` titles allow 2 lines.
+// TODO(visual): human eye should confirm no clipping on the stacked segmented rows and the backup title on a 390-pt simulator.
