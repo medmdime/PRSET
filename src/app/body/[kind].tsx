@@ -135,7 +135,7 @@ function BodyDetail({
     <Stack.Screen
       options={{
         title: t(`body.kinds.${kind}`),
-        headerRight: () => <IconButton icon="plus" label={t('body.addMeasurement')} size={36} onPress={() => entryRef.current?.open({ kind })} />,
+        headerRight: () => <IconButton icon="plus" label={t('body.addMeasurement')} size={36} variant="header" onPress={() => entryRef.current?.open({ kind })} />,
       }}
     />
     <Screen>

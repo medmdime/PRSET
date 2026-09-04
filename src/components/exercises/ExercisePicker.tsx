@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Keyboard, Pressable, StyleSheet, View, type NativeSyntheticEvent, type TextInputFocusEventData } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as PopoverPrimitive from '@rn-primitives/popover';
 import type { TriggerRef } from '@rn-primitives/popover';
 
@@ -11,9 +11,8 @@ import { searchIndex } from '@/catalog/index';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Field } from '@/components/ui/Field';
+import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
-import { IconClose } from '@/components/ui/icons';
 import { haptics } from '@/lib/haptics';
 import { useActiveWorkout } from '@/store/active-workout';
 import { usePickerStore } from '@/store/picker';
@@ -38,7 +37,9 @@ export function ExercisePicker({
   const { t } = useTranslation();
   const router = useRouter();
   const { c } = useTheme();
-  const insets = useSafeAreaInsets();
+  // I-009: sheet modal with a native header — the transparent header height
+  // carries the top padding (H-021 pattern); chromeless fallback keeps 8.
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
   const { index } = useExerciseIndex();
   const { frequency, recency } = useUsageStats();
   const addExercises = useActiveWorkout((s) => s.addExercises);
@@ -114,6 +115,16 @@ export function ExercisePicker({
     ? { pathname: '/exercise/edit' as const, params: { returnTo: 'picker', name: query } }
     : { pathname: '/exercise/edit' as const, params: { returnTo: 'picker' } };
 
+  // I-009: the query lives in the native header search bar (same pattern as
+  // the Exercices tab). The callback is stable so re-renders never reset
+  // the native field.
+  const handleSearchChange = useCallback((event: NativeSyntheticEvent<TextInputFocusEventData>) => {
+    setQuery(event.nativeEvent.text);
+  }, []);
+  const handleSearchSubmit = useCallback(() => {
+    Keyboard.dismiss();
+  }, []);
+
   const renderRow = useCallback(
     ({ item }: { item: (typeof searched)[number] }) => {
       const order = selected.indexOf(item.id) >= 0 ? selected.indexOf(item.id) + 1 : null;
@@ -123,31 +134,29 @@ export function ExercisePicker({
   );
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + 8 }]}>
-      <View style={styles.header}>
-        <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />
-        <Text variant="screenTitle">{mode === 'replace' ? t('workout.block.replace') : t('workout.picker.title')}</Text>
-        <Button title={t('workout.picker.create')} variant="ghost" size="sm" onPress={() => router.push(createHref)} />
-      </View>
-      <Field
-        value={query}
-        onChangeText={setQuery}
-        placeholder={t('workout.picker.searchPlaceholder')}
-        autoFocus
-        right={
-          query ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('common.clear')}
-              onPress={() => setQuery('')}
-              hitSlop={8}
-              style={styles.clearBtn}
-            >
-              <IconClose size={16} color={c.t3} />
-            </Pressable>
-          ) : null
-        }
+    <>
+      {/* I-009: native header (compact — a modal task never takes the large
+          title): close leading, "Créer" trailing, native search bar. */}
+      <Stack.Screen
+        options={{
+          title: mode === 'replace' ? t('workout.block.replace') : t('workout.picker.title'),
+          headerLargeTitle: false,
+          headerLeft: () => <IconButton icon="close" label={t('common.close')} variant="header" onPress={() => router.back()} />,
+          headerRight: () => <Button title={t('workout.picker.create')} variant="ghost" size="sm" onPress={() => router.push(createHref)} />,
+          headerSearchBarOptions: {
+            placeholder: t('workout.picker.searchPlaceholder'),
+            cancelButtonText: t('common.cancel'),
+            hideWhenScrolling: false,
+            onChangeText: handleSearchChange,
+            onSearchButtonPress: (event) => {
+              handleSearchChange(event);
+              handleSearchSubmit();
+            },
+            onCancelButtonPress: () => setQuery(''),
+          },
+        }}
       />
+      <View style={[styles.container, { paddingTop: headerHeight > 0 ? headerHeight + space.sm : 8 }]}>
       <View style={styles.controlsRow}>
         <PopoverPrimitive.Root>
           <PopoverPrimitive.Trigger ref={sortTriggerRef} asChild>
@@ -238,14 +247,13 @@ export function ExercisePicker({
         onChange={(next) => setEquipment(new Set(next as Equipment[]))}
         count={searched.length}
       />
-    </View>
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, gap: space.md, paddingHorizontal: screenMargin },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  clearBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   controlsRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   sortTrigger: { minHeight: 44, justifyContent: 'center', paddingRight: space.sm },
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },

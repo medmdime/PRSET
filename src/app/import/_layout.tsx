@@ -3,8 +3,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts } from '@/theme/tokens';
-import { headerBlur } from '@/components/navigation/native-header';
+import { nativeHeaderOptions } from '@/components/navigation/native-header';
 
 /** CSV import flow (ticket T-071): tutorial+preview, mapping, progress. Native headers (H-013). */
 export const unstable_settings = { anchor: 'index' };
@@ -14,17 +13,7 @@ export default function ImportLayout() {
   const { t } = useTranslation();
   return (
     <Stack
-      screenOptions={{
-        headerTransparent: true,
-        ...headerBlur(scheme),
-        headerTintColor: c.t1,
-        headerBackButtonDisplayMode: 'minimal',
-        headerLargeTitle: true,
-        headerLargeTitleStyle: { fontFamily: fonts.display, fontSize: 34 },
-        headerTitleStyle: { fontFamily: fonts.sansSemiBold, fontSize: 17 },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: c.bg },
-      }}
+      screenOptions={nativeHeaderOptions(c, scheme)}
     >
       {/* H-013: the tutorial step-back (`goTutorialBack`) is wired via a
           custom `headerLeft` in `index.tsx` — the native back would pop the

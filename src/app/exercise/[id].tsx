@@ -115,7 +115,7 @@ export default function ExercisePage() {
         title: view.name,
         headerLeft:
           isModal
-            ? () => <IconButton icon="close" label={t('common.close')} size={36} onPress={() => router.back()} />
+            ? () => <IconButton icon="close" label={t('common.close')} size={36} variant="header" onPress={() => router.back()} />
             : undefined,
       }}
     />
