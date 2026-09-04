@@ -1,6 +1,6 @@
 # G-028 · Custom exercise editor to spec
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/05-exercises.md` §Editor
