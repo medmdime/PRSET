@@ -1,6 +1,6 @@
 # H-011 · Exercise media from the exercises-dataset (GymVisual GIFs): mapping, GIF thumbnails, animated header, 10-language names
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** H-005
 - **Spec:** `specs/05-exercices.md`, `specs/15-catalogue-exercices.md`, `tickets/H-005-exercise-media-pipeline.md` (the pipeline it extends)
