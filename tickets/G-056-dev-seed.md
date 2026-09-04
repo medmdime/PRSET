@@ -1,6 +1,6 @@
 # G-056 · Dev seed data screen (/dev/seed) for testing populated screens
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/ARCHITECTURE.md` §repositories, `src/db/repo/*`
@@ -22,11 +22,14 @@ new `src/app/dev/seed.tsx` (registered like `dev/kit` in `src/app/_layout.tsx`, 
 
 ## Acceptance criteria
 
-- [ ] `ls src/app/dev/seed.tsx src/dev/seed.ts src/dev/seed.test.ts`; `grep -n "dev/seed" src/app/_layout.tsx` = 1 and no Fragment around Stack.Screen.
-- [ ] `grep -n "db.run\|sql\`" src/dev/seed.ts` → 0 (repos only).
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `ls src/app/dev/seed.tsx src/dev/seed.ts src/dev/seed.test.ts`; `grep -n "dev/seed" src/app/_layout.tsx` = 1 and no Fragment around Stack.Screen.
+- [x] `grep -n "db.run\|sql\`" src/dev/seed.ts` → 0 (repos only).
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Seed tags every row with `[SEED]` (titles for workouts/routines/folders, notes for measurements); wipe soft-deletes exactly those rows and derived records recompute via the existing repo functions. Weight goal (76 kg) lives in settings: the screen sets it on seed and clears it on wipe only if unchanged.
+- The program-derived routine is Full Body A from `debutant-full-body-3j`, copied through `setRoutineExercises` (not the whole program, to keep the wipe to one folder). Re-seeding wipes first so one tap always yields a clean dataset.
+- No i18n keys added: dev-only strings are hardcoded English (no i18n lint rule fires). Skills read: expo-router (one conditional Stack.Screen per dev screen), react-native-best-practices (no memoisation added, thin route).
+- // TODO(visual): a human should open /dev/seed, tap both buttons, and confirm toasts and populated screens (no device check possible here).
