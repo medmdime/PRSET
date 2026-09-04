@@ -24,10 +24,13 @@ export function useCelebrationRecord(first: CelebrationRecord, customs: { id: st
         return id;
       }
     };
-    const kindLabel = t(`records.kind.${first.kind}`);
-    const valueText = first.kind === 'reps_at_weight' && first.weightKg != null
-      ? `${formatRecordValue(first.kind, first.value, unit)} @ ${formatWeight(first.weightKg, unit)}`
-      : formatRecordValue(first.kind as never, first.value, unit);
+    // G-068 (same convention as the detail screen, G-066): the kind label
+    // carries the tier ("Reps @ 80 kg") and the value the rep count.
+    const kindLabel =
+      first.kind === 'reps_at_weight' && first.weightKg != null
+        ? t('records.kind.reps_at_weight', { weight: formatWeight(first.weightKg, unit, { locale }) })
+        : t(`records.kind.${first.kind}`);
+    const valueText = formatRecordValue(first.kind as never, first.value, unit);
     const deltaVal = first.previousValue != null ? first.value - first.previousValue : null;
     const prevSame = (() => {
       try {

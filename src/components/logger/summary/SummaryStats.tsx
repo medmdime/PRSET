@@ -16,7 +16,9 @@ export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durat
         <Text variant="numLg" tabular numberOfLines={2} style={styles.value}>
           {formatChrono(durationS)}
         </Text>
-        <Text variant="micro" tone="t3" style={styles.label}>
+        {/* G-068: labels stay on one line (autoshrink) so "RECORDS BATTUS"
+            never wraps to two lines while its neighbours stay on one. */}
+        <Text variant="micro" tone="t3" style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {t('workout.summary.duration')}
         </Text>
       </View>
@@ -24,7 +26,7 @@ export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durat
         <Text variant="numLg" tabular numberOfLines={2} style={styles.value}>
           {formatWeight(volumeKg, unit, { tonnes: true })}
         </Text>
-        <Text variant="micro" tone="t3" style={styles.label}>
+        <Text variant="micro" tone="t3" style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {t('workout.summary.volume')}
         </Text>
       </View>
@@ -32,7 +34,7 @@ export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durat
         <Text variant="numLg" tabular numberOfLines={2} style={styles.value}>
           🏆 {recordCount}
         </Text>
-        <Text variant="micro" tone="t3" style={styles.label}>
+        <Text variant="micro" tone="t3" style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {t('workout.summary.records')}
         </Text>
       </View>

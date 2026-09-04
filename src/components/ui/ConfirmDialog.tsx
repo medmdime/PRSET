@@ -65,7 +65,7 @@ export function DialogHost() {
   };
   const onCancel = () => resolve(false);
   const onSecondary = () => {
-    displayed.secondary?.onPress();
+    displayed.secondary?.onPress?.();
     resolve('secondary');
   };
 

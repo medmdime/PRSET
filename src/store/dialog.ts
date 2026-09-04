@@ -6,7 +6,9 @@ export interface ConfirmOptions {
   confirmLabel: string;
   cancelLabel?: string;
   destructive?: boolean;
-  secondary?: { label: string; onPress: () => void };
+  // G-068: onPress is optional — callers that resolve via the return value
+  // (e.g. UnvalidatedSetsDialog) pass no handler.
+  secondary?: { label: string; onPress?: () => void };
 }
 
 interface DialogState {

@@ -33,6 +33,7 @@ import { detectRecords, musclesOf } from '@/domain/records';
 import type { Muscle, PrKind, Visibility } from '@/domain/enums';
 import { haptics } from '@/lib/haptics';
 import { newId } from '@/lib/ids';
+import { summaryDestination } from '@/lib/summary-destination';
 import { useLocale } from '@/lib/locale';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
@@ -88,7 +89,7 @@ export default function SummaryScreen() {
       if (!bests) continue;
       try {
         for (const h of detectRecords(likes, (view?.measureType ?? 'weight_reps') as never, bests))
-          out.push({ exerciseId: we.exerciseId, exerciseName: view?.name ?? we.exerciseId, kind: h.kind as PrKind, value: h.kind === 'reps_at_weight' ? h.value : h.kind === 'session_volume' ? h.value : h.value, previous: h.previous ?? null });
+          out.push({ exerciseId: we.exerciseId, exerciseName: view?.name ?? we.exerciseId, kind: h.kind as PrKind, value: h.kind === 'reps_at_weight' ? h.value : h.kind === 'session_volume' ? h.value : h.value, previous: h.previous ?? null, weightKg: h.weightKg ?? null });
       } catch { /* bests unavailable */ }
     }
     return out;
@@ -97,9 +98,12 @@ export default function SummaryScreen() {
   const volumeKg = workoutVolumeKg((workout?.exercises ?? []).flatMap((we) => we.sets.map((s) => ({ set: { setType: s.setType as 'N', completed: !!s.completed, weightKg: s.weightKg, reps: s.reps }, measureType: 'weight_reps' as const }))));
   if (!draft) return null;
   const go = (list: number, wid?: string) => {
-    const id = wid ?? doneId ?? sheet?.workoutId;
-    if (list > 0 && id) router.replace({ pathname: '/logger/celebration', params: { workoutId: id } });
-    else if (id) { router.dismissAll(); router.replace({ pathname: '/workout/[id]', params: { id } }); }
+    // Spec 03 §3.10b save sequence: records → celebration; no records →
+    // the saved workout's detail (logger stack dismissed with dismissAll
+    // first, then replace); no id → the Séance hub.
+    const dest = summaryDestination(list, wid ?? doneId ?? sheet?.workoutId ?? null);
+    if (dest.route === 'celebration') router.replace({ pathname: '/logger/celebration', params: { workoutId: dest.workoutId } });
+    else if (dest.route === 'detail') { router.dismissAll(); router.replace({ pathname: '/workout/[id]', params: { id: dest.workoutId } }); }
     else { router.dismissAll(); router.replace('/(tabs)/workout'); }
     showToast({ message: t('workout.summary.savedToast') });
   };
@@ -168,7 +172,9 @@ export default function SummaryScreen() {
   return (
     <Screen
       title={
-        <View style={styles.titleRow}>
+        // G-068: layout wrapper only — never an accessible element, so
+        // Retour / Résumé / Enregistrer stay separate accessible elements.
+        <View style={styles.titleRow} accessible={false}>
           <Button title={t('common.back')} variant="ghost" size="sm" onPress={() => router.back()} />
           <Text variant="screenTitle">{t('workout.summary.title')}</Text>
         </View>
@@ -176,7 +182,7 @@ export default function SummaryScreen() {
       accessory={<Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} disabled={saving} loading={saving} />}
     >
       <SummaryTextInputs kind="title" initialTitle={draft.title} initialDescription={draft.description ?? ''} textRef={textRef} />
-      <Pressable onPress={() => setPicker('start')} style={styles.dateRow}>
+      <Pressable onPress={() => setPicker('start')} accessibilityRole="button" style={styles.dateRow}>
         <Text variant="caption">
           {t('workout.summary.dateTime', {
             date: format(new Date(draft.startedAt), 'd MMM yyyy', { locale: locale === 'en' ? enUS : fr }),
@@ -185,7 +191,7 @@ export default function SummaryScreen() {
           ▾
         </Text>
       </Pressable>
-      <Pressable onPress={() => setPicker('end')}>
+      <Pressable onPress={() => setPicker('end')} accessibilityRole="button">
         <Text variant="caption">{t('workout.summary.durationEdit', { time: formatChrono(durationS) })} ▾</Text>
       </Pressable>
       {picker ? <DateTimePicker value={new Date(picker === 'start' ? draft.startedAt : draft.endedAt)} mode="datetime" onChange={(_, d) => { if (d) setDraft(picker === 'start' ? { startedAt: d.getTime() } : { endedAt: d.getTime() }); setPicker(null); }} /> : null}

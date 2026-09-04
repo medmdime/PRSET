@@ -1,6 +1,6 @@
 # G-068 · Simulator findings, round 3 (save exit, summary records line and a11y, keyboard height, row overflow, captions, dead handler, notification crash guard)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-014, G-015, G-017, G-063, G-066, G-067
 - **Spec:** `docs/screens/03-logger.md` §summary/§celebration, `docs/DESIGN.md` board table (Numeric keyboard, Set table)
