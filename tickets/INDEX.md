@@ -223,7 +223,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
-| H-001 | Home card ⋯ menu crashes (maximum update depth) — rebuild the anchored menu | G-010, G-066 | S | todo |
+| H-001 | Home card ⋯ menu crashes (maximum update depth) — rebuild the anchored menu | G-010, G-066 | S | done |
 | H-002 | Remove the Warm Sand accent: active tab and every GOLD usage become ink/paper | — | XS | todo |
 | H-003 | Seed data with real names and an invisible marker | G-056, G-066 | XS | todo |
 | H-004 | Remove the profile photo: local-only app, initials avatar only | — | XS | todo |
