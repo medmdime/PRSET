@@ -1,6 +1,6 @@
 # G-018 · Rest timer banner to the board (label 10 caps, radius 9, action type, context caption, custom names)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/DESIGN.md` board table "Rest banner", `docs/screens/03-logger.md` lines 50-58
