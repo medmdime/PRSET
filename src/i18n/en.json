@@ -703,7 +703,8 @@
       },
       "birthDate": "Date of birth",
       "birthDateHint": "16 years minimum. Used for comparative statistics.",
-      "toastSaved": "Profile saved"
+      "toastSaved": "Profile saved",
+      "linkError": "Invalid link"
     },
     "goals": {
       "muscle": "Build muscle",
