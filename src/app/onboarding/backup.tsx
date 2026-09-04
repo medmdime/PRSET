@@ -8,12 +8,13 @@ import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { Button } from '@/components/ui/Button';
 import { GoogleMark } from '@/components/ui/GoogleMark';
 import { Text } from '@/components/ui/Text';
+import { IconCloud } from '@/components/ui/icons';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 import { sync } from '@/sync/engine';
 import { isGoogleConfigured, signIn } from '@/sync/google';
 import { useTheme } from '@/theme/ThemeProvider';
-import { screenMargin, space } from '@/theme/tokens';
+import { radius, screenMargin, space } from '@/theme/tokens';
 
 /** Backup proposal 0.7 (ARCHITECTURE §5, §7): Google Drive, optional, skippable.
  * Restore mode renders the shared `RestoreFlow` (spec 09 §R1); the Google CTA
@@ -112,9 +113,9 @@ export default function BackupScreen() {
   return (
     <OnboardingShell primaryTitle={t('common.later')} onPrimary={goDone}>
       <View style={styles.hero}>
-        <Text variant="hLg" align="center">
-          ☁︎
-        </Text>
+        <View style={[styles.cloudCircle, { backgroundColor: c.s1 }]}>
+          <IconCloud size={64} color={c.t1} />
+        </View>
         <Text variant="h" align="center" accessibilityRole="header">
           {t('onboarding.backup.title')}
         </Text>
@@ -153,5 +154,6 @@ export default function BackupScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.md, paddingTop: space.xl },
+  cloudCircle: { width: 96, height: 96, borderRadius: radius.avatar, alignItems: 'center', justifyContent: 'center' },
   restore: { flex: 1, paddingTop: space.xxl, paddingHorizontal: screenMargin },
 });

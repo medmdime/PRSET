@@ -7,9 +7,10 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { Silhouette } from '@/components/silhouette/Silhouette';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
-import { getCatalogExercise } from '@/catalog/index';
+import { getCatalogExercise, localizedSteps } from '@/catalog/index';
 import type { CatalogExercise, ExerciseView } from '@/catalog/types';
 import type { Muscle } from '@/domain/enums';
+import { useCatalogLocale } from '@/hooks/use-exercise-index';
 import { useLocale } from '@/lib/locale';
 import { showToast } from '@/store/toast';
 import { space } from '@/theme/tokens';
@@ -19,7 +20,10 @@ export function AboutTab({ view, raw, hasMedia }: { view: ExerciseView; raw: Cat
   const { t } = useTranslation();
   const router = useRouter();
   const locale = useLocale();
-  const steps = raw?.steps ? (raw.steps[locale] ?? raw.steps.fr) : null;
+  const catalogLocale = useCatalogLocale();
+  // H-011 §4: the dataset instruction_steps feed the About tab when the device
+  // locale matches; otherwise the FR/EN steps as before.
+  const steps = localizedSteps(raw, catalogLocale, locale);
   const mistakes = raw?.mistakes ? (raw.mistakes[locale] ?? raw.mistakes.fr) : null;
   const alt = raw?.alt ? getCatalogExercise(raw.alt) : undefined;
 
@@ -92,6 +96,11 @@ export function AboutTab({ view, raw, hasMedia }: { view: ExerciseView; raw: Cat
       {view.barKg != null ? (
         <Text variant="caption" tone="t3">
           {t('exercises.page.defaultBar', { kg: view.barKg })}
+        </Text>
+      ) : null}
+      {hasMedia ? (
+        <Text variant="caption" tone="t3" align="center">
+          {t('exercises.page.mediaCredit')}
         </Text>
       ) : null}
     </View>
