@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 
 export default function OnboardingLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', gestureEnabled: true }}>
+    <Stack screenOptions={{ headerShown: false, gestureEnabled: true }}>
       <Stack.Screen name="intro" options={{ gestureEnabled: false }} />
       <Stack.Screen name="profile" />
       <Stack.Screen name="questionnaire" />

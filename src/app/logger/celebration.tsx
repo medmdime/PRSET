@@ -76,6 +76,9 @@ export default function CelebrationScreen() {
   }));
 
   const handleLater = useCallback(() => {
+    // Leave the logger stack entirely before landing on the detail (G-063):
+    // dismiss the modal stack first so back never returns here.
+    router.dismissAll();
     router.replace({ pathname: '/workout/[id]', params: { id: workoutId } });
   }, [router, workoutId]);
 
