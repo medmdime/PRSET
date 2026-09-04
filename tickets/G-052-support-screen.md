@@ -21,6 +21,8 @@ Fix the support screen states. Every numbered item is independent; do them all. 
 3. CTA `loading={busy}`; the `support.unavailable` caption only when `offers != null && !available`.
 4. Wordmark `<Wordmark size={28} />`; hero nappe bleeds edge to edge (negative `screenMargin` margins, no radius), 260 tall; `TierPicker` label `marginTop: space.xl`.
 5. `ThanksState.tsx`: tier label gets its emoji (`EMOJI` map shared with `TierPicker`).
+6. Hero: the glow is a soft vertical gradient nappe (GLOW.pink → periwinkle → transparent) BEHIND the text with no hard-edged ellipse or circle visible; title and body stay inside the 20-pt margins and never overlap the shapes; the ✕ sits at top-left inside the safe area on the nappe.
+7. Tier cards: nothing clipped — `minHeight` instead of a fixed height, emoji 28 fully visible at the top, name headline, price `numLg`, description caption on 2 lines (`numberOfLines={2}`); the 3 cards keep equal heights (`alignItems: 'stretch'`).
 
 ## Acceptance criteria
 

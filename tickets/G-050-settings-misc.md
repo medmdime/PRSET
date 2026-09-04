@@ -24,6 +24,7 @@ Close the small settings gaps in one pass. Every numbered item is independent; d
 6. `SegmentedRow.tsx`: inline 56-pt row, label flex 1 left, control `width: 120` right, caption under the label.
 7. `StravaQueue.tsx`: heading `strava.queueTitle`.
 8. Keep the `/settings/sharing` route name and amend `docs/screens/08-settings.md` S6 to say `/settings/sharing`.
+9. Every settings page (index and sub-pages) renders its back control on the LEFT through `Screen back` (G-001), not `SettingsBack` in the right-hand accessory; `SettingsBack` may become a thin wrapper or be deleted once unused (keep the `canGoBack` fallback logic in whichever survives).
 
 ## Acceptance criteria
 

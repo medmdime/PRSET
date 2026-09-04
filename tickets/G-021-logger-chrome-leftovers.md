@@ -21,6 +21,7 @@ Fix the small logger chrome gaps. Every numbered item is independent; do them al
 3. `LoggerHeader.tsx`: a 14-pt `IconChevronDown` (`c.t3`) next to the title inside the Pressable.
 4. `WorkoutPresentationProvider.tsx`: hoist the JS callback (`useCallback`) and call `runOnJS(back)()` — never create the arrow inside the worklet.
 5. `active-workout.ts` `useChrono`: in past-log mode return "—" until an end time is set.
+6. `src/app/logger/index.tsx`: when there is no active workout (cold start on `/logger`, deep link, stale state) `router.replace('/(tabs)/workout')` — never `router.back()` (the simulator shows "The action 'GO_BACK' was not handled" and a black screen).
 
 ## Acceptance criteria
 
