@@ -1,6 +1,6 @@
 # I-003 · Sheets are opaque design surfaces; the keyboard goes down easily
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-012
 - **Spec:** `docs/DESIGN.md` (surfaces `s2`, hairline `line`), https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/bottomsheet/
@@ -33,11 +33,13 @@ do not touch its inset/glow logic), `node_modules/@expo/ui/build/community/botto
 
 ## Acceptance criteria
 
-- [ ] `grep -n "backgroundComponent\|handleIndicatorStyle" src/components/ui/Sheet.tsx | wc -l` ≥ 2.
-- [ ] `grep -c "keyboardDismissMode" src/components/ui/Screen.tsx src/components/ui/Sheet.tsx | awk -F: '{s+=$2} END {print s}'` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "backgroundComponent\|handleIndicatorStyle" src/components/ui/Sheet.tsx | wc -l` ≥ 2.
+- [x] `grep -c "keyboardDismissMode" src/components/ui/Screen.tsx src/components/ui/Sheet.tsx | awk -F: '{s+=$2} END {print s}'` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- The installed drop-in documents `backgroundComponent` and `handleIndicatorStyle` as no-ops on native, so the real opaque surface is the `BottomSheetView` wrapper in `s2` (+ `backgroundStyle` colour, which iOS does apply); `backgroundComponent`/`handleIndicatorStyle` (handle 36×4 `t4`) are still passed for web/compat.
+- Drag-dismiss is `interactive` on iOS / `on-drag` on Android on both `Screen` scrolls and `SheetScrollView`; single-line `Field`s default to done+blur, multiline keeps newline with no accessory, and a tap on sheet empty area dismisses via `Pressable`.
+- // TODO(visual): on a real iPhone check the sheet is fully opaque `s2` with hairline in both themes, and flick/drag + empty-area tap dismiss the keyboard in a sheet with a field.

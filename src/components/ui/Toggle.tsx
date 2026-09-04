@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
@@ -16,12 +17,17 @@ export interface ToggleProps {
 
 export function Toggle({ value, onValueChange, label, description, disabled }: ToggleProps) {
   const { c } = useTheme();
+  const handleChange = (v: boolean) => {
+    if (disabled) return;
+    haptics.selection();
+    onValueChange(v);
+  };
   return (
     <Pressable
       accessibilityRole="switch"
       accessibilityState={{ checked: value, disabled: !!disabled }}
       accessibilityLabel={label}
-      onPress={() => !disabled && onValueChange(!value)}
+      onPress={() => handleChange(!value)}
       disabled={disabled}
       style={[styles.row, { minHeight: 56, opacity: disabled ? 0.4 : 1 }]}
     >
@@ -32,7 +38,7 @@ export function Toggle({ value, onValueChange, label, description, disabled }: T
       <Switch
         accessibilityLabel={label}
         value={value}
-        onValueChange={onValueChange}
+        onValueChange={handleChange}
         trackColor={{ true: c.success, false: c.t4 }}
         thumbColor="white"
         ios_backgroundColor={c.t4}

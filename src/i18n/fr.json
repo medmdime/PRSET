@@ -917,7 +917,8 @@
         "devKit": "Kit UI",
         "devSeed": "Données de démo",
         "devSilhouette": "Silhouette",
-        "mediaAttribution": "Données d'exercices sous licence MIT (exercises-dataset). Médias d'exercices © Gym visual — gymvisual.com."
+        "mediaAttribution": "Données d'exercices sous licence MIT (exercises-dataset). Médias d'exercices © Gym visual — gymvisual.com.",
+        "devMedia": "Médias"
       },
       "danger": {
         "title": "Effacer toutes mes données locales",
@@ -1077,6 +1078,13 @@
       "body": "Ta première séance prend moins d'une minute.",
       "startWorkout": "Commencer une séance",
       "explorePrograms": "Explorer les programmes"
+    },
+    "support": {
+      "title": "Soutenir PRSET",
+      "body": "PRSET est gratuit, sans pub, sans abonnement.",
+      "note": "Si tu veux aider, c'est une fois, sans rien débloquer.",
+      "cta": "Soutenir · {{price}}",
+      "continue": "Continuer"
     }
   },
   "links": {

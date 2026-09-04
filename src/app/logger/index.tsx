@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
+import { resolveExercise } from '@/catalog/index';
+import { prefetchMediaKey } from '@/lib/media';
 import { LoggerHeader, LoggerScrollEdge } from '@/components/logger/LoggerHeader';
 import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
 import { LoggerFooter } from '@/components/logger/LoggerFooter';
@@ -28,6 +30,9 @@ import { PlateCalculatorSheet } from '@/components/logger/PlateCalculatorSheet';
 import { StaleWorkoutSheet } from '@/components/logger/StaleWorkoutSheet';
 import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet';
 import { loggerMargin, space } from '@/theme/tokens';
+
+/** Workout ids whose thumbnails were already warmed (I-007: prefetch once per open). */
+const warmedWorkouts = new Set<string>();
 
 export default function LoggerScreen() {
   const router = useRouter();
@@ -68,6 +73,10 @@ export default function LoggerScreen() {
   // store and the banner takes over. No JS container transform.
   const { minimise } = useWorkoutPresentation();
   const onFinish = useFinishWorkout(workout);
+  // I-006: stable callback so the memoised list footer keeps its props.
+  const handleAddExercise = React.useCallback(() => {
+    router.push({ pathname: '/exercise/pick', params: { mode: 'add' } });
+  }, [router]);
 
   useEffect(() => {
     timerHydrate();
@@ -103,6 +112,18 @@ export default function LoggerScreen() {
   useEffect(() => {
     if (isPastRequest && !workout) pastSheetRef.current?.open();
   }, [isPastRequest, workout]);
+
+  // I-007: warm the disk cache with the thumbnails of the active workout when
+  // the logger opens (best-effort, once per workout — never blocks the UI).
+  useEffect(() => {
+    if (!workout || warmedWorkouts.has(workout.id)) return;
+    warmedWorkouts.add(workout.id);
+    const list = (custom as unknown as typeof exercises.$inferSelect[] | undefined) ?? [];
+    for (const ex of workout.exercises) {
+      const media = resolveExercise(ex.exerciseId, list)?.media;
+      if (media) void prefetchMediaKey(media, false);
+    }
+  }, [workout, custom]);
 
   const onPastSheetDismiss = () => {
     if (!useActiveWorkout.getState().workout) router.replace('/(tabs)/(home)');
@@ -182,6 +203,7 @@ export default function LoggerScreen() {
         locale={locale}
         keyboardVisible={keyboardVisible}
         panelHeight={panelHeight}
+        onAddExercise={handleAddExercise}
       />
       {supersetPick ? (
         <View style={styles.pickDock}>
@@ -201,7 +223,7 @@ export default function LoggerScreen() {
           />
         </View>
       ) : (
-        <LoggerFooter onAddExercise={() => router.push({ pathname: '/exercise/pick', params: { mode: 'add' } })} />
+        <LoggerFooter />
       )}
       <NumericKeyboard />
       <PlateCalculatorSheet />

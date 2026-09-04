@@ -10,14 +10,14 @@ import { IconDragHandle } from '@/components/ui/icons';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import { useActiveWorkout } from '@/store/active-workout';
 import { resolveExercise } from '@/catalog/index';
-import { groupColourIndex } from '@/domain/supersets';
+import { groupLabel } from '@/domain/supersets';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { isNull } from 'drizzle-orm';
 import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
-import { SUPERSET, radius, screenMargin, space } from '@/theme/tokens';
+import { radius, screenMargin, space } from '@/theme/tokens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ReorderScreen() {
@@ -53,10 +53,8 @@ export default function ReorderScreen() {
         renderItem={({ item }) => {
           const view = resolveExercise(item.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
           const name = view?.name ?? item.exerciseId;
-          const bar = item.supersetGroup != null ? SUPERSET[groupColourIndex(item.supersetGroup) % SUPERSET.length] : null;
           return (
             <View style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }]}>
-              {bar ? <View style={[styles.groupBar, { backgroundColor: bar }]} /> : null}
               <View style={styles.handle} accessible accessibilityRole="button" accessibilityLabel={t('workout.reorder.handleA11y', { name })}>
                 <IconDragHandle size={24} color={c.t3} />
               </View>
@@ -64,6 +62,11 @@ export default function ReorderScreen() {
               <Text variant="headline" numberOfLines={1} ellipsizeMode="tail" style={styles.name}>
                 {name}
               </Text>
+              {item.supersetGroup != null ? (
+                <Text variant="micro" tone="t3">
+                  {t('workout.superset.label', { letter: groupLabel(item.supersetGroup) })}
+                </Text>
+              ) : null}
             </View>
           );
         }}
@@ -76,7 +79,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, paddingHorizontal: screenMargin, gap: space.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.card },
-  groupBar: { width: 4, alignSelf: 'stretch', borderRadius: radius.pill },
   handle: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   name: { flex: 1, minWidth: 0 },
 });

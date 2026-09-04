@@ -151,7 +151,7 @@ export default function ShareScreen() {
         header row. */}
     <Stack.Screen
       options={{
-        headerLeft: () => <IconButton icon="close" label={t('common.close')} size={36} onPress={() => router.back()} />,
+        headerLeft: () => <IconButton icon="close" label={t('common.close')} size={36} variant="header" onPress={() => router.back()} />,
       }}
     />
     <Screen>

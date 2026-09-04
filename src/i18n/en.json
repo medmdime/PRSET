@@ -917,7 +917,8 @@
         "devKit": "UI kit",
         "devSeed": "Demo data",
         "devSilhouette": "Silhouette",
-        "mediaAttribution": "Exercise data under the MIT licence (exercises-dataset). Exercise media © Gym visual — gymvisual.com."
+        "mediaAttribution": "Exercise data under the MIT licence (exercises-dataset). Exercise media © Gym visual — gymvisual.com.",
+        "devMedia": "Media"
       },
       "danger": {
         "title": "Erase all my local data",
@@ -1077,6 +1078,13 @@
       "body": "Your first workout takes less than a minute.",
       "startWorkout": "Start a workout",
       "explorePrograms": "Explore programs"
+    },
+    "support": {
+      "title": "Support PRSET",
+      "body": "PRSET is free, with no ads and no subscription.",
+      "note": "If you want to help, it's one-time, and it unlocks nothing.",
+      "cta": "Support · {{price}}",
+      "continue": "Continue"
     }
   },
   "links": {

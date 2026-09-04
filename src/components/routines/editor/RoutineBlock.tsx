@@ -25,13 +25,14 @@ import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { formatChrono } from '@/domain/calc';
 import { moveChunk } from '@/domain/reorder';
+import { groupLabel } from '@/domain/supersets';
 import { formatTarget } from '@/domain/targets';
 import { useLocale } from '@/lib/locale';
 import { showToast } from '@/store/toast';
 import { useRoutineEditor } from '@/store/routine-editor';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { SUPERSET, radius, space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpenTarget: (localId: string, setId: string) => void }) {
   const { t } = useTranslation();
@@ -66,7 +67,6 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
   const view = resolveExercise(block.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
   const measure = (getCatalogExercise(block.exerciseId)?.t ?? view?.measureType ?? 'weight_reps') as never;
   const group = block.supersetGroup;
-  const bar = group != null ? SUPERSET[group % SUPERSET.length] : null;
 
   const openRest = () => {
     setRestDraft(block.restSeconds ?? restDefaultS);
@@ -134,7 +134,6 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
 
   return (
     <View style={styles.wrap}>
-      {bar ? <View style={[styles.bar, { backgroundColor: bar }]} /> : null}
       <Card style={styles.card}>
         <View style={styles.header}>
           <ExerciseThumb name={view?.name ?? block.exerciseId} mediaKey={view?.media ?? null} size={40} />
@@ -143,6 +142,7 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
               {view?.name ?? block.exerciseId}
             </Text>
           </Pressable>
+          {group != null ? <Chip label={t('workout.superset.label', { letter: groupLabel(group) })} size="sm" selected={false} /> : null}
           {view?.isCustom ? <Chip label={t('exercises.custom')} size="sm" selected={false} /> : null}
           <MenuView actions={menuActions} onPressAction={onPressMenuAction} shouldOpenOnLongPress={false}>
             <View style={[styles.more, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.options')}>
@@ -237,7 +237,6 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', gap: 0 },
-  bar: { width: 4, borderRadius: radius.pill, marginRight: space.sm },
   card: { flex: 1, gap: space.sm },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { flex: 1 },

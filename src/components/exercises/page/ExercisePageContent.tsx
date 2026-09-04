@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/community/menu';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -11,6 +12,7 @@ import { IconMoreHorizontal } from '@/components/ui/icons';
 import { ExerciseMedia } from '@/components/exercises/ExerciseMedia';
 import { AboutTab } from '@/components/exercises/page/AboutTab';
 import { ChartsTab } from '@/components/exercises/page/ChartsTab';
+import { ExerciseCtaDock } from '@/components/exercises/page/ExerciseCtaDock';
 import { HistoryTab } from '@/components/exercises/page/HistoryTab';
 import { RecordsTab } from '@/components/exercises/page/RecordsTab';
 import { getCatalogExercise } from '@/catalog/index';
@@ -37,6 +39,7 @@ export function ExercisePageContent({ id }: { id: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const weightUnit = useSettings((s) => s.weightUnit);
   const { index, isReady } = useExerciseIndex();
   const [tab, setTab] = useState<Tab>('about');
@@ -66,6 +69,14 @@ export function ExercisePageContent({ id }: { id: string }) {
     showToast({ message: t('exercises.page.addedToWorkout') });
   };
 
+  // I-005: floating CTA when no workout is active — start an empty workout
+  // with this exercise instead of sending the user to the hub.
+  const onStart = async () => {
+    await useActiveWorkout.getState().startEmpty();
+    await addExercise([id]);
+    showToast({ message: t('exercises.page.addedToWorkout') });
+  };
+
   const onArchive = async () => {
     const ok = await confirm({ title: t('exercises.form.archiveTitle', { name: view.name }), body: t('exercises.form.archiveBody'), confirmLabel: t('common.delete'), destructive: true });
     if (ok) {
@@ -87,8 +98,11 @@ export function ExercisePageContent({ id }: { id: string }) {
   const showAdd = routineOpen || active != null;
 
   return (
-    <View>
-      <ScrollView contentContainerStyle={styles.content}>
+    <View style={styles.root}>
+      {/* I-005: the floating CTA (lg = 56 pt) sits `space.lg` above the bottom
+          safe inset — the last section needs its height + both gaps on top of
+          the offset so it is never hidden under the button. */}
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.lg + 56 + space.lg }]}>
         <View style={styles.header}>
           <ExerciseMedia mediaKey={view.media} name={view.name} primary={[view.primaryMuscle]} secondary={view.secondaryMuscles} />
           <View style={styles.titleRow}>
@@ -140,11 +154,19 @@ export function ExercisePageContent({ id }: { id: string }) {
         {tab === 'charts' ? <ChartsTab exerciseId={id} measureType={view.measureType} unit={weightUnit} /> : null}
         {tab === 'records' ? <RecordsTab exerciseId={id} unit={weightUnit} /> : null}
       </ScrollView>
+      {/* I-005: floating bottom CTA — pill, raised; "Ajouter" into the active
+          workout/routine, otherwise start an empty workout with this exercise. */}
+      <ExerciseCtaDock
+        title={showAdd ? t('common.add') : t('workout.startEmpty')}
+        accessibilityLabel={showAdd ? t(routineOpen ? 'exercises.page.addToRoutine' : 'exercises.page.addToWorkout') : t('workout.startEmpty')}
+        onPress={showAdd ? onAdd : onStart}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   content: { gap: space.md, paddingBottom: space.xxl },
   fallback: { gap: space.md },
   header: { gap: space.sm },
