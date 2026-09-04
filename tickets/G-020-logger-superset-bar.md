@@ -1,6 +1,6 @@
 # G-020 · Logger exercise menu: bar options and in-place superset selection
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/03-logger.md` lines 65 and 250-256
@@ -21,11 +21,14 @@ Replace the bar-weight stepper by the 20/15/10/Autre options and make superset l
 
 ## Acceptance criteria
 
-- [ ] `grep -n "barOptions" src/components/logger/ExerciseMenu.tsx` ≥ 3; `grep -n "Stepper" src/components/logger/ExerciseMenu.tsx` → 0.
-- [ ] `grep -rn "supersetLink\|workout.superset.pick" src/components/logger src/app/logger` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "barOptions" src/components/logger/ExerciseMenu.tsx` ≥ 3; `grep -n "Stepper" src/components/logger/ExerciseMenu.tsx` → 0.
+- [x] `grep -rn "supersetLink\|workout.superset.pick" src/components/logger src/app/logger` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Bar sheet now shows b20/b15/b10/custom option buttons (immediate write via `setExercisePrefs`) with a validated custom `Field` (`isValidBar`); the row only renders for `equipment === 'barre'`.
+- Superset sheet removed: menu entry dismisses and starts `supersetPick` in `useLoggerUi`; blocks show a 44-pt checkbox, banner shows `workout.superset.pick` + cancel, dock links via existing `createSuperset` (count = source + selected).
+- New pure `toggleSupersetPick` in `src/domain/supersets.ts` with `supersets.test.ts`; `bun run check` green (531 pass, 0 fail).
+- // TODO(visual): human eye on the pick banner/dock spacing and checkbox alignment in the logger list.

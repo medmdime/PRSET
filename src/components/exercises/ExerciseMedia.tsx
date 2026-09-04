@@ -27,6 +27,6 @@ export function ExerciseMedia({ mediaKey, primary, secondary, name }: { mediaKey
 }
 
 const styles = StyleSheet.create({
-  media: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.md },
-  placeholder: { width: '100%', aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center', padding: space.lg, borderRadius: radius.md },
+  media: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.lg },
+  placeholder: { width: '100%', aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center', padding: space.lg, borderRadius: radius.lg },
 })

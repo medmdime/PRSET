@@ -27,6 +27,7 @@ Make navigation structurally correct without changing any screen design. Every n
 9. `logger/index.tsx`: hardware back calls `minimise()` (same transition as ✕).
 10. `export const unstable_settings = { anchor: 'index' }` in the logger, settings and import layouts.
 11. `docs/ROUTES.md` matches the filesystem (list every route file).
+12. Unknown `prset://` paths (for example `prset://dev/seed`) must never throw: `src/lib/use-deep-links.ts` line ~23 reads `link.kind` when `parseAppLink` returned null → guard it (and let `+native-intent` return the path unchanged so expo-router resolves it or shows `+not-found`).
 
 ## Acceptance criteria
 

@@ -63,3 +63,8 @@ export function clampSlider(x: number, width: number): number {
   if (!(width > 0)) return 0;
   return Math.min(width, Math.max(0, x));
 }
+
+/** One-letter pose chip for the B5 grid tile (spec 07.5: F / P / D). */
+export function poseShortLabel(pose: PhotoPose): 'F' | 'P' | 'D' {
+  return pose === 'front' ? 'F' : pose === 'side' ? 'P' : 'D';
+}

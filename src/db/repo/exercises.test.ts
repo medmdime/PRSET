@@ -26,6 +26,18 @@ describe('exercises', () => {
     expect(exercisesRepo.listCustomExercises(db).length).toBe(1);
   });
 
+  test('getCustomExercise returns the row, null when missing', () => {
+    const db = createTestDb();
+    expect(exercisesRepo.getCustomExercise(db, 'missing')).toBeNull();
+    const ex = exercisesRepo.createCustomExercise(db, {
+      name: 'My Curl',
+      measureType: 'weight_reps',
+      primaryMuscle: 'biceps',
+      equipment: 'halteres',
+    });
+    expect(exercisesRepo.getCustomExercise(db, ex.id)?.name).toBe('My Curl');
+  });
+
   test('measureTypeOf catalogue vs custom vs fallback', () => {
     const db = createTestDb();
     // Known catalog id

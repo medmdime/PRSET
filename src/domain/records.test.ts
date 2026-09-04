@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { SetLike } from './calc';
-import { buildBests, detectRecords, emptyBests, finalRecords, formatRecordDelta, formatRecordValue, musclesOf, recordSetIndices } from './records';
+import { buildBests, compareRecordKinds, detectRecords, emptyBests, finalRecords, formatRecordDelta, formatRecordValue, musclesOf, recordSetIndices } from './records';
 
 const set = (weightKg: number, reps: number, setType: SetLike['setType'] = 'N', completed = true): SetLike => ({ weightKg, reps, setType, completed });
 
@@ -67,6 +67,17 @@ describe('detectRecords (spec 03.4 live detection)', () => {
 
   test('duration and cardio exercises produce no records in V1', () => {
     expect(detectRecords([{ setType: 'N', completed: true, weightKg: null, reps: null, durationS: 120 }], 'duration', emptyBests())).toEqual([]);
+  });
+});
+
+describe('compareRecordKinds (spec 03 §3.11 hero order)', () => {
+  test('sorts e1rm > max_weight > reps_at_weight > session_volume', () => {
+    const kinds = [{ kind: 'session_volume' }, { kind: 'reps_at_weight' }, { kind: 'max_weight' }, { kind: 'e1rm' }];
+    expect([...kinds].sort(compareRecordKinds).map((r) => r.kind)).toEqual(['e1rm', 'max_weight', 'reps_at_weight', 'session_volume']);
+  });
+
+  test('unknown kinds sort last', () => {
+    expect(compareRecordKinds({ kind: 'nope' }, { kind: 'session_volume' })).toBeGreaterThan(0);
   });
 });
 

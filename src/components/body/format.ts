@@ -98,3 +98,12 @@ export function isTowardGoal(prev: number, next: number, goal: number | null | u
   if (goal > prev + TREND_THRESHOLD) return next > prev + TREND_THRESHOLD;
   return false;
 }
+
+/**
+ * Whether the 30-day delta moves the latest value toward the goal (spec 07 B1, G-041).
+ * False when there is no delta, no goal, a flat delta, or the goal is already reached.
+ */
+export function isMovingTowardGoal(latestValue: number, delta: number | null, goalKg: number | null): boolean {
+  if (delta == null || goalKg == null || delta === 0) return false;
+  return Math.sign(delta) === Math.sign(goalKg - latestValue);
+}
