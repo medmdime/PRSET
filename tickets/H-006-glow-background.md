@@ -1,6 +1,6 @@
 # H-006 · Glow background (the board's lava nappe) on the main screens
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-064
 - **Spec:** `design/PRSET-Planche.dc.html` (`@keyframes prsetLavaA…D`, the four `radial-gradient` blobs with `filter: blur(48–58px)` inside a 560-pt top region masked by `linear-gradient(#000 60%, transparent)`), `docs/DESIGN.md` §Materials, `.agents/skills/expo-animation/SKILL.md`
