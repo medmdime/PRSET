@@ -1,6 +1,6 @@
 # H-016 · Gesture crash: `spring()` called inside UI-thread worklets ("Tried to synchronously call a Remote Function")
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-061, H-015
 - **Spec:** `.agents/skills/expo-animation/SKILL.md` §6 (worklets), https://docs.swmansion.com/react-native-worklets/docs/guides/troubleshooting#tried-to-synchronously-call-a-remote-function
@@ -23,11 +23,14 @@ Swiping a set row in the logger throws "[Worklets] Tried to synchronously call a
 
 ## Acceptance criteria
 
-- [ ] `grep -n "'worklet'" src/theme/motion.ts` ≥ 1.
+- [x] `grep -n "'worklet'" src/theme/motion.ts` ≥ 1.
 - [ ] `grep -rn "Remote Function" src` → 0 (no suppression hacks); manual swipe-to-delete on a set row no longer throws (simulator screenshot by the tester).
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- `spring()` carries `'worklet'` as its first line; `SPRINGS` is a plain serialisable const captured by value, JS behaviour identical (covered by `src/theme/motion.test.ts`). Item 2 superseded: with `spring` worklet-safe the velocity override runs fully on the UI thread, strictly better than precompute-and-merge.
+- Sweep: all in-scope worklets otherwise call only `projectToAnchor`/`resolveTarget` (already worklet-marked), shared-value get/set, `Math`, `scheduleOnRN`. Out of scope, left untouched: `CompareSlider` calls `clampSlider`/`rubberBandSlider` (`src/domain/photos.ts`, no directive) from worklets — same crash class, needs its owner's ticket; it also uses deprecated `runOnJS` (should be `scheduleOnRN`).
+- Test note: reanimated cannot load under bun, so the test mocks it with the real enum values via dynamic import; bun strips directive literals at runtime, so the directive is asserted on the source text.
+- // TODO(visual): tester to swipe-to-delete a set row on the simulator, confirm no "[Worklets]" throw, and attach the screenshot. Grep half of criterion 2 verified: `grep -rn "Remote Function" src` → 0.
