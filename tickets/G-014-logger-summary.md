@@ -1,6 +1,6 @@
 # G-014 · Logger summary screen to spec
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/03-logger.md` lines 270-300
@@ -25,11 +25,14 @@ Fix the summary header, save flow, date row, record lines, photos tile and routi
 
 ## Acceptance criteria
 
-- [ ] `grep -n "workout.summary.dateTime\|loading={saving}" src/app/logger/summary.tsx` ≥ 2.
-- [ ] `grep -n "workoutDetail.recordLine\|workout.updateRoutine.row" src/components/logger/summary/SummaryRecords.tsx src/components/logger/UpdateRoutineSheet.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "workout.summary.dateTime\|loading={saving}" src/app/logger/summary.tsx` ≥ 2.
+- [x] `grep -n "workoutDetail.recordLine\|workout.updateRoutine.row" src/components/logger/summary/SummaryRecords.tsx src/components/logger/UpdateRoutineSheet.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Header is a ghost sm `common.back` (`router.back()`, nothing persisted) left of the title with Save `disabled`+`loading` while saving; no-record save now `dismissAll` + replace to `/workout/{id}`.
+- Record rows render `recordLine` + ` (recordDelta)` via new pure `formatRecordDelta` (null on first records); photos use one dashed 72×72 "+" tile opening a Sheet action sheet, long-press (rigid haptic) or ✕ removes.
+- `bun run check` green (528 pass, 0 fail); `formatRecordDelta` covered in `records.test.ts`. No i18n keys added (all existed).
+- // TODO(visual): human should check the summary title row (back + title + Save fit), the dashed "+" tile, and the photo action sheet on device.
