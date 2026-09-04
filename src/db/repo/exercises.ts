@@ -28,6 +28,17 @@ export function measureTypeOf(db: AppDb, id: string): MeasureType {
 
 // ── Custom exercises ───────────────────────────────────────────────────
 
+/** One non-deleted custom exercise by id, or null (spec 05 §5.3 editor). */
+export function getCustomExercise(db: AppDb, id: string) {
+  return (
+    (db
+      .select()
+      .from(exercises)
+      .where(and(eq(exercises.id, id), isNull(exercises.deletedAt)))
+      .get() as (typeof exercises.$inferSelect) | undefined) ?? null
+  );
+}
+
 export type CreateCustomExerciseInput = {
   id?: string;
   name: string;
