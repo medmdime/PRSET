@@ -207,7 +207,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-062 | Press feedback on every row and card; haptics opt-in only | G-009, G-023, G-034, G-044, G-050 | S | todo |
 | G-063 | Router hygiene from the expo-router skill (modals, duplicate route, typed hrefs, native intent, not-found, Protected, dismissAll, param validation, anchors, dev guard, ROUTES.md) | G-010, G-011, G-015, G-021, G-025, G-029, G-031, G-032, G-033, G-041, G-050, G-051, G-053 | S | todo |
 | G-064 | Design-system drift: every colour, font-size, radius and off-grid spacing literal moved to tokens | G-055, G-057, G-058, G-059, G-060, G-061, G-062, G-063 | S | todo |
-| G-065 | Logger opens in past-log mode from `/logger?pastDate=1` | G-010, G-021 | S | todo |
+| G-065 | Logger opens in past-log mode from `/logger?pastDate=1` | G-010, G-021 | S | done |
 | G-066 | Simulator findings with seed data (card tap, number formatting, detail layout, period control, a11y roles) | G-009, G-010, G-011, G-012, G-034, G-035, G-056 | S | todo |
 
 ## Suggested night order (a single agent)
