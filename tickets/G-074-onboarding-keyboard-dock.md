@@ -1,6 +1,6 @@
 # G-074 · Onboarding dock stays reachable above the keyboard
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-006, G-007
 - **Spec:** `docs/screens/01-onboarding.md` lines 26 and 364 ("dock stays visible (scroll view above it)"), `.agents/skills/expo-router/SKILL.md` §forms

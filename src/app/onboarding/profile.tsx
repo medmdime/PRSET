@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import * as Label from '@rn-primitives/label';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { Button } from '@/components/ui/Button';
@@ -46,6 +46,7 @@ export default function ProfileScreen() {
   const [displayName, setDisplayName] = useState(stored.displayName);
   const [avatarUri, setAvatarUri] = useState<string | null>(stored.avatarUri);
   const [touched, setTouched] = useState(false);
+  const displayNameRef = useRef<TextInput>(null);
 
   useEffect(() => {
     set({ onboardingStep: 'profile' });
@@ -54,20 +55,24 @@ export default function ProfileScreen() {
   const valid = validateUsername(username);
   const showError = touched && username !== '' && !valid;
 
+  // G-074: same action as Continuer (no-op while invalid — the dock button is disabled then).
+  const submit = () => {
+    if (!valid) return;
+    set({
+      username: normalizeUsername(username),
+      displayName: displayName.trim().slice(0, 40),
+      avatarUri,
+      onboardingStep: 'questionnaire',
+      questionnaireStep: 1,
+    });
+    router.push({ pathname: '/onboarding/questionnaire', params: { step: '1' } });
+  };
+
   return (
     <OnboardingShell
       primaryTitle={t('common.continue')}
       primaryDisabled={!valid}
-      onPrimary={() => {
-        set({
-          username: normalizeUsername(username),
-          displayName: displayName.trim().slice(0, 40),
-          avatarUri,
-          onboardingStep: 'questionnaire',
-          questionnaireStep: 1,
-        });
-        router.push({ pathname: '/onboarding/questionnaire', params: { step: '1' } });
-      }}
+      onPrimary={submit}
     >
       <Text variant="h" accessibilityRole="header">
         {t('onboarding.profile.title')}
@@ -118,6 +123,9 @@ export default function ProfileScreen() {
         autoCapitalize="none"
         autoCorrect={false}
         maxLength={20}
+        returnKeyType="next"
+        blurOnSubmit={false}
+        onSubmitEditing={() => displayNameRef.current?.focus()}
         onBlur={() => setTouched(true)}
         error={showError ? t('onboarding.profile.usernameError') : undefined}
         left={
@@ -142,6 +150,9 @@ export default function ProfileScreen() {
         value={displayName}
         onChangeText={setDisplayName}
         maxLength={40}
+        inputRef={displayNameRef}
+        returnKeyType="done"
+        onSubmitEditing={submit}
         aria-labelledby="profile-displayname-label"
         accessibilityLabel={t('onboarding.profile.displayName')}
       />
