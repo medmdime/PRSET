@@ -917,7 +917,8 @@
         "devKit": "UI kit",
         "devSeed": "Demo data",
         "devSilhouette": "Silhouette",
-        "mediaAttribution": "Exercise data under the MIT licence (exercises-dataset). Exercise media © Gym visual — gymvisual.com."
+        "mediaAttribution": "Exercise data under the MIT licence (exercises-dataset). Exercise media © Gym visual — gymvisual.com.",
+        "devMedia": "Media"
       },
       "danger": {
         "title": "Erase all my local data",
