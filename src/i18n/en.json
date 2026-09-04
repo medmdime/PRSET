@@ -670,8 +670,6 @@
     "streakWeeks": "🔥 {{count}} wk",
     "streakA11y_one": "{{count}} week streak",
     "streakA11y_other": "{{count}} week streak",
-    "share": "Share my profile",
-    "shareText": "{{name}} trains with PRSET — {{workouts}} workouts, {{volume}} lifted.",
     "counters": {
       "workouts": "Workouts",
       "volume": "Total volume",
