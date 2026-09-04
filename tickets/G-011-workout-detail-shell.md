@@ -1,6 +1,6 @@
 # G-011 · Workout detail screen shell to spec (back, docked CTA, redirect, viewer)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/02-home.md` lines 95-160
