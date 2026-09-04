@@ -534,6 +534,23 @@ describe('workouts', () => {
     expect(workoutsRepo.exerciseHistory(db, ex.id).length).toBe(300);
   });
 
+  test('workoutCardPreviews skips exercises with zero completed sets (G-071)', () => {
+    const db = createTestDb();
+    const exA = makeExercise(db, 'Bench');
+    const exB = makeExercise(db, 'Incline');
+    const w = workoutsRepo.startWorkout(db, { title: 'T' });
+    const weA = workoutsRepo.addWorkoutExercise(db, w.id, exA.id);
+    workoutsRepo.addSet(db, weA.id, { weightKg: 80, reps: 8, completed: true } as never);
+    const weB = workoutsRepo.addWorkoutExercise(db, w.id, exB.id);
+    workoutsRepo.addSet(db, weB.id, { weightKg: 60, reps: 5, completed: false } as never);
+    workoutsRepo.finishWorkout(db, w.id, { endedAt: Date.now() });
+    const previews = workoutsRepo.workoutCardPreviews(db, [w.id]);
+    expect(previews[w.id]!.exercises.length).toBe(1);
+    expect(previews[w.id]!.exercises[0]!.exerciseId).toBe(exA.id);
+    expect(previews[w.id]!.exercises[0]!.setCount).toBe(1);
+    expect(previews[w.id]!.exerciseCount).toBe(1);
+  });
+
   test('assembleTree batches sets: multi-exercise tree keeps sets ordered per block (G-057)', () => {
     const db = createTestDb();
     const exA = makeExercise(db, 'Bench');

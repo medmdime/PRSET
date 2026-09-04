@@ -1,6 +1,6 @@
 # G-071 · Simulator findings, round 6 (sheet portal outside ThemeProvider crash, folder card count, empty preview lines, Stepper value size)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-029, G-031, G-064, G-066
 - **Spec:** `docs/ARCHITECTURE.md` §providers, `docs/screens/02-home.md` §card preview, `docs/screens/04-routines.md`
@@ -23,12 +23,14 @@ Defects the tester saw on the simulator, one of them a crash. Every numbered ite
 
 ## Acceptance criteria
 
-- [ ] `grep -n "ThemeProvider\|BottomSheetModalProvider\|PortalHost" src/app/_layout.tsx` shows `ThemeProvider` opened before `BottomSheetModalProvider`.
-- [ ] `grep -n "valueVariant" src/components/ui/Stepper.tsx src/components/onboarding/FrequencyStep.tsx` ≥ 2.
-- [ ] `grep -n "completed" src/db/repo/workouts.ts` shows the preview filter; a test covers an exercise with zero completed sets.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "ThemeProvider\|BottomSheetModalProvider\|PortalHost" src/app/_layout.tsx` shows `ThemeProvider` opened before `BottomSheetModalProvider`.
+- [x] `grep -n "valueVariant" src/components/ui/Stepper.tsx src/components/onboarding/FrequencyStep.tsx` ≥ 2.
+- [x] `grep -n "completed" src/db/repo/workouts.ts` shows the preview filter; a test covers an exercise with zero completed sets.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Provider order is now GestureHandlerRootView > ThemeProvider > SafeAreaProvider > BottomSheetModalProvider > Root + PortalHost; all Sheet/Portal/DropdownMenu.Portal users render inside screens under Root, so none sits outside the theme. ThemeFade stays inside Root under ThemeProvider.
+- RoutineCard reads its count/preview from a live routine_exercises query (bypasses the DragList id-keyed snapshot) and announces the count only once loaded; useRoutines loading now covers exercise/set rows so no "0 exercices" first frame. Detail screen already renders only completed sets.
+- workoutCardPreviews drops exercises with zero completed working sets from lines and exerciseCount; new test in workouts.test.ts covers it. Stepper gained valueVariant (default num), FrequencyStep passes numXl per spec 01 §frequency.

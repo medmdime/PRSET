@@ -26,6 +26,7 @@ export function FrequencyStep() {
           step={1}
           min={1}
           max={7}
+          valueVariant="numXl"
           accessibilityLabel={t('onboarding.q.frequency.a11y', { count: weeklyGoal })}
         />
       </View>

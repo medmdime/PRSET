@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -15,7 +15,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
-import { exercises } from '@/db/schema';
+import { exercises, routineExercises } from '@/db/schema';
 import type { RoutineTree } from '@/db/repo/routines';
 import { useLocale } from '@/lib/locale';
 import { relativeDays } from '@/lib/relative-time';
@@ -26,12 +26,23 @@ export function RoutineCard({ routine, onStart, onMenu }: { routine: RoutineTree
   const locale = useLocale();
   const router = useRouter();
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
+  const { data: liveRows } = useLiveQuery(
+    db.select().from(routineExercises).where(and(eq(routineExercises.routineId, routine.id), isNull(routineExercises.deletedAt))).orderBy(asc(routineExercises.position)),
+    [routine.id],
+  );
   const [now] = React.useState(() => Date.now());
-  const names = routine.exercises.slice(0, 3).map((re) => {
+  // G-071: the count (and preview) comes from this routine's live exercise
+  // rows, not the passed tree snapshot (stale inside DragList, whose resync
+  // key is ids only). No zero flash: the count renders only once loaded.
+  const rows = (liveRows as unknown as typeof routineExercises.$inferSelect[] | undefined) ?? routine.exercises;
+  const countLoaded = liveRows !== undefined;
+  const count = rows.length;
+  const names = rows.slice(0, 3).map((re) => {
     const view = resolveExercise(re.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
     return view?.name ?? re.exerciseId;
   });
-  const preview = names.length > 0 ? `${names.join(' · ')}${routine.exercises.length > 3 ? ' · …' : ''}` : t('routines.card.noExercises');
+  const preview = names.length > 0 ? `${names.join(' · ')}${count > 3 ? ' · …' : ''}` : t('routines.card.noExercises');
+  const a11yLabel = countLoaded ? t('routines.card.a11y', { title: routine.title, count }) : routine.title;
   // G-068: relativeDays already returns the full caption ("aujourd'hui" /
   // "hier" / "il y a 3 j") — wrapping it in routines.card.lastUsed
   // ("il y a {{time}}") produced "il y a aujourd'hui" (and a doubled
@@ -39,7 +50,7 @@ export function RoutineCard({ routine, onStart, onMenu }: { routine: RoutineTree
   const last = routine.lastUsedAt ? relativeDays(routine.lastUsedAt, now, locale) : t('routines.card.neverUsed');
   return (
     <Card>
-      <PressableScale accessibilityRole="button" accessibilityLabel={t('routines.card.a11y', { title: routine.title, count: routine.exercises.length })} onPress={() => router.push({ pathname: '/routine/[id]', params: { id: routine.id } })}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} onPress={() => router.push({ pathname: '/routine/[id]', params: { id: routine.id } })}>
         <Text variant="hSm">{routine.title}</Text>
         <Text variant="caption" tone="t3" numberOfLines={2}>
           {preview}

@@ -47,5 +47,8 @@ export function useRoutines(): { routines: RoutineTree[]; folders: typeof folder
       .filter((r) => r.archivedAt == null)
       .map((r) => ({ ...r, exercises: (byRoutine.get(r.id) ?? []).sort((a, b) => a.position - b.position) }));
   }, [routineRows, exerciseRows, setRows]);
-  return { routines: routinesTree, folders: (folderRows as unknown as typeof folders.$inferSelect[]) ?? [], loading: !folderRows || !routineRows };
+  // G-071: loading covers the exercise + set rows too, so cards never
+  // render a "0 exercices" flash before their rows arrive.
+  const loading = !folderRows || !routineRows || !exerciseRows || !setRows;
+  return { routines: routinesTree, folders: (folderRows as unknown as typeof folders.$inferSelect[]) ?? [], loading };
 }
