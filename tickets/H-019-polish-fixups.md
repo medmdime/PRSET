@@ -24,6 +24,8 @@ banner), and the shared sheet fires its dismiss callback twice.
    stack's `t()` titles have an instance on the first render; the effect keeps handling switches.
 4. `src/components/ui/Sheet.tsx`: `onDismiss` wired once (`onDismiss` is an alias of `onClose` in
    the drop-in).
+5. `ExerciseMenu`: saving a note or a bar weight closes the menu too (sub-sheet first, host 250 ms
+   later) instead of dropping the user back on the ⋯ menu.
 
 ## Acceptance criteria
 
