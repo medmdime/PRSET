@@ -22,14 +22,12 @@ export function LoggerExerciseList({
   locale,
   keyboardVisible,
   panelHeight,
-  onMenu,
 }: {
   workout: WorkoutTree;
   custom: typeof exercises.$inferSelect[];
   locale: AppLocale;
   keyboardVisible: boolean;
   panelHeight: number;
-  onMenu: (workoutExerciseId: string) => void;
 }) {
   const { t } = useTranslation();
   const addSet = useActiveWorkout((s) => s.addSet);
@@ -51,7 +49,6 @@ export function LoggerExerciseList({
         note={item.note}
         supersetGroup={item.supersetGroup}
         workoutExerciseId={item.id}
-        onMenu={() => onMenu(item.id)}
         onAddSet={async () => {
           const total = workout.exercises.flatMap((e) => e.sets).length;
           if (total >= 150) {
@@ -66,7 +63,7 @@ export function LoggerExerciseList({
         }}
       />
     ),
-    [views, workout, addSet, onMenu, t],
+    [views, workout, addSet, t],
   );
 
   useEffect(() => {

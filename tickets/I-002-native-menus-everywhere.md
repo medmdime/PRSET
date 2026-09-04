@@ -1,6 +1,6 @@
 # I-002 · Every ⋯ is a native menu (MenuView), sheets stay only for inputs
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-012
 - **Spec:** https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/menu/ ; `docs/screens/03-logger.md`, `docs/screens/04-routines.md`, `docs/screens/05-exercises.md`

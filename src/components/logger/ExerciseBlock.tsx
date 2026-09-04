@@ -10,6 +10,7 @@ import { IconCheck } from '@/components/ui/icons';
 import { Text } from '@/components/ui/Text';
 import { Card } from '@/components/ui/Card';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
+import { ExerciseBlockMenu } from '@/components/logger/ExerciseMenu';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SUPERSET, radius, space } from '@/theme/tokens';
@@ -31,7 +32,6 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   note,
   supersetGroup,
   workoutExerciseId,
-  onMenu,
   onAddSet,
 }: {
   view: ExerciseView | null;
@@ -39,7 +39,6 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   note?: string | null;
   supersetGroup?: number | null;
   workoutExerciseId: string;
-  onMenu: () => void;
   onAddSet: () => void;
 }) {
   const { t } = useTranslation();
@@ -126,7 +125,7 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
             </View>
           </Pressable>
         ) : null}
-        <IconButton icon="more-horizontal" label={t('common.moreActions')} onPress={onMenu} size={44} />
+        <ExerciseBlockMenu workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} />
       </View>
       <SetTable workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} view={view} sets={sets} targets={targets} />
       <Button title={t('workout.addSet')} variant="ghost" size="sm" onPress={onAddSet} style={styles.addSet} />
