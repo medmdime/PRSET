@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -93,6 +94,10 @@ export default function Kit() {
           }}
           variant="ghost"
         />
+      </View>
+      <View style={styles.section}>
+        <Text variant="hSm">Dev screens</Text>
+        <Button title="Seed demo data" variant="secondary" onPress={() => router.push('/dev/seed' as never)} />
       </View>
       <View style={styles.section}>
         <Text variant="hSm">Empty & Skeleton</Text>

@@ -1,7 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { groupPlates } from '@/domain/plates';
 import { BAR_COLLAR, BAR_HIGHLIGHT, BAR_STEEL, PLATES } from '@/theme/tokens';
 
 const PLATE_DIMS: Record<number, { w: number; h: number }> = {
@@ -19,6 +21,7 @@ function hexFor(kg: number): string {
 }
 
 export function BarbellDrawing({ perSide, barKg, width = 358 }: { perSide: number[]; barKg: number; width?: number }) {
+  const { t } = useTranslation();
   const height = 96;
   const centerY = height / 2;
   const barHeight = 12;
@@ -29,8 +32,16 @@ export function BarbellDrawing({ perSide, barKg, width = 358 }: { perSide: numbe
   const leftSleeveX = 20;
   const rightSleeveX = width - 20 - sleeveLen;
   const barX = leftSleeveX + sleeveLen / 2 - barLen / 2;
+  const perSideLabel = groupPlates(perSide)
+    .map((g) => t('plates.perSideList', { count: g.count, kg: g.kg }))
+    .join(' · ');
   return (
-    <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={t('plates.drawingA11y', { perSide: perSideLabel })}
+      style={{ width, height, alignItems: 'center', justifyContent: 'center' }}
+    >
       <Svg width={width} height={height}>
         <Defs>
           <LinearGradient id="steel" x1="0" y1="0" x2="0" y2="1">

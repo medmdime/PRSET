@@ -91,6 +91,7 @@
       "remaining_other": "Plus que {{count}} séances pour garder ton streak.",
       "weekDone": "Objectif de la semaine atteint 💪",
       "editGoal": "Modifier mon objectif",
+      "sectionLabel": "CETTE SEMAINE",
       "title": "🔥 {{count}} semaine"
     },
     "delete": {
@@ -132,7 +133,8 @@
       "time": "Temps",
       "km": "Km",
       "plusKg": "+Kg",
-      "minusKg": "−Kg"
+      "minusKg": "−Kg",
+      "check": "✓"
     },
     "setTypes": {
       "W": "Échauffement",
@@ -372,7 +374,11 @@
     "detail": {
       "notFound": "Séance introuvable"
     },
-    "routineSaved": "Routine créée : {{title}}"
+    "routineSaved": "Routine créée : {{title}}",
+    "activeExists": {
+      "title": "Une séance est déjà en cours",
+      "body": "Reprends la séance en cours pour la terminer avant d'en démarrer une autre."
+    }
   },
   "plates": {
     "title": "Calculatrice de plaques",
@@ -649,7 +655,8 @@
     "empty": "Aucun exercice ne correspond.",
     "emptyCreate": "Créer « {{query}} »",
     "resultCount_one": "{{count}} exercice",
-    "resultCount_other": "{{count}} exercices"
+    "resultCount_other": "{{count}} exercices",
+    "selectedPosition": "sélectionné en position {{n}}"
   },
   "profile": {
     "title": "Profil",

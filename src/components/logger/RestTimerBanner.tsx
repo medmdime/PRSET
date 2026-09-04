@@ -7,13 +7,17 @@ import { Text } from '@/components/ui/Text';
 import { TimerRing } from '@/components/logger/TimerRing';
 import { formatChrono } from '@/domain/calc';
 import { resolveExercise } from '@/catalog/index';
+import { db } from '@/db/client';
+import { exercises } from '@/db/schema';
 import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
 import { spring } from '@/theme/motion';
-import { fonts, radius, space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useTimer, useTimerRemaining } from '@/store/timer';
 import { RestQuickSetSheet, type RestQuickSetHandle } from '@/components/logger/RestQuickSetSheet';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { isNull } from 'drizzle-orm';
 
 export function RestTimerBanner() {
   const { t } = useTranslation();
@@ -29,6 +33,8 @@ export function RestTimerBanner() {
   const contentHeight = useSharedValue(0);
   const sheetRef = useRef<RestQuickSetHandle>(null);
   const endedRef = useRef(false);
+  const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
+  const customs = useMemo(() => (custom as unknown as typeof exercises.$inferSelect[]) ?? [], [custom]);
 
   useEffect(() => {
     height.set(withSpring(active ? contentHeight.get() : 0, spring('sheet')));
@@ -66,16 +72,16 @@ export function RestTimerBanner() {
   const view = useMemo(() => {
     if (!active) return null;
     try {
-      return resolveExercise(active.exerciseId, [], locale);
+      return resolveExercise(active.exerciseId, customs, locale);
     } catch {
       return null;
     }
-  }, [active, locale]);
+  }, [active, customs, locale]);
 
   const label = useMemo(() => {
     if (!active) return '';
     const exercise = view?.name ?? active.exerciseId;
-    return t('workout.timer.label', { exercise, n: active.setNumber });
+    return t('workout.timer.context', { exercise, n: active.setNumber });
   }, [view, active, t]);
 
   const remainingText = useMemo(() => {
@@ -97,7 +103,7 @@ export function RestTimerBanner() {
           <View style={styles.row} onLayout={onContentLayout}>
             <TimerRing remainingS={remaining ?? 0} totalS={active.totalS} size={40} />
             <View style={styles.middle}>
-              <Text variant="micro" tone="t3" numberOfLines={1}>
+              <Text variant="microSm" tone="t3" numberOfLines={1}>
                 {label}
               </Text>
               <Pressable
@@ -115,7 +121,7 @@ export function RestTimerBanner() {
               onPress={() => adjust(-15)}
               style={[styles.action, { backgroundColor: c.s1 }]}
             >
-              <Text style={styles.actionLabel}>{t('workout.timer.minus15')}</Text>
+              <Text variant="labelSm">{t('workout.timer.minus15')}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -123,7 +129,7 @@ export function RestTimerBanner() {
               onPress={() => adjust(15)}
               style={[styles.action, { backgroundColor: c.s1 }]}
             >
-              <Text style={styles.actionLabel}>{t('workout.timer.plus15')}</Text>
+              <Text variant="labelSm">{t('workout.timer.plus15')}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -131,7 +137,7 @@ export function RestTimerBanner() {
               onPress={() => skip()}
               style={[styles.action, { backgroundColor: c.s1 }]}
             >
-              <Text style={styles.actionLabel}>{t('workout.timer.skip')}</Text>
+              <Text variant="labelSm">{t('workout.timer.skip')}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -160,10 +166,9 @@ const styles = StyleSheet.create({
   middle: { flex: 1, minWidth: 0, gap: 2 },
   action: {
     height: 32,
-    borderRadius: radius.row,
+    borderRadius: radius.pillSm,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 10,
   },
-  actionLabel: { fontFamily: fonts.sansBold, fontSize: 12, lineHeight: 16 },
 });

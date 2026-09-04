@@ -5,7 +5,7 @@
 
 import { space } from '@/theme/tokens';
 
-export const EXERCISE_ROW_H = 56;
+export const EXERCISE_ROW_H = 64;
 export const EXERCISE_HEADER_H = 24;
 
 /** Gap between list children (the FlatList content container `gap`). */

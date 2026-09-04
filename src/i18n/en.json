@@ -91,6 +91,7 @@
       "remaining_other": "{{count}} more workouts to keep your streak.",
       "weekDone": "Weekly goal reached 💪",
       "editGoal": "Change my goal",
+      "sectionLabel": "THIS WEEK",
       "title": "🔥 {{count}} week"
     },
     "delete": {
@@ -132,7 +133,8 @@
       "time": "Time",
       "km": "Km",
       "plusKg": "+Kg",
-      "minusKg": "−Kg"
+      "minusKg": "−Kg",
+      "check": "✓"
     },
     "setTypes": {
       "W": "Warm-up",
@@ -372,7 +374,11 @@
     "detail": {
       "notFound": "Workout not found"
     },
-    "routineSaved": "Routine created: {{title}}"
+    "routineSaved": "Routine created: {{title}}",
+    "activeExists": {
+      "title": "A workout is already in progress",
+      "body": "Resume the current workout and finish it before starting another one."
+    }
   },
   "plates": {
     "title": "Plate calculator",
@@ -649,7 +655,8 @@
     "empty": "No exercise matches.",
     "emptyCreate": "Create “{{query}}”",
     "resultCount_one": "{{count}} exercise",
-    "resultCount_other": "{{count}} exercises"
+    "resultCount_other": "{{count}} exercises",
+    "selectedPosition": "selected at position {{n}}"
   },
   "profile": {
     "title": "Profile",
