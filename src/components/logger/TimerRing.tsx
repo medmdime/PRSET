@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import { Canvas, Circle, Group, Path, Skia, type SkRect } from '@shopify/react-native-skia';
-import { useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useDerivedValue, useSharedValue, withTiming, ReduceMotion } from 'react-native-reanimated';
 
 import { BAR_STEEL, PLATES } from '@/theme/tokens';
+import { EASE_OUT, duration } from '@/theme/motion';
 import { platesRemaining } from '@/domain/timer-ring';
 
 const ARC_COUNT = 5;
@@ -30,7 +31,7 @@ export function TimerRing({ remainingS, totalS, size = 40 }: { remainingS: numbe
   // one by one as time passes instead of popping discretely.
   const progress = useSharedValue(ARC_COUNT);
   useEffect(() => {
-    progress.set(withTiming(plates, { duration: 300 }));
+    progress.set(withTiming(plates, { duration: duration.base, easing: EASE_OUT, reduceMotion: ReduceMotion.System }));
   }, [plates, progress]);
 
   return (

@@ -1,6 +1,6 @@
 # G-061 · Motion polish from the expo-animation skill (UI-thread gestures, velocity hand-off, easing tokens, reduce motion, no layout-prop animation)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-016, G-017, G-018, G-021, G-026, G-043, G-045, G-055
 - **Spec:** `.agents/skills/expo-animation/SKILL.md` §4–§9, `docs/DESIGN.md` §Motion

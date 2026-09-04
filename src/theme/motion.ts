@@ -5,7 +5,7 @@
 //
 // `reduceMotion` (AccessibilityInfo.isReduceMotionEnabled) → short fade, no bounce.
 
-import { ReduceMotion, type WithSpringConfig } from 'react-native-reanimated';
+import { Easing, ReduceMotion, type WithSpringConfig } from 'react-native-reanimated';
 
 import { SPRINGS } from './tokens';
 
@@ -33,6 +33,14 @@ export function spring(name: SpringName, overrides: SpringOverrides = {}): WithS
 
 /** Pressed-state scale for buttons: 0.97 at pointer-down (spec 11.7 "Réponse instantanée"). */
 export const PRESS_SCALE = 0.97;
+
+/** Easing tokens (expo-animation skill §5): never `Easing.in` on UI. */
+export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+export const EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
+export const EASE_SHEET = Easing.bezier(0.32, 0.72, 0, 1);
+
+/** Duration tokens in ms: feedback / transitions / large surfaces. */
+export const duration = { fast: 150, base: 250, slow: 400 } as const;
 
 /** Hysteresis before a drag direction is committed (spec 11.7). */
 export const DRAG_HYSTERESIS_PT = 10;

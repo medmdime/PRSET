@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, type LayoutChangeEvent, type ViewStyle, View } from 'react-native';
 import {
-  runOnJS,
   useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   type AnimatedStyle,
   type SharedValue,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
@@ -54,11 +54,24 @@ export function useChartTooltip<T>(state: PressCursorState, data: T[], yPosition
     setActive(idx >= 0 && idx < d.length ? (d[idx] ?? null) : null);
   }, []);
 
+  // Split on primitives so JS is scheduled only when a value actually
+  // changes — a single reaction returning an object would fire every frame.
   useAnimatedReaction(
-    () => ({ active: state.isActive.get(), idx: state.matchedIndex.get() }),
-    (cur) => {
-      runOnJS(applyPress)(cur.active ? cur.idx : -1);
+    () => state.isActive.get(),
+    (isActive, prev) => {
+      if (prev == null || isActive === prev) return;
+      scheduleOnRN(applyPress, isActive ? state.matchedIndex.get() : -1);
     },
+    [applyPress],
+  );
+
+  useAnimatedReaction(
+    () => state.matchedIndex.get(),
+    (idx, prev) => {
+      if (prev == null || idx === prev || !state.isActive.get()) return;
+      scheduleOnRN(applyPress, idx);
+    },
+    [applyPress],
   );
 
   const style = useAnimatedStyle(() => {

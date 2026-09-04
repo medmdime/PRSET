@@ -11,8 +11,9 @@ import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useTheme } from './ThemeProvider';
+import { EASE_OUT, duration } from './motion';
 
-const FADE_MS = 250;
+const FADE_MS = duration.base;
 
 export function ThemeFade() {
   const { scheme, c, a11y } = useTheme();
@@ -33,7 +34,7 @@ export function ThemeFade() {
     if (a11y.reduceMotion || previous === c.bg) return;
     setOverlay(previous);
     opacity.set(1);
-    opacity.set(withTiming(0, { duration: FADE_MS }));
+    opacity.set(withTiming(0, { duration: FADE_MS, easing: EASE_OUT }));
     const t = setTimeout(() => setOverlay(null), FADE_MS + 100);
     return () => clearTimeout(t);
     // Re-run on scheme flips only; `c.bg` follows the scheme.

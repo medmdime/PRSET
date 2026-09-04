@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useCallback } from 'react';
 import { useRouter } from 'expo-router';
-import { runOnJS, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useSharedValue, withSpring } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { spring } from '@/theme/motion';
 
@@ -21,7 +22,7 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
     router.push('/logger' as never);
   }, [progress, router]);
 
-  // Hoisted so the worklet never creates an arrow: runOnJS takes this stable ref.
+  // Hoisted so the worklet never creates an arrow: scheduleOnRN takes this stable ref.
   const back = useCallback(() => {
     router.back();
   }, [router]);
@@ -30,7 +31,7 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
     // router.back() runs after the spring settles so the exit is a single gesture.
     progress.set(
       withSpring(0, spring('workoutBanner'), (finished) => {
-        if (finished) runOnJS(back)();
+        if (finished) scheduleOnRN(back);
       }),
     );
   }, [progress, back]);

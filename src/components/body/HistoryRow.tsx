@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { Image } from 'expo-image';
 
 import { Text } from '@/components/ui/Text';
@@ -25,7 +26,6 @@ export function HistoryRow({ dateLabel, valueText, deltaText, note, photoUri, a1
   const { c } = useTheme();
   const translateX = useSharedValue(0);
   const engagedSv = useSharedValue(false);
-  const [engaged, setEngaged] = useState(false);
 
   const pan = useMemo(
     () =>
@@ -33,32 +33,30 @@ export function HistoryRow({ dateLabel, valueText, deltaText, note, photoUri, a1
         .activeOffsetX([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
         .failOffsetY([-10, 10])
         .onUpdate((e) => {
-          const x = Math.min(0, Math.max(-160, e.translationX));
-          translateX.set(x);
-          const next = Math.abs(x) > SWIPE_DELETE_THRESHOLD_PT;
-          if (next !== engagedSv.get()) {
-            engagedSv.set(next);
-            runOnJS(setEngaged)(next);
-          }
+          const raw = Math.min(0, Math.max(-160, e.translationX));
+          const over = Math.abs(raw) - SWIPE_DELETE_THRESHOLD_PT;
+          translateX.set(over > 0 ? -(SWIPE_DELETE_THRESHOLD_PT + over * 0.4) : raw);
+          engagedSv.set(Math.abs(raw) > SWIPE_DELETE_THRESHOLD_PT);
         })
         .onEnd((e) => {
           const fastLeft = Math.abs(e.velocityX) > 200 && e.velocityX < 0;
           const slowPast = Math.abs(e.velocityX) <= 200 && translateX.get() < -SWIPE_DELETE_THRESHOLD_PT;
           if (fastLeft || slowPast) {
-            translateX.set(withSpring(-300, spring('ui')));
-            runOnJS(onDelete)();
+            translateX.set(withSpring(-300, spring('ui', { velocity: e.velocityX })));
+            scheduleOnRN(onDelete);
           } else {
-            translateX.set(withSpring(0, spring('ui')));
+            translateX.set(withSpring(0, spring('ui', { velocity: e.velocityX })));
           }
         }),
     [translateX, engagedSv, onDelete],
   );
 
   const animatedRow = useAnimatedStyle(() => ({ transform: [{ translateX: translateX.get() }] }));
+  const animatedDeleteBg = useAnimatedStyle(() => ({ opacity: engagedSv.get() ? 1 : 0 }));
 
   return (
     <View style={styles.wrapper}>
-      <View style={[styles.deleteBg, { backgroundColor: c.fail, opacity: engaged ? 1 : 0 }]} />
+      <Animated.View style={[styles.deleteBg, { backgroundColor: c.fail }, animatedDeleteBg]} />
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.row, animatedRow]}>
           <Pressable accessibilityRole="button" accessibilityLabel={a11yLabel} onPress={onEdit} style={styles.press}>

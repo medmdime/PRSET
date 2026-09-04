@@ -1,18 +1,20 @@
 import { Dimensions } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
-import { runOnJS, useAnimatedStyle, withSpring, type SharedValue } from 'react-native-reanimated';
+import { useAnimatedStyle, withSpring, type SharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { spring, projectToAnchor, DRAG_HYSTERESIS_PT } from '@/theme/motion';
 
 // F-010 §3: the minimise/expand header gesture extracted out of the logger route.
 // The header follows the finger 1:1 (translateY = dy in pt); on release the
-// velocity decides the anchor via projectToAnchor.
+// velocity decides the anchor via projectToAnchor. The top radii stay static
+// at 24 (sheet token) — animating border radii re-lays-out every frame.
 export function useMinimiseGesture(progress: SharedValue<number>, minimise: () => void) {
   const SCREEN_H = Dimensions.get('window').height;
   const animatedContainer = useAnimatedStyle(() => ({
     transform: [{ translateY: (1 - progress.get()) * SCREEN_H }],
-    borderTopLeftRadius: (1 - progress.get()) * 24,
-    borderTopRightRadius: (1 - progress.get()) * 24,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     overflow: 'hidden' as const,
   }));
   const gesture = Gesture.Pan()
@@ -24,8 +26,8 @@ export function useMinimiseGesture(progress: SharedValue<number>, minimise: () =
     .onEnd((e) => {
       const dy = Math.max(0, (1 - progress.get()) * SCREEN_H);
       const target = projectToAnchor(dy, e.velocityY, [0, SCREEN_H]);
-      if (target === SCREEN_H) runOnJS(minimise)();
-      else progress.set(withSpring(1, spring('workoutBanner')));
+      if (target === SCREEN_H) scheduleOnRN(minimise);
+      else progress.set(withSpring(1, spring('workoutBanner', { velocity: -e.velocityY / SCREEN_H })));
     });
   return { animatedContainer, gesture };
 }
