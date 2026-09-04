@@ -1,6 +1,6 @@
 # I-010 · Bottom tab bar: transparent blur, no separator line, no shadow
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-002
 - **Spec:** `docs/DESIGN.md` §"Board values" (tab bar), `design/PRSET-Planche.dc.html` §3.1 Hub
