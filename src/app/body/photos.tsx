@@ -1,7 +1,7 @@
 // B5 progress-photos gallery (spec 07.5, G-044): private chronological grid
 // grouped by month, pose filter, long-press selection of 2 → comparator.
 
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -180,21 +180,23 @@ export default function ProgressPhotosScreen() {
   }, [router, selected, cancelSelection]);
 
   return (
-    <Screen
-      fixed
-      back
-      title={t('photos.title')}
-      accessory={
-        selecting ? (
-          <View style={styles.accessoryRow}>
-            <Button title={t('photos.compareNow', { count: selected.length })} variant="primary" size="sm" disabled={selected.length !== 2} onPress={goCompare} />
-            <Button title={t('photos.cancelSelection')} variant="ghost" size="sm" onPress={cancelSelection} />
-          </View>
-        ) : (
-          <Button title={t('photos.compare')} variant="ghost" size="sm" disabled={all.length < 2} onPress={() => setSelecting(true)} />
-        )
-      }
-    >
+    <>
+    {/* H-013: native header carries the title + compare/selection actions. */}
+    <Stack.Screen
+      options={{
+        title: t('photos.title'),
+        headerRight: () =>
+          selecting ? (
+            <View style={styles.accessoryRow}>
+              <Button title={t('photos.compareNow', { count: selected.length })} variant="primary" size="sm" disabled={selected.length !== 2} onPress={goCompare} />
+              <Button title={t('photos.cancelSelection')} variant="ghost" size="sm" onPress={cancelSelection} />
+            </View>
+          ) : (
+            <Button title={t('photos.compare')} variant="ghost" size="sm" disabled={all.length < 2} onPress={() => setSelecting(true)} />
+          ),
+      }}
+    />
+    <Screen fixed>
       <View style={styles.list}>
         <SectionList
           sections={rowSections}
@@ -202,6 +204,7 @@ export default function ProgressPhotosScreen() {
           renderItem={renderRow}
           renderSectionHeader={renderSectionHeader}
           stickySectionHeadersEnabled={false}
+          contentInsetAdjustmentBehavior="automatic"
           ListHeaderComponent={listHeader}
           ListEmptyComponent={listEmpty}
           contentContainerStyle={styles.content}
@@ -228,6 +231,7 @@ export default function ProgressPhotosScreen() {
       <ProgressPhotoSheet ref={sheetRef} onAddWeight={openWeightEntry} />
       <MeasurementEntrySheet ref={entryRef} />
     </Screen>
+    </>
   );
 }
 

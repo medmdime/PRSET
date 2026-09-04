@@ -95,6 +95,7 @@ export function ExerciseListView({ isReady, query, items, layout, sticky, onPres
       updateCellsBatchingPeriod={50}
       removeClippedSubviews
       keyboardShouldPersistTaps="handled"
+      contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.list}
     />
   );

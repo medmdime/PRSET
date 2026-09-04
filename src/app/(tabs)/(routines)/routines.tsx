@@ -114,10 +114,13 @@ export default function RoutinesScreen() {
     [byFolder, open, askDeleteFolder, start, toggle],
   );
 
-  const accessory = (
-    <View style={styles.accessory}>
+  // H-013: the "new routine" plus lives in the native header (see
+  // `(routines)/_layout.tsx`); the folder button stays in the content — it
+  // opens a sheet owned by this screen.
+  const folderButton = (
+    <View style={styles.toolRow}>
+      <View style={styles.spacer} />
       <IconButton icon="folder" label={t('routines.newFolder')} size={44} onPress={() => folderRef.current?.presentCreate()} />
-      <IconButton icon="plus" label={t('routines.new')} size={44} onPress={() => router.push('/routine/edit')} />
     </View>
   );
   const explorer = (
@@ -136,7 +139,7 @@ export default function RoutinesScreen() {
 
   if (loading) {
     return (
-      <Screen title={t('routines.title')} accessory={accessory} fixed>
+      <Screen fixed>
         <View style={styles.content}>
           {explorer}
           {[0, 1, 2].map((i) => (
@@ -148,8 +151,9 @@ export default function RoutinesScreen() {
   }
   if (trees.length === 0 && folderRows.length === 0) {
     return (
-      <Screen title={t('routines.title')} accessory={accessory} fixed>
+      <Screen fixed>
         <View style={styles.content}>
+          {folderButton}
           {explorer}
           <EmptyState
             title={t('routines.empty.title')}
@@ -163,10 +167,11 @@ export default function RoutinesScreen() {
     );
   }
   return (
-    <Screen title={t('routines.title')} accessory={accessory} fixed>
+    <Screen fixed>
       {/* G-067: Screen fixed does not pad children — the whole list content
           sits in a screenMargin container; cards never exceed its width. */}
       <View style={styles.content}>
+        {folderButton}
         {explorer}
         <FlatList
           data={rows}
@@ -174,6 +179,7 @@ export default function RoutinesScreen() {
           renderItem={renderRow}
           removeClippedSubviews
           style={styles.listFlex}
+          contentInsetAdjustmentBehavior="automatic"
           ListHeaderComponent={<Text variant="micro" tone="t3">{t('workout.myRoutines')}</Text>}
           contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
         />
@@ -186,7 +192,8 @@ export default function RoutinesScreen() {
 }
 
 const styles = StyleSheet.create({
-  accessory: { flexDirection: 'row', gap: 8 },
+  toolRow: { flexDirection: 'row', alignItems: 'center' },
+  spacer: { flex: 1 },
   content: { flex: 1, gap: space.md, paddingHorizontal: screenMargin },
   explorerRow: { height: 56, justifyContent: 'center' },
   explorerPress: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

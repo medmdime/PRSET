@@ -83,6 +83,7 @@ export default function CalendarScreen() {
         data={months}
         keyExtractor={(m) => m.key}
         contentContainerStyle={styles.list}
+        contentInsetAdjustmentBehavior="automatic"
         renderItem={renderMonth}
         initialNumToRender={2}
         windowSize={3}

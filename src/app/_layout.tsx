@@ -183,7 +183,8 @@ function Root() {
         <Stack.Screen name="body/compare" options={{ title: t('photos.compareTitle') }} />
         <Stack.Screen name="localhost/strava" options={{ title: t('common.loading') }} />
         <Stack.Screen name="+not-found" options={{ title: t('links.unknown') }} />
-        <Stack.Screen name="routine/import" options={{ presentation: 'modal', headerLargeTitle: false }} />
+        {/* Sheet-style modal with its own chrome (handle + dismiss): no native header. */}
+        <Stack.Screen name="routine/import" options={{ presentation: 'modal', headerShown: false }} />
         {/* expo-router rejects Fragment children of Stack: one conditional per dev screen */}
         {__DEV__ ? <Stack.Screen name="dev/kit" options={{ title: 'UI Kit' }} /> : null}
         {__DEV__ ? <Stack.Screen name="dev/charts" options={{ title: 'Charts' }} /> : null}

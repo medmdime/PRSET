@@ -4,15 +4,24 @@ Keep these paths; tickets reference them. `(tabs)` is the only group; everything
 screen pushed over the tabs (modals/sheets are components, not routes, unless noted).
 This table lists every route file — if you add or delete one, update it here (G-063).
 
+## Tab stacks (H-013)
+
+Each tab is a group hosting its own native `Stack`, so the tab root gets a
+large native title and pushes keep native headers. Group names vanish from
+URLs: `(tabs)/(workout)/workout.tsx` is still `/(tabs)/workout`. Shared
+header styling (transparent blurred chrome, `t1` tint, chevron-only back,
+Cabinet Grotesk 34 large title) lives in each `(tabs)/(…)/_layout.tsx`;
+`src/app/(tabs)/_layout.tsx` only owns the `Tabs` + custom tab bar.
+
 | Route | File | Ticket |
 |---|---|---|
 | `/` | `index.tsx` — splash gate: onboarding or tabs | T-070 |
 | `/(tabs)` | `(tabs)/_layout.tsx` — 5 tabs | T-004 |
-| `/(tabs)` Accueil | `(tabs)/index.tsx` | T-050 |
-| `/(tabs)/routines` | `(tabs)/routines.tsx` | T-030 |
-| `/(tabs)/workout` Séance hub | `(tabs)/workout.tsx` | T-011 |
-| `/(tabs)/exercises` | `(tabs)/exercises.tsx` | T-040 |
-| `/(tabs)/profile` | `(tabs)/profile.tsx` | T-053 |
+| `/(tabs)` Accueil | `(tabs)/(home)/index.tsx` (+ `_layout.tsx` Stack) | T-050 |
+| `/(tabs)/routines` | `(tabs)/(routines)/routines.tsx` (+ `_layout.tsx` Stack) | T-030 |
+| `/(tabs)/workout` Séance hub | `(tabs)/(workout)/workout.tsx` (+ `_layout.tsx` Stack) | T-011 |
+| `/(tabs)/exercises` | `(tabs)/(exercises)/exercises.tsx` (+ `_layout.tsx` Stack, native search bar) | T-040 |
+| `/(tabs)/profile` | `(tabs)/(profile)/profile.tsx` (+ `_layout.tsx` Stack) | T-053 |
 | `/onboarding/*` | `onboarding/{intro,profile,questionnaire,permissions,import,backup,done}.tsx` | T-070 |
 | `/logger` active workout (full screen, slides from bottom) | `logger/index.tsx` | T-012 |
 | `/logger/summary` | `logger/summary.tsx` | T-021 |

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/Button'
@@ -52,18 +52,24 @@ export default function ExercisePage() {
 
   if (!id) {
     return (
-      <Screen back title={t('common.error')}>
-        <EmptyState title={t('exercises.page.notFound')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
-      </Screen>
+      <>
+        <Stack.Screen options={{ title: t('common.error') }} />
+        <Screen>
+          <EmptyState title={t('exercises.page.notFound')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
+        </Screen>
+      </>
     )
   }
 
   if (!isReady || !view) {
     return (
-      <Screen back title={t('common.error')}>
-        <Text>{isReady ? t('exercises.page.notFound') : t('common.loading')}</Text>
-        {isReady ? <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} /> : null}
-      </Screen>
+      <>
+        <Stack.Screen options={{ title: t('common.error') }} />
+        <Screen>
+          <Text>{isReady ? t('exercises.page.notFound') : t('common.loading')}</Text>
+          {isReady ? <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} /> : null}
+        </Screen>
+      </>
     )
   }
 
@@ -90,10 +96,19 @@ export default function ExercisePage() {
   const showAdd = routineOpen || active != null
 
   return (
+    <>
+    {/* H-013: native header carries the exercise name; the back chevron (or
+        ✕ in sheet mode) replaces the custom back control. */}
+    <Stack.Screen
+      options={{
+        title: view.name,
+        headerLeft:
+          isModal
+            ? () => <IconButton icon="close" label={t('common.close')} size={36} onPress={() => router.back()} />
+            : undefined,
+      }}
+    />
     <Screen
-      back
-      backIcon={isModal ? 'close' : undefined}
-      backLabel={isModal ? t('common.close') : undefined}
       stickyHeaderIndices={[2]}
     >
       <View style={styles.header}>
@@ -151,6 +166,7 @@ export default function ExercisePage() {
         </View>
       </Sheet>
     </Screen>
+    </>
   )
 }
 

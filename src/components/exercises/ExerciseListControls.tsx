@@ -1,11 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ActiveFilterChips } from '@/components/exercises/ActiveFilterChips';
 import { Chip } from '@/components/ui/Chip';
-import { Field } from '@/components/ui/Field';
-import { IconClose } from '@/components/ui/icons';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import type { Equipment, Muscle } from '@/domain/enums';
 import {screenMargin, space} from '@/theme/tokens';
@@ -13,9 +11,6 @@ import {screenMargin, space} from '@/theme/tokens';
 type Sort = 'alpha' | 'frequent' | 'recent';
 
 interface Props {
-  query: string;
-  onQueryChange: (q: string) => void;
-  onSubmit: () => void;
   sort: Sort;
   onSortChange: (s: Sort) => void;
   muscles: Muscle[];
@@ -27,30 +22,14 @@ interface Props {
   onOpenEquipment: () => void;
 }
 
-/** Search field, sort segmented control and filter chips of the exercises tab (spec 05.1). */
-export function ExerciseListControls({ query, onQueryChange, onSubmit, sort, onSortChange, muscles, equipment, onRemoveMuscle, onRemoveEquipment, onClearAll, onOpenMuscles, onOpenEquipment }: Props) {
+/** Sort segmented control and filter chips of the exercises tab (H-013: search lives in the native header). */
+export function ExerciseListControls({ sort, onSortChange, muscles, equipment, onRemoveMuscle, onRemoveEquipment, onClearAll, onOpenMuscles, onOpenEquipment }: Props) {
   const { t } = useTranslation();
   const muscleLabel = muscles.length > 0 ? t('exercises.filters.withCount', { label: t('exercises.filters.muscle'), count: muscles.length }) : t('exercises.filters.muscle');
   const equipLabel = equipment.length > 0 ? t('exercises.filters.withCount', { label: t('exercises.filters.equipment'), count: equipment.length }) : t('exercises.filters.equipment');
 
   return (
     <View style={styles.top}>
-      <Field
-        value={query}
-        onChangeText={onQueryChange}
-        placeholder={t('exercises.searchPlaceholder')}
-        autoCorrect={false}
-        returnKeyType="search"
-        onSubmitEditing={onSubmit}
-        accessibilityRole="search"
-        right={
-          query ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={t('common.clear')} hitSlop={8} onPress={() => onQueryChange('')}>
-              <IconClose size={16} />
-            </Pressable>
-          ) : null
-        }
-      />
       <SegmentedControl
         options={[
           { key: 'alpha', label: t('exercises.sort.alpha') },

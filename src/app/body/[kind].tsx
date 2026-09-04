@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -64,9 +64,12 @@ export default function BodyDetailScreen() {
 
   if (!isKind(rawKind)) {
     return (
-      <Screen title={t('common.error')}>
-        <EmptyState title={t('common.error')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
-      </Screen>
+      <>
+        <Stack.Screen options={{ title: t('common.error') }} />
+        <Screen>
+          <EmptyState title={t('common.error')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
+        </Screen>
+      </>
     );
   }
   const kind: MeasurementKind = rawKind;
@@ -127,7 +130,15 @@ function BodyDetail({
   const newestFirst = [...entries].reverse();
 
   return (
-    <Screen back title={t(`body.kinds.${kind}`)} accessory={<IconButton icon="plus" label={t('body.addMeasurement')} size={44} onPress={() => entryRef.current?.open({ kind })} />}>
+    <>
+    {/* H-013: native header carries the kind title + add button. */}
+    <Stack.Screen
+      options={{
+        title: t(`body.kinds.${kind}`),
+        headerRight: () => <IconButton icon="plus" label={t('body.addMeasurement')} size={36} onPress={() => entryRef.current?.open({ kind })} />,
+      }}
+    />
+    <Screen>
       <PeriodControl value={period} onChange={onPeriod} options={BODY_PERIODS} />
       <Card>
         <View style={styles.headlineRow}>
@@ -210,6 +221,7 @@ function BodyDetail({
       <MeasurementEntrySheet ref={entryRef} />
       <GoalSheet ref={goalRef} />
     </Screen>
+    </>
   );
 }
 

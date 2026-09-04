@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
@@ -41,9 +41,12 @@ export default function ProgramDetailScreen() {
 
   if (!program) {
     return (
-      <Screen title={t('common.error')} back>
-        <EmptyState title={t('common.error')} cta={{ title: t('common.back'), onPress: goBack }} />
-      </Screen>
+      <>
+        <Stack.Screen options={{ title: t('common.error') }} />
+        <Screen>
+          <EmptyState title={t('common.error')} cta={{ title: t('common.back'), onPress: goBack }} />
+        </Screen>
+      </>
     );
   }
 
@@ -78,8 +81,11 @@ export default function ProgramDetailScreen() {
   };
 
   return (
-    <Screen title={program.name[locale]} back fixed contentContainerStyle={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <>
+    {/* H-013: native header carries the program name. */}
+    <Stack.Screen options={{ title: program.name[locale] }} />
+    <Screen fixed contentContainerStyle={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
         <Text variant="caption" tone="t2">
           {t('routines.programs.pageMeta', { level: t(`profile.experience.${program.level}`), days: program.daysPerWeek, minutes: program.durationMin })}
         </Text>
@@ -128,6 +134,7 @@ export default function ProgramDetailScreen() {
         <Button title={alreadySaved ? t('routines.programs.saveAgain') : t('routines.programs.save')} variant={alreadySaved ? 'secondary' : 'primary'} size="lg" onPress={onSave} />
       </View>
     </Screen>
+    </>
   );
 }
 

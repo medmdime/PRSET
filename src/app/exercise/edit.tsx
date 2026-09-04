@@ -1,12 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
-import { Screen, ModalHeader } from '@/components/ui/Screen';
+import { Screen } from '@/components/ui/Screen';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { IconCamera } from '@/components/ui/icons';
@@ -109,16 +109,17 @@ export default function ExerciseEditScreen() {
   };
 
   return (
-    <Screen
-      fixed
-      header={
-        <ModalHeader
-          title={params.id ? t('exercises.form.editTitle') : t('exercises.form.newTitle')}
-          leading={<Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />}
-          trailing={<Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />}
-        />
-      }
-    >
+    <>
+    {/* H-013: compact editor header — Annuler / Enregistrer live in the
+        native header instead of the custom ModalHeader. */}
+    <Stack.Screen
+      options={{
+        title: params.id ? t('exercises.form.editTitle') : t('exercises.form.newTitle'),
+        headerLeft: () => <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />,
+        headerRight: () => <Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />,
+      }}
+    />
+    <Screen fixed>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text variant="caption" tone="t3">
@@ -219,6 +220,7 @@ export default function ExerciseEditScreen() {
         </View>
       </Sheet>
     </Screen>
+    </>
   );
 }
 

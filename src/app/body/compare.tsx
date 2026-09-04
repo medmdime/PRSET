@@ -2,7 +2,7 @@
 // Photos stay on device; export captures at 1080x1350, writes a PNG to the library
 // on explicit export, then opens the share sheet.
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as MediaLibrary from 'expo-media-library';
 import React, { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -97,11 +97,15 @@ export default function CompareScreen() {
   };
 
   return (
-    <Screen
-      title={t('photos.compareTitle')}
-      back={() => router.back()}
-      accessory={<Button title={t('photos.export')} variant="ghost" size="sm" disabled={exporting} onPress={onExport} />}
-    >
+    <>
+    {/* H-013: native header carries the title + export action. */}
+    <Stack.Screen
+      options={{
+        title: t('photos.compareTitle'),
+        headerRight: () => <Button title={t('photos.export')} variant="ghost" size="sm" disabled={exporting} onPress={onExport} />,
+      }}
+    />
+    <Screen>
       {exporting ? <ActivityIndicator /> : null}
       <CompareSlider ref={exportRef} left={left} right={right} leftLabel={chipLabel(left, weightUnit, locale)} rightLabel={chipLabel(right, weightUnit, locale)} watermark={watermark} />
       <Text variant="caption" tone="t3" align="center">
@@ -115,5 +119,6 @@ export default function CompareScreen() {
       <Button title={t('photos.swap')} variant="ghost" size="sm" onPress={() => setSwapped((v) => !v)} />
       <Toggle label={t('photos.watermark')} value={watermark} onValueChange={(v) => setSettings({ photoWatermark: v })} />
     </Screen>
+    </>
   );
 }

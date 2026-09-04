@@ -95,6 +95,7 @@ export default function AllRecordsScreen() {
         removeClippedSubviews
         ListEmptyComponent={<EmptyState title={t('records.empty')} />}
         contentContainerStyle={styles.list}
+        contentInsetAdjustmentBehavior="automatic"
         onEndReached={() => setLimit((n) => n + RECORDS_PAGE)}
         onEndReachedThreshold={0.4}
       />

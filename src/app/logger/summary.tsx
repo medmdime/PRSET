@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { format } from 'date-fns';
@@ -170,17 +170,16 @@ export default function SummaryScreen() {
     setDraft({ photos: next });
   };
   return (
-    <Screen
-      title={
-        // G-068: layout wrapper only — never an accessible element, so
-        // Retour / Résumé / Enregistrer stay separate accessible elements.
-        <View style={styles.titleRow} accessible={false}>
-          <Button title={t('common.back')} variant="ghost" size="sm" onPress={() => router.back()} />
-          <Text variant="screenTitle">{t('workout.summary.title')}</Text>
-        </View>
-      }
-      accessory={<Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} disabled={saving} loading={saving} />}
-    >
+    <>
+    {/* H-013: native header carries the title + Enregistrer (the custom
+        title row with its separate Retour button is gone — the native back
+        chevron returns to the logger). */}
+    <Stack.Screen
+      options={{
+        headerRight: () => <Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} disabled={saving} loading={saving} />,
+      }}
+    />
+    <Screen>
       <SummaryTextInputs kind="title" initialTitle={draft.title} initialDescription={draft.description ?? ''} textRef={textRef} />
       <Pressable onPress={() => setPicker('start')} accessibilityRole="button" style={styles.dateRow}>
         <Text variant="caption">
@@ -205,6 +204,7 @@ export default function SummaryScreen() {
       <Button title={t('workout.summary.save')} variant="primary" size="lg" onPress={onSave} disabled={saving} loading={saving} />
       {sheet ? <UpdateRoutineSheet routineName={sheet.name} diffs={sheet.diffs} onConfirm={() => { try { routinesRepo.applyWorkoutToRoutine(db, sheet.routineId, sheet.workoutId); } catch { /* keep */ } const w = sheet.workoutId; setSheet(null); go(doneCount, w); }} onCancel={() => { const w = doneId ?? sheet.workoutId; setSheet(null); go(doneCount, w); }} /> : null}
     </Screen>
+    </>
   );
 }
 

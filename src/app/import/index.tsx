@@ -2,7 +2,7 @@
 // screen spec 09). The picker runs on "Choisir le fichier"; parsing happens
 // in memory and nothing is written before confirmation.
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -13,6 +13,7 @@ import { useImportData } from '@/components/import/use-import-data';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { IconButton } from '@/components/ui/IconButton';
 import { IconDumbbell, IconFileText } from '@/components/ui/icons';
 import { Progress } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
@@ -210,7 +211,16 @@ export default function ImportScreen() {
   };
   const steps = [1, 2, 3, 4].map((n) => ({ n, label: t(`import.tutorial.${source}.step${n}` as 'import.tutorial.hevy.step1') }));
   return (
-    <Screen title={t('import.title', { source: sourceLabel(source) })} back={goTutorialBack}>
+    <>
+    {/* H-013: the tutorial step-back resets the flow state instead of
+        popping the route, so it needs a custom headerLeft. */}
+    <Stack.Screen
+      options={{
+        title: t('import.title', { source: sourceLabel(source) }),
+        headerLeft: () => <IconButton icon="chevron-left" label={t('common.back')} size={36} onPress={goTutorialBack} />,
+      }}
+    />
+    <Screen>
       <Text variant="hSm">{t('import.tutorial.title', { source: sourceLabel(source) })}</Text>
       {steps.map((step) => (
         <View key={step.label} style={styles.step}>
@@ -230,6 +240,7 @@ export default function ImportScreen() {
       <Button title={t('import.pickFile')} size="lg" onPress={() => void onPickFile()} />
       {from != null ? <Button title={t('import.startFresh')} variant="ghost" size="md" onPress={goFresh} /> : null}
     </Screen>
+    </>
   );
 }
 

@@ -1,7 +1,7 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
-import { useRouter } from 'expo-router';
+import { useRouter, Stack } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -89,12 +89,18 @@ export default function EditProfileScreen() {
   };
 
   return (
-    <Screen
-      title={t('profile.edit.title')}
-      accessory={<Button title={t('common.save')} size="sm" disabled={!canSave} haptic="light" onPress={onSave} />}
-    >
+    <>
+    {/* H-013: compact editor header — Annuler / Enregistrer live in the
+        native header instead of the content. */}
+    <Stack.Screen
+      options={{
+        title: t('profile.edit.title'),
+        headerLeft: () => <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />,
+        headerRight: () => <Button title={t('common.save')} size="sm" disabled={!canSave} haptic="light" onPress={onSave} />,
+      }}
+    />
+    <Screen>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
-        <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />
         <View style={styles.avatar}>
           <Avatar uri={avatarUri} name={displayName.trim() || username.trim() || '?'} size={96} />
           <Button
@@ -197,6 +203,7 @@ export default function EditProfileScreen() {
         </Sheet>
       </KeyboardAvoidingView>
     </Screen>
+    </>
   );
 }
 
