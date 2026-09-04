@@ -699,7 +699,8 @@
       },
       "birthDate": "Date de naissance",
       "birthDateHint": "16 ans minimum. Servira aux statistiques comparatives.",
-      "toastSaved": "Profil enregistré"
+      "toastSaved": "Profil enregistré",
+      "linkError": "Lien invalide"
     },
     "goals": {
       "muscle": "Prendre du muscle",
