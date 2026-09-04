@@ -527,12 +527,6 @@
       "link": "Copier le lien",
       "copied": "Lien copié",
       "tooLarge": "Routine trop lourde pour un lien — envoie le fichier"
-    },
-    "import": {
-      "title": "Ajouter à mes routines",
-      "add": "Ajouter",
-      "invalid": "Ce fichier de routine est invalide",
-      "added": "Routine ajoutée à tes routines"
     }
   },
   "exercises": {
