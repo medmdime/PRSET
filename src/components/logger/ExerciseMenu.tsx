@@ -67,9 +67,16 @@ export function ExerciseMenu({
   const [barChoice, setBarChoice] = useState(initialChoice);
   const [customBar, setCustomBar] = useState(initialChoice === 'custom' && savedBar != null ? String(savedBar).replace('.', ',') : '');
   const customValid = isValidBar(Number(customBar.replace(',', '.')));
+  // H-019: a sub-sheet action ends the whole menu, not just the sub-sheet —
+  // the host closes a beat after the child so the two native dismissals do
+  // not overlap (same 250 ms the routine editor uses in the other direction).
+  const closeAll = (child: React.RefObject<SheetHandle | null>) => {
+    child.current?.dismiss();
+    setTimeout(onClose, 250);
+  };
   const saveBar = (kg: number) => {
     setExercisePrefs(db, exerciseId, { barKg: kg });
-    barRef.current?.dismiss();
+    closeAll(barRef);
   };
   return (
     <View style={styles.container}>
@@ -114,7 +121,7 @@ export function ExerciseMenu({
           title={t('common.save')}
           onPress={async () => {
             await setExerciseNote(workoutExerciseId, noteDraft || null);
-            noteRef.current?.dismiss();
+            closeAll(noteRef);
           }}
         />
       </Sheet>

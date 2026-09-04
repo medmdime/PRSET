@@ -35,7 +35,7 @@ export const DARK = {
 
   primary: '#FFFFFF', // the action is WHITE on black
   ink: '#000000', // text on the action
-  nav: '#D9C58B', // Warm Sand — ONLY the active tab
+  nav: '#FFFFFF', // H-002: the active tab reads in t1 — no warm accent since 2026-09-04
 
   // Set semantics: a status, never a decoration.
   success: '#31C431', // validated set
@@ -72,7 +72,7 @@ export const LIGHT = {
 
   primary: '#000000',
   ink: '#FFFFFF',
-  nav: '#8A6D1F', // darkened Warm Sand: it has to hold on white
+  nav: '#000000', // H-002: t1 on white — no warm accent
 
   // The MEANING does not change — only the lightness adapts to the ground.
   success: '#1A8F1A',
@@ -195,17 +195,19 @@ export const GLOW = {
 } as const;
 
 /**
- * Lava nappe geometry (H-006): 420-pt top region, one 52-pt GPU blur over
- * four blobs, blob opacity per register. Numbers only — no colour.
+ * Lava nappe geometry (H-006, H-018): 420-pt top region, one 44-pt GPU blur
+ * over four full-opacity blobs, blob opacity per register. Numbers only — no
+ * colour. Board: blobs are full-opacity circles blurred 48–58 px; the 44-pt
+ * single-canvas blur is the performance-adjusted equivalent.
  */
 export const GLOW_SURFACE = {
   /** Canvas height on phones (the board's 560-pt top region, above the fold). */
   height: 420,
   /** Single Skia blur over the four blobs (board: 48–58 px). */
-  blur: 52,
-  /** Blob opacity: blobs stay behind cards so text contrast is unchanged. */
-  opacityDark: 0.85,
-  opacityLight: 0.35,
+  blur: 44,
+  /** Blob opacity: full strength in dark so the nappe reads like the board. */
+  opacityDark: 1,
+  opacityLight: 0.6,
   /** The vertical fade mask holds the blobs fully opaque down to 60 % of the height. */
   maskOpaqueStop: 0.6,
 } as const;
@@ -214,6 +216,19 @@ export const GLOW_SURFACE = {
 export const GLOW_MASK = {
   solid: 'rgba(255,255,255,1)',
   clear: 'rgba(255,255,255,0)',
+} as const;
+
+/**
+ * Translucent chrome card material (H-018, from
+ * `design/PRSET-Planche.dc.html`: `background: rgba(10,10,12,.52);
+ * backdrop-filter: blur(22px) saturate(1.5); border: 1px solid
+ * rgba(255,255,255,.16)`). The fill and hairline live in the palette
+ * (`chrome` + `line`, themed per register); only the blur number lives here.
+ * `expo-blur` has no saturate step — intensity 22 is the whole effect.
+ */
+export const CHROME_CARD = {
+  /** `BlurView` intensity under the chrome fill (board: 22 px). */
+  blur: 22,
 } as const;
 
 export const GRADIENTS = {
@@ -273,9 +288,6 @@ export function veilFromRgb(rgb: string, alpha: number = AVATAR_VEIL_ALPHA): str
   if (!m) return withAlpha('#FFFFFF', alpha);
   return `rgba(${m[1]},${m[2]},${m[3]},${alpha})`;
 }
-
-/** Gold of the PR badge / celebration disc. */
-export const GOLD = '#F2B92C';
 
 /** Shadow colour for the raised centre tab disc (dark only). */
 export const SHADOW = '#000000';

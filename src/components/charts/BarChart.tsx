@@ -43,10 +43,10 @@ type Anim = typeof ANIM;
 
 function GoalLine({ y, left, right, color, bg, font, label }: { y: number; left: number; right: number; color: string; bg: string; font: ReturnType<typeof useFont>; label: string }) {
   const path = useMemo(() => {
-    const p = Skia.Path.Make();
-    p.moveTo(left, y);
-    p.lineTo(right, y);
-    return p;
+    const b = Skia.PathBuilder.Make();
+    b.moveTo(left, y);
+    b.lineTo(right, y);
+    return b.build();
   }, [left, right, y]);
   const width = font ? font.measureText(label).width : 0;
   // Right-aligned label above the dotted line on a `c.bg` rect (2-pt padding)

@@ -32,6 +32,19 @@ built from the design system whose sources are in `design/ds-*.mjs` and whose ca
 - 4-pt grid (`space`), screen margins 16, cards radius 16, inputs 12, sheets 24 top, pills 999.
 - Touch ≥ 44, **48 in the logger**. Row height of a SetRow = 48. Numeric keys 72 × 56.
 
+## Card materials (H-018)
+
+- `opaque` (default): the `s1`/`s2` veil + hairline. Everywhere except the glow nappe.
+- `chrome` (`Card material="chrome"`): the board's translucent chrome — static
+  `BlurView` intensity 22 (`CHROME_CARD.blur`) under the themed `chrome` fill
+  (`rgba(10,10,12,.52)` dark / `rgba(255,255,255,.72)` light) + hairline, so the
+  nappe shows through like the board. Only on glow screens, above the fold:
+  hub active-workout card, first 3 routine cards (hub + routines tab, incl. the
+  explorer card), first 3 home workout cards, profile counters, summary stats +
+  records. Other cards keep `s1`. ≤ ~6 BlurViews per screen; lists pass chrome
+  to the first 3 rows only. `reduceTransparency` renders chrome solid (no blur).
+  The celebration record list stays uncarded (black ground in both registers).
+
 ## Materials & motion (spec 11.5, 11.7 — unchanged)
 
 - Tab bar, logger app bar and the minimised-workout banner are translucent blurred chrome
@@ -97,3 +110,5 @@ older paragraph of this file, this table wins; fix the token.**
 | Toast | `Card level={2}`, radius 14, bottom inset + 88 |
 
 Onboarding step titles stay `type.h` 24 (spec 01); the 34-pt screen title is for tab and detail screens.
+
+- **No warm accent since 2026-09-04 (H-002):** the active tab uses `t1`; the celebration disc, PR badge and confetti are ink/paper. The only remaining warm hex is the 15 kg plate colour (IWF standard), which is a fact, not an accent.

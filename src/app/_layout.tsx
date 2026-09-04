@@ -35,6 +35,7 @@ import { ThemeFade } from '@/theme/ThemeFade';
 import { useAppFonts } from '@/theme/fonts';
 import { WorkoutPresentationProvider } from '@/components/logger/WorkoutPresentationProvider';
 import { space, fonts } from '@/theme/tokens';
+import { headerBlur } from '@/components/navigation/native-header';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -135,7 +136,7 @@ function Root() {
   // chevron-only equivalent.
   const nativeHeaders = {
     headerTransparent: true,
-    headerBlurEffect: (scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight') as 'systemChromeMaterialDark' | 'systemChromeMaterialLight',
+    ...headerBlur(scheme),
     headerTintColor: c.t1,
     headerBackButtonDisplayMode: 'minimal' as const,
     headerLargeTitle: true,
@@ -225,9 +226,15 @@ function Root() {
   );
 }
 
+// i18n must exist before the first render: the root stack already reads
+// `t()` for its header titles, and a late init logs NO_I18NEXT_INSTANCE on
+// every screen (LogBox banner). The settings store is synchronous (MMKV), so
+// the stored language is known at module load; switches still go through the
+// effect below (G-060).
+initI18n(useSettings.getState().language);
+
 export default function RootLayout() {
   const language = useSettings((s) => s.language);
-  // Side effect, not render work: initialise (or switch) i18n after commit (G-060).
   useEffect(() => {
     initI18n(language);
   }, [language]);

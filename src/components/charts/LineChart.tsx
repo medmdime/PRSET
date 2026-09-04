@@ -85,10 +85,10 @@ function AreaGradient({ points, chartBounds, color, animate }: { points: PointsA
 
 function GoalLine({ y, left, right, color, font, label }: { y: number; left: number; right: number; color: string; font: ReturnType<typeof useFont>; label: string }) {
   const path = useMemo(() => {
-    const p = Skia.Path.Make();
-    p.moveTo(left, y);
-    p.lineTo(right, y);
-    return p;
+    const b = Skia.PathBuilder.Make();
+    b.moveTo(left, y);
+    b.lineTo(right, y);
+    return b.build();
   }, [left, right, y]);
   const width = font ? font.measureText(label).width : 0;
   return (
@@ -107,10 +107,10 @@ function ChartCursor({ state, bounds, color, guideColor }: { state: PressCursorS
   const opacity = useDerivedValue(() => (state.isActive.get() ? 1 : 0));
   const guide = useDerivedValue(() => {
     const b = bounds.get();
-    const p = Skia.Path.Make();
-    p.moveTo(x.get(), b.top);
-    p.lineTo(x.get(), b.bottom);
-    return p;
+    const builder = Skia.PathBuilder.Make();
+    builder.moveTo(x.get(), b.top);
+    builder.lineTo(x.get(), b.bottom);
+    return builder.build();
   });
   return (
     <>

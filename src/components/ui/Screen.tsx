@@ -1,4 +1,5 @@
-import React from 'react';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
+import React, { useContext, useState } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -94,11 +95,24 @@ export function Screen({
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
+  // H-021: the native stack publishes its live header height (0 when the
+  // screen is chromeless: onboarding, logger, custom app bars). Scroll views
+  // are already inset by the transparent header through
+  // `contentInsetAdjustmentBehavior="automatic"`, so they only keep a small
+  // gap; fixed screens carry the header height themselves. Before this the
+  // status-bar inset was added on top of the automatic one (double gap under
+  // every large title).
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  // Expanded large-title height = the largest value seen (it shrinks while
+  // the title collapses, the content origin does not move).
+  const [expandedHeader, setExpandedHeader] = useState(headerHeight);
+  if (headerHeight > expandedHeader) setExpandedHeader(headerHeight);
+  const topPad = headerHeight > 0 ? (fixed ? headerHeight + space.sm : space.sm) : insets.top + 8;
 
   if (fixed) {
     return (
       <View
-        style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
+        style={[styles.fill, { backgroundColor: c.bg, paddingTop: topPad, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
       >
         {glow ? <GlowBackground /> : null}
         {header ? <View style={styles.margins}>{header}</View> : null}
@@ -107,29 +121,31 @@ export function Screen({
     );
   }
   if (glow) {
-    // The glow stays pinned above the fold while the list scrolls over it:
-    // the ScrollView itself is transparent, the page background stays c.bg.
+    // H-023: the ScrollView must be the screen's first descendant for the
+    // native large title to collapse (RNScreens walks the first-child chain
+    // to find the scroll view). The nappe therefore lives inside the scroll
+    // content, anchored to the screen top through the expanded header height
+    // (the largest value the stack reported), and scrolls away with the
+    // content like a hero.
     return (
-      <View style={[styles.fill, { backgroundColor: c.bg }]}>
-        <GlowBackground />
-        <ScrollView
-          {...rest}
-          style={[styles.fill, style]}
-          contentContainerStyle={[styles.margins, { paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
-          contentInsetAdjustmentBehavior="automatic"
-          keyboardShouldPersistTaps="handled"
-        >
-          {header}
-          {children}
-        </ScrollView>
-      </View>
+      <ScrollView
+        {...rest}
+        style={[styles.fill, { backgroundColor: c.bg }, style]}
+        contentContainerStyle={[styles.margins, { paddingTop: topPad, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+      >
+        <GlowBackground style={{ top: -(expandedHeader + (headerHeight > 0 ? 0 : insets.top + 8)) }} />
+        {header}
+        {children}
+      </ScrollView>
     );
   }
   return (
     <ScrollView
       {...rest}
       style={[styles.fill, { backgroundColor: c.bg }, style]}
-      contentContainerStyle={[styles.margins, { paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
+      contentContainerStyle={[styles.margins, { paddingTop: topPad, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
     >

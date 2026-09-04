@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { GOLD, GLOW, radius } from '@/theme/tokens';
+import { GLOW, radius } from '@/theme/tokens';
 import { spring } from '@/theme/motion';
 
 function Piece({ index, color, left }: { index: number; color: string; left: number }) {
@@ -20,7 +20,7 @@ function Piece({ index, color, left }: { index: number; color: string; left: num
 
 export function CelebrationConfetti({ count = 14 }: { count?: number }) {
   const { c } = useTheme();
-  const colors = [GOLD, c.t1, GLOW.pink];
+  const colors = [c.t1, c.t3, GLOW.pink];
   return (
     <View style={styles.wrap} pointerEvents="none">
       {Array.from({ length: count }).map((_, i) => (

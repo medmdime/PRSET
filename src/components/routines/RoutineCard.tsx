@@ -22,7 +22,7 @@ import { space } from '@/theme/tokens';
 
 import { RoutineMenu } from './RoutineMenu';
 
-export function RoutineCard({ routine, onStart, onMove, onShare }: { routine: RoutineTree; onStart: () => void; onMove: (routineId: string) => void; onShare: (routineId: string) => void }) {
+export function RoutineCard({ routine, onStart, onMove, onShare, chrome }: { routine: RoutineTree; onStart: () => void; onMove: (routineId: string) => void; onShare: (routineId: string) => void; chrome?: boolean }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const router = useRouter();
@@ -50,7 +50,7 @@ export function RoutineCard({ routine, onStart, onMove, onShare }: { routine: Ro
   // "il y a il y a 3 j"). Use it directly.
   const last = routine.lastUsedAt ? relativeDays(routine.lastUsedAt, now, locale) : t('routines.card.neverUsed');
   return (
-    <Card>
+    <Card material={chrome ? 'chrome' : 'opaque'}>
       <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} onPress={() => router.push({ pathname: '/routine/[id]', params: { id: routine.id } })}>
         <Text variant="hSm">{routine.title}</Text>
         <Text variant="caption" tone="t3" numberOfLines={2}>

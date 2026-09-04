@@ -10,7 +10,7 @@ import { space } from '@/theme/tokens';
 export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durationS: number; volumeKg: number; recordCount: number; unit: WeightUnit }) {
   const { t } = useTranslation();
   return (
-    <Card style={styles.stats}>
+    <Card material="chrome" style={styles.stats}>
       <View style={styles.col}>
         {/* T-111: values wrap to two lines at 130 % font scale, never truncate. */}
         <Text variant="numLg" tabular numberOfLines={2} style={styles.value}>

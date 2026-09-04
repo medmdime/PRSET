@@ -32,7 +32,9 @@ export const Sheet = forwardRef<SheetHandle, SheetProps>(function Sheet(
   // the keyboard by itself, so no KeyboardAvoidingView and no special
   // text input are needed; `scrim` stays in the props only so callers keep
   // compiling (the OS draws its own backdrop). The modal presentation
-  // confines VoiceOver to the sheet while open.
+  // confines VoiceOver to the sheet while open. `onDismiss` is an alias of
+  // `onClose` in the drop-in (types.d.ts), so it is wired once — wiring both
+  // fired every dismiss callback twice (H-019).
   { snapPoints = DEFAULT_SNAP, detached = false, title, onDismiss, children },
   ref,
 ) {
@@ -53,7 +55,6 @@ export const Sheet = forwardRef<SheetHandle, SheetProps>(function Sheet(
       index={-1}
       enablePanDownToClose
       onClose={onDismiss}
-      onDismiss={onDismiss}
       backgroundStyle={[styles.bg, { backgroundColor: c.s2, borderColor: c.line }]}
       style={detached ? styles.detached : undefined}
     >

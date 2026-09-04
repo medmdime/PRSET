@@ -27,9 +27,11 @@ interface WorkoutCardProps {
   onEdit?: () => void
   onDelete?: () => void
   compact?: boolean
+  /** H-018: chrome over the glow for the first rows only (≤ ~6 BlurViews per screen). */
+  chrome?: boolean
 }
 
-export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, onMenu, onShare, onEdit, onDelete, compact }: WorkoutCardProps) {
+export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, onMenu, onShare, onEdit, onDelete, compact, chrome }: WorkoutCardProps) {
   const { t } = useTranslation()
   const locale = useLocale()
   const router = useRouter()
@@ -87,7 +89,7 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
   if (compact) {
     return (
       <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } })}>
-        <Card style={styles.compact}>
+        <Card material={chrome ? 'chrome' : 'opaque'} style={styles.compact}>
           <View style={styles.compactRow}>
             <Text variant="headline" numberOfLines={1} style={styles.title}>
               {workout.title}
@@ -115,7 +117,7 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
   return (
     <View style={styles.shell}>
       <PressableScale accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityActions={actions} onAccessibilityAction={onAction} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } })}>
-        <Card style={styles.card}>
+        <Card material={chrome ? 'chrome' : 'opaque'} style={styles.card}>
           <View style={styles.header}>
             <Text variant="headline" numberOfLines={1} style={styles.title}>
               {workout.title}
