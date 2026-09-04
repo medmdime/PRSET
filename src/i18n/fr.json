@@ -134,7 +134,8 @@
       "km": "Km",
       "plusKg": "+Kg",
       "minusKg": "−Kg",
-      "check": "✓"
+      "check": "✓",
+      "rpe": "RPE"
     },
     "setTypes": {
       "W": "Échauffement",
