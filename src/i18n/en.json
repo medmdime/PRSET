@@ -1376,7 +1376,8 @@
     "mollets": "Calves",
     "adducteurs_abducteurs": "Adductors / abductors",
     "cardio": "Cardio",
-    "corps_entier": "Full body"
+    "corps_entier": "Full body",
+    "autre": "Other"
   },
   "muscleGroups": {
     "pectoraux": "Chest",
