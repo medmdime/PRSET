@@ -64,6 +64,14 @@ export function clampSlider(x: number, width: number): number {
   return Math.min(width, Math.max(0, x));
 }
 
+/** Damped overshoot for the comparator divider (spec 07 §B7): past an edge the finger keeps a fraction of the travel; release snaps back to the clamp with `spring('ui')`. */
+export function rubberBandSlider(x: number, width: number, factor = 0.35): number {
+  if (!(width > 0)) return 0;
+  if (x < 0) return x * factor;
+  if (x > width) return width + (x - width) * factor;
+  return x;
+}
+
 /** One-letter pose chip for the B5 grid tile (spec 07.5: F / P / D). */
 export function poseShortLabel(pose: PhotoPose): 'F' | 'P' | 'D' {
   return pose === 'front' ? 'F' : pose === 'side' ? 'P' : 'D';

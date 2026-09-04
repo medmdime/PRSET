@@ -187,7 +187,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-042 | Measurement entry and goal sheets to spec | G-001, G-002 | S | done |
 | G-043 | Measurement detail screen to spec (back, chart a11y, goal reached, skeleton, history rule + trash, raw points, goal key) | G-001, G-002 | S | done |
 | G-044 | Progress photos grid, tile, viewer and add sheet to spec | G-001, G-002 | S | done |
-| G-045 | Photo compare screen and slider to spec | G-001, G-002 | S | todo |
+| G-045 | Photo compare screen and slider to spec | G-001, G-002 | S | done |
 | G-046 | Weigh-in reminder sheet, notifications page explainer, previews, time picker | G-001, G-002 | S | done |
 | G-047 | Settings › Séance page to spec (Autre bar, rest wheel, sound preview, plate inventory sheet) | G-001, G-002 | S | done |
 | G-048 | Google backup card and backup page to spec (intro block, Google button, restore entry, rows, totals, double confirm, Wi-Fi toggle, feedback, error keys, offline banner) | G-001, G-002 | S | done |
