@@ -3,6 +3,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ExerciseRow } from '@/components/exercises/ExerciseRow';
+import { EXERCISE_HEADER_H, EXERCISE_ROW_H } from '@/components/exercises/exercise-list-layout';
 import type { ExerciseView } from '@/catalog/types';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -10,8 +11,8 @@ import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';
 import {screenMargin, space} from '@/theme/tokens';
 
-export const ROW_H = 56;
-export const HEADER_H = 24;
+export const ROW_H = EXERCISE_ROW_H;
+export const HEADER_H = EXERCISE_HEADER_H;
 
 export interface ListItem {
   key: string;
