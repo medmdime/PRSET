@@ -1,6 +1,6 @@
 # I-013 · Onboarding: a « Soutenir PRSET » step with the three amounts, skippable
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** G-063, H-008
 - **Spec:** `specs/01` (onboarding), `specs/13-monetisation.md` (5 € · 10 € · 20 €, one-time, never a paywall), `docs/screens/01-onboarding.md`

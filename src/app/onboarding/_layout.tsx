@@ -9,6 +9,7 @@ export default function OnboardingLayout() {
       <Stack.Screen name="permissions" />
       <Stack.Screen name="import" />
       <Stack.Screen name="backup" />
+      <Stack.Screen name="support" />
       <Stack.Screen name="done" options={{ gestureEnabled: false }} />
     </Stack>
   );
