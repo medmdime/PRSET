@@ -79,7 +79,7 @@ export function LoggerHeader({
           {chrono}
         </Text>
       </View>
-      <Button title={finishTitle ?? t('workout.finish')} variant="success" size="sm" onPress={onFinish} />
+      <Button title={finishTitle ?? t('workout.finish')} variant="success" size="sm" haptic="light" onPress={onFinish} />
       <IconButton icon={<IconMoreHorizontal size={20} color={c.t3} />} label={t('common.moreActions')} onPress={onMenu} size={44} />
     </View>
   );

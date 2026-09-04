@@ -81,7 +81,7 @@ export default function EditProfileScreen() {
   return (
     <Screen
       title={t('profile.edit.title')}
-      accessory={<Button title={t('profile.edit.save')} size="sm" disabled={!canSave} onPress={onSave} />}
+      accessory={<Button title={t('profile.edit.save')} size="sm" disabled={!canSave} haptic="light" onPress={onSave} />}
     >
       <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />
       <View style={styles.avatar}>

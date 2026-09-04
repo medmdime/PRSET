@@ -129,6 +129,7 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
         <Field label={t('workout.block.note')} value={noteDraft} onChangeText={setNoteDraft} placeholder={t('workout.block.notePlaceholder')} />
         <Button
           title={t('common.save')}
+          haptic="light"
           onPress={async () => {
             await setExerciseNote(workoutExerciseId, noteDraft || null);
             noteRef.current?.dismiss();

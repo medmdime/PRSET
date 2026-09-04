@@ -125,7 +125,7 @@ export default function MappingScreen() {
           />
         );
       })}
-      <Button title={t('import.import', { count: parsed.workouts.length })} size="lg" disabled={unresolved > 0} onPress={onImport} />
+      <Button title={t('import.import', { count: parsed.workouts.length })} size="lg" disabled={unresolved > 0} haptic="light" onPress={onImport} />
     </Screen>
   );
 }
