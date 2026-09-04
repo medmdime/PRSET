@@ -1,6 +1,6 @@
 # G-028 · Custom exercise editor to spec
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/05-exercises.md` §Editor
@@ -25,11 +25,14 @@ Make the custom exercise editor match the spec form. Every numbered item is inde
 
 ## Acceptance criteria
 
-- [ ] `grep -n "drizzle-orm" src/app/exercise/edit.tsx src/hooks/use-exercise-edit.ts` → 0.
-- [ ] `grep -n "exercises.form.barWeight\|common.takePhoto\|screenMargin" src/app/exercise/edit.tsx` ≥ 3; `grep -n "helper\|common.validate" src/components/exercises/EnumPicker.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "drizzle-orm" src/app/exercise/edit.tsx src/hooks/use-exercise-edit.ts` → 0.
+- [x] `grep -n "exercises.form.barWeight\|common.takePhoto\|screenMargin" src/app/exercise/edit.tsx` ≥ 3; `grep -n "helper\|common.validate" src/components/exercises/EnumPicker.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Added `getCustomExercise(db, id)` in the repo; screen loads via it and `hasDuplicateName(db, …)` now reads customs through `listCustomExercises` (repo only, no `drizzle-orm` in screen/hook). Equipment default is now `autre` per spec; archive uses the destructive variant.
+- Name rule lives in `src/domain/exercise-name.ts` (`isValidExerciseName`, tested); `EnumPicker` gained trigger a11y, radio/check rows, search > 10 options, `common.validate` footer, `common.none` empty state and `helper` lines.
+- `bun run check` green (543 pass, 0 fail, eslint 0 problems).
+- // TODO(visual): header Annuler/Enregistrer accessory row, 96px photo tile and EnumPicker sheet rows need a human eye on device.
