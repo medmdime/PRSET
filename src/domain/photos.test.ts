@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { clampSlider, compareDelta, groupPhotosByMonth, orderForCompare, type PhotoLike } from './photos';
+import { clampSlider, compareDelta, groupPhotosByMonth, orderForCompare, poseShortLabel, type PhotoLike } from './photos';
 
 const p = (id: string, takenAt: number, weightKg: number | null = null): PhotoLike => ({ id, takenAt, pose: 'front', weightKg });
 
@@ -55,5 +55,13 @@ describe('clampSlider', () => {
     expect(clampSlider(400, 300)).toBe(300);
     expect(clampSlider(120, 300)).toBe(120);
     expect(clampSlider(50, 0)).toBe(0);
+  });
+});
+
+describe('poseShortLabel', () => {
+  test('front/side/back map to F/P/D', () => {
+    expect(poseShortLabel('front')).toBe('F');
+    expect(poseShortLabel('side')).toBe('P');
+    expect(poseShortLabel('back')).toBe('D');
   });
 });
