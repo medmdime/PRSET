@@ -52,7 +52,7 @@ export function TierPicker({ options, selected, onSelect }: TierPickerProps) {
               style={styles.cell}
             >
               <Card style={[styles.card, checked ? { borderColor: c.edge, borderWidth: 2 } : null]}>
-                <Text style={styles.emoji}>{EMOJI[opt.tier]}</Text>
+                <Text variant="emoji" align="center">{EMOJI[opt.tier]}</Text>
                 <Text variant="headline" align="center">
                   {name(opt.tier)}
                 </Text>
@@ -75,6 +75,5 @@ const styles = StyleSheet.create({
   label: { marginTop: space.xl, marginBottom: space.sm },
   row: { flexDirection: 'row', gap: space.sm, alignItems: 'stretch' },
   cell: { flex: 1 },
-  card: { minHeight: 120, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  emoji: { fontSize: 28, lineHeight: 34 },
+  card: { minHeight: 120, alignItems: 'center', justifyContent: 'center', gap: space.xxs },
 });

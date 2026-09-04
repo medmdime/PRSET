@@ -47,7 +47,7 @@ export function RecordsCard({ records }: { records: PersonalRecord[] }) {
     <Card>
       <View style={styles.header}>
         <Text variant="headline">{t('dashboard.records.title')}</Text>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/profile/records' as never)}>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/profile/records')}>
           <Text variant="caption" tone="t2">
             {t('common.seeAll')}
           </Text>
@@ -85,5 +85,5 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   body: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56 },
-  main: { flex: 1, gap: 2 },
+  main: { flex: 1, gap: space.xxs },
 });

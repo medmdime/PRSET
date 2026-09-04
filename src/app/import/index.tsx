@@ -27,7 +27,7 @@ import type { ImportSource } from '@/domain/enums';
 import { useImportStore } from '@/store/import';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 function isSource(value: string | undefined): value is ImportSource {
   return value === 'hevy' || value === 'strong';
@@ -100,7 +100,7 @@ export default function ImportScreen() {
       notifyTitle: t('import.progress.notificationTitle'),
       notifyBody: (n) => t('import.progress.notificationBody', { count: n, source: sourceLabel(parsed.source) }),
     });
-    router.push('/import/progress' as never);
+    router.push('/import/progress');
   };
 
   if (status === 'error') {
@@ -150,7 +150,7 @@ export default function ImportScreen() {
         <Button
           title={toMap > 0 ? t('import.mapCta', { count: toMap }) : t('import.import', { count: parsed.workouts.length })}
           size="lg"
-          onPress={() => (toMap > 0 ? router.push('/import/mapping' as never) : onImportDirect())}
+          onPress={() => (toMap > 0 ? router.push('/import/mapping') : onImportDirect())}
         />
         <Button title={t('import.otherFile')} variant="ghost" size="sm" onPress={() => useImportStore.getState().reset()} />
       </Screen>
@@ -239,6 +239,6 @@ const styles = StyleSheet.create({
   rowInner: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   rowLabel: { flex: 1 },
   step: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  pill: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  pill: { width: 24, height: 24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   stepText: { flex: 1 },
 });

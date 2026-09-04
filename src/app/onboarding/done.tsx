@@ -9,7 +9,7 @@ import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { Text } from '@/components/ui/Text';
 import { useSettings } from '@/store/settings';
 import { spring } from '@/theme/motion';
-import { GLOW, GOLD, space } from '@/theme/tokens';
+import { GLOW, GOLD, radius, space } from '@/theme/tokens';
 
 /** Done 0.11 (spec 01 §0.11): two doors, onboardingDone written on mount. */
 export default function DoneScreen() {
@@ -38,7 +38,7 @@ export default function DoneScreen() {
       secondaryTitle={t('onboarding.done.explorePrograms')}
       onSecondary={() => {
         router.replace('/(tabs)/routines');
-        router.push('/routine/programs' as never);
+        router.push('/routine/programs');
       }}
     >
       <View style={styles.hero}>
@@ -71,5 +71,5 @@ const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.md, paddingTop: space.xl },
   nappe: { position: 'absolute', top: 0, left: 0, right: 0 },
   discWrap: { height: 320, width: '100%', alignItems: 'center', justifyContent: 'center' },
-  disc: { width: 96, height: 96, borderRadius: 48 },
+  disc: { width: 96, height: 96, borderRadius: radius.avatar },
 });

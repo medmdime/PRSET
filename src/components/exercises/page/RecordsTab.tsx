@@ -84,7 +84,7 @@ export function RecordsTab({ exerciseId, unit }: { exerciseId: string; unit: Wei
             <Pressable
               key={c.label}
               accessibilityRole="button"
-              onPress={() => router.push(`/workout/${c.workoutId}` as never)}
+              onPress={() => router.push({ pathname: '/workout/[id]', params: { id: c.workoutId ?? '' } })}
               style={styles.card}
             >
               <Card style={styles.cardBody}>{body}</Card>
@@ -138,7 +138,7 @@ export function RecordsTab({ exerciseId, unit }: { exerciseId: string; unit: Wei
               <Pressable
                 key={tier}
                 accessibilityRole="button"
-                onPress={() => router.push(`/workout/${r.workoutId}` as never)}
+                onPress={() => router.push({ pathname: '/workout/[id]', params: { id: r.workoutId } })}
                 style={styles.row}
               >
                 <Text variant="caption" style={styles.col}>

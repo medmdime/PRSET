@@ -90,15 +90,23 @@ export const formatDurationHuman = (totalSeconds: number, locale: 'fr' | 'en' = 
 
 /**
  * Format a weight for display in the user's unit.
- * French locale: decimal comma, thin-space thousands, "12 450 kg", "12,4 t" above 10 000 kg (spec 06.3).
+ * French locale: decimal comma, narrow-no-break-space thousands.
+ * - Volume mode (`tonnes: true`, chips/counters): compact — kg ≥ 10 000 kg
+ *   renders as tonnes with 1 decimal ("12,4 t", spec 06.3), anything below and
+ *   any lb volume renders with 0 decimals ("8 540 kg", "18 342 lb").
+ * - Point mode (default: per-set weights, record values, deltas): at most 1
+ *   decimal ("70,5 lb", "60 kg").
  */
 export const formatWeight = (kg: number, unit: WeightUnit = 'kg', opts: { tonnes?: boolean; locale?: 'fr' | 'en' } = {}): string => {
   const locale = opts.locale ?? 'fr';
   const v = kgToUnit(kg, unit);
-  if (opts.tonnes && unit === 'kg' && kg >= 10_000) {
-    return `${formatNumber(kg / 1000, locale, 1)} t`;
+  if (opts.tonnes) {
+    if (unit === 'kg' && kg >= 10_000) {
+      return `${formatNumber(kg / 1000, locale, 1)} t`;
+    }
+    return `${formatNumber(v, locale, 0)} ${unit}`;
   }
-  const decimals = Number.isInteger(Math.round(v * 100) / 100) ? 0 : v * 10 === Math.round(v * 10) ? 1 : 2;
+  const decimals = Number.isInteger(v) ? 0 : 1;
   return `${formatNumber(v, locale, decimals)} ${unit}`;
 };
 
@@ -112,9 +120,9 @@ export const formatNumber = (value: number, locale: 'fr' | 'en' = 'fr', maxDecim
   return trimmedDec.length ? `${grouped}${decSep}${trimmedDec}` : grouped;
 };
 
-/** "80 × 8" (previous-performance cell), "+20 × 8" for weighted bodyweight, "−15 × 8" for assisted. */
+/** "80 × 8" (previous-performance cell), "+20 × 8" for weighted bodyweight, "−15 × 8" for assisted. Weights show at most 1 decimal (G-066). */
 export const formatSetShort = (s: { weightKg: number | null; reps: number | null; durationS?: number | null; distanceM?: number | null }, measureType: MeasureType, unit: WeightUnit = 'kg'): string => {
-  const w = s.weightKg == null ? null : formatNumber(kgToUnit(s.weightKg, unit), 'fr', 2);
+  const w = s.weightKg == null ? null : formatNumber(kgToUnit(s.weightKg, unit), 'fr', 1);
   switch (measureType) {
     case 'weight_reps':
       return `${w ?? '—'} × ${s.reps ?? '—'}`;

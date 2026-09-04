@@ -34,14 +34,16 @@ export function ImportEntryRow({ returnTo }: { returnTo?: string }) {
       })
     : undefined;
 
-  const suffix = returnTo ? `?from=${encodeURIComponent(returnTo)}` : '';
   return (
     <Row
       label={t('import.screenTitle')}
       caption={caption}
       value={running}
       chevron
-      onPress={() => router.push(`/import${suffix}` as never)}
+      onPress={() => {
+        if (returnTo) router.push({ pathname: '/import', params: { from: returnTo } });
+        else router.push('/import');
+      }}
     />
   );
 }

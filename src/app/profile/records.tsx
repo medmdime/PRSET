@@ -67,7 +67,7 @@ export default function AllRecordsScreen() {
 
   const renderItem = useCallback(
     ({ item }: { item: PersonalRecord }) => (
-      <RecordRow record={item} exerciseName={names.get(item.exerciseId) ?? item.exerciseId} onPress={() => router.push(`/workout/${item.workoutId}` as never)} />
+      <RecordRow record={item} exerciseName={names.get(item.exerciseId) ?? item.exerciseId} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: item.workoutId } })} />
     ),
     [names, router],
   );

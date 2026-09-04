@@ -73,7 +73,7 @@ export function AboutTab({ view, raw }: { view: ExerciseView; raw: CatalogExerci
         </Card>
       ) : null}
       {alt ? (
-        <Pressable accessibilityRole="button" onPress={() => router.push(`/exercise/${alt.id}` as never)}>
+        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: alt.id } })}>
           <Card style={styles.altRow}>
             <ExerciseThumb name={locale === 'en' ? alt.en : alt.fr} mediaKey={alt.media} size={40} />
             <View style={styles.altText}>
@@ -101,5 +101,5 @@ const styles = StyleSheet.create({
   stepNum: { width: 24 },
   stepText: { flex: 1 },
   altRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  altText: { gap: 2, flex: 1 },
+  altText: { gap: space.xxs, flex: 1 },
 });

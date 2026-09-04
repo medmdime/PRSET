@@ -91,7 +91,7 @@ export default function EditProfileScreen() {
   return (
     <Screen
       title={t('profile.edit.title')}
-      accessory={<Button title={t('common.save')} size="sm" disabled={!canSave} onPress={onSave} />}
+      accessory={<Button title={t('common.save')} size="sm" disabled={!canSave} haptic="light" onPress={onSave} />}
     >
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />

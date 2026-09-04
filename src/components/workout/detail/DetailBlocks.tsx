@@ -59,7 +59,7 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
   })()
   const durationS = workoutDurationS(workout.startedAt, workout.endedAt ?? workout.startedAt)
   const locale = i18n.language?.startsWith('fr') ? 'fr' : 'en'
-  const volumeLabel = formatWeight(workout.volumeKg, unit, { tonnes: true })
+  const volumeLabel = formatWeight(workout.volumeKg, unit, { tonnes: true, locale })
   const durationLabel = formatDurationHuman(durationS, locale)
   const statsA11y = `${t('workout.summary.duration')} ${durationLabel}, ${t('workout.summary.volume')} ${volumeLabel}, ${workout.setCount} ${t('workout.summary.sets')}, ${workout.prCount} ${t('workout.summary.records')}`
 
@@ -88,6 +88,7 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
               </Text>
               <Image
                 source={scheme === 'dark' ? PoweredLight : PoweredBlack}
+                cachePolicy="disk"
                 style={styles.poweredImage}
                 contentFit="contain"
                 accessibilityLabel={t('strava.poweredBy')}
@@ -98,48 +99,67 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
       ) : null}
       <Card accessible accessibilityLabel={statsA11y} style={styles.stats}>
         <View style={styles.stat}>
-          <Text variant="numLg">{formatChrono(durationS)}</Text>
-          <Text variant="micro" tone="t3">
+          <Text variant="numLg" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {formatChrono(durationS)}
+          </Text>
+          <Text variant="micro" tone="t3" numberOfLines={1}>
             {t('workout.summary.duration')}
           </Text>
         </View>
         <View style={styles.stat}>
-          <Text variant="numLg">{volumeLabel}</Text>
-          <Text variant="micro" tone="t3">
+          <Text variant="numLg" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {volumeLabel}
+          </Text>
+          <Text variant="micro" tone="t3" numberOfLines={1}>
             {t('workout.summary.volume')}
           </Text>
         </View>
         <View style={styles.stat}>
-          <Text variant="numLg">{workout.setCount}</Text>
-          <Text variant="micro" tone="t3">
+          <Text variant="numLg" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {workout.setCount}
+          </Text>
+          <Text variant="micro" tone="t3" numberOfLines={1}>
             {t('workout.summary.sets')}
           </Text>
         </View>
         <View style={styles.stat}>
-          <Text variant="numLg">🏆 {workout.prCount}</Text>
-          <Text variant="micro" tone="t3">
+          <Text variant="numLg" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            🏆 {workout.prCount}
+          </Text>
+          <Text variant="micro" tone="t3" numberOfLines={1}>
             {t('workout.summary.records')}
           </Text>
         </View>
       </Card>
       {records.length > 0 ? (
         <Card>
-          {records.map((r) => (
-            <Pressable key={r.id} accessibilityRole="button" onPress={() => router.push(`/exercise/${r.exerciseId}?tab=records` as never)}>
-              <Text variant="bodySm">
-                {t('workoutDetail.recordLine', {
-                  exercise: views[r.exerciseId]?.name ?? r.exerciseId,
-                  kind: t(`records.kind.${r.kind}`),
-                  value: formatRecordValue(r.kind, r.value, unit),
-                })}
-              </Text>
-              {r.previousValue != null ? (
-                <Text variant="caption" tone="success">
-                  {t('workoutDetail.recordDelta', { delta: formatRecordValue(r.kind, r.value - r.previousValue, unit) })}
+          {records.map((r) => {
+            // reps_at_weight labels interpolate the tier ("Reps @ {{weight}}");
+            // without the param the raw "{{weight}}" stays visible (G-066).
+            const kindLabel = r.kind === 'reps_at_weight' && r.weightKg != null ? t('records.kind.reps_at_weight', { weight: formatWeight(r.weightKg, unit, { locale }) }) : t(`records.kind.${r.kind}`)
+            return (
+              <Pressable key={r.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: r.exerciseId, tab: 'records' } })} style={styles.recordRow}>
+                <View style={styles.recordMain}>
+                  <Text variant="headline" numberOfLines={1}>
+                    {views[r.exerciseId]?.name ?? r.exerciseId}
+                  </Text>
+                  <Text variant="caption" tone="t3" numberOfLines={1}>
+                    {kindLabel}
+                  </Text>
+                </View>
+                <Text variant="num" tabular numberOfLines={1}>
+                  {formatRecordValue(r.kind, r.value, unit)}
                 </Text>
-              ) : null}
-            </Pressable>
-          ))}
+                {r.previousValue != null ? (
+                  <View style={[styles.deltaPill, { borderColor: c.line }]}>
+                    <Text variant="caption" tone="success" numberOfLines={1}>
+                      {t('workoutDetail.recordDelta', { delta: formatRecordValue(r.kind, r.value - r.previousValue, unit) })}
+                    </Text>
+                  </View>
+                ) : null}
+              </Pressable>
+            )
+          })}
         </Card>
       ) : null}
       {primaries.length > 0 ? (
@@ -191,36 +211,39 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
               </Text>
             ) : null}
             <View style={styles.setRow}>
-              <Text variant="micro" tone="t3" style={styles.colIndex}>
+              <Text variant="micro" tone="t3" numberOfLines={1} style={styles.colIndex}>
                 {t('workout.columns.set')}
               </Text>
-              <Text variant="micro" tone="t3" style={styles.colType}>
+              <Text variant="micro" tone="t3" numberOfLines={1} style={styles.colType}>
                 {t('workoutDetail.columnType')}
               </Text>
-              <Text variant="micro" tone="t3" style={styles.col}>
+              <Text variant="micro" tone="t3" numberOfLines={1} style={styles.col}>
                 {t('workoutDetail.columnLoad')}
               </Text>
-              <Text variant="micro" tone="t3" style={styles.colRpe}>
+              <Text variant="micro" tone="t3" numberOfLines={1} style={styles.colRpe}>
                 {t('workout.rpe')}
               </Text>
+              <View style={styles.colTrophy} />
             </View>
             {completed.map((s, i) => (
               <View key={s.id} style={styles.setRow}>
-                <Text variant="caption" tabular style={styles.colIndex}>
+                <Text variant="caption" tabular numberOfLines={1} style={styles.colIndex}>
                   {i + 1}
                 </Text>
-                <View style={[styles.pill, { backgroundColor: s.setType === 'W' ? c.warm : s.setType === 'F' ? c.fail : s.setType === 'D' ? c.drop : 'transparent', borderColor: c.line }]}>
-                  <Text variant="caption" tone={s.setType === 'N' ? 't1' : 'ink'}>
-                    {s.setType === 'N' ? '—' : t(`setTypes.short.${s.setType}`)}
-                  </Text>
+                <View style={styles.colType}>
+                  <View style={[styles.pill, { backgroundColor: s.setType === 'W' ? c.warm : s.setType === 'F' ? c.fail : s.setType === 'D' ? c.drop : 'transparent', borderColor: c.line }]}>
+                    <Text variant="caption" tone={s.setType === 'N' ? 't1' : 'ink'}>
+                      {s.setType === 'N' ? '—' : t(`setTypes.short.${s.setType}`)}
+                    </Text>
+                  </View>
                 </View>
-                <Text variant="caption" tabular style={styles.col}>
+                <Text variant="caption" tabular numberOfLines={1} style={styles.col}>
                   {formatSetShort(s as never, (view?.measureType as never) ?? 'weight_reps', unit)}
                 </Text>
-                <Text variant="caption" tabular tone="t3" style={styles.colRpe}>
+                <Text variant="caption" tabular tone="t3" numberOfLines={1} style={styles.colRpe}>
                   {s.rpe != null ? String(s.rpe) : '—'}
                 </Text>
-                {s.prFlags && (s.prFlags as unknown as string[]).length > 0 ? <Text>🏆</Text> : null}
+                <View style={styles.colTrophy}>{s.prFlags && (s.prFlags as unknown as string[]).length > 0 ? <Text>🏆</Text> : null}</View>
               </View>
             ))}
           </Card>
@@ -233,7 +256,7 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
 const styles = StyleSheet.create({
   container: { gap: space.md },
   stats: { flexDirection: 'row', justifyContent: 'space-around' },
-  stat: { alignItems: 'center', gap: space.xs },
+  stat: { flex: 1, alignItems: 'center', gap: space.xs },
   muscles: { gap: space.sm },
   description: { gap: space.xs },
   exercise: { gap: space.sm },
@@ -241,9 +264,13 @@ const styles = StyleSheet.create({
   exName: { flex: 1 },
   setRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center', minHeight: 40 },
   col: { flex: 1, textAlign: 'left' },
-  colIndex: { width: 24, textAlign: 'left' },
-  colType: { width: 28, textAlign: 'center' },
-  colRpe: { width: 40, textAlign: 'right' },
+  colIndex: { width: 44, textAlign: 'left' },
+  colType: { width: 64, alignItems: 'center', justifyContent: 'center' },
+  colRpe: { width: 48, textAlign: 'right' },
+  colTrophy: { width: 24, alignItems: 'center', justifyContent: 'center' },
+  recordRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56 },
+  recordMain: { flex: 1, gap: 2 },
+  deltaPill: { height: 28, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   pill: { width: 28, height: 24, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   photosContent: { gap: space.sm },
   photo: { width: 96, height: 96, borderRadius: radius.md },

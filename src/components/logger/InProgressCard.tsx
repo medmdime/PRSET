@@ -29,7 +29,7 @@ export function InProgressCard() {
         {workout.title}
       </Text>
       <View style={styles.row}>
-        <Button title={t('workout.resume')} onPress={() => router.push('/logger' as never)} />
+        <Button title={t('workout.resume')} onPress={() => router.push('/logger')} />
         <Button
           title={t('workout.abandon')}
           variant="ghost"

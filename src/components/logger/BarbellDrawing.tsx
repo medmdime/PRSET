@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { groupPlates } from '@/domain/plates';
-import { BAR_COLLAR, BAR_HIGHLIGHT, BAR_STEEL, PLATES } from '@/theme/tokens';
+import { BAR_COLLAR, BAR_HIGHLIGHT, BAR_SHADE, BAR_STEEL, PLATES } from '@/theme/tokens';
 
 const PLATE_DIMS: Record<number, { w: number; h: number }> = {
   25: { w: 22, h: 64 },
@@ -58,7 +58,7 @@ export function BarbellDrawing({ perSide, barKg, width = 358 }: { perSide: numbe
           const dim = PLATE_DIMS[kg] ?? { w: 10, h: 40 };
           const xLeft = leftSleeveX + 10 + i * (dim.w + 2);
           const xRight = rightSleeveX + sleeveLen - 10 - (i + 1) * (dim.w + 2);
-          const stroke = kg === 5 ? BAR_STEEL : 'rgba(0,0,0,0.15)';
+          const stroke = kg === 5 ? BAR_STEEL : BAR_SHADE;
           return (
             <React.Fragment key={`${kg}-${i}`}>
               <Rect x={xLeft} y={centerY - dim.h / 2} width={dim.w} height={dim.h} rx={2} fill={hexFor(kg)} stroke={stroke} strokeWidth={0.5} />

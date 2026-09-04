@@ -233,7 +233,7 @@ export default function ProgressPhotosScreen() {
 
 const styles = StyleSheet.create({
   list: { flex: 1 },
-  content: { gap: space.md, paddingHorizontal: screenMargin, paddingBottom: 96 },
+  content: { gap: space.md, paddingHorizontal: screenMargin, paddingBottom: space.s96 },
   header: { gap: space.sm },
   accessoryRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   grid: { flexDirection: 'row', gap: space.xs },

@@ -127,9 +127,45 @@ function setsOf(weightKg: number, reps = 8, count = 4): SeedSet[] {
 /**
  * Pure description of the demo dataset, derived from `now` (spec
  * ARCHITECTURE §repositories: plans are data, writes go through repos).
+ *
+ * Loads undulate like real training (G-066): a rotating focus exercise
+ * progresses most sessions, the rest plateau (same load → no records), and
+ * the second-to-last session of each kind is a deload week (lighter → no
+ * records). Only some sessions set records (~4 on a progressing one: the
+ * focus lift's max_weight + e1rm + reps_at_weight + session_volume).
  */
 export function buildSeedPlan(now: number): SeedPlan {
   const occurrences: Record<string, number> = { Push: 0, Pull: 0, Legs: 0 };
+  const totals: Record<string, number> = { Push: 0, Pull: 0, Legs: 0 };
+  DAYS_AGO.forEach((_, i) => {
+    const kind = ROTATION[i % ROTATION.length] as 'Push' | 'Pull' | 'Legs';
+    totals[kind] = (totals[kind] ?? 0) + 1;
+  });
+  // Running max step-index per kind+exercise; plateaus repeat it, the deload
+  // dips below it, so neither produces records.
+  const maxima = new Map<string, number>();
+  const levelFor = (kind: 'Push' | 'Pull' | 'Legs', k: number, exerciseIdx: number, exerciseId: string): number => {
+    const key = `${kind}:${exerciseId}`;
+    const m = maxima.get(key) ?? 0;
+    const total = totals[kind] ?? 0;
+    if (k === 0) {
+      maxima.set(key, 0);
+      return 0;
+    }
+    if (k === total - 2) return Math.max(0, m - 1); // deload: train light
+    if (k === total - 1) {
+      if (exerciseIdx === 0) {
+        maxima.set(key, m + 1);
+        return m + 1; // main lift peaks on the latest session
+      }
+      return m; // accessories stall
+    }
+    if (k % 2 === 1 && exerciseIdx === k % tableFor(kind).length) {
+      maxima.set(key, m + 1);
+      return m + 1; // rotating focus exercise
+    }
+    return m; // plateau
+  };
   const workouts: SeedWorkout[] = DAYS_AGO.map((daysAgo, i) => {
     const kind = ROTATION[i % ROTATION.length] as 'Push' | 'Pull' | 'Legs';
     const k = occurrences[kind] ?? 0;
@@ -144,21 +180,21 @@ export function buildSeedPlan(now: number): SeedPlan {
       description: isLatestPush ? `${SEED_TAG} Evening session, felt strong` : null,
       exercises: tableFor(kind).map((ex, idx) => ({
         exerciseId: ex.id,
-        sets: setsOf(ex.base + ex.step * k),
+        sets: setsOf(ex.base + ex.step * levelFor(kind, k, idx, ex.id)),
         supersetGroup: isLatestPush && idx >= 3 ? 1 : null,
         note: isLatestPush && idx === 0 ? `${SEED_TAG} kept a slight arch` : null,
       })),
     };
   });
 
-  // Routine targets track the latest session weights.
-  const latestK: Record<string, number> = { Push: 4, Pull: 4, Legs: 3 };
+  // Routine targets track the latest session weights (main lift + focus
+  // exercise peaked one step above baseline, accessories stalled at it).
   const routines: SeedRoutine[] = (['Push', 'Pull', 'Legs'] as const).map((kind) => ({
     title: `${SEED_TAG} ${kind}`,
     note: `${SEED_TAG} demo routine`,
-    exercises: tableFor(kind).map((ex) => ({
+    exercises: tableFor(kind).map((ex, idx) => ({
       exerciseId: ex.id,
-      targetWeightKg: ex.base + ex.step * (latestK[kind] ?? 0),
+      targetWeightKg: ex.base + ex.step * (idx <= 1 ? 1 : 0),
       targetReps: 8,
       sets: 4,
     })),

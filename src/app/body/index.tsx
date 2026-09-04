@@ -121,7 +121,7 @@ export default function BodyHomeScreen() {
         list={weightList}
         delta={delta30(weightList)}
         goalKg={weightGoalKg}
-        onOpen={() => router.push('/body/weight' as never)}
+        onOpen={() => router.push({ pathname: '/body/[kind]', params: { kind: 'weight' } })}
         onAdd={() => sheetRef.current?.open({ kind: 'weight' })}
       />
       {healthWeightSource === 'health' ? (
@@ -143,13 +143,13 @@ export default function BodyHomeScreen() {
               latest={latest}
               list={list}
               minHeight={tileMinHeight}
-              onOpen={() => router.push(`/body/${kind}` as never)}
+              onOpen={() => router.push({ pathname: '/body/[kind]', params: { kind } })}
               onQuickAdd={() => sheetRef.current?.open({ kind })}
             />
           );
         })}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('body.photosRow')} onPress={() => router.push('/body/photos' as never)}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('body.photosRow')} onPress={() => router.push('/body/photos')}>
         <Card>
           <View style={styles.row}>
             <Text variant="bodySm">📸 {t('body.photosRow')}</Text>
@@ -162,7 +162,7 @@ export default function BodyHomeScreen() {
           </View>
         </Card>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('body.reminderRow')} onPress={() => router.push('/settings/notifications' as never)}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('body.reminderRow')} onPress={() => router.push('/settings/notifications')}>
         <Card>
           <View style={styles.row}>
             <Text variant="bodySm">⏰ {t('body.reminderRow')}</Text>

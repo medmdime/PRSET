@@ -39,7 +39,10 @@ export default function ProgressScreen() {
   }, [status, imported, t]);
 
   const onContinue = () => {
-    if (returnTo) router.replace(returnTo as never);
+    // `returnTo` arrives via the `?from=` query string: only the known
+    // onboarding target is allowed through (G-063). Anything else — a stale
+    // or forged value — falls back to back() instead of navigating anywhere.
+    if (returnTo === '/onboarding/backup') router.replace(returnTo);
     else router.back();
   };
 
@@ -91,3 +94,4 @@ export default function ProgressScreen() {
     </Screen>
   );
 }
+

@@ -38,7 +38,7 @@ export const SaveRoutineSheet = forwardRef<SaveRoutineSheetHandle>(function Save
     sheetRef.current?.dismiss();
     showToast({
       message: t('workout.saveAsRoutine.done'),
-      action: { label: t('workout.saveAsRoutine.view'), onPress: () => router.push(`/routine/${routine.id}` as never) },
+      action: { label: t('workout.saveAsRoutine.view'), onPress: () => router.push({ pathname: '/routine/[id]', params: { id: routine.id } }) },
     });
   };
 
@@ -46,7 +46,7 @@ export const SaveRoutineSheet = forwardRef<SaveRoutineSheetHandle>(function Save
     <Sheet ref={sheetRef} snapPoints={['40%']} title={t('workout.saveAsRoutine.title')}>
       <View style={styles.body}>
         <Field value={title} onChangeText={setTitle} placeholder={t('workout.saveAsRoutine.placeholder')} maxLength={60} />
-        <Button title={t('common.save')} variant="primary" size="lg" onPress={onSave} />
+        <Button title={t('common.save')} variant="primary" size="lg" haptic="light" onPress={onSave} />
       </View>
     </Sheet>
   );

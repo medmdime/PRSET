@@ -111,8 +111,8 @@ export function ExercisePicker({
   };
 
   const createHref = query
-    ? `/exercise/edit?returnTo=picker&name=${encodeURIComponent(query)}`
-    : '/exercise/edit?returnTo=picker';
+    ? { pathname: '/exercise/edit' as const, params: { returnTo: 'picker', name: query } }
+    : { pathname: '/exercise/edit' as const, params: { returnTo: 'picker' } };
 
   const renderRow = useCallback(
     ({ item }: { item: (typeof searched)[number] }) => {
@@ -127,7 +127,7 @@ export function ExercisePicker({
       <View style={styles.header}>
         <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />
         <Text variant="screenTitle">{mode === 'replace' ? t('workout.block.replace') : t('workout.picker.title')}</Text>
-        <Button title={t('workout.picker.create')} variant="ghost" size="sm" onPress={() => router.push(createHref as never)} />
+        <Button title={t('workout.picker.create')} variant="ghost" size="sm" onPress={() => router.push(createHref)} />
       </View>
       <Field
         value={query}
@@ -200,7 +200,7 @@ export function ExercisePicker({
         <EmptyState
           title={t('exercises.emptySearch.title', { query })}
           body={t('exercises.emptySearch.body')}
-          cta={{ title: t('exercises.emptySearch.cta', { query }), onPress: () => router.push(createHref as never) }}
+          cta={{ title: t('exercises.emptySearch.cta', { query }), onPress: () => router.push(createHref) }}
         />
       ) : (
         <FlatList

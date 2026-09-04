@@ -3,6 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { spring } from '@/theme/motion';
+import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { TabIcon, type TabIconName } from './tab-icons';
@@ -43,6 +44,6 @@ export function TabItem({
 }
 
 const styles = StyleSheet.create({
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 44, minHeight: 44 },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxs, minWidth: 44, minHeight: 44 },
   label: { textAlign: 'center' },
 });

@@ -1,18 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, type LayoutChangeEvent, type ViewStyle, View } from 'react-native';
 import {
-  runOnJS,
   useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   type AnimatedStyle,
   type SharedValue,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
 /** Minimal shape of victory-native's `chartPressState` we rely on. */
 export interface PressCursorState {
@@ -54,11 +54,24 @@ export function useChartTooltip<T>(state: PressCursorState, data: T[], yPosition
     setActive(idx >= 0 && idx < d.length ? (d[idx] ?? null) : null);
   }, []);
 
+  // Split on primitives so JS is scheduled only when a value actually
+  // changes — a single reaction returning an object would fire every frame.
   useAnimatedReaction(
-    () => ({ active: state.isActive.get(), idx: state.matchedIndex.get() }),
-    (cur) => {
-      runOnJS(applyPress)(cur.active ? cur.idx : -1);
+    () => state.isActive.get(),
+    (isActive, prev) => {
+      if (prev == null || isActive === prev) return;
+      scheduleOnRN(applyPress, isActive ? state.matchedIndex.get() : -1);
     },
+    [applyPress],
+  );
+
+  useAnimatedReaction(
+    () => state.matchedIndex.get(),
+    (idx, prev) => {
+      if (prev == null || idx === prev || !state.isActive.get()) return;
+      scheduleOnRN(applyPress, idx);
+    },
+    [applyPress],
   );
 
   const style = useAnimatedStyle(() => {
@@ -104,8 +117,8 @@ export function Tooltip({ children, action }: { children: React.ReactNode; actio
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center' },
-  card: { borderRadius: radius.row, paddingHorizontal: 10, paddingVertical: 6 },
-  link: { marginTop: 2, paddingVertical: 4 },
+  card: { borderRadius: radius.row, paddingHorizontal: space.s10, paddingVertical: space.s6 },
+  link: { marginTop: space.xxs, paddingVertical: 4 },
   linkLabel: { textDecorationLine: 'underline' },
   arrow: {
     width: 0,

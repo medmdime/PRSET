@@ -71,7 +71,7 @@ export function ProfileHeader() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('profile.edit.changePhoto')}
-          onPress={() => router.push('/profile/edit' as never)}
+          onPress={() => router.push('/profile/edit')}
         >
           <Avatar uri={avatarUri} name={name || '?'} size={64} />
         </Pressable>
@@ -106,7 +106,7 @@ export function ProfileHeader() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('profile.workouts_other', { count: summary.workouts })}
-            onPress={() => router.push('/profile/history' as never)}
+            onPress={() => router.push('/profile/history')}
             style={styles.column}
           >
             <Text variant="numLg" tabular>
@@ -145,10 +145,10 @@ export function ProfileHeader() {
 const styles = StyleSheet.create({
   root: { gap: space.md },
   identity: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
-  names: { flex: 1, gap: 2 },
+  names: { flex: 1, gap: space.xxs },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { flex: 1 },
   counters: { flexDirection: 'row', gap: space.sm },
-  column: { flex: 1, alignItems: 'center', gap: 2 },
+  column: { flex: 1, alignItems: 'center', gap: space.xxs },
   actions: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
 });

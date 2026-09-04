@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { IconChevronDown, IconMoreHorizontal } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useChrono } from '@/store/active-workout';
-import { fonts, radius, space } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function LoggerHeader({
@@ -66,7 +66,7 @@ export function LoggerHeader({
               setEditing(false);
               if (draft.trim()) onTitleChange(draft.trim());
             }}
-            style={[styles.input, { color: c.t1, borderColor: c.line, fontFamily: fonts.sans }]}
+            style={[type.headline, styles.input, { color: c.t1, borderColor: c.line }]}
           />
         ) : (
           <Pressable onPress={() => { setDraft(title); setEditing(true); }} hitSlop={8} style={styles.titleRow}>
@@ -80,7 +80,7 @@ export function LoggerHeader({
           {chrono}
         </Text>
       </View>
-      <Button title={finishTitle ?? t('workout.finish')} variant="success" size="sm" onPress={onFinish} />
+      <Button title={finishTitle ?? t('workout.finish')} variant="success" size="sm" haptic="light" onPress={onFinish} />
       <IconButton icon={<IconMoreHorizontal size={20} color={c.t3} />} label={t('common.moreActions')} onPress={onMenu} size={44} />
     </View>
   );
@@ -108,13 +108,13 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: space.s10,
     paddingHorizontal: space.lg,
     paddingBottom: space.md,
   },
-  centre: { flex: 1, gap: 2, minWidth: 0 },
+  centre: { flex: 1, gap: space.xxs, minWidth: 0 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   titleText: { flexShrink: 1 },
-  input: { fontSize: 17, borderWidth: 1, borderRadius: radius.sm, paddingVertical: space.xs, paddingHorizontal: space.sm },
+  input: { borderWidth: 1, borderRadius: radius.sm, paddingVertical: space.xs, paddingHorizontal: space.sm },
   edge: { height: 24, marginBottom: -24, zIndex: 5 },
 });
