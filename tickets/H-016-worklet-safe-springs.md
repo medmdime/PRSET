@@ -1,6 +1,6 @@
 # H-016 · Gesture crash: `spring()` called inside UI-thread worklets ("Tried to synchronously call a Remote Function")
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-061, H-015
 - **Spec:** `.agents/skills/expo-animation/SKILL.md` §6 (worklets), https://docs.swmansion.com/react-native-worklets/docs/guides/troubleshooting#tried-to-synchronously-call-a-remote-function
