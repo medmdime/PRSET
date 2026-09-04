@@ -1,6 +1,6 @@
 # G-054 · Permission explainer for photos and camera (P2) wired into photo pickers
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/09-support-import-backup.md` lines 265-285

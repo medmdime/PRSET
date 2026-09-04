@@ -24,7 +24,7 @@ import { formatNumber, kgToUnit } from '@/domain/calc';
 import { compareDelta, orderForCompare } from '@/domain/photos';
 import { useLocale } from '@/lib/locale';
 import { captureShareImage, shareImage } from '@/share/export';
-import { confirm } from '@/store/dialog';
+import { askPhotosWithExplainer } from '@/store/permissions';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 
@@ -78,12 +78,7 @@ export default function CompareScreen() {
         const current = await MediaLibrary.getPermissionsAsync();
         let granted = current.status === 'granted';
         if (!granted) {
-          const ok = await confirm({
-            title: t('permissions.photos.title'),
-            body: t('permissions.photos.body'),
-            confirmLabel: t('permissions.photos.cta'),
-            cancelLabel: t('common.later'),
-          });
+          const ok = await askPhotosWithExplainer();
           if (ok) granted = (await MediaLibrary.requestPermissionsAsync(true)).status === 'granted';
         }
         if (!granted) {
