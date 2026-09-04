@@ -12,6 +12,8 @@ export interface EmptyStateProps {
   title: string;
   body?: string;
   cta?: { title: string; onPress: () => void };
+  /** Optional second action (ghost) under the primary one — e.g. restore "other account". */
+  secondaryCta?: { title: string; onPress: () => void };
   illustration?: React.ReactNode;
 }
 
@@ -26,7 +28,7 @@ function DefaultIllustration() {
   );
 }
 
-export function EmptyState({ title, body, cta, illustration }: EmptyStateProps) {
+export function EmptyState({ title, body, cta, secondaryCta, illustration }: EmptyStateProps) {
   return (
     <View style={styles.container} accessibilityRole="summary">
       <View style={styles.illustration}>{illustration !== undefined ? illustration : <DefaultIllustration />}</View>
@@ -39,6 +41,7 @@ export function EmptyState({ title, body, cta, illustration }: EmptyStateProps) 
         </Text>
       ) : null}
       {cta ? <Button title={cta.title} onPress={cta.onPress} size="md" style={styles.cta} /> : null}
+      {secondaryCta ? <Button title={secondaryCta.title} onPress={secondaryCta.onPress} variant="ghost" size="md" /> : null}
     </View>
   );
 }
