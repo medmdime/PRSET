@@ -173,13 +173,13 @@ export default function SummaryScreen() {
     <>
     {/* H-013: native header carries the title + Enregistrer (the custom
         title row with its separate Retour button is gone — the native back
-        chevron returns to the logger). */}
+        chevron returns to the logger). H-006: glow behind the screen. */}
     <Stack.Screen
       options={{
         headerRight: () => <Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} disabled={saving} loading={saving} />,
       }}
     />
-    <Screen>
+    <Screen glow>
       <SummaryTextInputs kind="title" initialTitle={draft.title} initialDescription={draft.description ?? ''} textRef={textRef} />
       <Pressable onPress={() => setPicker('start')} accessibilityRole="button" style={styles.dateRow}>
         <Text variant="caption">

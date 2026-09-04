@@ -16,6 +16,7 @@ function view(over: Partial<ExerciseView>): ExerciseView {
     isCustom: over.isCustom ?? false,
     archived: over.archived ?? false,
     media: over.media ?? null,
+    i18n: over.i18n ?? { names: {}, steps: {} },
     q: over.q ?? 'test',
     qx: over.qx ?? 'test',
   };

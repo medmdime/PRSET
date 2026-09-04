@@ -591,7 +591,8 @@
       "emptyHistory": {
         "title": "Pas encore d'historique"
       },
-      "notFound": "Exercice introuvable"
+      "notFound": "Exercice introuvable",
+      "mediaCredit": "Médias d'exercices © Gym visual"
     },
     "charts": {
       "maxWeight": "Poids le plus lourd",
@@ -670,8 +671,6 @@
     "streakWeeks": "🔥 {{count}} sem.",
     "streakA11y_one": "Série de {{count}} semaine",
     "streakA11y_other": "Série de {{count}} semaines",
-    "share": "Partager mon profil",
-    "shareText": "{{name}} s'entraîne avec PRSET — {{workouts}} séances, {{volume}} soulevés.",
     "counters": {
       "workouts": "Séances",
       "volume": "Volume total",
@@ -917,7 +916,8 @@
         "devTools": "Outils dev",
         "devKit": "Kit UI",
         "devSeed": "Données de démo",
-        "devSilhouette": "Silhouette"
+        "devSilhouette": "Silhouette",
+        "mediaAttribution": "Données d'exercices sous licence MIT (exercises-dataset). Médias d'exercices © Gym visual — gymvisual.com."
       },
       "danger": {
         "title": "Effacer toutes mes données locales",
@@ -987,7 +987,7 @@
     "start": "Commencer",
     "haveAccount": "J'ai déjà une sauvegarde",
     "letsGo": "C'est parti 💪",
-    "slide1Body": "Chaque série validée en un geste, même sans réseau.",
+    "slide1Body": "Les charges de la dernière fois sont déjà là. Un tap sur ✓ et la série est dans l'histoire.",
     "slide2Body": "1RM estimé, volume, records par répétitions : tout est calculé pour toi.",
     "slide3Body": "Tout reste sur ton téléphone. Sauvegarde dans ton propre Drive, export en un tap.",
     "slideOf": "Diapositive {{n}} sur {{total}}",
@@ -1034,7 +1034,8 @@
         "unit_other": "séances par semaine",
         "previewTitle": "Aperçu de ton graphique",
         "previewLegend": "Ligne pointillée = ton objectif. Barres sous l'objectif atténuées.",
-        "a11y": "Objectif : {{count}} séances par semaine"
+        "a11y": "Objectif : {{count}} séances par semaine",
+        "subtitle": "C'est l'objectif de ton graphique « Séances par semaine » — et la base de ton streak. Modifiable à tout moment."
       }
     },
     "permissions": {

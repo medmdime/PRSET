@@ -4,7 +4,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -55,9 +55,6 @@ export function ProfileHeader() {
   const name = displayName.trim() || username.trim();
   const volumeLabel = formatWeight(summary.volumeKg, weightUnit, { tonnes: true, locale });
   const avgLabel = formatDurationHuman(summary.workouts > 0 ? summary.durationS / summary.workouts : 0, locale);
-  const onShare = () => {
-    void Share.share({ message: t('profile.shareText', { name, workouts: summary.workouts, volume: volumeLabel }) });
-  };
   const openLink = () => {
     const raw = link.trim();
     if (!raw) return;
@@ -136,7 +133,6 @@ export function ProfileHeader() {
       </Card>
       <View style={styles.actions}>
         <Button title={t('profile.edit.title')} variant="secondary" size="sm" onPress={() => router.push('/profile/edit')} />
-        <Button title={t('profile.share')} variant="secondary" size="sm" onPress={onShare} />
       </View>
     </View>
   );

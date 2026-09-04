@@ -7,6 +7,7 @@ import { screenMargin, space } from '@/theme/tokens';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 
 import { Text } from './Text';
+import { GlowBackground } from './GlowBackground';
 
 export interface ModalHeaderProps {
   title: string;
@@ -57,6 +58,8 @@ export interface ScreenProps extends ScrollViewProps {
   backLabel?: string;
   /** Custom header node rendered above the content (e.g. `<ModalHeader />` for editors). */
   header?: React.ReactNode;
+  /** Render the lava-nappe glow behind the top of the screen (H-006). Page background stays `c.bg`. */
+  glow?: boolean;
 }
 
 /**
@@ -64,11 +67,13 @@ export interface ScreenProps extends ScrollViewProps {
  * buttons and accessories live in the native stack header (`Stack.Screen
  * options` in the `_layout` files) — this component never renders a title
  * row. Scroll views use `contentInsetAdjustmentBehavior="automatic"` so the
- * large native title collapses on scroll.
+ * large native title collapses on scroll. H-006: optional lava-nappe glow
+ * behind the top of the screen; page background stays `c.bg`.
  */
 export function Screen({
   fixed,
   header,
+  glow,
   children,
   contentContainerStyle,
   style,
@@ -95,8 +100,28 @@ export function Screen({
       <View
         style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
       >
+        {glow ? <GlowBackground /> : null}
         {header ? <View style={styles.margins}>{header}</View> : null}
         {children}
+      </View>
+    );
+  }
+  if (glow) {
+    // The glow stays pinned above the fold while the list scrolls over it:
+    // the ScrollView itself is transparent, the page background stays c.bg.
+    return (
+      <View style={[styles.fill, { backgroundColor: c.bg }]}>
+        <GlowBackground />
+        <ScrollView
+          {...rest}
+          style={[styles.fill, style]}
+          contentContainerStyle={[styles.margins, { paddingTop: insets.top + 8, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
+          contentInsetAdjustmentBehavior="automatic"
+          keyboardShouldPersistTaps="handled"
+        >
+          {header}
+          {children}
+        </ScrollView>
       </View>
     );
   }

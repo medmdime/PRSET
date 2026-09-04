@@ -8,7 +8,7 @@
 
 ## Goal
 
-The user wants the native feel: sheets that move with the keyboard, real context menus and the system date picker.  ~57.0.15 is already installed. Migrate the shared kit so every caller keeps its API. Only touch the files listed in Context (plus `src/i18n/*.json` when a key is missing, and `docs/STACK.md` if a dependency changes). Check every API in `node_modules` (`.d.ts`) before using it.
+The user wants the native feel: sheets that move with the keyboard, real context menus and the system date picker. `@expo/ui` ~57.0.15 is already installed. Migrate the shared kit so every caller keeps its API. Only touch the files listed in Context (plus `src/i18n/*.json` when a key is missing, and `docs/STACK.md` if a dependency changes). Check every API in `node_modules` (`.d.ts`) before using it.
 
 ## Context you need
 
