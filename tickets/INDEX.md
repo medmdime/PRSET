@@ -227,7 +227,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | H-002 | Remove the Warm Sand accent: active tab and every GOLD usage become ink/paper | — | XS | todo |
 | H-003 | Seed data with real names and an invisible marker | G-056, G-066 | XS | done |
 | H-004 | Remove the profile photo: local-only app, initials avatar only | — | XS | todo |
-| H-005 | Exercise media pipeline: free-exercise-db frames as thumbnails and animated page header | G-023, G-025, G-060 | M | todo |
+| H-005 | Exercise media pipeline: free-exercise-db frames as thumbnails and animated page header | G-023, G-025, G-060 | M | done |
 | H-006 | Glow background (the board's lava nappe) on the main screens | G-064 | S | done |
 | H-007 | Logger as a native modal card: shrink to the banner, expand back, stacked modals for exercise pages | G-019, G-061, G-063, G-065 | M | done |
 | H-008 | Onboarding to the board: intro slide mock, frequency chips and preview, app bar with step counter, cloud icon | G-005, G-008, G-071, G-075 | S | done |

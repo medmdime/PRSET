@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { ensureCacheBudget, initials, mediaUrl } from './media'
+import { ensureCacheBudget, fedbBaseUrl, initials, isFedbKey, mediaFrames, mediaUrl } from './media'
 
 describe('mediaUrl', () => {
   test('null key', () => {
@@ -23,6 +23,29 @@ describe('mediaUrl', () => {
   })
   test('gv: with an empty id', () => {
     expect(mediaUrl('gv:')).toBeNull()
+  })
+})
+
+describe('fedb keys (H-005)', () => {
+  test('isFedbKey', () => {
+    expect(isFedbKey('fedb:Barbell_Squat')).toBe(true)
+    expect(isFedbKey('abc')).toBe(false)
+    expect(isFedbKey(null)).toBe(false)
+  })
+  test('mediaFrames resolves the two frame URLs', () => {
+    expect(mediaFrames('fedb:Barbell_Squat')).toEqual([
+      `${fedbBaseUrl()}/exercises/Barbell_Squat/0.jpg`,
+      `${fedbBaseUrl()}/exercises/Barbell_Squat/1.jpg`,
+    ])
+  })
+  test('mediaFrames null for non-fedb keys', () => {
+    expect(mediaFrames(null)).toBeNull()
+    expect(mediaFrames('abc')).toBeNull()
+    expect(mediaFrames('fedb:')).toBeNull()
+  })
+  test('mediaUrl maps thumb/gif to frame 0/1', () => {
+    expect(mediaUrl('fedb:Barbell_Squat', 'thumb')).toBe(`${fedbBaseUrl()}/exercises/Barbell_Squat/0.jpg`)
+    expect(mediaUrl('fedb:Barbell_Squat', 'gif')).toBe(`${fedbBaseUrl()}/exercises/Barbell_Squat/1.jpg`)
   })
 })
 
