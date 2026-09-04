@@ -257,3 +257,32 @@ and summary.
 64 in a 96 circle like the bell); the home empty state's "Enregistrer une séance passée" ghost is a full-width
 footer rather than a link under the CTA; the `PushNotificationIOS` invariant was seen once after validating a set
 and could not be reproduced (G-068 added a guard); `expo.doctor` still excludes the removed `react-native-health`.
+
+## 12. Polish pass E13 (2026-09-04, 13:30 → 17:30)
+
+**Scope.** The user's device-test polish list: Expo UI drop-ins (sheet, menu, date picker), native large-title
+headers, logger as a native sheet modal with the exercise page stacked on it, GymVisual GIFs from
+hasaneyldrm/exercises-dataset, demo data without the `[SEED]` tag, no profile photo / share, warm accent gone,
+the board's lava glow, onboarding screens to the board, crashes (⋯ menu, delete in session, set-row swipe),
+Live Activity module. Tickets H-001…H-024, 8 Muse Spark 1.3 workers + the orchestrator for the fix-ups.
+
+**Outcome.** 24/24 merged on `main`, 646 tests, lint clean. Verified on the iPhone 17 Pro simulator (iOS 26.4):
+native menus (routine ⋯, home ⋯), sheets above the keyboard (note, type-to-confirm wipe, folder), native time
+picker, logger modal + stacked exercise modal with GIF header, swipe-to-delete without crash, onboarding intro
+mock / questionnaire progress bar / frequency step to the board, wipe → onboarding → done screen, large titles
+collapsing on scroll screens, glow as four radial blobs at board opacities, chrome cards, no LogBox banner.
+
+**What went wrong in the pipeline (fixed).** (1) The merge loop accepted branches with no code: OpenCode died at
+start with "database is locked" (H-002), quit after a rejected `/tmp` write (H-015) or after reading (H-018), and
+their empty branches were merged as "OK" — `merge-ticket.sh` now refuses branches whose diff has no code, and
+`worker.sh` commits leftovers. (2) H-013's typed hrefs broke when the tabs moved into route groups — the check now
+regenerates `.expo/types/router.d.ts` before running. (3) A `bun test` hang (module-loader deadlock between two test
+files) blocked the H-015 merge — fixed with `src/lib/wipe-hooks.ts`; the loop needs a watchdog.
+
+**Why E13 took the whole afternoon.** The requests were cross-cutting (headers on every screen, accent everywhere,
+sheets everywhere, Screen chrome): a dozen tickets edited `Screen.tsx`, `tokens.ts`, `_layout.tsx` and the i18n
+files at the same time, so three sequential conflict-resolution rounds were needed. Worker count was never the limit.
+
+**Open after the pass.** Fixed screens with list controls (Accueil, Routines, Exercices) keep a static large title
+(their list is not the first descendant RNScreens looks for); deep-linked sub-screens in nested stacks have no back
+affordance; GymVisual media needs the user's own licence before a store build; Live Activity untestable on this Mac.
