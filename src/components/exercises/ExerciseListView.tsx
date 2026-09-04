@@ -10,7 +10,7 @@ import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';
 import {screenMargin, space} from '@/theme/tokens';
 
-export const ROW_H = 56;
+export const ROW_H = 64;
 export const HEADER_H = 24;
 
 export interface ListItem {

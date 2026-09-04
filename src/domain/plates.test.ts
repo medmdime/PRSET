@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { closestReachable, computePlates, groupPlates, resolveBarKg, smallestIncrementKg } from './plates';
+import { barOptionKey, closestReachable, computePlates, groupPlates, resolveBarKg, smallestIncrementKg } from './plates';
 
 describe('plate calculator (spec 13.9)', () => {
   test('100 kg on a 20 kg bar → 25 + 15 per side', () => {
@@ -45,5 +45,12 @@ describe('plate calculator (spec 13.9)', () => {
   test('closestReachable', () => {
     expect(closestReachable(100, 20)).toBe(100);
     expect(closestReachable(150, 20, [{ kg: 25, pairs: 1 }])).toBe(70);
+  });
+  test('barOptionKey', () => {
+    expect(barOptionKey(20)).toBe('20');
+    expect(barOptionKey(15)).toBe('15');
+    expect(barOptionKey(10)).toBe('10');
+    expect(barOptionKey(22)).toBe('custom');
+    expect(barOptionKey(7.5)).toBe('custom');
   });
 });

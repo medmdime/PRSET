@@ -1,10 +1,11 @@
 // Folder row (spec 04.2): name, count via plural keys, chevron with spring
-// rotation, tap expand/collapse, long-press → rename/delete menu.
+// rotation, animated expand/collapse (interruptible, reduce-motion aware),
+// tap expand/collapse, long-press → rename/delete menu.
 
 import React, { useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { Button } from '@/components/ui/Button';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
@@ -14,6 +15,10 @@ import { haptics } from '@/lib/haptics';
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
+
+// Interruptible layout animation for the expand/collapse (spring 'ui').
+// Built once at module scope so it is not recreated every render.
+const EXPAND_LAYOUT = LinearTransition.springify().dampingRatio(1).duration(320);
 
 export function FolderRow({
   folder,
@@ -35,6 +40,7 @@ export function FolderRow({
   const { t } = useTranslation();
   const { c } = useTheme();
   const menuRef = useRef<SheetHandle>(null);
+  const reduceMotion = useReducedMotion();
   const rotate = useSharedValue(expanded ? 90 : 0);
   React.useEffect(() => {
     rotate.set(withSpring(expanded ? 90 : 0, spring('snappy')));
@@ -64,7 +70,16 @@ export function FolderRow({
           {t('routines.folders.count', { count })}
         </Text>
       </Pressable>
-      {expanded ? <View style={styles.content}>{children}</View> : null}
+      {expanded ? (
+        <Animated.View
+          layout={reduceMotion ? undefined : EXPAND_LAYOUT}
+          entering={reduceMotion ? undefined : FadeIn.duration(150)}
+          exiting={reduceMotion ? undefined : FadeOut.duration(150)}
+          style={styles.content}
+        >
+          {children}
+        </Animated.View>
+      ) : null}
       <Sheet ref={menuRef} snapPoints={['30%']} title={folder.name}>
         <View style={styles.menu}>
           <Button

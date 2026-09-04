@@ -1,23 +1,32 @@
-import React, { useCallback, useMemo, useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as PopoverPrimitive from '@rn-primitives/popover';
+import type { TriggerRef } from '@rn-primitives/popover';
 
 import { applyFilters } from '@/catalog/filter';
 import { searchIndex } from '@/catalog/index';
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Field } from '@/components/ui/Field';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
+import { IconClose } from '@/components/ui/icons';
 import { haptics } from '@/lib/haptics';
 import { useActiveWorkout } from '@/store/active-workout';
 import { usePickerStore } from '@/store/picker';
 import { useExerciseIndex, useUsageStats } from '@/hooks/use-exercise-index';
+import { useTheme } from '@/theme/ThemeProvider';
+import { radius, screenMargin, space } from '@/theme/tokens';
 import { ExerciseRow } from './ExerciseRow';
-import { ExerciseFilters } from './ExerciseFilters';
+import { ExerciseFilterSheet, type ExerciseFilterSheetHandle } from './ExerciseFilterSheet';
 import type { Equipment, Muscle } from '@/domain/enums';
-import { space } from '@/theme/tokens';
+
+type SortKey = 'az' | 'frequent' | 'recent';
+
+const SORT_OPTIONS: SortKey[] = ['az', 'frequent', 'recent'];
 
 export function ExercisePicker({
   mode = 'add',
@@ -28,22 +37,37 @@ export function ExercisePicker({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const { index } = useExerciseIndex();
   const { frequency, recency } = useUsageStats();
   const addExercises = useActiveWorkout((s) => s.addExercises);
   const replaceExercise = useActiveWorkout((s) => s.replaceExercise);
   const request = usePickerStore((s) => s.request);
   const [query, setQuery] = useState('');
-  const [debounced, setDebounced] = useState('');
   const [muscles, setMuscles] = useState<Set<Muscle>>(new Set());
   const [equipment, setEquipment] = useState<Set<Equipment>>(new Set());
-  const [sort, setSort] = useState<'az' | 'frequent' | 'recent'>('frequent');
-  const [selected, setSelected] = useState<string[]>([]);
+  const [sort, setSort] = useState<SortKey>('frequent');
+  const [selected, setSelected] = useState<string[]>(() => {
+    const pending = usePickerStore.getState().preselectId;
+    return pending ? [pending] : [];
+  });
+  const sortTriggerRef = useRef<TriggerRef>(null);
+  const muscleSheetRef = useRef<ExerciseFilterSheetHandle>(null);
+  const equipmentSheetRef = useRef<ExerciseFilterSheetHandle>(null);
 
   useEffect(() => {
-    const id = setTimeout(() => setDebounced(query), 100);
-    return () => clearTimeout(id);
-  }, [query]);
+    // An exercise just created from the editor pre-selects itself here (spec 03.3):
+    // consume the external request, then listen for later ones.
+    if (usePickerStore.getState().preselectId) usePickerStore.getState().setPreselectId(null);
+    return usePickerStore.subscribe((s) => {
+      const id = s.preselectId;
+      if (id) {
+        usePickerStore.getState().setPreselectId(null);
+        setSelected((prev) => (prev.includes(id) ? prev : [...prev, id]));
+      }
+    });
+  }, []);
 
   const filtered = useMemo(() => applyFilters(index, muscles, equipment), [index, muscles, equipment]);
 
@@ -56,9 +80,8 @@ export function ExercisePicker({
     const opts: { frequency?: Record<string, number>; recency?: Record<string, number> } = {};
     if (sort === 'frequent') opts.frequency = frequency;
     if (sort === 'recent') opts.recency = recency;
-    if (sort === 'az') return searchIndex(sorted, debounced, { limit: 200 });
-    return searchIndex(sorted, debounced, { ...opts, limit: 200 });
-  }, [sorted, debounced, frequency, recency, sort]);
+    return searchIndex(sorted, query, { ...opts, limit: 200 });
+  }, [sorted, query, frequency, recency, sort]);
 
   const toggle = useCallback((id: string) => {
     haptics.selection();
@@ -87,6 +110,10 @@ export function ExercisePicker({
     router.back();
   };
 
+  const createHref = query
+    ? `/exercise/edit?returnTo=picker&name=${encodeURIComponent(query)}`
+    : '/exercise/edit?returnTo=picker';
+
   const renderRow = useCallback(
     ({ item }: { item: (typeof searched)[number] }) => {
       const order = selected.indexOf(item.id) >= 0 ? selected.indexOf(item.id) + 1 : null;
@@ -96,16 +123,16 @@ export function ExercisePicker({
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
         <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />
-        <Text variant="title">{t('exercises.pickTitle')}</Text>
-        <Button title={t('exercises.create')} variant="ghost" size="sm" onPress={() => router.push(`/exercise/edit?name=${encodeURIComponent(query)}` as never)} />
+        <Text variant="screenTitle">{mode === 'replace' ? t('workout.block.replace') : t('workout.picker.title')}</Text>
+        <Button title={t('workout.picker.create')} variant="ghost" size="sm" onPress={() => router.push(createHref as never)} />
       </View>
       <Field
         value={query}
         onChangeText={setQuery}
-        placeholder={t('exercises.searchPlaceholder')}
+        placeholder={t('workout.picker.searchPlaceholder')}
         autoFocus
         right={
           query ? (
@@ -116,58 +143,114 @@ export function ExercisePicker({
               hitSlop={8}
               style={styles.clearBtn}
             >
-              <Text variant="headline" tone="t3">
-                {'✕'}
-              </Text>
+              <IconClose size={16} color={c.t3} />
             </Pressable>
           ) : null
         }
       />
-      <SegmentedControl
-        options={[
-          { key: 'az', label: t('exercises.sort.az') },
-          { key: 'frequent', label: t('exercises.sort.frequent') },
-          { key: 'recent', label: t('exercises.sort.recent') },
-        ]}
-        value={sort}
-        onChange={(k) => setSort(k as 'az' | 'frequent' | 'recent')}
-      />
-      <ExerciseFilters muscles={muscles} equipment={equipment} onChangeMuscles={setMuscles} onChangeEquipment={setEquipment} />
+      <View style={styles.controlsRow}>
+        <PopoverPrimitive.Root>
+          <PopoverPrimitive.Trigger ref={sortTriggerRef} asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${t('exercises.sort.label')} : ${t(`exercises.sort.${sort}`)}`}
+              hitSlop={8}
+              style={styles.sortTrigger}
+            >
+              <Text variant="caption" tone="t3">
+                {t('exercises.sort.label')} : {t(`exercises.sort.${sort}`)}
+              </Text>
+            </Pressable>
+          </PopoverPrimitive.Trigger>
+          <PopoverPrimitive.Portal>
+            <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill as unknown as never} />
+            <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line } as unknown as never}>
+              {SORT_OPTIONS.map((key) => (
+                <Pressable
+                  key={key}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(`exercises.sort.${key}`)}
+                  onPress={() => {
+                    haptics.selection();
+                    setSort(key);
+                    sortTriggerRef.current?.close();
+                  }}
+                  style={[styles.sortRow, { borderColor: sort === key ? c.edge : c.line }]}
+                >
+                  <Text variant="bodySm">{t(`exercises.sort.${key}`)}</Text>
+                </Pressable>
+              ))}
+            </PopoverPrimitive.Content>
+          </PopoverPrimitive.Portal>
+        </PopoverPrimitive.Root>
+        <Chip
+          label={muscles.size > 0 ? t('exercises.filters.withCount', { label: t('exercises.filters.muscle'), count: muscles.size }) : t('exercises.filters.muscle')}
+          selected={muscles.size > 0}
+          onPress={() => muscleSheetRef.current?.present()}
+          size="sm"
+        />
+        <Chip
+          label={equipment.size > 0 ? t('exercises.filters.withCount', { label: t('exercises.filters.equipment'), count: equipment.size }) : t('exercises.filters.equipment')}
+          selected={equipment.size > 0}
+          onPress={() => equipmentSheetRef.current?.present()}
+          size="sm"
+        />
+      </View>
       {searched.length === 0 ? (
         <EmptyState
-          title={t('exercises.noResult', { query: debounced })}
-          cta={{ title: t('exercises.createNamed', { query: debounced }), onPress: () => router.push(`/exercise/edit?name=${encodeURIComponent(debounced)}` as never) }}
+          title={t('exercises.emptySearch.title', { query })}
+          body={t('exercises.emptySearch.body')}
+          cta={{ title: t('exercises.emptySearch.cta', { query }), onPress: () => router.push(createHref as never) }}
         />
       ) : (
         <FlatList
           data={searched}
           keyExtractor={(item) => item.id}
           renderItem={renderRow}
-          getItemLayout={(_, index) => ({ length: 56, offset: 56 * index, index })}
+          getItemLayout={(_, index) => ({ length: 64, offset: 64 * index, index })}
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
         />
       )}
       {selected.length > 0 ? (
-        <View style={styles.footer}>
+        <View style={[styles.footer, { backgroundColor: c.chrome }]}>
           {mode === 'replace' ? (
-            <Button title={t('exercises.replace')} onPress={() => onConfirm(false)} />
+            <Button title={t('exercises.replace')} size="lg" style={styles.dockPrimary} onPress={() => onConfirm(false)} />
           ) : (
             <>
-              <Button title={t('exercises.addCount', { count: selected.length })} onPress={() => onConfirm(false)} />
-              {selected.length >= 2 ? <Button title={t('exercises.addSuperset')} variant="ghost" onPress={() => onConfirm(true)} /> : null}
+              <Button title={t('exercises.addCount', { count: selected.length })} size="lg" style={styles.dockPrimary} onPress={() => onConfirm(false)} />
+              {selected.length >= 2 ? <Button title={t('exercises.addSuperset')} variant="secondary" size="md" onPress={() => onConfirm(true)} /> : null}
             </>
           )}
         </View>
       ) : null}
+      <ExerciseFilterSheet
+        ref={muscleSheetRef}
+        kind="muscle"
+        selected={[...muscles]}
+        onChange={(next) => setMuscles(new Set(next as Muscle[]))}
+        count={searched.length}
+      />
+      <ExerciseFilterSheet
+        ref={equipmentSheetRef}
+        kind="equipment"
+        selected={[...equipment]}
+        onChange={(next) => setEquipment(new Set(next as Equipment[]))}
+        count={searched.length}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, gap: space.md, padding: space.lg },
+  container: { flex: 1, gap: space.md, paddingHorizontal: screenMargin },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   clearBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  controlsRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  sortTrigger: { minHeight: 44, justifyContent: 'center', paddingRight: space.sm },
+  popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },
+  sortRow: { flexDirection: 'row', alignItems: 'center', padding: space.sm, borderWidth: 1, borderRadius: radius.row },
   list: { gap: space.sm, paddingBottom: space.lg },
-  footer: { gap: space.sm, paddingTop: space.sm },
+  footer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginHorizontal: -screenMargin, paddingHorizontal: screenMargin, paddingVertical: space.sm },
+  dockPrimary: { flex: 1 },
 });

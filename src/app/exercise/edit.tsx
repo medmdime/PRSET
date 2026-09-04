@@ -14,6 +14,7 @@ import { Stepper } from '@/components/ui/Stepper';
 import { db } from '@/db/client';
 import { archiveCustomExercise, createCustomExercise, getCustomExercise, updateCustomExercise } from '@/db/repo/exercises';
 import { useSettings } from '@/store/settings';
+import { usePickerStore } from '@/store/picker';
 import { showToast } from '@/store/toast';
 import { confirm } from '@/store/dialog';
 import { newId } from '@/lib/ids';
@@ -27,7 +28,7 @@ import { radius, screenMargin, space } from '@/theme/tokens';
 export default function ExerciseEditScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string; name?: string }>();
+  const params = useLocalSearchParams<{ id?: string; name?: string; returnTo?: string }>();
   const barDefault = useSettings((s) => s.barKg);
   const { c } = useTheme();
   const existing = params.id ? getCustomExercise(db, params.id) : null;
@@ -82,8 +83,10 @@ export default function ExerciseEditScreen() {
     }
     if (params.id) {
       updateCustomExercise(db, params.id as string, { name: name.trim(), nameEn: nameEn || null, measureType, primaryMuscle, secondaryMuscles, equipment, barKg: equipment === 'barre' || equipment === 'smith' ? barKg : null, mediaUri: photoUri });
+      if (params.returnTo === 'picker') usePickerStore.getState().setPreselectId(params.id as string);
     } else {
-      createCustomExercise(db, { id: newId(), name: name.trim(), nameEn: nameEn || null, measureType, primaryMuscle, secondaryMuscles, equipment, barKg: equipment === 'barre' || equipment === 'smith' ? barKg : null, mediaUri: photoUri });
+      const created = createCustomExercise(db, { id: newId(), name: name.trim(), nameEn: nameEn || null, measureType, primaryMuscle, secondaryMuscles, equipment, barKg: equipment === 'barre' || equipment === 'smith' ? barKg : null, mediaUri: photoUri });
+      if (params.returnTo === 'picker') usePickerStore.getState().setPreselectId(created.id);
     }
     setSaved(true);
     showToast({ message: t('exercises.form.toastSaved') });

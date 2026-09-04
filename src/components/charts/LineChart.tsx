@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { enUS, fr } from 'date-fns/locale';
 import { format } from 'date-fns';
@@ -45,7 +45,10 @@ export interface LineChartProps<T extends LinePoint = LinePoint> {
   /** Unit appended to raw values when no `formatValue` is given. */
   unit?: string;
   formatValue?: (v: number) => string;
+  /** Fired only when the user taps the workout link in the tooltip (spec 05.2 §Charts). */
   onSelect?: (point: T) => void;
+  /** Label of the tooltip workout link; the link renders only when both this and `onSelect` are set. */
+  seeWorkoutLabel?: string;
   height?: number;
   /** Dashed goal line at this y value. */
   goal?: number;
@@ -119,7 +122,7 @@ function ChartCursor({ state, bounds, color, guideColor }: { state: PressCursorS
 }
 
 /** 2.5-pt rounded line with a 12 % → 0 gradient, press cursor and tooltip (spec 11.9). */
-export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatValue, onSelect, height = 180, goal, showMovingAverage = false, sparkline = false, reducedMotion }: LineChartProps<T>) {
+export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatValue, onSelect, seeWorkoutLabel, height = 180, goal, showMovingAverage = false, sparkline = false, reducedMotion }: LineChartProps<T>) {
   const { c } = useTheme();
   const { t } = useTranslation();
   const reducedOS = useReducedMotion();
@@ -165,13 +168,6 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
     },
     [locale, t],
   );
-
-  const prevActiveRef = useRef<LinePoint | null>(null);
-  useEffect(() => {
-    const was = prevActiveRef.current;
-    prevActiveRef.current = tooltip.active;
-    if (!was && tooltip.active) onSelect?.(tooltip.active);
-  }, [tooltip.active, onSelect]);
 
   if (sparkline) {
     return (
@@ -227,8 +223,14 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
           )}
         </CartesianChart>
         {isActive && tooltip.active ? (
-          <Animated.View pointerEvents="none" onLayout={tooltip.onTooltipLayout} style={[styles.tooltip, tooltip.style]}>
-            <Tooltip>
+          <Animated.View pointerEvents="box-none" onLayout={tooltip.onTooltipLayout} style={[styles.tooltip, tooltip.style]}>
+            <Tooltip
+              action={
+                seeWorkoutLabel && onSelect
+                  ? { label: seeWorkoutLabel, onPress: () => (tooltip.active ? onSelect(tooltip.active) : undefined) }
+                  : undefined
+              }
+            >
               <Text variant="num" tabular>
                 {valueLabel(tooltip.active.v)}
               </Text>
