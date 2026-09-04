@@ -1,6 +1,6 @@
 # G-015 · Logger celebration and share screens to spec
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/03-logger.md` lines 315-350

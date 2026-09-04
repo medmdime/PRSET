@@ -18,6 +18,7 @@ import { useLocale } from '@/lib/locale';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { listRecords } from '@/db/repo/records';
+import { compareRecordKinds } from '@/domain/records';
 import { useSettings } from '@/store/settings';
 import { useCelebrationRecord } from '@/hooks/use-celebration-record';
 
@@ -37,9 +38,10 @@ export default function CelebrationScreen() {
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const customs = (custom ?? []) as unknown as typeof exercises.$inferSelect[];
 
+  // Hero = first of the kind-sorted list; the list shows the rest in the same order (spec 03 §3.11).
   const records = (() => {
     try {
-      return listRecords(db, { workoutId });
+      return [...listRecords(db, { workoutId })].sort(compareRecordKinds);
     } catch {
       return [];
     }
@@ -74,8 +76,8 @@ export default function CelebrationScreen() {
   }));
 
   const handleLater = useCallback(() => {
-    router.replace('/(tabs)/workout' as never);
-  }, [router]);
+    router.replace(`/workout/${workoutId}` as never);
+  }, [router, workoutId]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
