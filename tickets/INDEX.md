@@ -233,6 +233,11 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | H-008 | Onboarding to the board: intro slide mock, frequency chips and preview, app bar with step counter, cloud icon | G-005, G-008, G-071, G-075 | S | todo |
 | H-009 | Typed hrefs: remove the last as-never casts on navigation calls | G-063 | XS | todo |
 | H-010 | iOS Live Activity for the rest timer (ActivityKit widget through a local Expo module) | G-057 | L | done |
+| H-011 | Exercise media from the exercises-dataset (GymVisual GIFs): mapping, GIF thumbnails, animated header, 10-language names | H-005 | M | todo |
+| H-012 | Expo UI drop-ins: native BottomSheet, Menu and DateTimePicker replace gorhom, dropdown-menu and datetimepicker | G-073, H-001, H-007 | M | todo |
+| H-013 | Native stack headers with large titles on every screen | H-006, H-007, H-012 | L | todo |
+| H-014 | Remove the profile share (no social layer) | — | XS | todo |
+| H-015 | Logger: deleting an exercise or a set must not crash | G-057, G-058, G-061 | S | todo |
 
 ## Suggested night order (a single agent)
 
