@@ -1,6 +1,6 @@
 # G-008 · Onboarding intro pager to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/01-onboarding.md` lines 40-80
@@ -24,11 +24,14 @@ Fix the intro slides: paging maths, tap-to-advance, spec visuals, absolute dock,
 
 ## Acceptance criteria
 
-- [ ] `grep -n "🔒\|Wordmark" src/app/onboarding/intro.tsx` → 0.
-- [ ] `grep -n "position: .absolute." src/app/onboarding/intro.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "🔒\|Wordmark" src/app/onboarding/intro.tsx` → 0.
+- [x] `grep -n "position: .absolute." src/app/onboarding/intro.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Page stride is full `width` everywhere (`onMomentumScrollEnd`, `scrollToOffset`, `getItemLayout`); items are `width` wide with inner `paddingHorizontal: screenMargin`. Tap-right-half advances via `locationX > width/2`; dots use Reanimated `withSpring(..., spring('ui'))` press scale + `haptics.selection()`.
+- Slide 2 uses `LineChart` sparkline with fixed data, `reducedMotion`, `pointerEvents="none"` (no interaction); slide 3 composes `IconPhone`/`IconCloud`/`IconFileText`. No new pure logic was added, so no new test file (all pager maths stay inline).
+- Dock is absolute (left/right/bottom 0, `insets.bottom + 16`, margins 16, gap 8); dots carry a bottom reserve so the dock never covers them at large font scale.
+- // TODO(visual): human should swipe/tap through the 3 slides, check the 360-pt cards, pinned dock at font scale 1.3, and that the illustration is the first element.
