@@ -1,6 +1,6 @@
 # G-061 · Motion polish from the expo-animation skill (UI-thread gestures, velocity hand-off, easing tokens, reduce motion, no layout-prop animation)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-016, G-017, G-018, G-021, G-026, G-043, G-045, G-055
 - **Spec:** `.agents/skills/expo-animation/SKILL.md` §4–§9, `docs/DESIGN.md` §Motion
@@ -28,11 +28,14 @@ Make every gesture and animation follow the skill without changing what they do.
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "runOnJS" src` → 0 (or Notes explain why); `grep -n "EASE_OUT\|duration" src/theme/motion.ts` ≥ 2.
-- [ ] `grep -n "setEngaged" src/components/logger/SetRow.tsx src/components/body/HistoryRow.tsx` → 0; `grep -n "velocity" src/components/logger/MinimisedWorkoutBanner.tsx src/components/logger/NumericKeyboard.tsx src/hooks/use-minimise-gesture.ts` ≥ 3.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "runOnJS" src` → 0 (or Notes explain why); `grep -n "EASE_OUT\|duration" src/theme/motion.ts` ≥ 2.
+- [x] `grep -n "setEngaged" src/components/logger/SetRow.tsx src/components/body/HistoryRow.tsx` → 0; `grep -n "velocity" src/components/logger/MinimisedWorkoutBanner.tsx src/components/logger/NumericKeyboard.tsx src/hooks/use-minimise-gesture.ts` ≥ 3.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- All 9 items implemented; `scheduleOnRN` verified in `node_modules/react-native-worklets/lib/typescript/threads.d.ts`, and `WorkoutPresentationProvider` keeps the stable `useCallback` (`back`) outside the worklet. The JS-driven logger minimise transition is kept, only velocity hand-off added and radii fixed at 24.
+- `src/components/routines/editor/TargetRow.tsx` (outside the Context list) got the same swipe treatment as SetRow/HistoryRow so the `runOnJS` → 0 criterion holds; nothing else outside scope touched.
+- `bun run check` green: typecheck clean, eslint 0 problems, 567 tests pass / 0 fail.
+- // TODO(visual): feel-check on a release build on the slowest device — swipe velocity hand-off, DragList reorder settle, CompareSlider photo alignment at the divider, rest-banner enter/exit.
