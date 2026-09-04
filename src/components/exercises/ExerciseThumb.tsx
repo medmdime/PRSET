@@ -10,7 +10,7 @@ import { radius } from '@/theme/tokens'
 
 const failed = new Set<string>()
 
-export function ExerciseThumb({ name, mediaKey, size = 40, playOnPress }: { name: string; mediaKey: string | null; size?: number; playOnPress?: boolean }) {
+export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name: string; mediaKey: string | null; size?: number; playOnPress?: boolean }) {
   const { c } = useTheme()
   const { t } = useTranslation()
   const [playing, setPlaying] = useState(false)

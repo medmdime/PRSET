@@ -42,7 +42,7 @@ export const ExerciseRow = React.memo(function ExerciseRow({
       onPress={onPress}
       style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }]}
     >
-      <ExerciseThumb name={view.name} mediaKey={view.media} size={40} playOnPress />
+      <ExerciseThumb name={view.name} mediaKey={view.media} playOnPress />
       <View style={styles.texts}>
         <View style={styles.nameRow}>
           <Text variant="headline" numberOfLines={1} style={styles.name}>
