@@ -63,11 +63,20 @@ export const Sheet = forwardRef<SheetHandle, SheetProps>(function Sheet(
       handleIndicatorStyle={[styles.handle, { backgroundColor: c.t4 }]}
       backgroundStyle={[styles.bg, { backgroundColor: c.s2, borderColor: c.line }]}
       style={detached ? styles.detached : undefined}
-      keyboardBehavior="interactive"
+      // G-073: text-field sheets must rise above the keyboard. `extend` grows
+      // the sheet so the focused field + primary button stay visible;
+      // `restore` drops it back when the keyboard dismisses.
+      keyboardBehavior="extend"
+      keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
       animationConfigs={spring('sheet')}
       onDismiss={onDismiss}
     >
-      <View style={styles.content}>
+      {/* G-073: content stays in the a11y tree (never no-hide-descendants);
+          accessibilityViewIsModal traps VoiceOver inside the sheet while open.
+          BottomSheet props omit a11y view props, so it lives on this View.
+          The backdrop keeps pressBehavior="close". */}
+      <View accessibilityViewIsModal style={styles.content}>
         {title ? <Text variant="hSm" style={styles.title}>{title}</Text> : null}
         {children}
       </View>

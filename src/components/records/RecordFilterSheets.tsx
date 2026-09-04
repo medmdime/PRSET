@@ -43,7 +43,7 @@ export const RecordExerciseSheet = forwardRef<RecordFilterHandle, ExerciseProps>
   };
   return (
     <Sheet ref={sheetRef} snapPoints={['70%']} title={t('records.filterExercise')}>
-      <Field value={query} onChangeText={setQuery} placeholder={t('common.search')} />
+      <Field value={query} onChangeText={setQuery} placeholder={t('common.search')} inSheet />
       <SheetScrollView contentContainerStyle={styles.list}>
         <Pressable accessibilityRole="button" onPress={() => pick(null)} style={styles.row}>
           <Text variant="bodySm">{t('records.allExercises')}</Text>

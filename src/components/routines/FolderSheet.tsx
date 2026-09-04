@@ -68,7 +68,7 @@ export const FolderSheet = forwardRef<FolderSheetHandle>(function FolderSheet(_,
   return (
     <Sheet ref={sheetRef} snapPoints={['40%']} title={t(mode === 'create' ? 'routines.folders.createTitle' : 'routines.folders.renameTitle')}>
       <View style={styles.content}>
-        <Field label={t('routines.folders.namePlaceholder')} value={name} onChangeText={(v) => { setName(v); setError(false); }} placeholder={t('routines.folders.namePlaceholder')} maxLength={40} autoFocus error={error ? t('routines.folders.errorEmpty') : undefined} />
+        <Field label={t('routines.folders.namePlaceholder')} value={name} onChangeText={(v) => { setName(v); setError(false); }} placeholder={t('routines.folders.namePlaceholder')} maxLength={40} autoFocus inSheet returnKeyType="done" onSubmitEditing={onSave} error={error ? t('routines.folders.errorEmpty') : undefined} />
         <Button title={t(mode === 'create' ? 'routines.folders.create' : 'common.save')} variant="primary" size="lg" disabled={!name.trim()} haptic="light" onPress={onSave} />
         <Button title={t('common.cancel')} variant="ghost" size="md" onPress={() => sheetRef.current?.dismiss()} />
       </View>

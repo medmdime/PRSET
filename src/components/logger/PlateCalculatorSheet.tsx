@@ -180,6 +180,7 @@ export function PlateCalculatorSheet() {
                 value={customBar}
                 onChangeText={handleCustomBar}
                 keyboardType="decimal-pad"
+                inSheet
                 error={customBar !== '' && !isValidBar(customBarKg) ? t('errors.invalidNumber') : undefined}
               />
             ) : null}

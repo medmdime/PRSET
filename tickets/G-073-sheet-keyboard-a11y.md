@@ -1,6 +1,6 @@
 # G-073 · Sheets with text fields: keyboard avoidance and accessibility exposure
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-071
 - **Spec:** `docs/DESIGN.md` board table (Sheets), `.agents/skills/expo-animation/SKILL.md` §sheets, `.agents/skills/react-native-best-practices/references/js-bottomsheet.md`
@@ -23,11 +23,14 @@ On the simulator the "Nouveau dossier" sheet (40 %) and the danger-zone type-to-
 
 ## Acceptance criteria
 
-- [ ] `grep -n "keyboardBehavior\|keyboardBlurBehavior\|BottomSheetTextInput" src/components/ui/Sheet.tsx src/components/ui/Field.tsx` ≥ 3.
-- [ ] `grep -rn "SheetField\|inSheet\|BottomSheetTextInput" src/components/routines/FolderSheet.tsx src/app/settings/danger.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "keyboardBehavior\|keyboardBlurBehavior\|BottomSheetTextInput" src/components/ui/Sheet.tsx src/components/ui/Field.tsx` ≥ 3.
+- [x] `grep -rn "SheetField\|inSheet\|BottomSheetTextInput" src/components/routines/FolderSheet.tsx src/app/settings/danger.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Shared `Sheet` now uses `keyboardBehavior="extend"` + `keyboardBlurBehavior="restore"` + `android_keyboardInputMode="adjustResize"` (gorhom v5.2.14 prop names verified in `node_modules`); snap points unchanged since `extend` grows the sheet above the snap when the keyboard shows. `Field` gained an `inSheet` prop backed by `BottomSheetTextInput`; all sheet-hosted fields switched to it (FolderSheet, danger, MeasurementEntrySheet ×2, GoalSheet, EnumPicker, ExerciseMenu ×2, PlateCalculatorSheet, SaveRoutineSheet, LogPastWorkoutSheet, RecordFilterSheets). Inline (non-sheet) fields in ExercisePicker/ExerciseListControls/ExerciseBlock/RoutineBlock/LoggerHeader untouched.
+- Autofocus kept only on FolderSheet (ticket allows it) after item 1 works; removed from MeasurementEntrySheet/GoalSheet. Return-key submit added on single-field sheets (FolderSheet, danger, GoalSheet, SaveRoutineSheet).
+- A11y: the sheet container never had `accessible`/`no-hide-descendants`, so nothing to remove; added `accessibilityViewIsModal` on the content View (BottomSheet props omit a11y view props) and kept the backdrop `pressBehavior="close"`.
+- // TODO(visual): a human should open the folder sheet and the danger sheet on the iOS simulator, tap the field, and confirm title + field + primary button stay above the keyboard and VoiceOver lands inside the sheet.

@@ -61,6 +61,7 @@ export function EnumPicker<T extends string>({
             onChangeText={setQuery}
             placeholder={t('common.search')}
             accessibilityLabel={t('common.search')}
+            inSheet
           />
         ) : null}
         <View style={styles.content}>

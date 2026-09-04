@@ -80,7 +80,7 @@ export default function DangerScreen() {
       <Sheet ref={sheetRef} snapPoints={['55%']} onDismiss={onSheetDismiss}>
         <View style={styles.stack}>
           <Text variant="body">{t('settings.pages.danger.typeToConfirm', { word })}</Text>
-          <Field value={typed} onChangeText={setTyped} autoCapitalize="characters" autoCorrect={false} placeholder={word} maxLength={16} />
+          <Field value={typed} onChangeText={setTyped} autoCapitalize="characters" autoCorrect={false} placeholder={word} maxLength={16} inSheet returnKeyType="done" onSubmitEditing={() => void onConfirmWipe()} />
           <Button
             title={t('settings.pages.danger.confirm')}
             variant="destructive"

@@ -45,7 +45,7 @@ export const SaveRoutineSheet = forwardRef<SaveRoutineSheetHandle>(function Save
   return (
     <Sheet ref={sheetRef} snapPoints={['40%']} title={t('workout.saveAsRoutine.title')}>
       <View style={styles.body}>
-        <Field value={title} onChangeText={setTitle} placeholder={t('workout.saveAsRoutine.placeholder')} maxLength={60} />
+        <Field value={title} onChangeText={setTitle} placeholder={t('workout.saveAsRoutine.placeholder')} maxLength={60} inSheet returnKeyType="done" onSubmitEditing={onSave} />
         <Button title={t('common.save')} variant="primary" size="lg" haptic="light" onPress={onSave} />
       </View>
     </Sheet>
