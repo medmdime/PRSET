@@ -191,6 +191,53 @@ export function getBests(db: AppDb, exerciseId: string, opts: { excludeWorkoutId
   return buildBests(history);
 }
 
+/**
+ * Batched bests for several exercises (G-057): ONE `selectCompletedExerciseSets`
+ * join for all ids, grouped per exercise then per workout in JS — same
+ * semantics as calling `getBests` per exercise. The summary screen calls this
+ * once and indexes by exercise id instead of one query per block.
+ */
+export function getBestsFor(
+  db: AppDb,
+  exerciseIds: string[],
+  opts: { excludeWorkoutId?: string } = {},
+): Record<string, ReturnType<typeof getBests>> {
+  const uniq = [...new Set(exerciseIds)];
+  const out: Record<string, ReturnType<typeof getBests>> = {};
+  if (uniq.length === 0) return out;
+  const rows = selectCompletedExerciseSets(db, uniq);
+  const byExercise = new Map<string, typeof rows>();
+  for (const r of rows) {
+    if (opts.excludeWorkoutId && r.workout.id === opts.excludeWorkoutId) continue;
+    const exId = r.workoutExercise.exerciseId;
+    const list = byExercise.get(exId);
+    if (list) list.push(r);
+    else byExercise.set(exId, [r]);
+  }
+  for (const exId of uniq) {
+    const mt = measureTypeOf(db, exId);
+    const exRows = byExercise.get(exId) ?? [];
+    const history: { sets: import('@/domain/calc').SetLike[]; measureType: MeasureType }[] = [];
+    let curWorkoutId: string | null = null;
+    let cur: import('@/domain/calc').SetLike[] = [];
+    const flush = () => {
+      if (curWorkoutId != null) history.push({ sets: cur, measureType: mt });
+      curWorkoutId = null;
+      cur = [];
+    };
+    for (const r of exRows) {
+      if (r.workout.id !== curWorkoutId) {
+        flush();
+        curWorkoutId = r.workout.id;
+      }
+      cur.push(toSetLike(r.set));
+    }
+    flush();
+    out[exId] = buildBests(history);
+  }
+  return out;
+}
+
 export function listRecords(
   db: AppDb,
   opts: { exerciseId?: string; kind?: PrKind; workoutId?: string; limit?: number } = {},

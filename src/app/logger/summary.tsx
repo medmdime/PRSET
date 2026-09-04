@@ -23,7 +23,7 @@ import { SummaryVisibility } from '@/components/logger/summary/SummaryVisibility
 import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
-import { getBests } from '@/db/repo/records';
+import { getBestsFor } from '@/db/repo/records';
 import * as routinesRepo from '@/db/repo/routines';
 import * as workoutsRepo from '@/db/repo/workouts';
 import { enqueueWorkout, processQueue, updateActivity } from '@/integrations/strava/queue';
@@ -70,11 +70,20 @@ export default function SummaryScreen() {
   const records: SummaryRecordItem[] = useMemo(() => {
     if (!workout) return [];
     const out: SummaryRecordItem[] = [];
+    // G-057: one batched bests query for all blocks, indexed by exercise id.
+    let bestsByExercise: Record<string, import('@/domain/records').ExerciseBests> = {};
+    try {
+      bestsByExercise = getBestsFor(db, workout.exercises.map((we) => we.exerciseId), { excludeWorkoutId: workout.id });
+    } catch {
+      return out;
+    }
     for (const we of workout.exercises) {
       const view = resolveExercise(we.exerciseId, customs, locale);
       const likes = we.sets.map((s) => ({ setType: s.setType as 'N', completed: !!s.completed, weightKg: s.weightKg, reps: s.reps, durationS: s.durationS, distanceM: s.distanceM }));
+      const bests = bestsByExercise[we.exerciseId];
+      if (!bests) continue;
       try {
-        for (const h of detectRecords(likes, (view?.measureType ?? 'weight_reps') as never, getBests(db, we.exerciseId, { excludeWorkoutId: workout.id })))
+        for (const h of detectRecords(likes, (view?.measureType ?? 'weight_reps') as never, bests))
           out.push({ exerciseId: we.exerciseId, exerciseName: view?.name ?? we.exerciseId, kind: h.kind as PrKind, value: h.kind === 'reps_at_weight' ? h.value : h.kind === 'session_volume' ? h.value : h.value, previous: h.previous ?? null });
       } catch { /* bests unavailable */ }
     }

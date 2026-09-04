@@ -1,6 +1,6 @@
 # G-057 · Performance: active-workout store, workout tree query, rest-timer tick, batched bests
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-014, G-016, G-017, G-020, G-021
 - **Spec:** Callstack RN best practices (js-lists, js-react-compiler, js-animations-reanimated)
