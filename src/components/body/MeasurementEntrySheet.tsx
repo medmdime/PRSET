@@ -172,7 +172,7 @@ export const MeasurementEntrySheet = forwardRef<MeasurementEntrySheetHandle, { o
           placeholder={placeholder}
           error={invalid ? t('errors.invalidNumber') : undefined}
           keyboardType="decimal-pad"
-          autoFocus
+          inSheet
           returnKeyType="done"
           accessibilityLabel={t('body.entry.valueLabel', { unit: unitLabel })}
           style={styles.valueField}
@@ -197,7 +197,7 @@ export const MeasurementEntrySheet = forwardRef<MeasurementEntrySheetHandle, { o
             }}
           />
         ) : null}
-        <Field label={t('body.entry.note')} value={note} onChangeText={(v) => setNote(v.slice(0, 80))} placeholder={t('body.entry.notePlaceholder')} maxLength={80} />
+        <Field label={t('body.entry.note')} value={note} onChangeText={(v) => setNote(v.slice(0, 80))} placeholder={t('body.entry.notePlaceholder')} maxLength={80} inSheet />
         {shownPhoto ? (
           <View style={styles.photoRow}>
             <Image source={{ uri: shownPhoto }} cachePolicy="disk" style={styles.thumb} contentFit="cover" />

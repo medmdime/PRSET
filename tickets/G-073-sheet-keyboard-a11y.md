@@ -1,6 +1,6 @@
 # G-073 · Sheets with text fields: keyboard avoidance and accessibility exposure
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-071
 - **Spec:** `docs/DESIGN.md` board table (Sheets), `.agents/skills/expo-animation/SKILL.md` §sheets, `.agents/skills/react-native-best-practices/references/js-bottomsheet.md`

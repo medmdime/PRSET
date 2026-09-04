@@ -109,7 +109,7 @@ export function ExerciseMenu({
         }}
       />
       <Sheet ref={noteRef} snapPoints={['40%']}>
-        <Field label={t('workout.block.note')} value={noteDraft} onChangeText={setNoteDraft} placeholder={t('workout.block.notePlaceholder')} />
+        <Field label={t('workout.block.note')} value={noteDraft} onChangeText={setNoteDraft} placeholder={t('workout.block.notePlaceholder')} inSheet />
         <Button
           title={t('common.save')}
           onPress={async () => {
@@ -129,6 +129,7 @@ export function ExerciseMenu({
             value={customBar}
             onChangeText={setCustomBar}
             keyboardType="decimal-pad"
+            inSheet
             error={customBar !== '' && !customValid ? t('errors.invalidNumber') : undefined}
           />
         ) : null}

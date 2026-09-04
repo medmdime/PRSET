@@ -1,3 +1,4 @@
+import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
@@ -16,9 +17,15 @@ export interface FieldProps extends Omit<TextInputProps, 'value' | 'onChangeText
   right?: React.ReactNode;
   multiline?: boolean;
   maxLength?: number;
+  /**
+   * G-073: set when the field renders inside a `Sheet`. Uses
+   * `BottomSheetTextInput` so the sheet rises with the keyboard; a plain
+   * `TextInput` inside a BottomSheetModal leaves the sheet under the keyboard.
+   */
+  inSheet?: boolean;
 }
 
-export function Field({ label, value, onChangeText, placeholder, error, left, right, multiline, maxLength, style, ...rest }: FieldProps) {
+export function Field({ label, value, onChangeText, placeholder, error, left, right, multiline, maxLength, inSheet, style, ...rest }: FieldProps) {
   const { c } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
@@ -43,18 +50,33 @@ export function Field({ label, value, onChangeText, placeholder, error, left, ri
         ]}
       >
         {left ? <View style={styles.left}>{left}</View> : null}
-        <TextInput
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder}
-          placeholderTextColor={c.t3}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          multiline={multiline}
-          maxLength={maxLength}
-          style={[styles.input, type.body, { color: c.t1 }]}
-          {...rest}
-        />
+        {inSheet ? (
+          <BottomSheetTextInput
+            value={value}
+            onChangeText={onChangeText}
+            placeholder={placeholder}
+            placeholderTextColor={c.t3}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            multiline={multiline}
+            maxLength={maxLength}
+            style={[styles.input, type.body, { color: c.t1 }]}
+            {...rest}
+          />
+        ) : (
+          <TextInput
+            value={value}
+            onChangeText={onChangeText}
+            placeholder={placeholder}
+            placeholderTextColor={c.t3}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            multiline={multiline}
+            maxLength={maxLength}
+            style={[styles.input, type.body, { color: c.t1 }]}
+            {...rest}
+          />
+        )}
         {right ? <View style={styles.right}>{right}</View> : null}
       </View>
       {error ? (

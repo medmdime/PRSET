@@ -82,7 +82,7 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, L
   return (
     <Sheet ref={sheetRef} snapPoints={['62%']} title={t('history.pastSheet.title')} onDismiss={onDismiss}>
       <View style={styles.content}>
-        <Field label={t('history.pastSheet.title')} value={title} onChangeText={setTitle} maxLength={80} />
+        <Field label={t('history.pastSheet.title')} value={title} onChangeText={setTitle} maxLength={80} inSheet returnKeyType="done" />
         <Text variant="caption" tone="t2">
           {t('history.pastSheet.date')}
         </Text>

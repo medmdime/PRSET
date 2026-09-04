@@ -99,8 +99,9 @@ export const GoalSheet = forwardRef<GoalSheetHandle>(function GoalSheet(_props, 
           placeholder="76,0"
           error={error ?? undefined}
           keyboardType="decimal-pad"
-          autoFocus
+          inSheet
           returnKeyType="done"
+          onSubmitEditing={onSave}
           style={styles.valueField}
           right={
             <Text variant="caption" tone="t3">
