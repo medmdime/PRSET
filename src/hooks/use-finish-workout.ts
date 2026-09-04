@@ -21,6 +21,6 @@ export function useFinishWorkout(workout: WorkoutTree | null) {
       useActiveWorkout.getState().setFinishOptions(null);
     }
     useActiveWorkout.getState().prepareSummary();
-    router.push('/logger/summary' as never);
+    router.push('/logger/summary');
   }, [workout, router]);
 }

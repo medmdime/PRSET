@@ -1,4 +1,4 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -33,6 +33,13 @@ const DAYS = [
 ] as const;
 
 const DEFAULT: WeeklyReminderCfg = { days: [1], hour: 8, minute: 0 };
+
+/** H-012: the drop-in picker has no `minuteInterval`, so round to 5 min in code. */
+function roundToFiveMinutes(d: Date): Date {
+  const out = new Date(d);
+  out.setMinutes(Math.round(out.getMinutes() / 5) * 5, 0, 0);
+  return out;
+}
 
 /**
  * B8 weigh-in reminder sheet (spec 07 § B8, also mounted from
@@ -159,14 +166,13 @@ export const WeighInReminderSheet = forwardRef<WeighInReminderSheetHandle>(funct
                 value={timeValue}
                 mode="time"
                 display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                minuteInterval={5}
-                onChange={(_, d) => {
+                onValueChange={(_, d) => {
                   if (Platform.OS === 'android') setPickingTime(false);
-                  if (d) {
-                    setHour(d.getHours());
-                    setMinute(d.getMinutes());
-                  }
+                  const rounded = roundToFiveMinutes(d);
+                  setHour(rounded.getHours());
+                  setMinute(rounded.getMinutes());
                 }}
+                onDismiss={() => setPickingTime(false)}
               />
             ) : null}
           </View>

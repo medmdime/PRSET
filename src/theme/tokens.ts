@@ -188,10 +188,10 @@ export const GLOW = {
   periwinkle: 'rgb(150, 196, 255)',
   spearmint: 'rgb(133, 218, 220)',
   /** Lava nappe blobs (H-006, from `design/PRSET-Planche.dc.html` keyframes prsetLavaA…D). Aliases of the four glow grounds. */
-  lavaPink: 'rgb(248, 196, 255)',
-  lavaRose: 'rgb(240, 182, 224)',
-  lavaPeriwinkle: 'rgb(150, 196, 255)',
-  lavaTeal: 'rgb(133, 218, 220)',
+  lavaPink: '#F8C4FF',
+  lavaRose: '#F0B6E0',
+  lavaPeriwinkle: '#96C4FF',
+  lavaTeal: '#85DADC',
 } as const;
 
 /**
@@ -204,7 +204,7 @@ export const GLOW_SURFACE = {
   /** Single Skia blur over the four blobs (board: 48–58 px). */
   blur: 52,
   /** Blob opacity: blobs stay behind cards so text contrast is unchanged. */
-  opacityDark: 0.55,
+  opacityDark: 0.85,
   opacityLight: 0.35,
   /** The vertical fade mask holds the blobs fully opaque down to 60 % of the height. */
   maskOpaqueStop: 0.6,

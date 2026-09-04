@@ -1,6 +1,6 @@
 # H-004 · Remove the profile photo: local-only app, initials avatar only
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** —
 - **Spec:** `docs/screens/01-onboarding.md` §profile, `docs/screens/06-profile-stats.md` §header
@@ -22,10 +22,12 @@ There is no account, so a profile photo makes no sense to the user. Keep the ini
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "avatarUri" src/app src/components` → 0; `grep -rn "changePhoto\|addPhoto" src/app/onboarding/profile.tsx src/app/profile/edit.tsx` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "avatarUri" src/app src/components` → 0; `grep -rn "changePhoto\|addPhoto" src/app/onboarding/profile.tsx src/app/profile/edit.tsx` → 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Onboarding profile shows a non-tappable 96-pt initials disc (veil kept); edit screen shows `Avatar` initials-only with no picker sheet; `ProfileHeader` passes no `uri` and its tap a11y label is now `profile.edit.title`.
+- `settings.avatarUri` kept untouched in the store (plus a deprecation comment) for backward compatibility; photo i18n keys left unused per ticket; `ShareCard` needed no change (its `photoUri` is the workout photo, not the profile avatar).
+- // TODO(visual): human should confirm the onboarding initials disc and the centred 96-pt avatar on the edit screen look right at 1.0× and 1.3× font scale.

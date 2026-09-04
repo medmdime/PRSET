@@ -1,4 +1,4 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 import { Image } from 'expo-image';
@@ -191,10 +191,11 @@ export const MeasurementEntrySheet = forwardRef<MeasurementEntrySheetHandle, { o
             mode="date"
             display={Platform.OS === 'ios' ? 'spinner' : 'default'}
             maximumDate={new Date()}
-            onChange={(_, d) => {
-              if (d) setDateMs(Math.min(d.getTime(), Date.now()));
+            onValueChange={(_, d) => {
+              setDateMs(Math.min(d.getTime(), Date.now()));
               if (Platform.OS === 'android') setDateOpen(false);
             }}
+            onDismiss={() => setDateOpen(false)}
           />
         ) : null}
         <Field label={t('body.entry.note')} value={note} onChangeText={(v) => setNote(v.slice(0, 80))} placeholder={t('body.entry.notePlaceholder')} maxLength={80} inSheet />

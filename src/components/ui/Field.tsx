@@ -1,7 +1,6 @@
-import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { BottomSheetTextInput } from '@expo/ui/community/bottom-sheet';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import type { TextInput as GestureHandlerTextInput } from 'react-native-gesture-handler';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, type } from '@/theme/tokens';
@@ -19,9 +18,10 @@ export interface FieldProps extends Omit<TextInputProps, 'value' | 'onChangeText
   multiline?: boolean;
   maxLength?: number;
   /**
-   * G-073: set when the field renders inside a `Sheet`. Uses
-   * `BottomSheetTextInput` so the sheet rises with the keyboard; a plain
-   * `TextInput` inside a BottomSheetModal leaves the sheet under the keyboard.
+   * G-073: set when the field renders inside a `Sheet`. The drop-in sheet
+   * input is a plain `TextInput` re-export and the native sheet moves with
+   * the keyboard by itself; the branch stays so every call site keeps its
+   * `inSheet` prop unchanged.
    */
   inSheet?: boolean;
   /**
@@ -59,9 +59,7 @@ export function Field({ label, value, onChangeText, placeholder, error, left, ri
         {left ? <View style={styles.left}>{left}</View> : null}
         {inSheet ? (
           <BottomSheetTextInput
-            // G-074: gorhom types this ref as its own RNGH `TextInput`;
-            // at runtime it is the same native input as the RN `TextInput`.
-            ref={inputRef as unknown as React.Ref<GestureHandlerTextInput | undefined>}
+            ref={inputRef}
             value={value}
             onChangeText={onChangeText}
             placeholder={placeholder}

@@ -8,8 +8,6 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-
 import { PermissionHost } from '@/components/permissions/PermissionExplainer';
 import { DialogHost } from '@/components/ui/ConfirmDialog';
 import { Text } from '@/components/ui/Text';
@@ -161,18 +159,45 @@ function Root() {
           <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: true }} />
         </Stack.Protected>
         {/* Nested stacks render their own headers; the entries stay chromeless. */}
-        <Stack.Screen name="logger" options={{ headerShown: false, animation: 'none' }} />
+        {/* Logger keeps H-007 sheet modal presentation with H-013 chromeless entry. */}
+        <Stack.Screen
+          name="logger"
+          options={{
+            headerShown: false,
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+            gestureEnabled: true,
+            sheetGrabberVisible: true,
+          }}
+        />
         <Stack.Screen name="settings" options={{ headerShown: false }} />
         <Stack.Screen name="import" options={{ headerShown: false }} />
         {/* Editors declare compact headers themselves (Annuler/Enregistrer need local state). */}
         <Stack.Screen name="exercise/edit" options={{ headerLargeTitle: false }} />
         <Stack.Screen name="routine/edit" options={{ headerLargeTitle: false }} />
         <Stack.Screen name="profile/edit" options={{ headerLargeTitle: false }} />
-        {/* Custom chrome kept (out of scope): picker, routine detail app bar. */}
-        <Stack.Screen name="exercise/pick" options={{ headerShown: false }} />
+        {/* Custom chrome kept (out of scope): picker as sheet modal, routine detail app bar. */}
+        <Stack.Screen
+          name="exercise/pick"
+          options={{
+            headerShown: false,
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+            gestureEnabled: true,
+            sheetGrabberVisible: true,
+          }}
+        />
         <Stack.Screen name="routine/[id]" options={{ headerShown: false }} />
-        {/* Titles self-declared in the screens (dynamic names). */}
-        <Stack.Screen name="exercise/[id]" />
+        {/* Titles self-declared in the screens (dynamic names); sheet modal from main. */}
+        <Stack.Screen
+          name="exercise/[id]"
+          options={{
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+            gestureEnabled: true,
+            sheetGrabberVisible: true,
+          }}
+        />
         <Stack.Screen name="workout/[id]" />
         <Stack.Screen name="routine/program/[id]" />
         <Stack.Screen name="body/[kind]" />
@@ -210,12 +235,10 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.fill}>
       <ThemeProvider>
         <SafeAreaProvider>
-          <BottomSheetModalProvider>
-            <WorkoutPresentationProvider>
-              <Root />
-              <PortalHost />
-            </WorkoutPresentationProvider>
-          </BottomSheetModalProvider>
+          <WorkoutPresentationProvider>
+            <Root />
+            <PortalHost />
+          </WorkoutPresentationProvider>
         </SafeAreaProvider>
       </ThemeProvider>
     </GestureHandlerRootView>

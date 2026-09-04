@@ -1,6 +1,6 @@
 # H-003 · Seed data with real names and an invisible marker
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-056, G-066
 - **Spec:** `tickets/G-056-dev-seed.md`
@@ -22,10 +22,12 @@ The demo data shows "[SEED]" in every title. Titles must look real; the wipe mus
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "\[SEED\]" src` → 0; `grep -n "dev.seed.ids" src/dev/seed.ts` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "\[SEED\]" src` → 0; `grep -n "dev.seed.ids" src/dev/seed.ts` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Titles are real now (folder "PPL", routines "Push"/"Pull"/"Legs"/"Full Body A" with the program entry's own note, workouts titled by routine, all notes untagged or null); `applySeed` stores every created id under `dev.seed.ids` and `wipeSeed` soft-deletes exactly those ids, so a user row titled "Push" survives (covered by a new test). Screen copy is French "Jeu de démo" with a live "lignes de démo enregistrées" count.
+- Left untouched (out of scope, parallel mode): `src/app/dev/kit.tsx` still labels its link "Seed demo data".
+- // TODO(visual): a human should open /dev/seed once to confirm the French copy and the count line render.

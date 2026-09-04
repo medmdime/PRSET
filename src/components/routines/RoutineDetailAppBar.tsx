@@ -6,7 +6,9 @@ import { Text } from '@/components/ui/Text';
 import { IconChevronRight } from '@/components/ui/icons';
 import { screenMargin, space } from '@/theme/tokens';
 
-export function RoutineDetailAppBar({ title, onBack, onMenu }: { title: string; onBack: () => void; onMenu: () => void }) {
+import { RoutineMenu } from './RoutineMenu';
+
+export function RoutineDetailAppBar({ title, onBack, routineId, onMove, onShare }: { title: string; onBack: () => void; routineId: string; onMove: (routineId: string) => void; onShare: (routineId: string) => void }) {
   const { t } = useTranslation();
   return (
     <View style={styles.appbar}>
@@ -22,7 +24,7 @@ export function RoutineDetailAppBar({ title, onBack, onMenu }: { title: string; 
       <Text variant="h" numberOfLines={1} style={styles.appbarTitle}>
         {title}
       </Text>
-      <IconButton icon="more-horizontal" label={t('common.options')} onPress={onMenu} />
+      <RoutineMenu routineId={routineId} onMove={onMove} onShare={onShare} />
     </View>
   );
 }

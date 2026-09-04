@@ -17,7 +17,7 @@ import { RoutineExerciseCard } from '@/components/routines/RoutineExerciseCard';
 import { Silhouette } from '@/components/silhouette/Silhouette';
 import { FolderSheet, type FolderSheetHandle } from '@/components/routines/FolderSheet';
 import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
-import { RoutineMenuSheet, type RoutineMenuSheetHandle } from '@/components/routines/RoutineMenuSheet';
+import { RoutineShareSheet, type RoutineShareSheetHandle } from '@/components/routines/RoutineShareSheet';
 import { resolveExercise } from '@/catalog/index';
 import { estimateRoutineDurationS } from '@/domain/calc';
 import type { Muscle } from '@/domain/enums';
@@ -44,7 +44,7 @@ export default function RoutineDetailScreen() {
   const id = typeof idParam === 'string' && idParam.length > 0 ? idParam : null;
   const weightUnit = useSettings((s) => s.weightUnit);
   const restDefaultS = useSettings((s) => s.restDefaultS);
-  const menuRef = useRef<RoutineMenuSheetHandle>(null);
+  const shareRef = useRef<RoutineShareSheetHandle>(null);
   const moveRef = useRef<MoveRoutineSheetHandle>(null);
   const folderRef = useRef<FolderSheetHandle>(null);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
@@ -101,7 +101,7 @@ export default function RoutineDetailScreen() {
 
   return (
     <Screen fixed contentContainerStyle={styles.screen}>
-      <RoutineDetailAppBar title={routine.title} onBack={() => router.back()} onMenu={() => menuRef.current?.present(routine.id)} />
+      <RoutineDetailAppBar title={routine.title} onBack={() => router.back()} routineId={routine.id} onMove={(rid) => moveRef.current?.present(rid, routine.folderId)} onShare={(rid) => shareRef.current?.present(rid)} />
       <ScrollView contentContainerStyle={styles.content}>
         {muscleCaption ? (
           <Text variant="caption" tone="t3">
@@ -131,7 +131,7 @@ export default function RoutineDetailScreen() {
       <View style={styles.footer}>
         <Button title={t('routines.detail.start')} variant="primary" size="lg" onPress={onStart} />
       </View>
-      <RoutineMenuSheet ref={menuRef} onMove={(rid) => moveRef.current?.present(rid, routine.folderId)} />
+      <RoutineShareSheet ref={shareRef} />
       <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
       <FolderSheet ref={folderRef} />
     </Screen>

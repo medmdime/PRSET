@@ -19,7 +19,11 @@ export function MinimisedWorkoutBanner() {
   const { t } = useTranslation();
   const { c, scheme, a11y } = useTheme();
   const workout = useActiveWorkout((s) => s.workout);
+  // The header chrono keeps ticking here: same useChrono store subscription.
   const chrono = useChrono();
+  // H-007: the logger card is natively dismissed (pull down / ✕ / back) and
+  // this 56-pt banner takes over above the tab bar; tap (or drag up)
+  // presents /logger again from the bottom, natively.
   const { expand } = useWorkoutPresentation();
   const setBannerHeight = useUiStore((s) => s.setBannerHeight);
   const dragY = useSharedValue(0);

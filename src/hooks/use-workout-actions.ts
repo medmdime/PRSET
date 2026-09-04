@@ -23,12 +23,12 @@ export function useWorkoutActions() {
         confirmLabel: t('workout.alreadyActiveResume'),
         cancelLabel: t('common.cancel'),
       });
-      if (choice) router.push('/logger' as never);
+      if (choice) router.push('/logger');
       return;
     }
     try {
       await useActiveWorkout.getState().loadForEdit(id);
-      router.push('/logger' as never);
+      router.push('/logger');
     } catch {
       showToast({ message: t('common.error') });
     }
@@ -66,12 +66,12 @@ export function useWorkoutActions() {
         confirmLabel: t('workout.alreadyActiveResume'),
         cancelLabel: t('common.cancel'),
       });
-      if (choice) router.push('/logger' as never);
+      if (choice) router.push('/logger');
       return;
     }
     try {
       await useActiveWorkout.getState().repeatWorkout(id);
-      router.push('/logger' as never);
+      router.push('/logger');
     } catch {
       showToast({ message: t('common.error') });
     }

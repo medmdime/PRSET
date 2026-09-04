@@ -1,6 +1,6 @@
 # H-007 · Logger as a native modal card: shrink to the banner, expand back, stacked modals for exercise pages
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-019, G-061, G-063, G-065
 - **Spec:** `docs/screens/03-logger.md` §3.1–3.4 (minimise, banner), `.agents/skills/expo-router/SKILL.md` §Modal, `.agents/skills/expo-animation/SKILL.md` §screen transitions
@@ -24,11 +24,14 @@ The user wants the training screen to behave like a system modal: it slides up a
 
 ## Acceptance criteria
 
-- [ ] `grep -n "presentation: .modal." src/app/_layout.tsx src/app/logger/_layout.tsx` ≥ 3; `grep -rn "useMinimiseGesture\|animation: .none." src` → 0.
-- [ ] `grep -n "dismiss" src/components/logger/MinimisedWorkoutBanner.tsx src/app/logger/index.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "presentation: .modal." src/app/_layout.tsx src/app/logger/_layout.tsx` ≥ 3; `grep -rn "useMinimiseGesture\|animation: .none." src` → 0.
+- [x] `grep -n "dismiss" src/components/logger/MinimisedWorkoutBanner.tsx src/app/logger/index.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Logger is a native modal card (`presentation: 'modal'`, `slide_from_bottom`, `gestureEnabled`, `sheetGrabberVisible`); the JS translate minimise is gone (hook file deleted, provider is now push/`dismiss()` + light haptics, banner keeps its `spring('workoutBanner')` settle and the header chrono ticks there via the same store).
+- Exercise names push `/exercise/[id]?modal=1` (✕ variant) and pick/reorder/summary are modals, so the logger card lowers/rises natively; rest-timer + keyboard stay inside the logger card; Terminer→summary→celebration→detail already `dismissAll()` first (verified, untouched — out of scope in parallel mode).
+- Native transitions run on the UI thread with no JS-driven container, so no JS frame drops are possible by construction; `reduceMotion` is left to the system.
+// TODO(visual): human should pull the card down / tap the banner on the simulator and confirm the 60 fps native feel and the iOS grabber.

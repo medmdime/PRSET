@@ -35,11 +35,30 @@ export default function LoggerLayout() {
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         {/* Titles live here; Save/close buttons are self-declared in the
-            screens (they need local state) and merge with these options. */}
-        <Stack.Screen name="summary" options={{ title: t('workout.summary.title') }} />
+            screens (they need local state) and merge with these options.
+            Summary keeps the H-007 sheet modal presentation with the H-013
+            native title. */}
+        <Stack.Screen
+          name="summary"
+          options={{
+            title: t('workout.summary.title'),
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+            gestureEnabled: true,
+          }}
+        />
         <Stack.Screen name="share" options={{ headerLargeTitle: false, title: t('workout.share.title') }} />
         <Stack.Screen name="celebration" options={{ headerShown: false }} />
-        <Stack.Screen name="reorder" options={{ presentation: 'modal', headerShown: false }} />
+        <Stack.Screen
+          name="reorder"
+          options={{
+            presentation: 'modal',
+            animation: 'slide_from_bottom',
+            gestureEnabled: true,
+            sheetGrabberVisible: true,
+            headerShown: false,
+          }}
+        />
       </Stack>
       <PortalHost name="logger" />
     </>

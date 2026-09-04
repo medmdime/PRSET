@@ -41,7 +41,7 @@
 | Validation | **zod 4** | Catalogue source, programs, backup file, CSV rows. |
 | CSV | **papaparse 5** | Hevy / Strong import + export. |
 | Dates | **date-fns 4** (`fr` locale) | Never moment/dayjs. |
-| Exercise catalogue | Bundled JSON `src/catalog/catalog.json` built from `src/catalog/source/*.json` | 310 exercises; localised names/steps in 10 languages (fr/en + es/it/tr/ru/zh/hi/pl/ko) and animated GIFs/JPGs pulled from **exercises-dataset** (MIT data) via `scripts/build-media-map.ts`. Media © Gym visual — gymvisual.com (attribution in the exercise About tab + licences screen). |
+| Exercise catalogue | Bundled JSON `src/catalog/catalog.json` built from `src/catalog/source/*.json` | 310 exercises; localised names/steps in 10 languages (fr/en + es/it/tr/ru/zh/hi/pl/ko) and animated GIFs/JPGs pulled from **exercises-dataset** (MIT data) via `scripts/build-media-map.ts` (`gv:` keys resolved in `src/lib/media.ts`, disk cache via `expo-image`). Legacy `fedb:` keys (public-domain frames from **free-exercise-db**, Unlicense, H-005) still resolve. Media © Gym visual — gymvisual.com (attribution in the exercise About tab + licences screen). |
 
 ## 3. UI foundation — the "React Native Reusables" approach, without Tailwind
 
@@ -55,10 +55,10 @@ tokens as TypeScript objects are what worklets and Skia need.
 
 | Concern | Choice | Notes |
 |---|---|---|
-| Headless primitives | **@rn-primitives/*** 1.5 — `portal, slot, hooks, types, utils, dialog, alert-dialog, popover, select, switch, checkbox, tabs, toggle, toggle-group, slider, radio-group, progress, separator, label, avatar, collapsible, dropdown-menu, context-menu, tooltip` | `<PortalHost />` is mounted once in `src/app/_layout.tsx`. Use them for anything that opens, anchors, selects or toggles; style with tokens. |
+| Headless primitives | **@rn-primitives/*** 1.5 — `portal, slot, hooks, types, utils, dialog, alert-dialog, popover, select, switch, checkbox, tabs, toggle, toggle-group, slider, radio-group, progress, separator, label, avatar, collapsible, context-menu, tooltip` | `<PortalHost />` is mounted once in `src/app/_layout.tsx`. Use them for anything that opens, anchors, selects or toggles; style with tokens. |
 | Design tokens | `src/theme/tokens.ts` (colours, type scale, radii, spacing, springs, plate colours) | Source of truth; `useTheme()` for the current palette. |
 | Text / Button / Card / Screen | `src/components/ui/*` (existing) | Every screen builds from these; T-002 adds Sheet, Toast, Chip, SegmentedControl, Field, Toggle, Stepper, IconButton, EmptyState, Skeleton, ConfirmDialog on top of rn-primitives. |
-| Sheets | **@gorhom/bottom-sheet 5.2** (`BottomSheetModal`) | Wrapped by `Sheet` (T-002). Non-modal panels (numeric keyboard) have no scrim. |
+| Sheets | **@expo/ui** drop-in `@expo/ui/community/bottom-sheet` (`BottomSheet` + `BottomSheetView`, `index={-1}`, `enablePanDownToClose`) | Wrapped by `Sheet` (H-012). Non-modal panels (numeric keyboard) have no scrim. |
 | Animation | **react-native-reanimated 4.5** + **react-native-worklets 0.10** | Springs only via `spring()` (`src/theme/motion.ts`). `withTiming` only for opacity fades ≤ 250 ms. |
 | Gestures | **react-native-gesture-handler 2.32** (`Gesture.Pan()` etc.) | 1:1 manipulation, velocity decides (`projectToAnchor`). |
 | Vector graphics | **react-native-svg 15** | Icons (inline, `src/components/ui/icons.tsx`), the anatomical silhouette. |
@@ -67,7 +67,7 @@ tokens as TypeScript objects are what worklets and Skia need.
 | Images | **expo-image 57** (`cachePolicy="disk"`) | Exercise media, photos, avatars. |
 | Blur / chrome | **expo-blur 57** | Tab bar, logger app bar, minimised banner (`c.chrome`). |
 | Haptics | **expo-haptics** via `src/lib/haptics.ts` | Vocabulary in spec 11.8. |
-| Native system pickers | **@react-native-community/datetimepicker** | Only for date/time. `@expo/ui` stays installed (template) but is **not used for app UI** — it renders OS-styled SwiftUI/Compose controls that cannot take our tokens. |
+| Native system pickers | **@expo/ui** drop-ins: `@expo/ui/community/datetime-picker` (`onValueChange`; no `minuteInterval` — round to 5 min in code), `@expo/ui/community/menu` (`MenuView`, `onPressAction`, destructive + SF Symbols on iOS) | Only for date/time pickers and ⋯ context menus. |
 | Toast / Dialog / Sheet | ours (`src/components/ui`, T-002/F-003) | Toast, Dialog, Sheet are ours (T-002/F-003); `@rn-primitives/alert-dialog` may be used for ConfirmDialog. |
 | Fonts | **expo-font** — Inter (400–800) + Cabinet Grotesk Medium (T-001) | `src/theme/tokens.ts › fonts`. |
 | i18n | **i18next 26** + **react-i18next 17** + **expo-localization** | `src/i18n/fr.json` is the reference, `en.json` mirrors it. |
@@ -104,7 +104,7 @@ tokens as TypeScript objects are what worklets and Skia need.
 - Supabase, Clerk, Firebase, Convex, any backend, any relay/worker → no server, by decision.
 - NativeWind / Uniwind / Tailwind, HeroUI, Tamagui, gluestack, React Native Paper → pre-styled or
   Tailwind-coupled; PRSET styles with tokens + StyleSheet.
-- `@expo/ui` for app UI → native OS look, cannot be themed.
+- `@expo/ui` for page layouts → universal components render OS-styled controls that cannot take our tokens; only the drop-in replacements (bottom sheet, menu, date-time picker) are used.
 - WatermelonDB, Realm, op-sqlite → not needed (op-sqlite is the upgrade path if performance ever requires it).
 - react-native-gifted-charts, react-native-chart-kit → SVG-based, cannot deliver spec 11.9.
 - Ads SDKs, analytics, crash reporting, tracking → never.

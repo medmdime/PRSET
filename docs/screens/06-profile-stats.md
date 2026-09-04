@@ -21,7 +21,7 @@
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ← app bar 56
   Profil (type.title)              [⚙]  ← IconButton 44 → /settings
 ┌─────────────────────────────────┐
-│ (TR)  Thomas R.        🔥 6 sem.│  ← avatar 64 (photo or initials tile) · name hSm · streak chip
+│ (TR)  Thomas R.        🔥 6 sem.│  ← avatar 64 (initials tile only, no photo — H-004) · name hSm · streak chip
 │       @thomas_r                 │  ← caption c.t3
 │       Bio sur 2 lignes max…     │  ← body c.t2
 │       🔗 lien.fr                │  ← caption link (optional)
@@ -41,7 +41,7 @@
 | Zone | Element | Label FR (key) | Behaviour | Variants / states |
 |---|---|---|---|---|
 | App bar | IconButton ⚙ 44 | a11y Réglages (profile.settings) | `/settings` | — |
-| Header | Avatar 64 | — | tap → edit profile | initials tile: 2 letters, background from `hashColor(username)` |
+| Header | Avatar 64 | — | tap → edit profile | initials tile only (no photo, H-004): 2 letters, background from `hashColor(username)` |
 | Header | Name / username / bio / link | data (settings.displayName / username / bio / link) | link opens in-app browser | username empty → "Ajoute un pseudo" (profile.addUsername) |
 | Header | Streak chip | `🔥 {{count}} sem.` (profile.streakWeeks) | tap → streak sheet (home.streakSheet, shared with Accueil) | 0 → chip hidden |
 | Header | Button secondary sm | Modifier le profil (profile.edit.title) | `/profile/edit` | — |
@@ -51,7 +51,7 @@
 
 **States.** New user (0 workouts): counters show 0, dashboard replaced by one EmptyState "Commence une
 séance pour voir tes stats" (dashboard.empty.title) + CTA "Démarrer une séance" (workout.startEmpty).
-**Accessibility.** Avatar tap labelled "Modifier la photo de profil" (profile.edit.changePhoto).
+**Accessibility.** Avatar tap labelled with the edit title (profile.edit.title).
 Counters read as "248 séances".
 **Spec refs.** `specs/06-profil-statistiques.md` §6.1; board "5.3 Dashboard statistiques" (header without followers).
 
@@ -62,7 +62,7 @@ Counters read as "248 séances".
 ```
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
   Annuler        Modifier le profil       [Enregistrer]
-        (TR)  Changer la photo             ← avatar 96 centred + ghost sm link
+         (TR)                            ← avatar 96 centred, initials only (no photo — H-004)
   Pseudo *          [ thomas_r ]           ← Field, 3–20 [a-z0-9_], live validation caption
   Nom affiché       [ Thomas R. ]
   Bio               [ 150 caractères max… ]  ← multiline, counter "42/150" (common.charCount)
@@ -75,7 +75,7 @@ Counters read as "248 séances".
 | Element | Label FR (key) | Behaviour / validation |
 |---|---|---|
 | Title | Modifier le profil (profile.edit.title) | — |
-| Avatar action | Changer la photo (profile.edit.changePhoto) · Prendre une photo (common.takePhoto) · Galerie (common.pickPhoto) · Retirer (common.removePhoto) | crop 1:1 (`allowsEditing`) |
+| Avatar | initials tile 96, centred | no photo picker (H-004; `common.takePhoto` / `common.pickPhoto` / `common.removePhoto` unused here) |
 | Field | Pseudo (profile.edit.username) — caption "3 à 20 caractères : minuscules, chiffres, _" (profile.edit.usernameHint) — error "Pseudo invalide" (profile.edit.usernameError) | lowercases input |
 | Field | Nom affiché (profile.edit.displayName) | max 40 |
 | Field | Bio (profile.edit.bio) | max 150 |

@@ -46,6 +46,13 @@ export function installedLicense(root: string, name: string): string | null {
 if (import.meta.main) {
   const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { dependencies?: Record<string, string> };
   const rows = toLicenseRows(manifest.dependencies ?? {}, (name) => installedLicense(ROOT, name));
+  // H-005: the exercise photos are public domain (not a dependency).
+  rows.push({
+    name: 'free-exercise-db',
+    version: 'github:yuhonas/free-exercise-db#main',
+    license: 'Unlicense (public domain), photos of the exercise catalogue',
+  });
+  rows.sort((a, b) => a.name.localeCompare(b.name));
   mkdirSync(join(ROOT, 'src/data'), { recursive: true });
   writeFileSync(OUT, `${JSON.stringify(rows, null, 2)}\n`);
   console.log(`✓ ${rows.length} packages → src/data/licenses.json`);
