@@ -1,6 +1,6 @@
 # I-003 · Sheets are opaque design surfaces; the keyboard goes down easily
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-012
 - **Spec:** `docs/DESIGN.md` (surfaces `s2`, hairline `line`), https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/bottomsheet/

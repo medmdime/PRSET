@@ -1,6 +1,6 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import React, { useContext, useState } from 'react';
-import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -133,6 +133,7 @@ export function Screen({
         style={[styles.fill, { backgroundColor: c.bg }, style]}
         contentContainerStyle={[styles.margins, { paddingTop: topPad, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
         contentInsetAdjustmentBehavior="automatic"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
         keyboardShouldPersistTaps="handled"
       >
         <GlowBackground style={{ top: -(expandedHeader + (headerHeight > 0 ? 0 : insets.top + 8)) }} />
@@ -147,6 +148,7 @@ export function Screen({
       style={[styles.fill, { backgroundColor: c.bg }, style]}
       contentContainerStyle={[styles.margins, { paddingTop: topPad, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
       contentInsetAdjustmentBehavior="automatic"
+      keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
       keyboardShouldPersistTaps="handled"
     >
       {header}
