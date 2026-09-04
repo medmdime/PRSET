@@ -1,6 +1,6 @@
 # H-007 · Logger as a native modal card: shrink to the banner, expand back, stacked modals for exercise pages
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-019, G-061, G-063, G-065
 - **Spec:** `docs/screens/03-logger.md` §3.1–3.4 (minimise, banner), `.agents/skills/expo-router/SKILL.md` §Modal, `.agents/skills/expo-animation/SKILL.md` §screen transitions

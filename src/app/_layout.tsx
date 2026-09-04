@@ -140,7 +140,18 @@ function Root() {
         <Stack.Protected guard={!onboardingDone}>
           <Stack.Screen name="onboarding" options={{ gestureEnabled: true }} />
         </Stack.Protected>
-        <Stack.Screen name="logger" options={{ animation: 'none' }} />
+        <Stack.Screen
+          name="logger"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
+        />
+        <Stack.Screen
+          name="exercise/[id]"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
+        />
+        <Stack.Screen
+          name="exercise/pick"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
+        />
         <Stack.Screen name="routine/import" options={{ presentation: 'modal' }} />
         {/* expo-router rejects Fragment children of Stack: one conditional per dev screen */}
         {__DEV__ ? <Stack.Screen name="dev/kit" options={{ headerShown: false }} /> : null}

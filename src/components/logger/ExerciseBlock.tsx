@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
 
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
@@ -10,7 +11,6 @@ import { Text } from '@/components/ui/Text';
 import { Card } from '@/components/ui/Card';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
-import { ExercisePageContent } from '@/components/exercises/page/ExercisePageContent';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SUPERSET, radius, space } from '@/theme/tokens';
 import type { ExerciseView } from '@/catalog/types';
@@ -44,6 +44,7 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
+  const router = useRouter();
   const targets = useActiveWorkout((s) => s.targets);
   const mode = useActiveWorkout((s) => s.mode);
   const restAutoStart = useSettings((s) => s.restAutoStart);
@@ -52,7 +53,6 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   const inPickMode = supersetPick != null && supersetPick.sourceId !== workoutExerciseId;
   const pickSelected = inPickMode && supersetPick.selected.includes(workoutExerciseId);
   const setExerciseNote = useActiveWorkout((s) => s.setExerciseNote);
-  const pageRef = useRef<SheetHandle>(null);
   const noteRef = useRef<SheetHandle>(null);
   const [noteDraft, setNoteDraft] = useState(note ?? '');
   const barColor = supersetGroup != null ? SUPERSET[groupColourIndex(supersetGroup) % SUPERSET.length] : undefined;
@@ -82,7 +82,15 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
       <View style={styles.header}>
         <ExerciseThumb name={view?.name ?? '?'} mediaKey={view?.media ?? null} size={40} />
         <View style={styles.headerTexts}>
-          <Pressable accessibilityRole="button" onPress={() => pageRef.current?.present()}>
+          <Pressable
+            accessibilityRole="button"
+            // H-007 stacked modal: the exercise page presents as a native
+            // modal over the logger card, which lowers behind it and rises
+            // again on dismiss (✕ / pull down).
+            onPress={() => {
+              if (view) router.push({ pathname: '/exercise/[id]', params: { id: view.id, modal: '1' } });
+            }}
+          >
             <Text variant="headline">{view?.name ?? 'Exercice'}</Text>
           </Pressable>
           <Text variant="caption" tone="t3">
@@ -122,9 +130,6 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
       </View>
       <SetTable workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} view={view} sets={sets} targets={targets} />
       <Button title={t('workout.addSet')} variant="ghost" size="sm" onPress={onAddSet} style={styles.addSet} />
-      <Sheet ref={pageRef} snapPoints={['90%']}>
-        {view ? <ExercisePageContent id={view.id} /> : null}
-      </Sheet>
       <Sheet ref={noteRef} snapPoints={['40%']}>
         <Field label={t('workout.block.note')} value={noteDraft} onChangeText={setNoteDraft} placeholder={t('workout.block.notePlaceholder')} />
         <Button
