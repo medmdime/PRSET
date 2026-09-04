@@ -116,17 +116,19 @@ export default function LoggerScreen() {
     }
   };
 
+  // Hardware back mirrors ✕ (G-063): minimise with the same transition
+  // instead of popping the stack — except with the keyboard open (blur).
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (focusedField) {
         blur();
         return true;
       }
-      router.back();
+      minimise();
       return true;
     });
     return () => sub.remove();
-  }, [router, focusedField, blur]);
+  }, [focusedField, blur, minimise]);
 
   if (!workout) return null;
 
