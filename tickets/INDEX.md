@@ -176,6 +176,29 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-031 | Routine detail, menu, move sheet and folder row to spec | G-001, G-002 | S | todo |
 | G-032 | Programs grid and program detail to spec | G-001, G-002 | S | todo |
 | G-033 | Routine import as a sheet with the spec keys | G-001, G-002 | S | todo |
+| G-034 | Profile header to spec (3 counters, streak chip, avatar, share text, in-app browser, icon gear, shortcut tone) | G-001, G-002 | S | todo |
+| G-035 | Dashboard frame and sessions / volume / reps cards to spec | G-001, G-002 | S | todo |
+| G-036 | Dashboard records / calendar heatmap / muscles cards to spec | G-001, G-002 | S | todo |
+| G-037 | Dashboard weight card uses the shared measurement entry sheet | G-001, G-002 | S | todo |
+| G-038 | Calendar screen to spec (today ring, a11y labels, 5 dot steps, single header, margins, locale) + hooks out of the routes folder | G-001, G-002 | S | todo |
+| G-039 | History and records screens to spec (swipe delete, titles, pagination, margins, copy) | G-001, G-002 | S | todo |
+| G-040 | Profile edit form to spec | G-001, G-002 | S | todo |
+| G-041 | Body hub screen to spec (reminder row, back, one empty state, tile quick-add, skeleton, sparkline, delta tone, no bottom CTA, health caption, font scale) | G-001, G-002 | S | todo |
+| G-042 | Measurement entry and goal sheets to spec | G-001, G-002 | S | todo |
+| G-043 | Measurement detail screen to spec (back, chart a11y, goal reached, skeleton, history rule + trash, raw points, goal key) | G-001, G-002 | S | todo |
+| G-044 | Progress photos grid, tile, viewer and add sheet to spec | G-001, G-002 | S | todo |
+| G-045 | Photo compare screen and slider to spec | G-001, G-002 | S | todo |
+| G-046 | Weigh-in reminder sheet, notifications page explainer, previews, time picker | G-001, G-002 | S | todo |
+| G-047 | Settings › Séance page to spec (Autre bar, rest wheel, sound preview, plate inventory sheet) | G-001, G-002 | S | todo |
+| G-048 | Google backup card and backup page to spec (intro block, Google button, restore entry, rows, totals, double confirm, Wi-Fi toggle, feedback, error keys, offline banner) | G-001, G-002 | S | todo |
+| G-049 | Settings › Données page to spec (sections, last import, cache size, export toast, keys, import entry) | G-001, G-002 | S | todo |
+| G-050 | Settings index, about, licences, integrations, back button, segmented rows, Strava queue key | G-001, G-002 | S | todo |
+| G-051 | Appearance fade, a11y rows, danger confirmation sheet, full wipe | G-001, G-002 | S | todo |
+| G-052 | Support screen to spec (price fallback keys, thanks + again, loading, wordmark, hero bleed, label offset, tier emoji) | G-001, G-002 | S | todo |
+| G-053 | CSV import wizard to spec (parsing state, back, skip, source rows, error body, mapping tap, chips, muscle autre, retry, Progress primitive, sizes, tokens) | G-001, G-002 | S | todo |
+| G-054 | Permission explainer for photos and camera (P2) wired into photo pickers | G-001, G-002 | S | todo |
+| G-055 | Chrome to the board: tab bar blur and shadow, centre label tone, toast radius and inset, Field s2 and type, Chip s2 | G-001, G-002 | S | todo |
+| G-056 | Dev seed data screen (/dev/seed) for testing populated screens | G-001, G-002 | S | todo |
 
 ## Suggested night order (a single agent)
 

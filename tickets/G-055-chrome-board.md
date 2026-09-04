@@ -1,0 +1,33 @@
+# G-055 · Chrome to the board: tab bar blur and shadow, centre label tone, toast radius and inset, Field s2 and type, Chip s2
+
+- **Status:** todo
+- **Epic:** E12 Completeness pass (2026-09-04)
+- **Depends on:** G-001, G-002
+- **Spec:** `docs/DESIGN.md` board table (Tab bar, Centre tab, Toast), §Materials
+- **Estimate:** S
+
+## Goal
+
+Snap the shared chrome to the board values. Every numbered item is independent; do them all. Only touch the files listed in Context (plus `src/i18n/*.json` when a key is missing).
+
+## Context you need
+
+`src/components/navigation/{AppTabBar,TabCenterButton}.tsx`, `src/components/ui/{Toast,Field,Chip}.tsx`, `src/theme/tokens.ts` (read).
+
+## Implementation plan
+
+1. `AppTabBar.tsx`: blur `intensity={24}`. `TabCenterButton.tsx`: `shadowRadius: 24` (0 8 24 rgba(0,0,0,.5)); inactive "Séance" label tone `t3`.
+2. `Toast.tsx`: `borderRadius: 14`; host `left/right: screenMargin`.
+3. `Field.tsx`: input wrap `c.s2` (control veil); the input text style spreads `type.body` (no `fontSize: 16` literal).
+4. `Chip.tsx`: unselected background `c.s2` (not transparent); check the selected state still reads.
+
+## Acceptance criteria
+
+- [ ] `grep -n "intensity={24}" src/components/navigation/AppTabBar.tsx` = 1; `grep -n "shadowRadius: 24" src/components/navigation/TabCenterButton.tsx` = 1.
+- [ ] `grep -n "fontSize: 16" src/components/ui/Field.tsx` → 0; `grep -n "borderRadius: 14" src/components/ui/Toast.tsx` = 1.
+- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+
+## Notes (filled by the implementer)
+
+-
