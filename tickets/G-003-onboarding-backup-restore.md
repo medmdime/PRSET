@@ -1,6 +1,6 @@
 # G-003 · Onboarding backup and restore flow to spec (shared RestoreFlow)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/01-onboarding.md` §Backup/Restore (lines 285-330), `docs/screens/09-support-import-backup.md` §R1 (lines 220-260)
