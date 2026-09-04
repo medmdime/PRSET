@@ -1,6 +1,6 @@
 # G-048 · Google backup card and backup page to spec (intro block, Google button, restore entry, rows, totals, double confirm, Wi-Fi toggle, feedback, error keys, offline banner)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/08-settings.md` lines 85-132, `docs/screens/09-support-import-backup.md` lines 250-300

@@ -726,7 +726,7 @@
   "sync": {
     "now": "Back up now",
     "restore": "Restore from Drive",
-    "restoreConfirm": "Overwrite this phone with the Drive backup? Newer local data is kept when it is more recent.",
+    "restoreConfirm": "The backup will be merged with this phone: nothing is overwritten, the newest data on each side is kept.",
     "deleteBackup": "Delete the Drive backup",
     "deleteConfirm": "Permanently delete the backup from your Drive? This phone keeps its data.",
     "auto": "Automatic backup",
