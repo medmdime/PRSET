@@ -1,6 +1,6 @@
 # G-049 · Settings › Données page to spec (sections, last import, cache size, export toast, keys, import entry)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/08-settings.md` lines 365-395
@@ -23,11 +23,13 @@ Fix the data page rows. Every numbered item is independent; do them all. Only to
 
 ## Acceptance criteria
 
-- [ ] `grep -n "exportSection\|storageSection\|settings.pages.data.exporting\|settings.pages.data.clearCache" src/components/settings/DataRows.tsx` ≥ 4.
-- [ ] `grep -n "getLastImport" src/db/repo/imports.ts src/components/import/ImportEntryRow.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "exportSection\|storageSection\|settings.pages.data.exporting\|settings.pages.data.clearCache" src/components/settings/DataRows.tsx` ≥ 4.
+- [x] `grep -n "getLastImport" src/db/repo/imports.ts src/components/import/ImportEntryRow.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Kept the two CSV rows on legacy labels (`settings.exportWorkouts/exportMeasurements`, also used as share-sheet titles) since `pages.data` only has the single `exportCsv` key; JSON row uses `exportJson` + `exportHint` per spec S8.
+- Cache size = `expo-file-system` cache-dir `size` (`src/lib/cache-size.ts`); single `/import` row uses `import.screenTitle` label so the CSV-file path stays reachable; live import progress kept as the row value.
+// TODO(visual): human eye on `/settings/data` — section headers, "42 Mo"-style cache value, last-import caption, and the exporting/cleared toasts.
