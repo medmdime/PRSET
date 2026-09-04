@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import * as DropdownMenu from '@rn-primitives/dropdown-menu'
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated'
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
@@ -11,7 +10,6 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Screen } from '@/components/ui/Screen'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { Text } from '@/components/ui/Text'
 import { Wordmark } from '@/components/brand/Wordmark'
 import { StreakBadge } from '@/components/home/StreakBadge'
 import { SupportCard } from '@/components/home/SupportCard'
@@ -23,9 +21,8 @@ import { deleteWorkout, listWorkouts, restoreWorkout, workoutCardPreviews, type 
 import { useWorkoutActions } from '@/hooks/use-workout-actions'
 import { confirm } from '@/store/dialog'
 import { showToast } from '@/store/toast'
-import { useTheme } from '@/theme/ThemeProvider'
 import { spring } from '@/theme/motion'
-import { radius, screenMargin, space } from '@/theme/tokens';
+import { screenMargin, space } from '@/theme/tokens';
 
 const PAGE = 20
 const CARD_H = 96
@@ -40,87 +37,11 @@ const rowExitingAnimation = FadeOut.springify()
   .dampingRatio(uiSpring.dampingRatio ?? 1)
   .duration(uiSpring.duration ?? 320)
 
-/**
- * Positions the card menu at the measured anchor (spec 02-home: the menu is
- * anchored to the ⋯). The ⋯ button itself is owned by WorkoutCard (G-009),
- * so the row view is measured and the top-right corner — the ⋯ area — is
- * used as the trigger position.
- */
-function CardMenuAnchor({ pageX, pageY }: { pageX: number | undefined; pageY: number | undefined }) {
-  const { setTriggerPosition, onOpenChange } = DropdownMenu.useRootContext()
-  useEffect(() => {
-    if (pageX === undefined || pageY === undefined) return
-    setTriggerPosition({ width: 0, height: 0, pageX, pageY })
-    onOpenChange(true)
-  }, [pageX, pageY, onOpenChange, setTriggerPosition])
-  return null
-}
-
-/** The card ⋯ menu: exactly Partager / Modifier / Supprimer (spec 02-home). */
-function CardMenuContent({ workout }: { workout: Workout }) {
-  const { t } = useTranslation()
-  const { c } = useTheme()
-  const router = useRouter()
-  const { editWorkout } = useWorkoutActions()
-  const { setTriggerPosition, onOpenChange } = DropdownMenu.useRootContext()
-
-  const close = () => {
-    setTriggerPosition(null)
-    onOpenChange(false)
-  }
-
-  const onShare = () => {
-    const id = workout.id
-    close()
-    router.push({ pathname: '/logger/share', params: { workoutId: id } })
-  }
-
-  const onEdit = () => {
-    const id = workout.id
-    close()
-    void editWorkout(id)
-  }
-
-  const onDelete = async () => {
-    const target = workout
-    close()
-    const body = target.stravaState === 'sent' ? `${t('workoutDetail.deleteBody')}\n${t('strava.deleteWarning')}` : t('workoutDetail.deleteBody')
-    const ok = await confirm({ title: t('workoutDetail.deleteTitle'), body, confirmLabel: t('workout.delete.confirm'), cancelLabel: t('common.cancel'), destructive: true })
-    if (ok) {
-      deleteWorkout(db, target.id)
-      showToast({ message: t('home.deletedToast'), durationMs: 5000, action: { label: t('common.undo'), onPress: () => restoreWorkout(db, target.id) } })
-    }
-  }
-
-  return (
-    <DropdownMenu.Portal>
-      <DropdownMenu.Overlay style={StyleSheet.absoluteFill} />
-      <DropdownMenu.Content
-        side="bottom"
-        align="end"
-        sideOffset={8}
-        style={{ minWidth: 200, padding: space.xs, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, backgroundColor: c.s2, borderColor: c.line }}
-      >
-        <DropdownMenu.Item accessibilityLabel={t('common.share')} onPress={onShare} style={styles.menuItem}>
-          <Text variant="bodySm">{t('common.share')}</Text>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item accessibilityLabel={t('common.edit')} onPress={onEdit} style={styles.menuItem}>
-          <Text variant="bodySm">{t('common.edit')}</Text>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item accessibilityLabel={t('common.delete')} onPress={() => void onDelete()} style={styles.menuItem}>
-          <Text variant="bodySm" tone="fail">
-            {t('common.delete')}
-          </Text>
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
-    </DropdownMenu.Portal>
-  )
-}
-
 export default function HomeScreen() {
   const { t } = useTranslation()
   const router = useRouter()
   const bottomInset = useBottomInset()
+  const { editWorkout } = useWorkoutActions()
   const { data: rows } = useLiveQuery(
     db.select().from(workouts).where(and(eq(workouts.status, 'completed'), isNull(workouts.deletedAt))).orderBy(desc(workouts.startedAt)).limit(PAGE),
   )
@@ -128,8 +49,6 @@ export default function HomeScreen() {
   const [hasMore, setHasMore] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
-  const [menu, setMenu] = useState<{ workout: Workout; pageX: number; pageY: number } | null>(null)
-  const rowRefs = useRef(new Map<string, View>())
   const listRef = useRef<FlatList<Workout> | null>(null)
   const isReady = rows !== undefined
 
@@ -192,32 +111,35 @@ export default function HomeScreen() {
     requestAnimationFrame(() => setRefreshing(false))
   }
 
-  const openMenu = useCallback((workout: Workout) => {
-    // Measure the row and anchor the dropdown to its top-right corner (the ⋯
-    // area). WorkoutCard owns the ⋯ button itself (G-009) and only exposes
-    // `onMenu`, so the row view is the closest measurable anchor.
-    rowRefs.current.get(workout.id)?.measure((_x, _y, width, _height, pageX, pageY) => {
-      setMenu({ workout, pageX: pageX + width, pageY })
+  // The card ⋯ menu lives in `WorkoutCard` (H-001): each card owns its own
+  // DropdownMenu trigger, so the screen only passes the three actions
+  // (Partager / Modifier / Supprimer, spec 02-home) through props.
+  const onShare = useCallback((workout: Workout) => {
+    router.push({ pathname: '/logger/share', params: { workoutId: workout.id } })
+  }, [router])
+
+  const onEdit = useCallback((workout: Workout) => {
+    void editWorkout(workout.id)
+  }, [editWorkout])
+
+  const onDelete = useCallback((workout: Workout) => {
+    const body = workout.stravaState === 'sent' ? `${t('workoutDetail.deleteBody')}\n${t('strava.deleteWarning')}` : t('workoutDetail.deleteBody')
+    void confirm({ title: t('workoutDetail.deleteTitle'), body, confirmLabel: t('workout.delete.confirm'), cancelLabel: t('common.cancel'), destructive: true }).then((ok) => {
+      if (ok) {
+        deleteWorkout(db, workout.id)
+        showToast({ message: t('home.deletedToast'), durationMs: 5000, action: { label: t('common.undo'), onPress: () => restoreWorkout(db, workout.id) } })
+      }
     })
-  }, [])
+  }, [t])
 
   const renderItem = useCallback(
     ({ item, index }: { item: Workout; index: number }) => (
-      <Animated.View
-        layout={rowLayoutAnimation}
-        exiting={rowExitingAnimation}
-        ref={(node: View | null) => {
-          if (node) rowRefs.current.set(item.id, node)
-          else rowRefs.current.delete(item.id)
-        }}
-        collapsable={false}
-        style={styles.item}
-      >
-        <WorkoutCard workout={item} preview={previews[item.id]} onMenu={() => openMenu(item)} />
+      <Animated.View layout={rowLayoutAnimation} exiting={rowExitingAnimation} collapsable={false} style={styles.item}>
+        <WorkoutCard workout={item} preview={previews[item.id]} onShare={() => onShare(item)} onEdit={() => onEdit(item)} onDelete={() => onDelete(item)} />
         {index === 2 ? <SupportCard /> : null}
       </Animated.View>
     ),
-    [openMenu, previews],
+    [onShare, onEdit, onDelete, previews],
   )
 
   const getItemLayout = useCallback((_: unknown, index: number) => ({ length: CARD_H, offset: (CARD_H + space.md) * index, index }), [])
@@ -242,6 +164,7 @@ export default function HomeScreen() {
       }
       accessory={<StreakBadge />}
       fixed
+      glow
     >
       {!isReady ? (
         <View style={styles.skeletons}>
@@ -274,14 +197,6 @@ export default function HomeScreen() {
           }
         />
       )}
-      <DropdownMenu.Root
-        onOpenChange={(open) => {
-          if (!open) setMenu(null)
-        }}
-      >
-        <CardMenuAnchor pageX={menu?.pageX} pageY={menu?.pageY} />
-        {menu ? <CardMenuContent workout={menu.workout} /> : null}
-      </DropdownMenu.Root>
     </Screen>
   )
 }
@@ -291,5 +206,4 @@ const styles = StyleSheet.create({
   item: { gap: space.md },
   footer: { gap: space.md },
   skeletons: { gap: space.md, paddingHorizontal: screenMargin },
-  menuItem: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.sm },
 })

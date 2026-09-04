@@ -88,6 +88,7 @@ export default function ExercisesScreen() {
       title={t('exercises.title')}
       accessory={<IconButton icon="plus" label={t('exercises.create')} size={44} onPress={() => router.push('/exercise/edit')} />}
       fixed
+      glow
     >
       <ExerciseListControls
         query={query}

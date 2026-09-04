@@ -1,6 +1,6 @@
 # H-008 · Onboarding to the board: intro slide mock, frequency chips and preview, app bar with step counter, cloud icon
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-005, G-008, G-071, G-075
 - **Spec:** `design/PRSET-Planche.dc.html` (search "Ton carnet d\x27entraînement", "Combien de séances par semaine", "Aperçu de ton graphique", "4/4"), `docs/screens/01-onboarding.md`
@@ -23,11 +23,14 @@ Two onboarding screens do not match the design and the questionnaire app bar ove
 
 ## Acceptance criteria
 
-- [ ] `grep -n "Stepper" src/components/onboarding/FrequencyStep.tsx` → 0; `grep -n "☁" src/app/onboarding/backup.tsx` → 0.
-- [ ] `grep -n "82,5\|80 × 8" src/app/onboarding/intro.tsx` ≥ 2 (or the mock lives in a `src/components/onboarding/IntroMock*.tsx`).
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "Stepper" src/components/onboarding/FrequencyStep.tsx` → 0; `grep -n "☁" src/app/onboarding/backup.tsx` → 0.
+- [x] `grep -n "82,5\|80 × 8" src/app/onboarding/intro.tsx` ≥ 2 (or the mock lives in a `src/components/onboarding/IntroMock*.tsx`).
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Slide-1 mock extracted to `IntroMockSetTable.tsx` (30·flex·54·48·46 grid, success-8 % tint, 28-pt ✓ discs, trophy on row 2, 30-pt ring on row 3); dots are now 22×6 / 6×6-at-30 %, title 40-pt display, `slide1Body` updated to the board copy (FR+EN). Slides 2–3 kept (board shows only slide 1).
+- Frequency is now 7 chips (42×52, selected white/ink, selection haptic on press-in) + 96-pt tabular number + subtitle key `q.frequency.subtitle` (FR+EN); preview has 7 bars (22 wide, r6, 22 % dim) with springed goal line. Shell app bar is one 56-pt row (back · 4-pt track in veil-14 % · 12-pt tabular caption), title 16 pt below.
+- Caption text still renders `onboarding.stepOf` ("ÉTAPE n / 4"): the short "n/4" string lives in `questionnaire.tsx`, out of this ticket's file scope — one-line change there if wanted.
+- // TODO(visual): human check that the progress track no longer touches the dock button, and eyeball the intro mock vs board 0.2 and the frequency preview vs board 0.8.
