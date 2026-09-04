@@ -14,7 +14,7 @@ import { FolderRow } from '@/components/routines/FolderRow';
 import { FolderSheet, type FolderSheetHandle } from '@/components/routines/FolderSheet';
 import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
 import { RoutineCard } from '@/components/routines/RoutineCard';
-import { RoutineMenuSheet, type RoutineMenuSheetHandle } from '@/components/routines/RoutineMenuSheet';
+import { RoutineShareSheet, type RoutineShareSheetHandle } from '@/components/routines/RoutineShareSheet';
 import { InProgressCard } from '@/components/logger/InProgressCard';
 import { db } from '@/db/client';
 import { deleteFolder } from '@/db/repo/routines';
@@ -36,7 +36,7 @@ export default function WorkoutHubScreen() {
   const hasHistory = ((lastRows as unknown as typeof workouts.$inferSelect[]) ?? []).filter((w) => w.deletedAt == null).length > 0;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(kvGetJSON<string[]>('hub.folders.expanded', [])));
   const folderRef = useRef<FolderSheetHandle>(null);
-  const menuRef = useRef<RoutineMenuSheetHandle>(null);
+  const shareRef = useRef<RoutineShareSheetHandle>(null);
   const moveRef = useRef<MoveRoutineSheetHandle>(null);
 
   const askDeleteFolder = (folder: { id: string; name: string }) => {
@@ -72,13 +72,13 @@ export default function WorkoutHubScreen() {
           return (
             <FolderRow key={f.id} folder={f} count={list.length} expanded={expanded.has(f.id)} onToggle={() => toggleFolder(f.id)} onRename={() => folderRef.current?.presentRename(f)} onDelete={() => askDeleteFolder(f)}>
               {list.map((r) => (
-                <RoutineCard key={r.id} routine={r} onStart={() => handleStartRoutine(r.id)} onMenu={() => menuRef.current?.present(r.id)} />
+                <RoutineCard key={r.id} routine={r} onStart={() => handleStartRoutine(r.id)} onMove={(id) => moveRef.current?.present(id)} onShare={(id) => shareRef.current?.present(id)} />
               ))}
             </FolderRow>
           );
         })}
         {rootRoutines.map((r) => (
-          <RoutineCard key={r.id} routine={r} onStart={() => handleStartRoutine(r.id)} onMenu={() => menuRef.current?.present(r.id)} />
+          <RoutineCard key={r.id} routine={r} onStart={() => handleStartRoutine(r.id)} onMove={(id) => moveRef.current?.present(id)} onShare={(id) => shareRef.current?.present(id)} />
         ))}
       </View>
     );
@@ -95,7 +95,7 @@ export default function WorkoutHubScreen() {
         </Text>
         {routinesContent}
         <FolderSheet ref={folderRef} />
-        <RoutineMenuSheet ref={menuRef} onMove={(id) => moveRef.current?.present(id)} />
+        <RoutineShareSheet ref={shareRef} />
         <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
       </Screen>
     );
@@ -112,7 +112,7 @@ export default function WorkoutHubScreen() {
       </Text>
       {routinesContent}
       <FolderSheet ref={folderRef} />
-      <RoutineMenuSheet ref={menuRef} onMove={(id) => moveRef.current?.present(id)} />
+      <RoutineShareSheet ref={shareRef} />
       <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
     </Screen>
   );

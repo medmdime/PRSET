@@ -3,10 +3,11 @@ import { StyleSheet, View, type AccessibilityActionEvent } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useRouter } from 'expo-router'
 import { Image } from 'expo-image'
+import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/community/menu'
 
 import { Card } from '@/components/ui/Card'
 import { PressableScale } from '@/components/ui/PressableScale'
-import { IconButton } from '@/components/ui/IconButton'
+import { IconMoreHorizontal } from '@/components/ui/icons'
 import { Text } from '@/components/ui/Text'
 import { formatDurationHuman, formatWeight } from '@/domain/calc'
 import { useExerciseIndex } from '@/hooks/use-exercise-index'
@@ -32,6 +33,7 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
   const { t } = useTranslation()
   const locale = useLocale()
   const router = useRouter()
+  const { c } = useTheme()
   const weightUnit = useSettings((s) => s.weightUnit)
   const { index } = useExerciseIndex()
   const photo = preview?.photoUri ?? null
@@ -59,6 +61,19 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
     if (event.nativeEvent.actionName === 'share') onShareAction()
     else if (event.nativeEvent.actionName === 'edit') onEditAction()
     else if (event.nativeEvent.actionName === 'delete') onDeleteAction()
+  }
+  // H-012: the ⋯ opens the native context menu (same i18n labels as the
+  // accessibility actions above). The trigger is a plain View styled like
+  // the ghost IconButton: MenuView owns the tap, so no Pressable inside.
+  const menuActions: MenuAction[] = [
+    { id: 'share', title: t('common.share'), image: 'square.and.arrow.up' },
+    { id: 'edit', title: t('common.edit'), image: 'pencil' },
+    { id: 'delete', title: t('common.delete'), image: 'trash', attributes: { destructive: true } },
+  ]
+  const onPressAction = (event: NativeActionEvent) => {
+    if (event.nativeEvent.event === 'share') onShareAction()
+    else if (event.nativeEvent.event === 'edit') onEditAction()
+    else if (event.nativeEvent.event === 'delete') onDeleteAction()
   }
 
   const chips = (
@@ -132,7 +147,11 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
           {photo ? <Image source={{ uri: photo }} cachePolicy="disk" contentFit="cover" transition={150} style={styles.photo} /> : null}
         </Card>
       </PressableScale>
-      <IconButton icon="more-horizontal" label={t('common.moreActions')} size={44} onPress={onMenu ?? (() => {})} style={styles.more} />
+      <MenuView actions={menuActions} onPressAction={onPressAction} style={styles.more}>
+        <View style={[styles.moreTrigger, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
+          <IconMoreHorizontal size={20} color={c.t1} />
+        </View>
+      </MenuView>
     </View>
   )
 })
@@ -156,6 +175,7 @@ function StaticPill({ label, selected }: { label: string; selected?: boolean }) 
 const styles = StyleSheet.create({
   shell: { position: 'relative' },
   more: { position: 'absolute', top: space.lg, right: space.lg },
+  moreTrigger: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   card: { gap: space.sm },
   compact: { gap: space.xs, minHeight: 72 },
   compactRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },

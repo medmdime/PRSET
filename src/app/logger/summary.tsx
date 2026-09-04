@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
@@ -194,7 +194,7 @@ export default function SummaryScreen() {
       <Pressable onPress={() => setPicker('end')} accessibilityRole="button">
         <Text variant="caption">{t('workout.summary.durationEdit', { time: formatChrono(durationS) })} ▾</Text>
       </Pressable>
-      {picker ? <DateTimePicker value={new Date(picker === 'start' ? draft.startedAt : draft.endedAt)} mode="datetime" onChange={(_, d) => { if (d) setDraft(picker === 'start' ? { startedAt: d.getTime() } : { endedAt: d.getTime() }); setPicker(null); }} /> : null}
+      {picker ? <DateTimePicker value={new Date(picker === 'start' ? draft.startedAt : draft.endedAt)} mode="datetime" onValueChange={(_, d) => { setDraft(picker === 'start' ? { startedAt: d.getTime() } : { endedAt: d.getTime() }); setPicker(null); }} onDismiss={() => setPicker(null)} /> : null}
       <SummaryStats durationS={durationS} volumeKg={volumeKg} recordCount={records.length} unit={unit} />
       <SummaryRecords items={records} unit={unit} />
       <Card><Text variant="micro" tone="t3">{t('workout.summary.muscles')}</Text>{primary.length > 0 ? <Silhouette primary={primary} secondary={secondary} width={200} /> : <View style={styles.chips}>{[...primary, ...secondary].map((m) => <Chip key={m} label={t(`muscles.${m}`)} />)}</View>}</Card>

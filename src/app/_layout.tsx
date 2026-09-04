@@ -8,8 +8,6 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-
 import { PermissionHost } from '@/components/permissions/PermissionExplainer';
 import { DialogHost } from '@/components/ui/ConfirmDialog';
 import { Text } from '@/components/ui/Text';
@@ -165,12 +163,10 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.fill}>
       <ThemeProvider>
         <SafeAreaProvider>
-          <BottomSheetModalProvider>
-            <WorkoutPresentationProvider>
-              <Root />
-              <PortalHost />
-            </WorkoutPresentationProvider>
-          </BottomSheetModalProvider>
+          <WorkoutPresentationProvider>
+            <Root />
+            <PortalHost />
+          </WorkoutPresentationProvider>
         </SafeAreaProvider>
       </ThemeProvider>
     </GestureHandlerRootView>

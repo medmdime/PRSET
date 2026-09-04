@@ -1,6 +1,6 @@
 # H-012 · Expo UI drop-ins: native BottomSheet, Menu and DateTimePicker replace gorhom, dropdown-menu and datetimepicker
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** G-073, H-001, H-007
 - **Spec:** `.agents/skills/expo-ui/SKILL.md` + `references/drop-in-replacements.md`, https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/{bottomsheet,menu,datetimepicker}/, `node_modules/@expo/ui/build/community/*/*.d.ts`
