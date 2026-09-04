@@ -33,9 +33,12 @@ export function PlateCalculatorSheet() {
   const focusedField = useLoggerUi((s) => s.focusedField);
   const updateSet = useActiveWorkout((s) => s.updateSet);
   const setDraft = useLoggerUi((s) => s.setDraft);
-  const settings = useSettings();
-  const weightUnit = settings.weightUnit;
-  const inventory = settings.plateInventory;
+  // G-058: narrow selectors — settings writes (e.g. plate inventory edits)
+  // re-render only through the slices this sheet reads.
+  const weightUnit = useSettings((s) => s.weightUnit);
+  const inventory = useSettings((s) => s.plateInventory);
+  const barKgSetting = useSettings((s) => s.barKg);
+  const previousAsPlaceholder = useSettings((s) => s.previousAsPlaceholder);
   const sheetRef = useRef<SheetHandle>(null);
   const inventoryRef = useRef<SheetHandle>(null);
 
@@ -63,8 +66,8 @@ export function PlateCalculatorSheet() {
       prefsBar = getExercisePrefs(db, exerciseId)?.barKg ?? null;
     } catch {}
     const catBar = (view as unknown as { bar?: number } | null)?.bar ?? null;
-    return resolveBarKg(prefsBar, catBar, settings.barKg);
-  }, [exerciseId, view, settings.barKg]);
+    return resolveBarKg(prefsBar, catBar, barKgSetting);
+  }, [exerciseId, view, barKgSetting]);
 
   const [barChoice, setBarChoice] = useState<string>(barOptionKey(barKg));
   const [customBar, setCustomBar] = useState<string>(String(barKg));
@@ -115,13 +118,13 @@ export function PlateCalculatorSheet() {
           const list = previousPerformance(db, exerciseId, { excludeWorkoutId: workout?.id });
           prev = (list as unknown as unknown[])[idx] ?? null;
         } catch {}
-        const phVal = placeholderFor('weight', tar as never, prev as never, settings.previousAsPlaceholder);
+        const phVal = placeholderFor('weight', tar as never, prev as never, previousAsPlaceholder);
         if (phVal != null) return phVal as number;
       } catch {}
       return 60;
     })();
     return ph as number;
-  }, [focused, exerciseId, workout?.id, settings.previousAsPlaceholder]);
+  }, [focused, exerciseId, workout?.id, previousAsPlaceholder]);
 
   const [targetKg, setTargetKg] = useState(initialTarget);
 

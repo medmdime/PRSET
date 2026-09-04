@@ -1,6 +1,6 @@
 # G-058 · Performance: logger components (chrono scope, keyboard commits, timers, gesture memo, selectors, blur commits)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-014, G-016, G-017, G-019, G-020, G-021, G-022, G-057
 - **Spec:** Callstack RN best practices (js-atomic-state, js-uncontrolled-components, js-memory-leaks, js-animations-reanimated)
