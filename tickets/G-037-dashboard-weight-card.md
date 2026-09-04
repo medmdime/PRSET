@@ -1,6 +1,6 @@
 # G-037 · Dashboard weight card uses the shared measurement entry sheet
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/06-profile-stats.md` lines 172-178, `docs/screens/07-body.md` lines 20-22
