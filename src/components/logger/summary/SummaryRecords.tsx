@@ -27,7 +27,7 @@ export function SummaryRecords({ items, unit }: { items: SummaryRecordItem[]; un
   const locale = useLocale();
   if (items.length === 0) return null;
   return (
-    <Card style={styles.card}>
+    <Card material="chrome" style={styles.card}>
       {items.map((r) => {
         const delta = formatRecordDelta(r.kind, r.value, r.previous, unit);
         // Same fix as G-066 on the detail screen: reps_at_weight labels

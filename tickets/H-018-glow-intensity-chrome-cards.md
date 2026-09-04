@@ -1,6 +1,6 @@
 # H-018 · Glow that reads like the board: stronger nappe and translucent chrome cards over it
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before device test (2026-09-04)
 - **Depends on:** H-006, H-013
 - **Spec:** `design/PRSET-Planche.dc.html` (cards: `background: rgba(10,10,12,.52); backdrop-filter: blur(22px) saturate(1.5); border: 1px solid rgba(255,255,255,.16)`; lava blobs full-opacity circles blurred 48–58 px), `docs/DESIGN.md` §Materials

@@ -142,7 +142,7 @@ export default function HomeScreen() {
         collapsable={false}
         style={styles.item}
       >
-        <WorkoutCard workout={item} preview={previews[item.id]} onShare={() => onShare(item)} onEdit={() => onEdit(item)} onDelete={() => onDelete(item)} />
+        <WorkoutCard workout={item} preview={previews[item.id]} chrome={index < 3} onShare={() => onShare(item)} onEdit={() => onEdit(item)} onDelete={() => onDelete(item)} />
         {index === 2 ? <SupportCard /> : null}
       </Animated.View>
     ),

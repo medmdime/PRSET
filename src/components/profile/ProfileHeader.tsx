@@ -97,7 +97,7 @@ export function ProfileHeader() {
           ) : null}
         </View>
       </View>
-      <Card>
+      <Card material="chrome">
         <View style={styles.counters}>
           <Pressable
             accessibilityRole="button"
