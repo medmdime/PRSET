@@ -24,7 +24,7 @@ import { useWorkoutActions } from '@/hooks/use-workout-actions'
 import { confirm } from '@/store/dialog'
 import { showToast } from '@/store/toast'
 import { useTheme } from '@/theme/ThemeProvider'
-import { radius, space } from '@/theme/tokens';
+import { radius, screenMargin, space } from '@/theme/tokens';
 
 const PAGE = 20
 const CARD_H = 96
@@ -225,9 +225,9 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: space.md, paddingHorizontal: space.lg },
+  list: { gap: space.md, paddingHorizontal: screenMargin },
   item: { gap: space.md },
   footer: { gap: space.md },
-  skeletons: { gap: space.md, paddingHorizontal: space.lg },
+  skeletons: { gap: space.md, paddingHorizontal: screenMargin },
   menuItem: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.sm },
 })
