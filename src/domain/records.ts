@@ -133,6 +133,20 @@ export function formatRecordValue(kind: PrKind, value: number, unit: WeightUnit)
 }
 
 /**
+ * Format the improvement over the previous best for display (spec 03 §3.10b).
+ * Null when there is no previous best (first record): no delta is shown.
+ */
+export function formatRecordDelta(kind: PrKind, value: number, previous: number | null, unit: WeightUnit): string | null {
+  if (previous == null) return null;
+  const delta = value - previous;
+  if (kind === 'reps_at_weight') {
+    const n = formatNumber(delta, 'fr', 0);
+    return delta === 1 ? `${n} rep` : `${n} reps`;
+  }
+  return formatWeight(delta, unit);
+}
+
+/**
  * Primary/secondary muscles worked by a list of exercises (spec 03 §3.10b).
  * Dedupes; a muscle already primary never repeats as secondary.
  */
