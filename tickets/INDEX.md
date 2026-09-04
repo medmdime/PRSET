@@ -238,7 +238,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | H-013 | Native stack headers with large titles on every screen | H-006, H-007, H-012 | L | todo |
 | H-014 | Remove the profile share (no social layer) | — | XS | done |
 | H-015 | Logger: deleting an exercise or a set must not crash | G-057, G-058, G-061 | S | todo |
-| H-016 | Gesture crash: spring() called inside UI-thread worklets | G-061, H-015 | XS | todo |
+| H-016 | Gesture crash: spring() called inside UI-thread worklets | G-061, H-015 | XS | done |
 | H-017 | Live Activity: mount the widget-action listener and finish the TS wiring | H-010, H-007, H-013 | XS | done |
 
 ## Suggested night order (a single agent)
