@@ -9,13 +9,13 @@ import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { IconChevronDown, IconMoreHorizontal } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useChrono } from '@/store/active-workout';
 import { fonts, radius, space } from '@/theme/tokens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function LoggerHeader({
   title,
   onTitleChange,
-  chrono,
   onClose,
   onFinish,
   onMenu,
@@ -24,7 +24,6 @@ export function LoggerHeader({
 }: {
   title: string;
   onTitleChange: (t: string) => void;
-  chrono: string;
   onClose: () => void;
   onFinish: () => void;
   onMenu: () => void;
@@ -36,6 +35,8 @@ export function LoggerHeader({
   const { c, scheme, a11y } = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  // G-058: the 1 Hz chrono tick lives here so only the header re-renders.
+  const chrono = useChrono();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(title);
   return (
