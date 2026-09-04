@@ -591,7 +591,8 @@
       "emptyHistory": {
         "title": "No history yet"
       },
-      "notFound": "Exercise not found"
+      "notFound": "Exercise not found",
+      "mediaCredit": "Exercise media © Gym visual"
     },
     "charts": {
       "maxWeight": "Heaviest weight",
@@ -915,7 +916,8 @@
         "devTools": "Dev tools",
         "devKit": "UI kit",
         "devSeed": "Demo data",
-        "devSilhouette": "Silhouette"
+        "devSilhouette": "Silhouette",
+        "mediaAttribution": "Exercise data under the MIT licence (exercises-dataset). Exercise media © Gym visual — gymvisual.com."
       },
       "danger": {
         "title": "Erase all my local data",

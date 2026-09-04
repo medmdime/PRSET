@@ -591,7 +591,8 @@
       "emptyHistory": {
         "title": "Pas encore d'historique"
       },
-      "notFound": "Exercice introuvable"
+      "notFound": "Exercice introuvable",
+      "mediaCredit": "Médias d'exercices © Gym visual"
     },
     "charts": {
       "maxWeight": "Poids le plus lourd",
@@ -915,7 +916,8 @@
         "devTools": "Outils dev",
         "devKit": "Kit UI",
         "devSeed": "Données de démo",
-        "devSilhouette": "Silhouette"
+        "devSilhouette": "Silhouette",
+        "mediaAttribution": "Données d'exercices sous licence MIT (exercises-dataset). Médias d'exercices © Gym visual — gymvisual.com."
       },
       "danger": {
         "title": "Effacer toutes mes données locales",

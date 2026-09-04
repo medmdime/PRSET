@@ -17,7 +17,7 @@ const OUT = join(ROOT, 'src/catalog/catalog.json');
 const CATALOG_VERSION = 1;
 
 const files = readdirSync(SRC)
-  .filter((f) => f.endsWith('.json'))
+  .filter((f) => f.endsWith('.json') && f !== 'media-map.json')
   .sort();
 const rows: CatalogExercise[] = [];
 const ids = new Set<string>();
