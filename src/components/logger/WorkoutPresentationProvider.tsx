@@ -1,43 +1,41 @@
-import React, { createContext, useContext, useCallback } from 'react';
+import React, { createContext, useCallback, useContext } from 'react';
 import { useRouter } from 'expo-router';
-import { useSharedValue, withSpring } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 
-import { spring } from '@/theme/motion';
+import { haptics } from '@/lib/haptics';
 
 interface WorkoutPresentationContextValue {
-  progress: ReturnType<typeof useSharedValue<number>>;
   expand: () => void;
   minimise: () => void;
 }
 
 const WorkoutPresentationContext = createContext<WorkoutPresentationContextValue | null>(null);
 
+// H-007: the logger is a native modal card (presentation: 'modal' in
+// src/app/_layout.tsx). Minimise = native dismiss, expand = present again —
+// no JS translate container, the platform animates the card natively.
 export function WorkoutPresentationProvider({ children }: { children: React.ReactNode }) {
-  const progress = useSharedValue(0);
   const router = useRouter();
 
   const expand = useCallback(() => {
-    progress.set(withSpring(1, spring('workoutBanner')));
+    // Banner tap presents /logger again (slide from bottom, natively).
+    haptics.light();
     router.push('/logger');
-  }, [progress, router]);
-
-  // Hoisted so the worklet never creates an arrow: scheduleOnRN takes this stable ref.
-  const back = useCallback(() => {
-    router.back();
   }, [router]);
 
   const minimise = useCallback(() => {
-    // router.back() runs after the spring settles so the exit is a single gesture.
-    progress.set(
-      withSpring(0, spring('workoutBanner'), (finished) => {
-        if (finished) scheduleOnRN(back);
-      }),
-    );
-  }, [progress, back]);
+    // Pulling the card down, tapping ✕ or the hardware back natively
+    // dismisses the modal; the workout stays active in the store and the
+    // 56-pt banner (spring 'workoutBanner') takes over above the tab bar.
+    haptics.light();
+    try {
+      router.dismiss();
+    } catch {
+      router.back();
+    }
+  }, [router]);
 
   return (
-    <WorkoutPresentationContext.Provider value={{ progress, expand, minimise }}>{children}</WorkoutPresentationContext.Provider>
+    <WorkoutPresentationContext.Provider value={{ expand, minimise }}>{children}</WorkoutPresentationContext.Provider>
   );
 }
 

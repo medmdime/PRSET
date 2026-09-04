@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -9,7 +9,11 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import { buildExerciseRowA11y } from '@/components/exercises/row-a11y';
+import { prefetchMediaKey } from '@/lib/media';
 import type { ExerciseView } from '@/catalog/types';
+
+/** Media keys already warmed this session (H-005 §5: prefetch once). */
+const prefetched = new Set<string>();
 
 export const ExerciseRow = React.memo(function ExerciseRow({
   view,
@@ -26,6 +30,13 @@ export const ExerciseRow = React.memo(function ExerciseRow({
   const { c } = useTheme();
   const { t } = useTranslation();
   const selected = selectedOrder != null;
+  // H-005 §5: warm the disk cache with frame 0 when the row mounts (the
+  // library list only mounts visible rows). Silent, never blocks the UI.
+  useEffect(() => {
+    if (view.media == null || prefetched.has(view.media)) return;
+    prefetched.add(view.media);
+    void prefetchMediaKey(view.media, false);
+  }, [view.media]);
   const accessibilityLabel = buildExerciseRowA11y({
     base: t('exercises.rowA11y', {
       name: view.name,
@@ -42,7 +53,7 @@ export const ExerciseRow = React.memo(function ExerciseRow({
       onPress={onPress}
       style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }]}
     >
-      <ExerciseThumb name={view.name} mediaKey={view.media} playOnPress />
+      <ExerciseThumb name={view.name} mediaKey={view.media} size={44} playOnPress />
       <View style={styles.texts}>
         <View style={styles.nameRow}>
           <Text variant="headline" numberOfLines={1} style={styles.name}>

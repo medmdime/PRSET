@@ -4,8 +4,6 @@ import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { withSpring } from 'react-native-reanimated';
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
@@ -17,7 +15,6 @@ import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
 import { LoggerFooter } from '@/components/logger/LoggerFooter';
 import { LoggerExerciseList } from '@/components/logger/LoggerExerciseList';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
-import { useMinimiseGesture } from '@/hooks/use-minimise-gesture';
 import { useFinishWorkout } from '@/hooks/use-finish-workout';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { db } from '@/db/client';
@@ -33,7 +30,6 @@ import { PlateCalculatorSheet } from '@/components/logger/PlateCalculatorSheet';
 import { StaleWorkoutSheet } from '@/components/logger/StaleWorkoutSheet';
 import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet';
 import { loggerMargin, space } from '@/theme/tokens';
-import { spring } from '@/theme/motion';
 
 export default function LoggerScreen() {
   const router = useRouter();
@@ -69,20 +65,18 @@ export default function LoggerScreen() {
   const focusedField = useLoggerUi((s) => s.focusedField);
   const blur = useLoggerUi((s) => s.blur);
   const timerHydrate = useTimer((s) => s.hydrate);
-  const { progress, minimise } = useWorkoutPresentation();
+  // H-007: the logger is a native modal card — minimise natively dismisses
+  // it (pull down / ✕ / hardware back); the workout stays active in the
+  // store and the banner takes over. No JS container transform.
+  const { minimise } = useWorkoutPresentation();
   const menuRef = useRef<SheetHandle>(null);
   const exMenuRef = useRef<SheetHandle>(null);
   const [activeExId, setActiveExId] = useState<string | null>(null);
-  const { animatedContainer, gesture: headerPan } = useMinimiseGesture(progress, minimise);
   const onFinish = useFinishWorkout(workout);
 
   useEffect(() => {
     timerHydrate();
   }, [timerHydrate]);
-
-  useEffect(() => {
-    progress.set(withSpring(1, spring('workoutBanner')));
-  }, [progress]);
 
   useEffect(() => {
     if (!workout) return;
@@ -134,7 +128,7 @@ export default function LoggerScreen() {
     }
   };
 
-  // Hardware back mirrors ✕ (G-063): minimise with the same transition
+  // Hardware back mirrors ✕ (G-063, H-007): natively dismiss the modal
   // instead of popping the stack — except with the keyboard open (blur).
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -148,6 +142,13 @@ export default function LoggerScreen() {
     return () => sub.remove();
   }, [focusedField, blur, minimise]);
 
+  // ✕ = native dismiss (H-007): commit the keyboard draft first so the
+  // in-progress keystrokes survive the modal dismiss into the banner chrono.
+  const onMinimise = () => {
+    blur();
+    minimise();
+  };
+
   if (!workout) {
     // Past-log request: the sheet above is presented on mount; cancelling
     // (dismiss) returns to Accueil via onPastSheetDismiss.
@@ -160,21 +161,19 @@ export default function LoggerScreen() {
   const panelHeight = 280 + insets.bottom;
 
   return (
-    <Animated.View style={[styles.container, animatedContainer]}>
-      <GestureDetector gesture={headerPan}>
-        <View>
-          <LoggerHeader
-            title={workout.title}
-            onTitleChange={setTitle}
-            onClose={isEdit ? () => void onCancelEdit() : minimise}
-            onFinish={onFinish}
-            onMenu={() => menuRef.current?.present()}
-            cancelTitle={isEdit ? t('workout.edit.cancel') : undefined}
-            finishTitle={isEdit ? t('workout.edit.save') : undefined}
-          />
-          <LoggerScrollEdge />
-        </View>
-      </GestureDetector>
+    <View style={styles.container}>
+      <View>
+        <LoggerHeader
+          title={workout.title}
+          onTitleChange={setTitle}
+          onClose={isEdit ? () => void onCancelEdit() : onMinimise}
+          onFinish={onFinish}
+          onMenu={() => menuRef.current?.present()}
+          cancelTitle={isEdit ? t('workout.edit.cancel') : undefined}
+          finishTitle={isEdit ? t('workout.edit.save') : undefined}
+        />
+        <LoggerScrollEdge />
+      </View>
       {supersetPick ? (
         <View style={styles.pickBanner}>
           <Text variant="bodySm" style={styles.pickLabel}>
@@ -225,7 +224,7 @@ export default function LoggerScreen() {
           <ExerciseMenu key={activeExId} workoutExerciseId={activeExId} exerciseId={workout.exercises.find((e) => e.id === activeExId)?.exerciseId ?? ''} onClose={() => exMenuRef.current?.dismiss()} />
         ) : null}
       </Sheet>
-    </Animated.View>
+    </View>
   );
 }
 

@@ -320,6 +320,11 @@
     "license": "MIT"
   },
   {
+    "name": "free-exercise-db",
+    "version": "github:yuhonas/free-exercise-db#main",
+    "license": "Unlicense (public domain), photos of the exercise catalogue"
+  },
+  {
     "name": "i18next",
     "version": "^26.4.1",
     "license": "MIT"
