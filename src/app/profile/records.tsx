@@ -15,9 +15,11 @@ import { personalRecords, type PersonalRecord } from '@/db/schema';
 import type { PrKind } from '@/domain/enums';
 import { useExerciseIndex } from '@/hooks/use-exercise-index';
 import { useLocale } from '@/lib/locale';
-import { space } from '@/theme/tokens';
+import { screenMargin, space } from '@/theme/tokens';
 
 type Sort = 'date' | 'value';
+
+const RECORDS_PAGE = 50;
 
 function sortRows(rows: PersonalRecord[], sort: Sort): PersonalRecord[] {
   if (sort === 'date') return [...rows].sort((a, b) => b.achievedAt - a.achievedAt);
@@ -34,6 +36,7 @@ export default function AllRecordsScreen() {
   const [exerciseId, setExerciseId] = useState<string | null>(null);
   const [kind, setKind] = useState<PrKind | null>(null);
   const [sort, setSort] = useState<Sort>('date');
+  const [limit, setLimit] = useState(RECORDS_PAGE);
   const exerciseSheet = useRef<RecordFilterHandle>(null);
   const kindSheet = useRef<RecordFilterHandle>(null);
 
@@ -57,6 +60,7 @@ export default function AllRecordsScreen() {
     const kept = all.filter((r) => (exerciseId == null || r.exerciseId === exerciseId) && (kind == null || r.kind === kind));
     return sortRows(kept, sort);
   }, [all, exerciseId, kind, sort]);
+  const visible = useMemo(() => rows.slice(0, limit), [rows, limit]);
 
   const exerciseName = exerciseId != null ? (names.get(exerciseId) ?? exerciseId) : null;
   const kindLabel = kind == null ? null : kind === 'reps_at_weight' ? t('records.kind.reps') : t(`records.kind.${kind}`);
@@ -69,7 +73,7 @@ export default function AllRecordsScreen() {
   );
 
   return (
-    <Screen title={t('records.title')} fixed>
+    <Screen title={t('profile.records')} fixed>
       <View style={styles.chips}>
         <Chip
           label={exerciseName ? t('records.filterExerciseNamed', { name: exerciseName }) : t('records.filterExerciseAll')}
@@ -83,7 +87,7 @@ export default function AllRecordsScreen() {
         />
       </View>
       <FlatList
-        data={rows}
+        data={visible}
         keyExtractor={(r) => r.id}
         renderItem={renderItem}
         initialNumToRender={15}
@@ -91,6 +95,8 @@ export default function AllRecordsScreen() {
         removeClippedSubviews
         ListEmptyComponent={<EmptyState title={t('records.empty')} />}
         contentContainerStyle={styles.list}
+        onEndReached={() => setLimit((n) => n + RECORDS_PAGE)}
+        onEndReachedThreshold={0.4}
       />
       <RecordExerciseSheet ref={exerciseSheet} exercises={exercises} selected={exerciseId} onChange={setExerciseId} />
       <RecordKindSheet ref={kindSheet} selected={kind} onChange={setKind} />
@@ -99,6 +105,6 @@ export default function AllRecordsScreen() {
 }
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  list: { gap: space.xs, paddingBottom: space.xl },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: screenMargin },
+  list: { gap: space.xs, paddingHorizontal: screenMargin, paddingBottom: space.xl },
 });

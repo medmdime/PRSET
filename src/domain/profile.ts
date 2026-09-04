@@ -11,6 +11,15 @@ export function validateUsername(raw: string): boolean {
 
 export { normalizeUsername };
 
+/** Soft URL check for the optional profile link (ticket G-040): empty is
+ * valid (field optional); otherwise requires a dotted host, optional
+ * scheme/path/port, no spaces. */
+export function isValidProfileLink(raw: string): boolean {
+  const v = raw.trim();
+  if (v === '') return true;
+  if (/\s/.test(v)) return false;
+  return /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(v);
+}
 /** Two initials for the avatar tile: first chars of the first two
  * word/underscore segments, uppercased (spec 01 §0.7). */
 export function profileInitials(name: string): string {

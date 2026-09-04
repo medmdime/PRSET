@@ -1,4 +1,5 @@
-// T-091: pure supporter-status derivation (+ offline fallback of loadTiers).
+// G-052: pure supporter-status derivation (+ offline fallback of loadTiers:
+// null prices so the screen resolves `support.priceFallback.*`).
 // Only calls functions that never touch the native runtime (see purchases.ts
 // header note): no purchase/restore flow is exercised here — those need a
 // sandbox account (acceptance criteria, human).
@@ -41,7 +42,7 @@ describe('applyCustomerInfo', () => {
 });
 
 describe('loadTiers without keys', () => {
-  test('falls back to static prices with null packages (buttons disabled)', async () => {
+  test('falls back to null prices with null packages (screen shows priceFallback, buttons disabled)', async () => {
     const ios = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
     const android = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY;
     delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
@@ -49,7 +50,7 @@ describe('loadTiers without keys', () => {
     try {
       const tiers = await loadTiers();
       expect(tiers.map((t) => t.tier)).toEqual(['small', 'medium', 'large']);
-      expect(tiers.map((t) => t.price)).toEqual(['4,99 €', '9,99 €', '19,99 €']);
+      expect(tiers.map((t) => t.price)).toEqual([null, null, null]);
       expect(tiers.every((t) => t.pkg == null)).toBe(true);
     } finally {
       if (ios !== undefined) process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = ios;

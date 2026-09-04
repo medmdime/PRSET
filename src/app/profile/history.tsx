@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SectionList, StyleSheet, View } from 'react-native';
+import { Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { Swipeable } from 'react-native-gesture-handler';
 
-import { useHistorySections, type HistorySection, type RoutineFilter } from './use-history-sections';
+import { useHistorySections, type HistorySection, type RoutineFilter } from '@/components/profile/use-history-sections';
 import { WorkoutCard } from '@/components/home/WorkoutCard';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -15,16 +16,20 @@ import { Text } from '@/components/ui/Text';
 import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet';
 import { db } from '@/db/client';
 import { listRoutines } from '@/db/repo/routines';
+import { deleteWorkout } from '@/db/repo/workouts';
 import type { Workout } from '@/db/schema';
 import { useLocale } from '@/lib/locale';
+import { confirm } from '@/store/dialog';
 import { useSettings } from '@/store/settings';
-import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { screenMargin, space } from '@/theme/tokens';
 
 /** Historique 5.5 (spec 06.5): search + routine filter, month sections, log past. */
 export default function HistoryScreen() {
   const { t } = useTranslation();
   const locale = useLocale();
   const router = useRouter();
+  const { c } = useTheme();
   const weightUnit = useSettings((s) => s.weightUnit);
   const [rawQuery, setRawQuery] = useState('');
   const [query, setQuery] = useState('');
@@ -53,7 +58,45 @@ export default function HistoryScreen() {
         ? t('history.filterNone')
         : t('history.filterRoutine', { title: routines.find((r) => r.id === filter.id)?.title ?? '' });
 
-  const renderItem = useCallback(({ item }: { item: Workout }) => <WorkoutCard workout={item} compact />, []);
+  // Swipe left reveals Supprimer; the tap confirms (workout.delete.*) then soft-deletes (G-039).
+  const askDeleteWorkout = useCallback(
+    (id: string) => {
+      void confirm({
+        title: t('workout.delete.title'),
+        body: t('workout.delete.body'),
+        confirmLabel: t('workout.delete.confirm'),
+        cancelLabel: t('common.cancel'),
+        destructive: true,
+      }).then((ok) => {
+        if (ok) deleteWorkout(db, id);
+      });
+    },
+    [t],
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: Workout }) => (
+      <Swipeable
+        overshootRight={false}
+        renderRightActions={() => (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('common.delete')}
+            onPress={() => askDeleteWorkout(item.id)}
+            style={[styles.deleteAction, { backgroundColor: c.fail }]}
+          >
+            <Text variant="button" tone="t1">
+              {t('common.delete')}
+            </Text>
+          </Pressable>
+        )}
+      >
+        <WorkoutCard workout={item} compact />
+      </Swipeable>
+    ),
+    [askDeleteWorkout, c.fail, t],
+  );
+
   const renderSectionHeader = useCallback(
     ({ section }: { section: HistorySection }) => (
       <View style={styles.sectionHeader}>
@@ -115,9 +158,10 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: space.sm, paddingHorizontal: space.lg },
-  list: { gap: space.sm, paddingHorizontal: space.lg, paddingBottom: space.xl },
+  header: { gap: space.sm, paddingHorizontal: screenMargin },
+  list: { gap: space.sm, paddingHorizontal: screenMargin, paddingBottom: space.xl },
   sectionHeader: { paddingVertical: space.xs },
-  footer: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm },
+  footer: { gap: space.sm, paddingHorizontal: screenMargin, paddingTop: space.sm },
   routines: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  deleteAction: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.md, minWidth: 88, minHeight: 72 },
 });

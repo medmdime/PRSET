@@ -1,8 +1,10 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { WeighInReminderSheet, type WeighInReminderSheetHandle } from '@/components/body/WeighInReminderSheet';
+import { Row } from '@/components/settings/Row';
 import { Chip } from '@/components/ui/Chip';
 import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
@@ -44,6 +46,7 @@ export function ReminderRow({ kind }: { kind: ReminderKind }) {
   const cfg = useSettings((s) => (kind === 'workout' ? s.notifWorkoutReminders : s.notifWeighIn));
   const set = useSettings((s) => s.set);
   const [pickingTime, setPickingTime] = useState(false);
+  const sheetRef = useRef<WeighInReminderSheetHandle>(null);
 
   const title =
     kind === 'workout' ? t('settings.pages.notifications.workoutReminders') : t('settings.pages.notifications.weighIn');
@@ -96,6 +99,25 @@ export function ReminderRow({ kind }: { kind: ReminderKind }) {
   const timeValue = new Date();
   if (cfg) timeValue.setHours(cfg.hour, cfg.minute, 0, 0);
   const timeLabel = cfg ? `${String(cfg.hour).padStart(2, '0')}:${String(cfg.minute).padStart(2, '0')}` : '';
+
+  // Weigh-in lives in the B8 sheet (spec 07 § B8): this row only opens it.
+  if (kind === 'weighin') {
+    const value = cfg
+      ? t('body.reminderValue', {
+          days: [...cfg.days]
+            .sort((a, b) => a - b)
+            .map((d) => t(`weekdays.short.${DAYS.find((x) => x.day === d)?.letter ?? 'mon'}`))
+            .join(' '),
+          time: timeLabel,
+        })
+      : t('body.reminderOff');
+    return (
+      <View>
+        <Row label={title} value={value} chevron onPress={() => sheetRef.current?.open()} />
+        <WeighInReminderSheet ref={sheetRef} />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.root}>

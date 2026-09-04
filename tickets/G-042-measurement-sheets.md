@@ -1,6 +1,6 @@
 # G-042 · Measurement entry and goal sheets to spec
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/07-body.md` lines 68-92 and 150-160
@@ -24,11 +24,15 @@ Fix the B2 entry sheet and the B4 goal sheet. Every numbered item is independent
 
 ## Acceptance criteria
 
-- [ ] `grep -n "EnumPicker\|78,4\|body.entry.invalid" src/components/body/MeasurementEntrySheet.tsx` → 0.
-- [ ] `grep -n "linkWeightToPhotosOnDay" src/db/repo/measurements.ts src/db/repo/measurements.test.ts src/components/body/MeasurementEntrySheet.tsx` ≥ 3.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "EnumPicker\|78,4\|body.entry.invalid" src/components/body/MeasurementEntrySheet.tsx` → 0.
+- [x] `grep -n "linkWeightToPhotosOnDay" src/db/repo/measurements.ts src/db/repo/measurements.test.ts src/components/body/MeasurementEntrySheet.tsx` ≥ 3.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Entry sheet: kind picker removed (kind fixed from caller, toolbar title); save is `common.save` disabled while `parseInput()` is null with live `errors.invalidNumber` caption; placeholder = last value in user unit via new `EntryOpen.lastValue` with `latestByKind` fallback so B1/B3 callers need no change.
+- Value Field is h56 via wrapper style; the `numLg` tabular input-text style is not applied because `Field` (shared kit, out of scope) does not expose an input text-style prop — noted, skipped per parallel-mode rule.
+- Photo: single ghost md `body.entry.addPhoto` button; choice via `ActionSheetIOS` on iOS / `Alert` on Android (no new dep, no kit change) through `pickProgressPhoto` (explainer first); thumbnail + remove kept.
+- `linkWeightToPhotosOnDay` backfills `weightKg` on all live same-day photos (add and edit paths); test covers same-day/other-day/deleted.
+- // TODO(visual): human eye on B2/B4 sheet layout, h56 field proportions, photo thumbnail, and the iOS ActionSheet / Android dialog choice list.

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import React, { useMemo, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
@@ -8,10 +8,9 @@ import { isNull } from 'drizzle-orm';
 import { MeasurementEntrySheet, type MeasurementEntrySheetHandle } from '@/components/body/MeasurementEntrySheet';
 import { WeightCard } from '@/components/body/WeightCard';
 import { delta30, displayValue, trend, trendGlyph } from '@/components/body/format';
-import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { IconChevronRight } from '@/components/ui/icons';
 import { db } from '@/db/client';
@@ -23,7 +22,10 @@ import { space } from '@/theme/tokens';
 
 const TILE_KINDS = MEASUREMENT_KINDS.filter((k) => k !== 'weight');
 
-function Tile({ kind, latest, list, onOpen, onQuickAdd }: { kind: MeasurementKind; latest: BodyMeasurement | undefined; list: BodyMeasurement[]; onOpen: () => void; onQuickAdd: () => void }) {
+// ISO days, Monday first (the T-005 convention: 1=Mon…7=Sun).
+const REMINDER_DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+
+function Tile({ kind, latest, list, minHeight, onOpen, onQuickAdd }: { kind: MeasurementKind; latest: BodyMeasurement | undefined; list: BodyMeasurement[]; minHeight: number; onOpen: () => void; onQuickAdd: () => void }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const weightUnit = useSettings((s) => s.weightUnit);
@@ -34,10 +36,10 @@ function Tile({ kind, latest, list, onOpen, onQuickAdd }: { kind: MeasurementKin
   const trendLabel = latest ? t(trend(list) === 'up' ? 'body.trendUp' : trend(list) === 'down' ? 'body.trendDown' : 'body.trendFlat') : null;
   return (
     <Pressable
-      style={styles.tile}
+      style={[styles.tile, { minHeight }]}
       accessibilityRole="button"
       accessibilityLabel={t('body.tileA11y', { kind: label, value: valueText, trend: trendLabel ?? '' })}
-      onPress={onOpen}
+      onPress={latest ? onOpen : onQuickAdd}
       onLongPress={onQuickAdd}
     >
       <Card>
@@ -64,11 +66,14 @@ function Tile({ kind, latest, list, onOpen, onQuickAdd }: { kind: MeasurementKin
   );
 }
 
-/** B1 measurements home (spec 07.1): weight card, 14 tiles, photos row, add button. */
+/** B1 measurements home (spec 07.1): weight card, 14 tiles, photos row, reminder row. */
 export default function BodyHomeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { fontScale } = useWindowDimensions();
   const weightGoalKg = useSettings((s) => s.weightGoalKg);
+  const notifWeighIn = useSettings((s) => s.notifWeighIn);
+  const healthWeightSource = useSettings((s) => s.healthWeightSource);
   const sheetRef = useRef<MeasurementEntrySheetHandle>(null);
 
   const { data: rows } = useLiveQuery(db.select().from(bodyMeasurements).where(isNull(bodyMeasurements.deletedAt)));
@@ -85,13 +90,32 @@ export default function BodyHomeScreen() {
     return map;
   }, [rows]);
 
+  if (rows === undefined) {
+    return (
+      <Screen title={t('body.title')} back>
+        <Skeleton height={200} />
+        <View style={styles.grid}>
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} height={88} style={styles.skeletonTile} />
+          ))}
+        </View>
+      </Screen>
+    );
+  }
+
   const weightList = byKind.get('weight') ?? [];
   const weightLatest = weightList.length ? weightList[weightList.length - 1] : undefined;
   const photoCount = (photos ?? []).length;
+  const tileMinHeight = fontScale >= 1.3 ? 104 : 88;
+  const reminderText = notifWeighIn
+    ? t('body.reminderValue', {
+        days: [...notifWeighIn.days].sort((a, b) => a - b).map((d) => t(`weekdays.short.${REMINDER_DAY_KEYS[d - 1]}`)).join(' · '),
+        time: `${String(notifWeighIn.hour).padStart(2, '0')}:${String(notifWeighIn.minute).padStart(2, '0')}`,
+      })
+    : t('body.reminderOff');
 
   return (
-    <Screen title={t('body.title')}>
-      {(rows ?? []).length === 0 ? <EmptyState title={t('body.emptyTitle')} cta={{ title: t('body.emptyCta'), onPress: () => sheetRef.current?.open({ kind: 'weight' }) }} /> : null}
+    <Screen title={t('body.title')} back>
       <WeightCard
         latest={weightLatest}
         list={weightList}
@@ -100,6 +124,11 @@ export default function BodyHomeScreen() {
         onOpen={() => router.push('/body/weight' as never)}
         onAdd={() => sheetRef.current?.open({ kind: 'weight' })}
       />
+      {healthWeightSource === 'health' ? (
+        <Text variant="caption" tone="t3">
+          {t('body.healthSource')}
+        </Text>
+      ) : null}
       <Text variant="micro" tone="t3">
         {t('body.otherMeasures')}
       </Text>
@@ -113,6 +142,7 @@ export default function BodyHomeScreen() {
               kind={kind}
               latest={latest}
               list={list}
+              minHeight={tileMinHeight}
               onOpen={() => router.push(`/body/${kind}` as never)}
               onQuickAdd={() => sheetRef.current?.open({ kind })}
             />
@@ -121,9 +151,9 @@ export default function BodyHomeScreen() {
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={t('body.photosRow')} onPress={() => router.push('/body/photos' as never)}>
         <Card>
-          <View style={styles.photosRow}>
+          <View style={styles.row}>
             <Text variant="bodySm">📸 {t('body.photosRow')}</Text>
-            <View style={styles.photosMeta}>
+            <View style={styles.rowMeta}>
               <Text variant="caption" tone="t3">
                 {photoCount === 0 ? t('body.photosNone') : t(photoCount === 1 ? 'body.photosCount_one' : 'body.photosCount_other', { count: photoCount })}
               </Text>
@@ -132,7 +162,19 @@ export default function BodyHomeScreen() {
           </View>
         </Card>
       </Pressable>
-      <Button title={t('body.add')} variant="primary" size="lg" onPress={() => sheetRef.current?.open({ kind: 'weight' })} />
+      <Pressable accessibilityRole="button" accessibilityLabel={t('body.reminderRow')} onPress={() => router.push('/settings/notifications' as never)}>
+        <Card>
+          <View style={styles.row}>
+            <Text variant="bodySm">⏰ {t('body.reminderRow')}</Text>
+            <View style={styles.rowMeta}>
+              <Text variant="caption" tone="t3">
+                {reminderText}
+              </Text>
+              <IconChevronRight size={16} />
+            </View>
+          </View>
+        </Card>
+      </Pressable>
       <MeasurementEntrySheet ref={sheetRef} />
     </Screen>
   );
@@ -140,8 +182,9 @@ export default function BodyHomeScreen() {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  tile: { flexGrow: 1, flexBasis: '45%', minHeight: 88 },
+  tile: { flexGrow: 1, flexBasis: '45%' },
+  skeletonTile: { flexGrow: 1, flexBasis: '45%' },
   tileValue: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs, marginTop: space.xs },
-  photosRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 },
-  photosMeta: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 },
+  rowMeta: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
 });

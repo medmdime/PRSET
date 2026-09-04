@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 
-import { useCalendarMonths } from './use-calendar-months';
+import { useCalendarMonths } from '@/components/profile/use-calendar-months';
 import { CalendarDaySheet, type CalendarDaySheetHandle } from '@/components/calendar/CalendarDaySheet';
 import { MonthCalendar } from '@/components/charts/MonthCalendar';
 import { Button } from '@/components/ui/Button';
@@ -16,12 +16,13 @@ import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/component
 import { formatWeight } from '@/domain/calc';
 import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
-import { space } from '@/theme/tokens';
+import { screenMargin, space } from '@/theme/tokens';
 
 /** Calendrier 5.4 (spec 06.4): months stacked, dots sized by volume, day sheet. */
 export default function CalendarScreen() {
   const { t } = useTranslation();
-  const locale = useLocale() === 'en' ? enUS : fr;
+  const appLocale = useLocale();
+  const locale = appLocale === 'en' ? enUS : fr;
   const router = useRouter();
   const params = useLocalSearchParams<{ day?: string }>();
   const weekStart = useSettings((s) => s.weekStart);
@@ -39,13 +40,13 @@ export default function CalendarScreen() {
         <View style={styles.monthHeader}>
           <Text variant="hSm">{format(item.date, 'MMMM yyyy', { locale })}</Text>
           <Text variant="caption" tone="t3">
-            {t('calendar.monthSummary', { count: item.count, volume: formatWeight(item.volumeKg, weightUnit, { tonnes: true }) })}
+            {t('calendar.monthSummary', { count: item.count, volume: formatWeight(item.volumeKg, weightUnit, { tonnes: true, locale: appLocale }) })}
           </Text>
         </View>
         <MonthCalendar month={item.date} days={item.days} weekStart={weekStart} onPressDay={(d) => daySheet.current?.open(d)} />
       </View>
     ),
-    [locale, t, weightUnit, weekStart],
+    [locale, appLocale, t, weightUnit, weekStart],
   );
 
   useEffect(() => {
@@ -105,10 +106,10 @@ export default function CalendarScreen() {
 }
 
 const styles = StyleSheet.create({
-  topRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: space.lg },
-  loading: { gap: space.md, paddingHorizontal: space.lg },
-  list: { gap: space.xl, paddingHorizontal: space.lg, paddingBottom: space.xl },
+  topRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: screenMargin },
+  loading: { gap: space.md, paddingHorizontal: screenMargin },
+  list: { gap: space.xl, paddingHorizontal: screenMargin, paddingBottom: space.xl },
   month: { gap: space.sm },
   monthHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  footer: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm },
+  footer: { gap: space.sm, paddingHorizontal: screenMargin, paddingTop: space.sm },
 });

@@ -42,7 +42,7 @@ export const CalendarDaySheet = React.forwardRef<
         {list.length === 0 ? (
           <View style={styles.empty}>
             <Text variant="bodySm" tone="t3" align="center">
-              {t('calendar.empty')}
+              {t('calendar.emptyDay')}
             </Text>
             {day ? <Button title={t('calendar.logThisDay')} variant="secondary" size="md" onPress={() => onLogDay(day)} /> : null}
           </View>

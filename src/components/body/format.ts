@@ -82,3 +82,28 @@ export function delta30(list: readonly { value: number; measuredAt: number }[], 
 export function trendGlyph(t: Trend): string {
   return t === 'up' ? '↗' : t === 'down' ? '↘' : '→';
 }
+
+/** Goal reached, directional on the period's first value (spec 07.3 §B3). */
+export function isGoalReached(first: number | null | undefined, latest: number | null | undefined, goal: number | null | undefined): boolean {
+  if (first == null || latest == null || goal == null) return false;
+  if (goal < first - TREND_THRESHOLD) return latest <= goal + TREND_THRESHOLD;
+  if (goal > first + TREND_THRESHOLD) return latest >= goal - TREND_THRESHOLD;
+  return Math.abs(latest - goal) <= TREND_THRESHOLD;
+}
+
+/** A step moves toward the goal when it shrinks the gap past the threshold (spec 07.3 §B3). */
+export function isTowardGoal(prev: number, next: number, goal: number | null | undefined): boolean {
+  if (goal == null) return false;
+  if (goal < prev - TREND_THRESHOLD) return next < prev - TREND_THRESHOLD;
+  if (goal > prev + TREND_THRESHOLD) return next > prev + TREND_THRESHOLD;
+  return false;
+}
+
+/**
+ * Whether the 30-day delta moves the latest value toward the goal (spec 07 B1, G-041).
+ * False when there is no delta, no goal, a flat delta, or the goal is already reached.
+ */
+export function isMovingTowardGoal(latestValue: number, delta: number | null, goalKg: number | null): boolean {
+  if (delta == null || goalKg == null || delta === 0) return false;
+  return Math.sign(delta) === Math.sign(goalKg - latestValue);
+}
