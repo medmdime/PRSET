@@ -1,6 +1,6 @@
 # I-008 · Design-system sweep: no coloured left borders or tinted boxes outside the tokens
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** I-006
 - **Spec:** `docs/DESIGN.md` (surfaces, status colours only on set semantics), `docs/CONVENTIONS.md`
