@@ -84,7 +84,7 @@ export default function ExercisesScreen() {
   return (
     <Screen
       title={t('exercises.title')}
-      accessory={<IconButton icon="plus" label={t('exercises.create')} size={44} onPress={() => router.push('/exercise/edit' as never)} />}
+      accessory={<IconButton icon="plus" label={t('exercises.create')} size={44} onPress={() => router.push('/exercise/edit')} />}
       fixed
     >
       <ExerciseListControls
@@ -106,8 +106,8 @@ export default function ExercisesScreen() {
         items={items}
         layout={layout}
         sticky={sticky}
-        onPressRow={(id) => router.push(`/exercise/${id}` as never)}
-        onEmptyCta={() => router.push({ pathname: '/exercise/edit', params: { name: query } } as never)}
+        onPressRow={(id) => router.push({ pathname: '/exercise/[id]', params: { id } })}
+        onEmptyCta={() => router.push({ pathname: '/exercise/edit', params: { name: query } })}
       />
       <ExerciseFilterSheet ref={muscleSheet} kind="muscle" selected={[...muscles]} onChange={(next) => setMuscles(new Set(next as Muscle[]))} count={filtered.length} />
       <ExerciseFilterSheet ref={equipSheet} kind="equipment" selected={[...equipment]} onChange={(next) => setEquipment(new Set(next as Equipment[]))} count={filtered.length} />

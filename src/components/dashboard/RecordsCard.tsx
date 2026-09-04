@@ -47,7 +47,7 @@ export function RecordsCard({ records }: { records: PersonalRecord[] }) {
     <Card>
       <View style={styles.header}>
         <Text variant="headline">{t('dashboard.records.title')}</Text>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/profile/records' as never)}>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/profile/records')}>
           <Text variant="caption" tone="t2">
             {t('common.seeAll')}
           </Text>

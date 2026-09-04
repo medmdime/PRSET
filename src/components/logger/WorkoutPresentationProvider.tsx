@@ -18,7 +18,7 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
 
   const expand = useCallback(() => {
     progress.set(withSpring(1, spring('workoutBanner')));
-    router.push('/logger' as never);
+    router.push('/logger');
   }, [progress, router]);
 
   // Hoisted so the worklet never creates an arrow: runOnJS takes this stable ref.

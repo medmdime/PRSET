@@ -66,7 +66,7 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, L
       });
       if (choice === true) {
         sheetRef.current?.dismiss();
-        router.push('/logger' as never);
+        router.push('/logger');
       }
       return;
     }
@@ -76,7 +76,7 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, L
       return;
     }
     sheetRef.current?.dismiss();
-    router.push('/logger' as never);
+    router.push('/logger');
   };
 
   return (

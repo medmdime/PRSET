@@ -104,7 +104,7 @@ export function Dashboard() {
         <EmptyState
           title={t('dashboard.empty.title')}
           illustration={null}
-          cta={{ title: t('workout.startEmpty'), onPress: () => router.push('/(tabs)/workout' as never) }}
+          cta={{ title: t('workout.startEmpty'), onPress: () => router.push('/(tabs)/workout') }}
         />
       </View>
     );

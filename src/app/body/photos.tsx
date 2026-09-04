@@ -103,7 +103,7 @@ export default function ProgressPhotosScreen() {
               size="sm"
               disabled={selected.length !== 2}
               onPress={() => {
-                router.push(`/body/compare?a=${selected[0]}&b=${selected[1]}` as never);
+                router.push({ pathname: '/body/compare', params: { a: selected[0] ?? '', b: selected[1] ?? '' } });
                 cancelSelection();
               }}
             />
@@ -161,6 +161,17 @@ export default function ProgressPhotosScreen() {
           ))}
         </ScrollView>
       </View>
+      {selecting ? (
+        <View style={styles.compareBar}>
+          <Button
+            title={t('photos.compareNow', { count: selected.length })}
+            variant="primary"
+            size="lg"
+            disabled={selected.length !== 2}
+            onPress={() => router.push({ pathname: '/body/compare', params: { a: selected[0] ?? '', b: selected[1] ?? '' } })}
+          />
+        </View>
+      ) : null}
       {!selecting ? (
         <Pressable
           accessibilityRole="button"
@@ -185,6 +196,7 @@ const styles = StyleSheet.create({
   content: { gap: space.md, paddingHorizontal: screenMargin, paddingBottom: space.s96 },
   header: { gap: space.sm },
   accessoryRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  compareBar: { paddingHorizontal: screenMargin, paddingVertical: space.sm },
   section: { gap: space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   cell: { width: '32%' },

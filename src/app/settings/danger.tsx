@@ -45,8 +45,11 @@ export default function DangerScreen() {
     setWiping(true);
     try {
       await eraseLocalData(db);
+      // Wipe returns to a fresh onboarding: dismiss the settings stack first
+      // (G-063) so back never lands on a screen backed by erased data.
       sheetRef.current?.dismiss();
-      router.replace('/onboarding/intro' as never);
+      router.dismissAll();
+      router.replace('/onboarding/intro');
     } finally {
       setWiping(false);
     }

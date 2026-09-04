@@ -64,11 +64,11 @@ export default function RoutinesScreen() {
         cancelLabel: t('common.cancel'),
       });
       if (ok !== true) return;
-      router.push('/logger' as never);
+      router.push('/logger');
       return;
     }
     await useActiveWorkout.getState().startFromRoutine(routineId);
-    router.push('/logger' as never);
+    router.push('/logger');
   };
   const askDeleteFolder = (folder: { id: string; name: string }) => {
     confirm({ title: t('routines.folders.deleteTitle', { name: folder.name }), body: t('routines.folders.deleteBody'), confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), destructive: true }).then((ok) => {
@@ -79,7 +79,7 @@ export default function RoutinesScreen() {
   const accessory = (
     <View style={styles.accessory}>
       <IconButton icon="folder" label={t('routines.newFolder')} size={44} onPress={() => folderRef.current?.presentCreate()} />
-      <IconButton icon="plus" label={t('routines.new')} size={44} onPress={() => router.push('/routine/edit' as never)} />
+      <IconButton icon="plus" label={t('routines.new')} size={44} onPress={() => router.push('/routine/edit')} />
     </View>
   );
   const explorer = (
@@ -87,7 +87,7 @@ export default function RoutinesScreen() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('routines.explore')}
-        onPress={() => router.push('/routine/programs' as never)}
+        onPress={() => router.push('/routine/programs')}
         style={styles.explorerPress}
       >
         <Text variant="headline">{t('routines.explore')}</Text>
@@ -113,8 +113,8 @@ export default function RoutinesScreen() {
         <EmptyState
           title={t('routines.empty.title')}
           body={t('routines.empty.body')}
-          cta={{ title: t('routines.new'), onPress: () => router.push('/routine/edit' as never) }}
-          secondaryCta={{ title: t('routines.explore'), onPress: () => router.push('/routine/programs' as never) }}
+          cta={{ title: t('routines.new'), onPress: () => router.push('/routine/edit') }}
+          secondaryCta={{ title: t('routines.explore'), onPress: () => router.push('/routine/programs') }}
         />
         <FolderSheet ref={folderRef} />
       </Screen>

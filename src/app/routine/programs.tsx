@@ -120,7 +120,7 @@ export default function ProgramsScreen() {
           </Text>
           <View style={styles.grid}>
             {suggested.map((p) => (
-              <ProgramCard key={p.id} program={p} locale={locale} onPress={() => router.push(`/routine/program/${p.id}` as never)} />
+              <ProgramCard key={p.id} program={p} locale={locale} onPress={() => router.push({ pathname: '/routine/program/[id]', params: { id: p.id } })} />
             ))}
           </View>
         </>
@@ -130,7 +130,7 @@ export default function ProgramsScreen() {
       </Text>
       <View style={styles.grid}>
         {rest.map((p) => (
-          <ProgramCard key={p.id} program={p} locale={locale} onPress={() => router.push(`/routine/program/${p.id}` as never)} />
+          <ProgramCard key={p.id} program={p} locale={locale} onPress={() => router.push({ pathname: '/routine/program/[id]', params: { id: p.id } })} />
         ))}
       </View>
       {sheet}

@@ -152,7 +152,7 @@ export function ChartsTab({ exerciseId, measureType, unit }: { exerciseId: strin
   const entries = useMemo(() => withinPeriod(history, period), [history, period]);
   const periodLabel = t(`periods.label.${period}`);
   const seeWorkoutLabel = t('exercises.charts.seeWorkout');
-  const navigate = (wid: string) => router.push(`/workout/${wid}` as never);
+  const navigate = (wid: string) => router.push({ pathname: '/workout/[id]', params: { id: wid } });
   const dateLabel = (p: { t: number }) => format(new Date(p.t), 'd MMM', { locale: locale === 'en' ? enUS : fr });
   const weightValue = (v: number) => formatWeight(v, unit);
   const repsValue = (v: number) => String(v);
