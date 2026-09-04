@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import type { Workout, WorkoutSet } from '@/db/schema';
 import type { SetType } from '@/domain/enums';
 
-import { distancePoints, e1rmPoints, maxRepsPoints, maxWeightPoints, pacePoints, volumePoints, withinPeriod, type HistoryEntry } from './charts-data';
+import { chartHeadline, distancePoints, e1rmPoints, maxRepsPoints, maxWeightPoints, pacePoints, volumePoints, withinPeriod, type HistoryEntry, type LinePoint } from './charts-data';
 
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 8, 3, 12, 0, 0);
@@ -115,5 +115,34 @@ describe('charts-data', () => {
     expect(pacePoints([skipped])[0]!.v).toBe(0);
     const noDist = entry('b', NOW, [set({ setType: 'N', durationS: 300 })]);
     expect(pacePoints([noDist])[0]!.v).toBe(0);
+  });
+
+  test('chartHeadline takes the most recent point as current on an ascending series', () => {
+    // History arrives newest-first; the headline must still read the right end.
+    const points: LinePoint[] = [
+      { t: NOW, v: 100, workoutId: 'c' },
+      { t: NOW - DAY, v: 90, workoutId: 'b' },
+      { t: NOW - 2 * DAY, v: 80, workoutId: 'a' },
+    ];
+    const head = chartHeadline(points)!;
+    expect(head.current.workoutId).toBe('c');
+    expect(head.current.v).toBe(100);
+    expect(head.previous.v).toBe(80);
+    expect(head.delta).toBe(20);
+  });
+
+  test('chartHeadline is negative when the most recent point drops', () => {
+    const points: LinePoint[] = [
+      { t: NOW - 2 * DAY, v: 100, workoutId: 'a' },
+      { t: NOW - DAY, v: 90, workoutId: 'b' },
+      { t: NOW, v: 85, workoutId: 'c' },
+    ];
+    const head = chartHeadline(points)!;
+    expect(head.current.v).toBe(85);
+    expect(head.delta).toBe(-15);
+  });
+
+  test('chartHeadline is null without points', () => {
+    expect(chartHeadline([])).toBeNull();
   });
 });

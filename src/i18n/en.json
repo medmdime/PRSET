@@ -217,7 +217,7 @@
     "inProgressHint": "Finish the current workout to start another one.",
     "minimizeA11y": "Minimise the workout",
     "rpe": "RPE",
-    "setA11y": "Set {{n}}, {{weight}} kilos, {{reps}} reps, {{status}}",
+    "setA11y": "Set {{n}}, {{weight}}, {{reps}}, {{status}}",
     "setDone": "completed",
     "setTodo": "not completed",
     "deleteSet": "Delete set",
@@ -379,7 +379,9 @@
     "activeExists": {
       "title": "A workout is already in progress",
       "body": "Resume the current workout and finish it before starting another one."
-    }
+    },
+    "setEmpty": "empty",
+    "setReps": "{{count}} reps"
   },
   "plates": {
     "title": "Plate calculator",

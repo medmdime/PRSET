@@ -15,6 +15,7 @@ type Sort = 'alpha' | 'frequent' | 'recent';
 interface Props {
   query: string;
   onQueryChange: (q: string) => void;
+  onSubmit: () => void;
   sort: Sort;
   onSortChange: (s: Sort) => void;
   muscles: Muscle[];
@@ -27,7 +28,7 @@ interface Props {
 }
 
 /** Search field, sort segmented control and filter chips of the exercises tab (spec 05.1). */
-export function ExerciseListControls({ query, onQueryChange, sort, onSortChange, muscles, equipment, onRemoveMuscle, onRemoveEquipment, onClearAll, onOpenMuscles, onOpenEquipment }: Props) {
+export function ExerciseListControls({ query, onQueryChange, onSubmit, sort, onSortChange, muscles, equipment, onRemoveMuscle, onRemoveEquipment, onClearAll, onOpenMuscles, onOpenEquipment }: Props) {
   const { t } = useTranslation();
   const muscleLabel = muscles.length > 0 ? t('exercises.filters.withCount', { label: t('exercises.filters.muscle'), count: muscles.length }) : t('exercises.filters.muscle');
   const equipLabel = equipment.length > 0 ? t('exercises.filters.withCount', { label: t('exercises.filters.equipment'), count: equipment.length }) : t('exercises.filters.equipment');
@@ -40,6 +41,7 @@ export function ExerciseListControls({ query, onQueryChange, sort, onSortChange,
         placeholder={t('exercises.searchPlaceholder')}
         autoCorrect={false}
         returnKeyType="search"
+        onSubmitEditing={onSubmit}
         accessibilityRole="search"
         right={
           query ? (

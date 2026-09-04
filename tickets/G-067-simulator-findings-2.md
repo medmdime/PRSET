@@ -1,6 +1,6 @@
 # G-067 · Simulator findings, round 2 (keyboard panel, set rows, exercise page, routines margins, folder a11y, tab hit areas)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-016, G-017, G-023, G-025, G-026, G-029, G-031, G-055, G-066
 - **Spec:** `docs/DESIGN.md` board table (Numeric keyboard, Set table, Tab bar), `docs/screens/03-logger.md`, `docs/screens/04-routines.md`, `docs/screens/05-exercises.md`

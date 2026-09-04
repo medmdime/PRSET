@@ -217,7 +217,7 @@
     "inProgressHint": "Termine la séance en cours pour en démarrer une autre.",
     "minimizeA11y": "Réduire la séance",
     "rpe": "RPE",
-    "setA11y": "Série {{n}}, {{weight}} kilos, {{reps}} répétitions, {{status}}",
+    "setA11y": "Série {{n}}, {{weight}}, {{reps}}, {{status}}",
     "setDone": "validée",
     "setTodo": "non validée",
     "deleteSet": "Supprimer la série",
@@ -379,7 +379,9 @@
     "activeExists": {
       "title": "Une séance est déjà en cours",
       "body": "Reprends la séance en cours pour la terminer avant d'en démarrer une autre."
-    }
+    },
+    "setEmpty": "vide",
+    "setReps": "{{count}} répétitions"
   },
   "plates": {
     "title": "Calculatrice de plaques",

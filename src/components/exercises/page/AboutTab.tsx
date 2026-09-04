@@ -15,7 +15,7 @@ import { showToast } from '@/store/toast';
 import { space } from '@/theme/tokens';
 
 /** Tab À propos (spec 05.2 a): silhouette, numbered steps, mistakes, alternative, custom hint. */
-export function AboutTab({ view, raw }: { view: ExerciseView; raw: CatalogExercise | undefined }) {
+export function AboutTab({ view, raw, hasMedia }: { view: ExerciseView; raw: CatalogExercise | undefined; hasMedia: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
   const locale = useLocale();
@@ -25,14 +25,18 @@ export function AboutTab({ view, raw }: { view: ExerciseView; raw: CatalogExerci
 
   return (
     <View style={styles.container}>
-      <View style={styles.silhouetteWrap}>
-        <Silhouette
-          primary={[view.primaryMuscle as Muscle]}
-          secondary={view.secondaryMuscles as Muscle[]}
-          width={160}
-          onPressRegion={(m) => showToast({ message: t(`muscles.${m}`) })}
-        />
-      </View>
+      {/* G-067: when the header already shows the silhouette fallback (no media),
+          About shows only the muscles line + steps — no second silhouette. */}
+      {hasMedia ? (
+        <View style={styles.silhouetteWrap}>
+          <Silhouette
+            primary={[view.primaryMuscle as Muscle]}
+            secondary={view.secondaryMuscles as Muscle[]}
+            width={160}
+            onPressRegion={(m) => showToast({ message: t(`muscles.${m}`) })}
+          />
+        </View>
+      ) : null}
       <Text variant="caption" tone="t3" align="center">
         {view.secondaryMuscles.length > 0
           ? t('exercises.page.musclesLine', { primary: t(`muscles.${view.primaryMuscle}`), secondary: view.secondaryMuscles.map((m) => t(`muscles.${m}`)).join(', ') })

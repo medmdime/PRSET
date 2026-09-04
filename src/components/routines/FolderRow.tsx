@@ -46,8 +46,10 @@ export function FolderRow({
     rotate.set(withSpring(expanded ? 90 : 0, spring('snappy')));
   }, [expanded, rotate]);
   const animated = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotate.get()}deg` }] }));
+  // G-067: the wrapper is not an accessible element — only the header row is
+  // a button, children stay separate accessible elements for VoiceOver.
   return (
-    <View>
+    <View accessible={false}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
@@ -107,6 +109,7 @@ export function FolderRow({
 const styles = StyleSheet.create({
   row: { height: 48, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md },
   name: { flex: 1 },
-  content: { gap: space.md, paddingTop: space.sm, paddingLeft: space.md },
+  // G-067: no indent — the DragList uses the parent width, cards are never shifted or clipped.
+  content: { gap: space.md, paddingTop: space.sm },
   menu: { gap: space.sm },
 });

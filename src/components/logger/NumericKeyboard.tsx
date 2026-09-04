@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -11,7 +12,7 @@ import { Text } from '@/components/ui/Text';
 import { IconBackspace } from '@/components/ui/icons';
 import { applyKey, digitsFromDuration, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue } from '@/domain/keypad';
 import { placeholderFor } from '@/domain/placeholders';
-import { kgToUnit } from '@/domain/calc';
+import { formatNumber, kgToUnit } from '@/domain/calc';
 import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
@@ -146,11 +147,13 @@ export function NumericKeyboard() {
       return draft;
     }
     if (placeholder == null) return '—';
-    if (focusedField.field === 'weight') return String(kgToUnit(placeholder as number, weightUnit)).replace('.', ',').replace(/0+$/, '').replace(/,$/, '') || '0';
-    if (focusedField.field === 'distance') return String((placeholder as number) / 1000).replace('.', ',');
+    // G-067: a focused field with only a placeholder shows the formatted
+    // placeholder in the display unit (at most 1 decimal), never a raw float.
+    if (focusedField.field === 'weight') return formatNumber(kgToUnit(placeholder as number, weightUnit), locale, 1);
+    if (focusedField.field === 'distance') return formatNumber((placeholder as number) / 1000, locale, 1);
     if (focusedField.field === 'duration') return formatDigitsToMSS(digitsFromDuration(placeholder as number));
     return String(placeholder);
-  }, [draft, placeholder, focusedField, weightUnit]);
+  }, [draft, placeholder, focusedField, weightUnit, locale]);
 
   const placeholderDisplay = useMemo(() => {
     if (draft) return null;
@@ -193,8 +196,8 @@ export function NumericKeyboard() {
       const ph = placeholder as number | null;
       const phUnit = ph != null ? kgToUnit(ph, weightUnit) : null;
       const nxt = stepValue(cur, weightIncrement, dir, phUnit);
-      const str = String(nxt).replace('.', ',');
-      commitDraft(str);
+      // G-067: the stepper value is a formatted 1-decimal display value, never a raw float.
+      commitDraft(formatNumber(Math.round(nxt * 10) / 10, locale, 1));
     } else if (focusedField.field === 'reps') {
       const cur = draft ? parseInt(draft, 10) : null;
       const ph = (placeholder as number | null) ?? null;
@@ -204,7 +207,7 @@ export function NumericKeyboard() {
       const cur = parseDraft(draft);
       const ph = placeholder != null ? (placeholder as number) / 1000 : null;
       const nxt = stepValue(cur, 0.1, dir, ph);
-      commitDraft(String(nxt).replace('.', ','));
+      commitDraft(formatNumber(Math.round(nxt * 10) / 10, locale, 1));
     } else if (focusedField.field === 'duration') {
       const cur = draft ? durationFromDigits(draft) : (placeholder as number | null) ?? 0;
       const nxt = Math.max(0, stepValue(cur, 5, dir));
@@ -289,7 +292,9 @@ export function NumericKeyboard() {
 
   if (!visible) {
     return (
-      <Animated.View pointerEvents="none" style={[styles.container, { height, backgroundColor: c.s2, borderColor: c.line }, animatedStyle, { paddingBottom: insets.bottom }]}>
+      <Animated.View pointerEvents="none" style={[styles.container, { height, borderColor: c.line }, animatedStyle, { paddingBottom: insets.bottom }]}>
+        <BlurView intensity={30} style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: c.keyboard }]} />
         <View style={styles.handleWrap}>
           <View style={[styles.handle, { backgroundColor: c.t4 }]} />
         </View>
@@ -300,7 +305,11 @@ export function NumericKeyboard() {
   const isIntegerField = focusedField?.field === 'reps' || focusedField?.field === 'duration';
 
   return (
-    <Animated.View style={[styles.container, { height, backgroundColor: c.s2, borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }, animatedStyle, { paddingBottom: insets.bottom }]}>
+    // G-067: opaque board surface (c.keyboard over a BlurView) so the list
+    // never shows through the keys; keys stay a t1 veil.
+    <Animated.View style={[styles.container, { height, borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }, animatedStyle, { paddingBottom: insets.bottom }]}>
+      <BlurView intensity={30} style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: c.keyboard, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }]} />
       <GestureDetector gesture={pan}>
         <View style={styles.handleWrap}>
           <View style={[styles.handle, { backgroundColor: c.t4 }]} />
@@ -356,7 +365,7 @@ export function NumericKeyboard() {
         <Button title={isLastField ? t('workout.keyboard.validate') : t('common.next')} variant={isLastField ? 'success' : 'secondary'} size="sm" onPress={handleNext} accessibilityLabel={isLastField ? t('workout.keyboard.validate') : t('common.next')} />
       </View>
       <View style={styles.stepper}>
-        <Pressable onPressIn={() => startLong(-1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityLabel={t('workout.keyboard.decrement')}>
+        <Pressable onPressIn={() => startLong(-1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('workout.keyboard.decrement')}>
           <Text variant="headline">−</Text>
         </Pressable>
         <View style={styles.stepValue}>
@@ -366,7 +375,7 @@ export function NumericKeyboard() {
           </Text>
           {placeholderDisplay && draft ? null : null}
         </View>
-        <Pressable onPressIn={() => startLong(1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityLabel={t('workout.keyboard.increment')}>
+        <Pressable onPressIn={() => startLong(1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('workout.keyboard.increment')}>
           <Text variant="headline">+</Text>
         </Pressable>
       </View>
@@ -380,11 +389,13 @@ export function NumericKeyboard() {
           <View key={ri} style={styles.keyRow}>
             {row.map((k) => {
               const disabled = k === ',' && isIntegerField;
-              const a11y = k === ',' ? t('workout.keyboard.decimal') : k === 'back' ? t('workout.keyboard.backspace') : t('workout.keyboard.a11yKey', { key: k });
+              // G-067: digits are buttons labelled with the digit itself.
+              const a11y = k === ',' ? t('workout.keyboard.decimal') : k === 'back' ? t('workout.keyboard.backspace') : k;
               return (
                 <Pressable
                   key={k}
                   disabled={disabled}
+                  accessibilityRole="button"
                   onPressIn={() => {
                     if (disabled) return;
                     if (k === 'back') handleKey('back');
