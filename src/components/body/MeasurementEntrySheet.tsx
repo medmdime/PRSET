@@ -105,7 +105,7 @@ export const MeasurementEntrySheet = forwardRef<MeasurementEntrySheetHandle, { o
   const onPickPhoto = () => {
     const labels = [t('common.camera'), t('common.gallery')];
     const run = (index: number) => {
-      void pickProgressPhoto(index === 0, t).then((picked) => {
+      void pickProgressPhoto(index === 0).then((picked) => {
         if (picked) setPhotoUri(picked.uri);
       });
     };

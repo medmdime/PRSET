@@ -196,7 +196,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-051 | Appearance fade, a11y rows, danger confirmation sheet, full wipe | G-001, G-002 | S | done |
 | G-052 | Support screen to spec (price fallback keys, thanks + again, loading, wordmark, hero bleed, label offset, tier emoji) | G-001, G-002 | S | done |
 | G-053 | CSV import wizard to spec (parsing state, back, skip, source rows, error body, mapping tap, chips, muscle autre, retry, Progress primitive, sizes, tokens) | G-001, G-002 | S | done |
-| G-054 | Permission explainer for photos and camera (P2) wired into photo pickers | G-001, G-002 | S | todo |
+| G-054 | Permission explainer for photos and camera (P2) wired into photo pickers | G-001, G-002 | S | done |
 | G-055 | Chrome to the board: tab bar blur and shadow, centre label tone, toast radius and inset, Field s2 and type, Chip s2 | G-001, G-002 | S | done |
 | G-056 | Dev seed data screen (/dev/seed) for testing populated screens | G-001, G-002 | S | done |
 | G-057 | Performance: active-workout store, workout tree query, rest-timer tick, batched bests | G-014, G-016, G-017, G-020, G-021 | S | done |

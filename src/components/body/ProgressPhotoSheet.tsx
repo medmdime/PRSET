@@ -62,7 +62,7 @@ export const ProgressPhotoSheet = forwardRef<ProgressPhotoSheetHandle, { onSaved
   const weight = weightOnDay(db, dateMs);
 
   const onPick = (fromCamera: boolean) => {
-    void pickProgressPhoto(fromCamera, t).then((picked) => {
+    void pickProgressPhoto(fromCamera).then((picked) => {
       if (!picked) return;
       setPickedUri(picked.uri);
       setDateMs(picked.takenAt);

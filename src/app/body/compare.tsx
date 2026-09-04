@@ -1,7 +1,9 @@
 // B7 comparator (spec 07.7, T-061): side-by-side slider, delta, watermarked export.
-// Photos stay on device; export captures at 1080x1350 and opens the share sheet only.
+// Photos stay on device; export captures at 1080x1350, writes a PNG to the library
+// on explicit export, then opens the share sheet.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as MediaLibrary from 'expo-media-library';
 import React, { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +24,7 @@ import { formatNumber, kgToUnit } from '@/domain/calc';
 import { compareDelta, orderForCompare } from '@/domain/photos';
 import { useLocale } from '@/lib/locale';
 import { captureShareImage, shareImage } from '@/share/export';
+import { askPhotosWithExplainer } from '@/store/permissions';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 
@@ -72,6 +75,17 @@ export default function CompareScreen() {
     void (async () => {
       try {
         const uri = await captureShareImage(exportRef, { width: 1080, height: 1350 });
+        const current = await MediaLibrary.getPermissionsAsync();
+        let granted = current.status === 'granted';
+        if (!granted) {
+          const ok = await askPhotosWithExplainer();
+          if (ok) granted = (await MediaLibrary.requestPermissionsAsync(true)).status === 'granted';
+        }
+        if (!granted) {
+          showToast({ message: t('workout.share.permissionDenied') });
+          return;
+        }
+        await MediaLibrary.saveToLibraryAsync(uri);
         await shareImage(uri, t('photos.compareTitle'));
         showToast({ message: t('photos.exported') });
       } catch {
