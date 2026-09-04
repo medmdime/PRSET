@@ -139,7 +139,7 @@ export default function ExercisePage() {
         />
       </View>
       <View>
-        {tab === 'about' ? <AboutTab view={view} raw={raw} /> : null}
+        {tab === 'about' ? <AboutTab view={view} raw={raw} hasMedia={view.media != null} /> : null}
         {tab === 'history' ? <HistoryTab exerciseId={id} measureType={view.measureType} unit={weightUnit} /> : null}
         {tab === 'charts' ? <ChartsTab exerciseId={id} measureType={view.measureType} unit={weightUnit} /> : null}
         {tab === 'records' ? <RecordsTab exerciseId={id} unit={weightUnit} /> : null}

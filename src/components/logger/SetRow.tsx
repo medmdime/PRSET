@@ -14,6 +14,7 @@ import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/m
 import { radius, space, withAlpha } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatChrono, formatNumber, kgToUnit } from '@/domain/calc';
+import { useLocale } from '@/lib/locale';
 import { useActiveWorkout } from '@/store/active-workout';
 import { showToast } from '@/store/toast';
 import { useLoggerUi } from '@/store/logger-ui';
@@ -56,6 +57,7 @@ export function SetRow({
   const focused = useLoggerUi((s) => (s.focusedField?.setId === set.id ? s.focusedField : null));
   const weightUnit = useSettings((s) => s.weightUnit);
   const previousAsPlaceholder = useSettings((s) => s.previousAsPlaceholder);
+  const locale = useLocale();
   const updateSet = useActiveWorkout((s) => s.updateSet);
   const toggleSet = useActiveWorkout((s) => s.toggleSet);
   const deleteSet = useActiveWorkout((s) => s.deleteSet);
@@ -109,17 +111,19 @@ export function SetRow({
   const distancePlaceholder = placeholderFor('distance', target as unknown as { distanceM?: number | null }, previous, previousAsPlaceholder);
   const rpePlaceholder = placeholderFor('rpe', target as unknown as { rpe?: number | null }, previous, previousAsPlaceholder);
 
-  const weightVal = set.weightKg != null ? formatNumber(kgToUnit(set.weightKg, weightUnit), 'fr', 2) : null;
+  // G-067: values, placeholders and previous cells show at most 1 decimal
+  // in the user's locale — never a raw or 2-decimal conversion.
+  const weightVal = set.weightKg != null ? formatNumber(kgToUnit(set.weightKg, weightUnit), locale, 1) : null;
   const repsVal = set.reps != null ? String(set.reps) : null;
   const durationVal = set.durationS != null ? formatChrono(set.durationS) : null;
-  const distanceVal = set.distanceM != null ? formatNumber(set.distanceM / 1000, 'fr', 2) : null;
+  const distanceVal = set.distanceM != null ? formatNumber(set.distanceM / 1000, locale, 1) : null;
   const rpeVal = set.rpe != null ? String(set.rpe).replace('.', ',') : null;
 
-  const weightPlace = weightPlaceholder != null ? formatNumber(kgToUnit(weightPlaceholder, weightUnit), 'fr', 2) : null;
+  const weightPlace = weightPlaceholder != null ? formatNumber(kgToUnit(weightPlaceholder, weightUnit), locale, 1) : null;
   const repsLabel = repsLabelFor(target as unknown as { repsMin?: number | null; repsMax?: number | null });
   const repsPlace = repsLabel ?? (repsPlaceholder != null ? String(repsPlaceholder) : null);
   const durationPlaceAlt = durationPlaceholder != null ? formatChrono(durationPlaceholder as number) : null;
-  const distancePlace = distancePlaceholder != null ? formatNumber((distancePlaceholder as number) / 1000, 'fr', 2) : null;
+  const distancePlace = distancePlaceholder != null ? formatNumber((distancePlaceholder as number) / 1000, locale, 1) : null;
   const rpePlace = rpePlaceholder != null ? String(rpePlaceholder).replace('.', ',') : null;
 
   const typeColor = set.setType === 'W' ? c.warm : set.setType === 'F' ? c.fail : set.setType === 'D' ? c.drop : null;
@@ -163,12 +167,16 @@ export function SetRow({
     if (!previous) return '—';
     if (measureType === 'duration') return previous.durationS != null ? formatChrono(previous.durationS) : '—';
     if (measureType === 'cardio') {
-      const km = previous.distanceM != null ? formatNumber(previous.distanceM / 1000, 'fr', 2) : '—';
+      const km = previous.distanceM != null ? formatNumber(previous.distanceM / 1000, locale, 1) : '—';
       const tm = previous.durationS != null ? formatChrono(previous.durationS) : '—';
       return `${km} · ${tm}`;
     }
-    return `${previous.weightKg != null ? formatNumber(kgToUnit(previous.weightKg, weightUnit), 'fr', 2) : '—'} × ${previous.reps ?? '—'}`;
+    return `${previous.weightKg != null ? formatNumber(kgToUnit(previous.weightKg, weightUnit), locale, 1) : '—'} × ${previous.reps ?? '—'}`;
   })();
+
+  // G-067: the row announces its values (or "vide") in the user's unit.
+  const weightA11y = set.weightKg != null ? `${formatNumber(kgToUnit(set.weightKg, weightUnit), locale, 1)} ${weightUnit}` : t('workout.setEmpty');
+  const repsA11y = set.reps != null ? t('workout.setReps', { count: set.reps }) : t('workout.setEmpty');
 
   const isFocused = (field: string) => focused?.setId === set.id && focused?.field === field;
 
@@ -200,10 +208,20 @@ export function SetRow({
           <Animated.View pointerEvents="none" style={[styles.pressHighlight, { backgroundColor: withAlpha(c.success, 0.08) }, animatedHighlight]} />
           <PopoverPrimitive.Root>
             <PopoverPrimitive.Trigger ref={typeTriggerRef} asChild>
-              <Pressable hitSlop={10} style={[styles.pill, { borderColor: c.line, backgroundColor: typeColor ?? 'transparent' }]}>
-                <Text variant="caption" tone={typeColor ? 'ink' : 't1'}>
-                  {shortLabel}
-                </Text>
+              {/* G-067: SÉRIE shows the set number plus the W/F/D pill (never "—" — that is the detail screen's convention). */}
+              <Pressable hitSlop={10} style={styles.serieCell} accessibilityRole="button" accessibilityLabel={t('workout.setTypeSheetTitle')}>
+                {set.setType === 'W' ? null : (
+                  <Text variant="caption" tabular tone="t1" numberOfLines={1} style={styles.setNum}>
+                    {displayIndex}
+                  </Text>
+                )}
+                {set.setType === 'N' ? null : (
+                  <View style={[styles.pill, { borderColor: c.line, backgroundColor: typeColor ?? 'transparent' }]}>
+                    <Text variant="caption" tone="ink">
+                      {shortLabel}
+                    </Text>
+                  </View>
+                )}
               </Pressable>
             </PopoverPrimitive.Trigger>
             <PopoverPrimitive.Portal>
@@ -258,7 +276,7 @@ export function SetRow({
           ) : null}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: String(set.weightKg ?? ''), reps: String(set.reps ?? ''), status: set.completed ? t('workout.setDone') : t('workout.setTodo') })}
+            accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: weightA11y, reps: repsA11y, status: set.completed ? t('workout.setDone') : t('workout.setTodo') })}
             onPressIn={handlePressIn}
             onPressOut={handlePressOut}
             hitSlop={10}
@@ -286,6 +304,8 @@ const styles = StyleSheet.create({
   deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: space.lg },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.sm, borderRadius: radius.row },
   pressHighlight: { ...StyleSheet.absoluteFill },
+  serieCell: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, minWidth: 40, minHeight: 44 },
+  setNum: { minWidth: 16, textAlign: 'center' },
   pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },
   typeRow: { flexDirection: 'row', alignItems: 'center', gap: space.s10, padding: space.s10, borderWidth: 1, borderRadius: radius.row },

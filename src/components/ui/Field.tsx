@@ -93,11 +93,12 @@ export function NumberDisplayField({ value, placeholder, focused, onPress, width
           borderRadius: radius.md,
           justifyContent: 'center',
           alignItems: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start',
-          paddingHorizontal: space.sm,
+          // G-067: values shrink instead of clipping ("154,3" cut off) — padding stays ≤ 4.
+          paddingHorizontal: space.xs,
         },
       ]}
     >
-      <Text variant="num" tone={value == null ? 't3' : 't1'} style={{ textAlign: align }}>
+      <Text variant="num" tone={value == null ? 't3' : 't1'} style={{ textAlign: align }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
         {value ?? placeholder ?? '—'}
       </Text>
     </Pressable>

@@ -17,7 +17,7 @@ import { formatNumber, formatWeight, type WeightUnit } from '@/domain/calc';
 import type { MeasureType } from '@/domain/enums';
 import { useLocale } from '@/lib/locale';
 
-import { distancePoints, durationPoints, e1rmPoints, maxRepsPoints, maxWeightPoints, pacePoints, volumePoints, withinPeriod, type HistoryEntry, type LinePoint } from './charts-data';
+import { chartHeadline, distancePoints, durationPoints, e1rmPoints, maxRepsPoints, maxWeightPoints, oldestFirst, pacePoints, volumePoints, withinPeriod, type HistoryEntry, type LinePoint } from './charts-data';
 import { space } from '@/theme/tokens';
 
 type Kind = 'weight' | 'reps' | 'duration' | 'distance' | 'pace';
@@ -116,13 +116,13 @@ function ChartCard({
       </Card>
     );
   }
-  const last = points[points.length - 1]!;
-  const first = points[0]!;
-  const headline = formatValue(last.v);
-  const diff = last.v - first.v;
-  // Delta chip = today vs first point of the period (spec 05.2 §Charts).
-  const delta = points.length > 1 ? { text: formatDelta(kind, diff, unit), positive: diff >= 0 } : undefined;
-  const prevBest = points.length > 1 ? `${formatValue(first.v)} · ${format(new Date(first.t), 'd MMM', { locale: locale === 'en' ? enUS : fr })}` : undefined;
+  // G-067: current = the most recent point (right end), delta = current −
+  // earliest point of the period, tone by sign.
+  const head = chartHeadline(points)!;
+  const ordered = oldestFirst(points);
+  const headline = formatValue(head.current.v);
+  const delta = points.length > 1 ? { text: formatDelta(kind, head.delta, unit), positive: head.delta >= 0 } : undefined;
+  const prevBest = points.length > 1 ? `${formatValue(head.previous.v)} · ${format(new Date(head.previous.t), 'd MMM', { locale: locale === 'en' ? enUS : fr })}` : undefined;
   return (
     <Card accessibilityLabel={t('exercises.charts.a11ySummary', { title, value: headline, delta: delta?.text ?? '—', period: subtitle })}>
       <Text variant="headline">{title}</Text>
@@ -130,7 +130,7 @@ function ChartCard({
         {subtitle}
       </Text>
       <Headline value={headline} delta={delta} prevBest={prevBest} />
-      <LineChart data={points} formatValue={formatValue} height={160} seeWorkoutLabel={seeWorkoutLabel} onSelect={(p: LinePoint) => onSeeWorkout(p.workoutId)} />
+      <LineChart data={ordered} formatValue={formatValue} height={160} seeWorkoutLabel={seeWorkoutLabel} onSelect={(p: LinePoint) => onSeeWorkout(p.workoutId)} />
     </Card>
   );
 }
@@ -201,7 +201,8 @@ export function ChartsTab({ exerciseId, measureType, unit }: { exerciseId: strin
     );
   }
 
-  const volume = volumePoints(entries).map((p) => ({ ...p, label: dateLabel(p) }));
+  // G-067: chronological so first = earliest point, last = most recent.
+  const volume = oldestFirst(volumePoints(entries)).map((p) => ({ ...p, label: dateLabel(p) }));
   const volumeTotal = volume.reduce((acc, p) => acc + p.v, 0);
   const volumeFirst = volume[0];
   const volumeLast = volume[volume.length - 1];

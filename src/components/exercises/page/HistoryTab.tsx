@@ -35,10 +35,11 @@ function cellsFor(s: WorkoutSet, measureType: MeasureType, unit: WeightUnit, loc
   ];
 }
 
-function headerLabels(measureType: MeasureType, t: (k: string) => string): string[] {
+function headerLabels(measureType: MeasureType, unit: WeightUnit, t: (k: string) => string): string[] {
   if (measureType === 'duration') return [t('workout.columns.time')];
   if (measureType === 'cardio') return [t('workout.columns.km'), t('workout.columns.time')];
-  return [t('workout.columns.kg'), t('workout.columns.reps')];
+  // G-067: the weight column follows the user's unit (LB while unit = lb).
+  return [t(unit === 'lb' ? 'workout.columns.lb' : 'workout.columns.kg'), t('workout.columns.reps')];
 }
 
 /** Tab Historique (spec 05.2 b): paginated 20, column header, 🏆 on record sets. */
@@ -80,7 +81,7 @@ export function HistoryTab({ exerciseId, measureType, unit }: { exerciseId: stri
     );
   }
 
-  const labels = headerLabels(measureType, t);
+  const labels = headerLabels(measureType, unit, t);
 
   return (
     <View style={styles.container}>

@@ -92,3 +92,32 @@ export function pacePoints(entries: HistoryEntry[]): LinePoint[] {
     return { t: e.workout.startedAt, v, workoutId: e.workout.id };
   });
 }
+
+export interface ChartHeadline {
+  /** The most recent point (right end of the series) — the headline value. */
+  current: LinePoint;
+  /** The earliest point of the period — the delta baseline. */
+  previous: LinePoint;
+  /** current − previous, tone by sign. */
+  delta: number;
+}
+
+/**
+ * Headline of a chart card (spec 05.2 §Charts, G-067): history arrives
+ * newest-first, so the headline must resolve by timestamp, not array order.
+ */
+export function chartHeadline(points: LinePoint[]): ChartHeadline | null {
+  if (points.length === 0) return null;
+  let current = points[0]!;
+  let previous = points[0]!;
+  for (const p of points) {
+    if (p.t > current.t) current = p;
+    if (p.t < previous.t) previous = p;
+  }
+  return { current, previous, delta: current.v - previous.v };
+}
+
+/** Chronological (oldest → newest) copy for drawing left-to-right. */
+export function oldestFirst<T extends { t: number }>(points: T[]): T[] {
+  return [...points].sort((a, b) => a.t - b.t);
+}

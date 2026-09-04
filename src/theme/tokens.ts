@@ -45,6 +45,9 @@ export const DARK = {
 
   tabBar: 'rgba(18,18,20,0.9)',
 
+  /** Opaque board surface for the numeric keyboard panel (G-067): the list must not show through the keys. */
+  keyboard: 'rgba(29,32,39,0.94)',
+
   /** Modal scrim over content (dialogs). Built with withAlpha so no literal lives outside this file. */
   scrim: withAlpha('#000000', 0.6),
   /** Strong scrim for full-screen media (photo viewer). */
@@ -78,6 +81,9 @@ export const LIGHT = {
   drop: '#001666',
 
   tabBar: 'rgba(255,255,255,0.9)',
+
+  /** Opaque board surface for the numeric keyboard panel (G-067): light equivalent of the dark veil. */
+  keyboard: 'rgba(245,245,247,0.94)',
 
   /** Modal scrim over content (dialogs). */
   scrim: withAlpha('#000000', 0.6),

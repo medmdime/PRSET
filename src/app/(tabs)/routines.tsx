@@ -29,7 +29,7 @@ import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { screenMargin, space } from '@/theme/tokens';
 
 type Folder = typeof folders.$inferSelect;
 
@@ -137,38 +137,47 @@ export default function RoutinesScreen() {
   if (loading) {
     return (
       <Screen title={t('routines.title')} accessory={accessory} fixed>
-        {explorer}
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} height={96} radius={12} />
-        ))}
+        <View style={styles.content}>
+          {explorer}
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} height={96} radius={12} />
+          ))}
+        </View>
       </Screen>
     );
   }
   if (trees.length === 0 && folderRows.length === 0) {
     return (
       <Screen title={t('routines.title')} accessory={accessory} fixed>
-        {explorer}
-        <EmptyState
-          title={t('routines.empty.title')}
-          body={t('routines.empty.body')}
-          cta={{ title: t('routines.new'), onPress: () => router.push('/routine/edit') }}
-          secondaryCta={{ title: t('routines.explore'), onPress: () => router.push('/routine/programs') }}
-        />
+        <View style={styles.content}>
+          {explorer}
+          <EmptyState
+            title={t('routines.empty.title')}
+            body={t('routines.empty.body')}
+            cta={{ title: t('routines.new'), onPress: () => router.push('/routine/edit') }}
+            secondaryCta={{ title: t('routines.explore'), onPress: () => router.push('/routine/programs') }}
+          />
+        </View>
         <FolderSheet ref={folderRef} />
       </Screen>
     );
   }
   return (
     <Screen title={t('routines.title')} accessory={accessory} fixed>
-      {explorer}
-      <FlatList
-        data={rows}
-        keyExtractor={(item) => item.key}
-        renderItem={renderRow}
-        removeClippedSubviews
-        ListHeaderComponent={<Text variant="micro" tone="t3">{t('workout.myRoutines')}</Text>}
-        contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
-      />
+      {/* G-067: Screen fixed does not pad children — the whole list content
+          sits in a screenMargin container; cards never exceed its width. */}
+      <View style={styles.content}>
+        {explorer}
+        <FlatList
+          data={rows}
+          keyExtractor={(item) => item.key}
+          renderItem={renderRow}
+          removeClippedSubviews
+          style={styles.listFlex}
+          ListHeaderComponent={<Text variant="micro" tone="t3">{t('workout.myRoutines')}</Text>}
+          contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
+        />
+      </View>
       <FolderSheet ref={folderRef} />
       <RoutineMenuSheet ref={menuRef} onMove={(id) => moveRef.current?.present(id)} />
       <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
@@ -178,7 +187,9 @@ export default function RoutinesScreen() {
 
 const styles = StyleSheet.create({
   accessory: { flexDirection: 'row', gap: 8 },
+  content: { flex: 1, gap: space.md, paddingHorizontal: screenMargin },
   explorerRow: { height: 56, justifyContent: 'center' },
   explorerPress: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   list: { gap: space.md },
+  listFlex: { flex: 1 },
 });

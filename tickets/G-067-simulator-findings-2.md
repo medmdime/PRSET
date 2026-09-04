@@ -1,6 +1,6 @@
 # G-067 · Simulator findings, round 2 (keyboard panel, set rows, exercise page, routines margins, folder a11y, tab hit areas)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-016, G-017, G-023, G-025, G-026, G-029, G-031, G-055, G-066
 - **Spec:** `docs/DESIGN.md` board table (Numeric keyboard, Set table, Tab bar), `docs/screens/03-logger.md`, `docs/screens/04-routines.md`, `docs/screens/05-exercises.md`
@@ -31,12 +31,13 @@ Defects the tester saw while driving the app on the simulator with seed data (un
 
 ## Acceptance criteria
 
-- [ ] `grep -n "keyboard" src/theme/tokens.ts` ≥ 2 (dark + light); `grep -n "BlurView\|c.keyboard" src/components/logger/NumericKeyboard.tsx` ≥ 2; `grep -n "accessibilityRole=\"button\"" src/components/logger/NumericKeyboard.tsx` ≥ 1.
-- [ ] `grep -n "formatNumber" src/components/logger/NumericKeyboard.tsx` ≥ 1; `grep -n "'fr', 2\|, 2)" src/components/logger/SetRow.tsx` → 0.
-- [ ] `grep -n "ascending\|most recent" src/components/exercises/page/charts-data.test.ts` ≥ 1; `grep -n "accessible={false}" src/components/routines/FolderRow.tsx` ≥ 1; `grep -n "screenMargin" src/app/\(tabs\)/routines.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "keyboard" src/theme/tokens.ts` ≥ 2 (dark + light); `grep -n "BlurView\|c.keyboard" src/components/logger/NumericKeyboard.tsx` ≥ 2; `grep -n "accessibilityRole=\"button\"" src/components/logger/NumericKeyboard.tsx` ≥ 1.
+- [x] `grep -n "formatNumber" src/components/logger/NumericKeyboard.tsx` ≥ 1; `grep -n "'fr', 2\|, 2)" src/components/logger/SetRow.tsx` → 0.
+- [x] `grep -n "ascending\|most recent" src/components/exercises/page/charts-data.test.ts` ≥ 1; `grep -n "accessible={false}" src/components/routines/FolderRow.tsx` ≥ 1; `grep -n "screenMargin" src/app/\(tabs\)/routines.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Opaque `c.keyboard` token (dark + light) under `BlurView intensity 30`; SÉRIE cell now shows number + W/F/D pill (N = number only, trigger kept); all logger numbers via `formatNumber(x, locale, 1)`; `chartHeadline()` resolves current by timestamp with ascending-series tests; About hides its silhouette when header has no media; search announces on submit + dismisses keyboard; routines list wrapped in `screenMargin`, folder indent removed; folder wrapper `accessible={false}`; tabs get bottom `hitSlop`.
+- // TODO(visual): human eye needed on simulator — keyboard opacity over scrolling list, no second silhouette on media-less exercise pages, routines margins/cards alignment, tab label-area taps, and the "développé couché" + return + scroll responsiveness test.

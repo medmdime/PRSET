@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Keyboard } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -74,12 +74,14 @@ export default function ExercisesScreen() {
   const layout = useMemo(() => buildExerciseListLayout(items.map((it) => it.type)), [items]);
   const sticky = useMemo(() => items.map((it, i) => (it.type === 'header' ? i : -1)).filter((i) => i >= 0), [items]);
 
-  const announcedQuery = useRef(query);
-  useEffect(() => {
-    if (announcedQuery.current === query) return;
-    announcedQuery.current = query;
+  // G-067: the search field never autofocuses (spec 05.1 has no autofocus),
+  // so returning from an exercise page cannot re-open the keyboard. The
+  // result count is announced once on submit — not on every keystroke — and
+  // submit dismisses the keyboard, keeping the JS thread responsive.
+  const handleSubmit = useCallback(() => {
+    Keyboard.dismiss();
     AccessibilityInfo.announceForAccessibility(t('exercises.resultCount', { count: filtered.length }));
-  }, [query, filtered.length, t]);
+  }, [filtered.length, t]);
 
   return (
     <Screen
@@ -90,6 +92,7 @@ export default function ExercisesScreen() {
       <ExerciseListControls
         query={query}
         onQueryChange={setQuery}
+        onSubmit={handleSubmit}
         sort={sort}
         onSortChange={handleSortChange}
         muscles={[...muscles]}
