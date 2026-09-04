@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { KG_PER_LB, CM_PER_INCH } from '@/domain/calc';
 
-import { delta30, displayValue, parseInput, trend } from './format';
+import { delta30, displayValue, isMovingTowardGoal, parseInput, trend } from './format';
 
 const kg = { weightUnit: 'kg' as const, lengthUnit: 'cm' as const };
 const imperial = { weightUnit: 'lb' as const, lengthUnit: 'in' as const };
@@ -64,6 +64,25 @@ describe('trend', () => {
     expect(trend([{ value: 78 }, { value: 78.05 }])).toBe('flat');
     expect(trend([{ value: 78 }])).toBe('flat');
     expect(trend([])).toBe('flat');
+  });
+});
+
+describe('isMovingTowardGoal', () => {
+  test('down toward a lower goal', () => {
+    expect(isMovingTowardGoal(78.4, -0.8, 76)).toBe(true);
+  });
+  test('up toward a higher goal', () => {
+    expect(isMovingTowardGoal(70, 0.5, 72)).toBe(true);
+  });
+  test('away from the goal', () => {
+    expect(isMovingTowardGoal(78.4, 0.8, 76)).toBe(false);
+    expect(isMovingTowardGoal(70, -0.5, 72)).toBe(false);
+  });
+  test('null delta, null goal, flat delta or reached goal', () => {
+    expect(isMovingTowardGoal(78.4, null, 76)).toBe(false);
+    expect(isMovingTowardGoal(78.4, -0.8, null)).toBe(false);
+    expect(isMovingTowardGoal(78.4, 0, 76)).toBe(false);
+    expect(isMovingTowardGoal(76, -0.8, 76)).toBe(false);
   });
 });
 

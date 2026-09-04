@@ -1,6 +1,6 @@
 # G-041 · Body hub screen to spec (reminder row, back, one empty state, tile quick-add, skeleton, sparkline, delta tone, no bottom CTA, health caption, font scale)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/07-body.md` lines 20-68
@@ -27,11 +27,14 @@ Make the Mesures hub match the wireframe. Every numbered item is independent; do
 
 ## Acceptance criteria
 
-- [ ] `grep -n "body.reminderRow\|body.healthSource\|fontScale" src/app/body/index.tsx` ≥ 3.
-- [ ] `grep -n "height={60}\|success" src/components/body/WeightCard.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "body.reminderRow\|body.healthSource\|fontScale" src/app/body/index.tsx` ≥ 3.
+- [x] `grep -n "height={60}\|success" src/components/body/WeightCard.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- All 8 items done. Reminder row pushes `/settings/notifications`: `WeighInReminderSheet` (G-046) does not exist yet, per the ticket's fallback.
+- Empty state: dropped the standalone `EmptyState` (it rendered alongside the card); the card now shows `body.noWeightYet` + a `body.emptyCta` button, tiles show "—".
+- New pure `isMovingTowardGoal` in `src/components/body/format.ts` drives the delta `success`/`t3` tone; tested in `format.test.ts`.
+- // TODO(visual): skeleton card/tiles, reminder-row layout, delta success tone, and tile height at font scale ≥ 1.3 need a human eye on device.
