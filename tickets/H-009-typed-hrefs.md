@@ -8,7 +8,7 @@
 
 ## Goal
 
-G-063 left nine  casts on router calls in hooks; typed routes must validate every href. Only touch the files listed in Context (plus `src/i18n/*.json` when a key is missing, and `docs/STACK.md` if a dependency changes). Check every API in `node_modules` before using it.
+G-063 left nine `as never` casts on router calls in hooks; typed routes must validate every href. Only touch the files listed in Context (plus `src/i18n/*.json` when a key is missing, and `docs/STACK.md` if a dependency changes). Check every API in `node_modules` before using it.
 
 ## Context you need
 
