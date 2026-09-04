@@ -1,6 +1,6 @@
 # I-001 · Logger = one modal component: full screen ↔ floating mini card, never two stacked pages
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-007, H-015
 - **Spec:** `docs/screens/03-logger.md` (minimise/expand), `design/PRSET-Planche.dc.html` §3.2 Logger and §3.1 Hub (banner), `.agents/skills/expo-animation/SKILL.md` (gesture hand-off, springs)
@@ -50,12 +50,15 @@ Do NOT edit `ExerciseBlock.tsx`, `SetRow.tsx`, `LoggerExerciseList.tsx` (I-006 o
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "push('/logger'\|pathname: '/logger'" src --include=*.ts --include=*.tsx | grep -v "app/logger/index.tsx" | wc -l` = 0.
-- [ ] `grep -n "WorkoutOverlay" "src/app/(tabs)/_layout.tsx"` ≥ 1; `grep -c "useSharedValue\|useDerivedValue" src/components/logger/WorkoutOverlay.tsx` ≥ 2.
-- [ ] `grep -n "snapProgress" src/domain/overlay.test.ts` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "push('/logger'\|pathname: '/logger'" src --include=*.ts --include=*.tsx | grep -v "app/logger/index.tsx" | wc -l` = 0.
+- [x] `grep -n "WorkoutOverlay" "src/app/(tabs)/_layout.tsx"` ≥ 1; `grep -c "useSharedValue\|useDerivedValue" src/components/logger/WorkoutOverlay.tsx` ≥ 2.
+- [x] `grep -n "snapProgress" src/domain/overlay.test.ts` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- One overlay, no stacked pages: `present()` is idempotent (>0.99 + presented → no-op) and every start/resume/past call site uses it; `/logger` route only presents + redirects to the hub for deep links. `workout/[id].tsx`'s `router.replace('/logger')` (active workout) intentionally left: it now flows through the deep-link route.
+- Geometry: full = top inset, radius 0; mini = 72 pt card, `space.md` edges, `radius.card`, `space.sm` above the tab bar; height comes from top+bottom interpolation (equivalent). Tokens carry no `elevation.raised`, so the mini card uses `shadows.tabDisc`. Past-log entry goes through `present({ past: true })` + provider `pastRequest` flag (extra field beyond the ticket's 3-member API, needed to keep the T-055 sheet without a route push).
+- `bun run check` green (lint 0 warnings, 650 pass / 0 fail). No human-eye verification possible here.
+// TODO(visual): check on device — mini card floating above the tab bar, full overlay covering it, grabber-strip drag with rubber-band, tap-mini spring, snap haptics, and the `/logger/summary` + `/exercise/[id]` modals opening above the full state.
