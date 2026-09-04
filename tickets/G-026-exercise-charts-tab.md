@@ -1,6 +1,6 @@
 # G-026 · Exercise Charts tab to spec (1M period, tooltip link, deltas, previous best, cardio toggle, tonnes)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/05-exercises.md` §Charts

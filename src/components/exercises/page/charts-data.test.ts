@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import type { Workout, WorkoutSet } from '@/db/schema';
 import type { SetType } from '@/domain/enums';
 
-import { e1rmPoints, maxRepsPoints, maxWeightPoints, volumePoints, withinPeriod, type HistoryEntry } from './charts-data';
+import { distancePoints, e1rmPoints, maxRepsPoints, maxWeightPoints, pacePoints, volumePoints, withinPeriod, type HistoryEntry } from './charts-data';
 
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 8, 3, 12, 0, 0);
@@ -98,5 +98,22 @@ describe('charts-data', () => {
   test('empty history yields empty points', () => {
     expect(e1rmPoints([])).toEqual([]);
     expect(maxWeightPoints([])).toEqual([]);
+  });
+
+  test('pacePoints returns total duration over total distance in min/km', () => {
+    const e = entry('a', NOW, [
+      set({ setType: 'N', distanceM: 2000, durationS: 600 }),
+      set({ setType: 'N', distanceM: 1000, durationS: 300 }),
+    ]);
+    // 3000 m in 900 s = 5 min/km
+    expect(pacePoints([e])[0]!.v).toBeCloseTo(5, 5);
+    expect(distancePoints([e])[0]!.v).toBe(3000);
+  });
+
+  test('pacePoints ignores uncompleted sets and is 0 without distance', () => {
+    const skipped = entry('a', NOW, [set({ setType: 'N', distanceM: 1000, durationS: 300, completed: false })]);
+    expect(pacePoints([skipped])[0]!.v).toBe(0);
+    const noDist = entry('b', NOW, [set({ setType: 'N', durationS: 300 })]);
+    expect(pacePoints([noDist])[0]!.v).toBe(0);
   });
 });
