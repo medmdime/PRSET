@@ -1,6 +1,6 @@
 # G-022 · Plate calculator sheet to spec (custom bar, i18n lists, drawing a11y)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/03-logger.md` lines 205-218
@@ -22,11 +22,14 @@ Finish the plate calculator strings and options. Every numbered item is independ
 
 ## Acceptance criteria
 
-- [ ] `grep -n "plates.barOptions.custom\|plates.perSideList\|plates.unreachable" src/components/logger/PlateCalculatorSheet.tsx` ≥ 3.
-- [ ] `grep -n "drawingA11y" src/components/logger/BarbellDrawing.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "plates.barOptions.custom\|plates.perSideList\|plates.unreachable" src/components/logger/PlateCalculatorSheet.tsx` ≥ 3.
+- [x] `grep -n "drawingA11y" src/components/logger/BarbellDrawing.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Bar picker is now 20/15/10 + `plates.barOptions.custom`; custom reveals a numeric `Field` (validated by `isValidBar`) writing `barKg` to `exercise_prefs` via `setExercisePrefs`. New pure `barOptionKey()` in `src/domain/plates.ts` maps a resolved bar to its option (tested).
+- Per-side line uses `t('plates.perSideList', {count, kg})` per group; unreachable line keeps `plates.remainder` plus `t('plates.unreachable', {kg})`.
+- `BarbellDrawing` wrapper is `accessible` (`role=image`) with `t('plates.drawingA11y', {perSide})` built from the same per-side i18n list.
+// TODO(visual): human eye check — custom bar Field layout inside the sheet and the a11y label announcement.
