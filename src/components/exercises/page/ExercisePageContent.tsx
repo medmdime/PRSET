@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
-import { Chip } from '@/components/ui/Chip';
 import { IconButton } from '@/components/ui/IconButton';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
@@ -19,21 +18,25 @@ import { db } from '@/db/client';
 import { archiveCustomExercise } from '@/db/repo/exercises';
 import { useExerciseIndex } from '@/hooks/use-exercise-index';
 import { useActiveWorkout } from '@/store/active-workout';
+import { useRoutineEditor } from '@/store/routine-editor';
 import { confirm } from '@/store/dialog';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
-import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
 
 type Tab = 'about' | 'history' | 'charts' | 'records';
 
 /**
  * Body of the exercise page (spec 05.2). Rendered by the `/exercise/[id]`
  * route and, since G-019, inside the logger exercise-block Sheet so the
- * workout stays mounted underneath.
+ * workout stays mounted underneath. Header follows G-025 (Perso pill,
+ * measureTypes subtitle, common.add with routine variant, no push to logger).
  */
 export function ExercisePageContent({ id }: { id: string }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const { c } = useTheme();
   const weightUnit = useSettings((s) => s.weightUnit);
   const { index, isReady } = useExerciseIndex();
   const [tab, setTab] = useState<Tab>('about');
@@ -42,6 +45,7 @@ export function ExercisePageContent({ id }: { id: string }) {
   const raw = getCatalogExercise(id);
   const active = useActiveWorkout((s) => s.workout);
   const addExercise = useActiveWorkout((s) => s.addExercises);
+  const routineOpen = useRoutineEditor((s) => s.draft !== null);
 
   if (!isReady || !view) {
     return (
@@ -53,10 +57,14 @@ export function ExercisePageContent({ id }: { id: string }) {
   }
 
   const onAdd = async () => {
+    if (routineOpen) {
+      useRoutineEditor.getState().addExercises([id]);
+      showToast({ message: t('exercises.page.addedToRoutine') });
+      return;
+    }
     if (!active) return;
     await addExercise([id]);
     showToast({ message: t('exercises.page.addedToWorkout') });
-    router.push('/logger' as never);
   };
 
   const onArchive = async () => {
@@ -68,6 +76,8 @@ export function ExercisePageContent({ id }: { id: string }) {
     }
   };
 
+  const showAdd = routineOpen || active != null;
+
   return (
     <View>
       <ScrollView contentContainerStyle={styles.content}>
@@ -77,13 +87,27 @@ export function ExercisePageContent({ id }: { id: string }) {
             <Text variant="h" style={styles.title}>
               {view.name}
             </Text>
-            {view.isCustom ? <Chip label={t('exercises.custom')} size="sm" selected={false} /> : null}
+            {view.isCustom ? (
+              <View style={[styles.perso, { backgroundColor: c.s2 }]}>
+                <Text variant="micro" tone="t2">
+                  {t('exercises.custom')}
+                </Text>
+              </View>
+            ) : null}
           </View>
           <Text variant="caption" tone="t3">
-            {t(`muscles.${view.primaryMuscle}`)} · {t(`equipment.${view.equipment}`)}
+            {t(`muscles.${view.primaryMuscle}`)} · {t(`equipment.${view.equipment}`)} · {t(`measureTypes.${view.measureType}`)}
           </Text>
           <View style={styles.actions}>
-            {active ? <Button title={t('exercises.page.addToWorkout')} variant="secondary" size="sm" onPress={onAdd} /> : null}
+            {showAdd ? (
+              <Button
+                title={t('common.add')}
+                accessibilityLabel={t(routineOpen ? 'exercises.page.addToRoutine' : 'exercises.page.addToWorkout')}
+                variant="secondary"
+                size="sm"
+                onPress={onAdd}
+              />
+            ) : null}
             {view.isCustom ? <IconButton icon="more-horizontal" label={t('common.moreActions')} size={36} onPress={() => menuRef.current?.present()} /> : null}
           </View>
         </View>
@@ -113,11 +137,12 @@ export function ExercisePageContent({ id }: { id: string }) {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: space.md, padding: space.lg, paddingBottom: space.xxl },
-  fallback: { gap: space.md, padding: space.lg },
+  content: { gap: space.md, paddingBottom: space.xxl },
+  fallback: { gap: space.md },
   header: { gap: space.sm },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   title: { flexShrink: 1 },
+  perso: { height: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   menu: { gap: space.sm },
 });

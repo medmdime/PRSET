@@ -11,6 +11,7 @@ import { getCatalogExercise } from '@/catalog/index';
 import type { CatalogExercise, ExerciseView } from '@/catalog/types';
 import type { Muscle } from '@/domain/enums';
 import { useLocale } from '@/lib/locale';
+import { showToast } from '@/store/toast';
 import { space } from '@/theme/tokens';
 
 /** Tab À propos (spec 05.2 a): silhouette, numbered steps, mistakes, alternative, custom hint. */
@@ -24,22 +25,29 @@ export function AboutTab({ view, raw }: { view: ExerciseView; raw: CatalogExerci
 
   return (
     <View style={styles.container}>
-      <Card>
-        <Silhouette primary={[view.primaryMuscle as Muscle]} secondary={view.secondaryMuscles as Muscle[]} width={200} />
+      <View style={styles.silhouetteWrap}>
+        <Silhouette
+          primary={[view.primaryMuscle as Muscle]}
+          secondary={view.secondaryMuscles as Muscle[]}
+          width={160}
+          onPressRegion={(m) => showToast({ message: t(`muscles.${m}`) })}
+        />
+      </View>
+      <Text variant="caption" tone="t3" align="center">
+        {view.secondaryMuscles.length > 0
+          ? t('exercises.page.musclesLine', { primary: t(`muscles.${view.primaryMuscle}`), secondary: view.secondaryMuscles.map((m) => t(`muscles.${m}`)).join(', ') })
+          : t('exercises.page.musclesLinePrimaryOnly', { primary: t(`muscles.${view.primaryMuscle}`) })}
+      </Text>
+      {view.isCustom ? (
         <Text variant="caption" tone="t3" align="center">
-          {view.secondaryMuscles.length > 0
-            ? t('exercises.page.musclesLine', { primary: t(`muscles.${view.primaryMuscle}`), secondary: view.secondaryMuscles.map((m) => t(`muscles.${m}`)).join(', ') })
-            : t('exercises.page.musclesLinePrimaryOnly', { primary: t(`muscles.${view.primaryMuscle}`) })}
+          {t('exercises.page.customHint')}
         </Text>
-        {view.isCustom ? (
-          <Text variant="caption" tone="t3" align="center">
-            {t('exercises.page.customHint')}
-          </Text>
-        ) : null}
-      </Card>
+      ) : null}
       {steps ? (
         <Card>
-          <Text variant="headline">{t('exercises.page.stepsTitle')}</Text>
+          <Text variant="micro" tone="t3">
+            {t('exercises.page.stepsTitle')}
+          </Text>
           {steps.map((s, i) => (
             <View key={i} style={styles.stepRow}>
               <Text variant="num" tone="t3" style={styles.stepNum}>
@@ -54,7 +62,9 @@ export function AboutTab({ view, raw }: { view: ExerciseView; raw: CatalogExerci
       ) : null}
       {mistakes ? (
         <Card>
-          <Text variant="headline">{t('exercises.page.mistakesTitle')}</Text>
+          <Text variant="micro" tone="t3">
+            {t('exercises.page.mistakesTitle')}
+          </Text>
           {mistakes.map((m, i) => (
             <Text key={i} variant="bodySm" tone="t2">
               • {m}
@@ -86,6 +96,7 @@ export function AboutTab({ view, raw }: { view: ExerciseView; raw: CatalogExerci
 
 const styles = StyleSheet.create({
   container: { gap: space.md },
+  silhouetteWrap: { alignItems: 'center' },
   stepRow: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs },
   stepNum: { width: 24 },
   stepText: { flex: 1 },

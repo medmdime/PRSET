@@ -167,7 +167,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-022 | Plate calculator sheet to spec (custom bar, i18n lists, drawing a11y) | G-001, G-002 | S | done |
 | G-023 | Exercise picker and row to spec (title, returnTo, sort menu, no debounce, dock, a11y, margins) | G-001, G-002 | S | done |
 | G-024 | Exercises tab list: persisted sort, layout maths, result-count announce | G-001, G-002 | S | done |
-| G-025 | Exercise page shell and About tab to spec | G-001, G-002 | S | todo |
+| G-025 | Exercise page shell and About tab to spec | G-001, G-002 | S | done |
 | G-026 | Exercise Charts tab to spec (1M period, tooltip link, deltas, previous best, cardio toggle, tonnes) | G-001, G-002 | S | done |
 | G-027 | Exercise Records and History tabs to spec | G-001, G-002 | S | todo |
 | G-028 | Custom exercise editor to spec | G-001, G-002 | S | todo |
