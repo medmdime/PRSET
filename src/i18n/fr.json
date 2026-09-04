@@ -374,7 +374,11 @@
     "detail": {
       "notFound": "Séance introuvable"
     },
-    "routineSaved": "Routine créée : {{title}}"
+    "routineSaved": "Routine créée : {{title}}",
+    "activeExists": {
+      "title": "Une séance est déjà en cours",
+      "body": "Reprends la séance en cours pour la terminer avant d'en démarrer une autre."
+    }
   },
   "plates": {
     "title": "Calculatrice de plaques",
@@ -523,12 +527,6 @@
       "link": "Copier le lien",
       "copied": "Lien copié",
       "tooLarge": "Routine trop lourde pour un lien — envoie le fichier"
-    },
-    "import": {
-      "title": "Ajouter à mes routines",
-      "add": "Ajouter",
-      "invalid": "Ce fichier de routine est invalide",
-      "added": "Routine ajoutée à tes routines"
     }
   },
   "exercises": {
@@ -668,7 +666,7 @@
     "streakA11y_one": "Série de {{count}} semaine",
     "streakA11y_other": "Série de {{count}} semaines",
     "share": "Partager mon profil",
-    "shareText": "{{name}} s'entraîne avec PRSET : {{workouts}} séances, série de {{streak}} semaines.",
+    "shareText": "{{name}} s'entraîne avec PRSET — {{workouts}} séances, {{volume}} soulevés.",
     "counters": {
       "workouts": "Séances",
       "volume": "Volume total",

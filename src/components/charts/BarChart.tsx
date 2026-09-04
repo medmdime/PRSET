@@ -22,16 +22,20 @@ export interface BarDatum {
   best?: boolean;
 }
 
-export interface BarChartProps {
-  data: BarDatum[];
+export interface BarChartProps<T extends BarDatum = BarDatum> {
+  data: T[];
   /** Dotted goal line at this y value with its value label. */
   goal?: number;
   formatValue?: (v: number) => string;
   /** Custom caption for the press tooltip (e.g. sessions/week date line). Defaults to the datum label. */
-  tooltipLabel?: (d: BarDatum) => string;
+  tooltipLabel?: (d: T) => string;
   height?: number;
   /** Override the OS reduced-motion setting (dev preview toggle). */
   reducedMotion?: boolean;
+  /** Fired only when the user taps the workout link in the tooltip (spec 05.2 §Charts). */
+  onSelect?: (datum: T) => void;
+  /** Label of the tooltip workout link; the link renders only when both this and `onSelect` are set. */
+  seeWorkoutLabel?: string;
 }
 
 const ANIM = { type: 'spring', dampingRatio: 1, duration: 400 } as const;
@@ -65,7 +69,7 @@ function GoalLine({ y, left, right, color, bg, font, label }: { y: number; left:
 }
 
 /** Bars radius 6, width ≤ 60 % of the step, dotted goal line and press tooltip (spec 11.9). */
-export function BarChart({ data, goal, formatValue, tooltipLabel, height = 180, reducedMotion }: BarChartProps) {
+export function BarChart<T extends BarDatum = BarDatum>({ data, goal, formatValue, tooltipLabel, height = 180, reducedMotion, onSelect, seeWorkoutLabel }: BarChartProps<T>) {
   const { c } = useTheme();
   const { t } = useTranslation();
   const reducedOS = useReducedMotion();
@@ -73,7 +77,7 @@ export function BarChart({ data, goal, formatValue, tooltipLabel, height = 180, 
   const axisFont = useFont(InterRegular, 11);
   const { state, isActive } = useChartPressState({ x: '', y: { v: 0, vdim: 0 } });
   const animate: Anim | undefined = reduced ? undefined : ANIM;
-  const tooltip = useChartTooltip<BarDatum>(state, data, useYPosOf(state, data));
+  const tooltip = useChartTooltip<T>(state, data, useYPosOf(state, data));
 
   const rows = useMemo(() => data.map((d) => ({ key: d.key, v: d.dim ? 0 : d.v, vdim: d.dim ? d.v : 0 })), [data]);
   const yKeys: ('v' | 'vdim')[] = ['v', 'vdim'];
@@ -123,8 +127,14 @@ export function BarChart({ data, goal, formatValue, tooltipLabel, height = 180, 
           )}
         </CartesianChart>
         {isActive && tooltip.active ? (
-          <Animated.View pointerEvents="none" onLayout={tooltip.onTooltipLayout} style={[styles.tooltip, tooltip.style]}>
-            <Tooltip>
+          <Animated.View pointerEvents="box-none" onLayout={tooltip.onTooltipLayout} style={[styles.tooltip, tooltip.style]}>
+            <Tooltip
+              action={
+                seeWorkoutLabel && onSelect
+                  ? { label: seeWorkoutLabel, onPress: () => (tooltip.active ? onSelect(tooltip.active) : undefined) }
+                  : undefined
+              }
+            >
               <Text variant="num" tabular>
                 {valueLabel(tooltip.active.v)}
               </Text>

@@ -7,9 +7,9 @@ import { enUS, fr } from 'date-fns/locale';
 
 import { BarChart } from '@/components/charts/BarChart';
 import { LineChart } from '@/components/charts/LineChart';
-import { PeriodControl } from '@/components/charts/PeriodControl';
 import type { Period } from '@/components/charts/period';
 import { Card } from '@/components/ui/Card';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { db } from '@/db/client';
 import { exerciseHistory } from '@/db/repo/workouts';
@@ -17,20 +17,69 @@ import { formatNumber, formatWeight, type WeightUnit } from '@/domain/calc';
 import type { MeasureType } from '@/domain/enums';
 import { useLocale } from '@/lib/locale';
 
-import { distancePoints, durationPoints, e1rmPoints, maxRepsPoints, maxWeightPoints, volumePoints, withinPeriod, type HistoryEntry, type LinePoint } from './charts-data';
+import { distancePoints, durationPoints, e1rmPoints, maxRepsPoints, maxWeightPoints, pacePoints, volumePoints, withinPeriod, type HistoryEntry, type LinePoint } from './charts-data';
 import { space } from '@/theme/tokens';
 
-type Kind = 'weight' | 'reps' | 'duration' | 'distance' | 'volume';
+type Kind = 'weight' | 'reps' | 'duration' | 'distance' | 'pace';
+
+/** Periods offered on the exercise charts (spec 05.2 §Charts): everything is free. */
+const CHART_PERIODS: Period[] = ['1M', '3M', '6M', '1A', 'all'];
+
+function ChartPeriodControl({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
+  const { t } = useTranslation();
+  return (
+    <SegmentedControl
+      options={CHART_PERIODS.map((p) => ({ key: p, label: t(`periods.${p}`) }))}
+      value={value}
+      onChange={(k) => onChange(k as Period)}
+    />
+  );
+}
+
+/** "5:24 /km" for a pace in min/km. */
+function formatPace(minPerKm: number): string {
+  if (!(minPerKm > 0)) return '—';
+  const m = Math.floor(minPerKm);
+  let s = Math.round((minPerKm - m) * 60);
+  let mm = m;
+  if (s === 60) {
+    s = 0;
+    mm += 1;
+  }
+  return `${mm}:${String(s).padStart(2, '0')} /km`;
+}
 
 function formatDelta(kind: Kind, delta: number, unit: WeightUnit): string {
-  const sign = delta < 0 ? '-' : '';
+  const sign = delta < 0 ? '-' : '+';
   const abs = Math.abs(delta);
   if (kind === 'reps' || kind === 'duration') return `${sign}${Math.round(abs)}`;
   if (kind === 'distance') return `${sign}${formatNumber(abs / 1000, 'fr', 2)} km`;
+  if (kind === 'pace') return `${sign}${formatPace(abs)}`;
   return `${sign}${formatWeight(abs, unit)}`;
 }
 
-/** One spec chart card: headline value + delta since period start + the chart. */
+/** Headline row shared by every chart card: current value · delta (success/fail) · previous best + date. */
+function Headline({ value, delta, prevBest }: { value: string; delta?: { text: string; positive: boolean }; prevBest?: string }) {
+  return (
+    <View style={styles.headlineRow}>
+      <Text variant="numLg" tabular>
+        {value}
+      </Text>
+      {delta ? (
+        <Text variant="caption" tone={delta.positive ? 'success' : 'fail'}>
+          {delta.text}
+        </Text>
+      ) : null}
+      {prevBest ? (
+        <Text variant="caption" tone="t3">
+          {prevBest}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** One spec chart card: headline value + delta since period start + previous best + the chart. */
 function ChartCard({
   title,
   subtitle,
@@ -38,7 +87,8 @@ function ChartCard({
   kind,
   unit,
   formatValue,
-  onNavigate,
+  seeWorkoutLabel,
+  onSeeWorkout,
 }: {
   title: string;
   subtitle: string;
@@ -46,9 +96,11 @@ function ChartCard({
   kind: Kind;
   unit: WeightUnit;
   formatValue: (v: number) => string;
-  onNavigate: (workoutId: string) => void;
+  seeWorkoutLabel: string;
+  onSeeWorkout: (workoutId: string) => void;
 }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   if (points.length === 0) {
     return (
       <Card>
@@ -67,25 +119,18 @@ function ChartCard({
   const last = points[points.length - 1]!;
   const first = points[0]!;
   const headline = formatValue(last.v);
-  const delta = points.length > 1 ? formatDelta(kind, last.v - first.v, unit) : undefined;
-  const shared = { formatValue, height: 160, onSelect: (p: LinePoint) => onNavigate(p.workoutId) };
+  const diff = last.v - first.v;
+  // Delta chip = today vs first point of the period (spec 05.2 §Charts).
+  const delta = points.length > 1 ? { text: formatDelta(kind, diff, unit), positive: diff >= 0 } : undefined;
+  const prevBest = points.length > 1 ? `${formatValue(first.v)} · ${format(new Date(first.t), 'd MMM', { locale: locale === 'en' ? enUS : fr })}` : undefined;
   return (
-    <Card>
+    <Card accessibilityLabel={t('exercises.charts.a11ySummary', { title, value: headline, delta: delta?.text ?? '—', period: subtitle })}>
       <Text variant="headline">{title}</Text>
       <Text variant="caption" tone="t3">
         {subtitle}
       </Text>
-      <View style={styles.headlineRow}>
-        <Text variant="numLg" tabular>
-          {headline}
-        </Text>
-        {delta ? (
-          <Text variant="caption" tone={last.v - first.v >= 0 ? 't3' : 'fail'}>
-            {delta}
-          </Text>
-        ) : null}
-      </View>
-      {kind === 'volume' ? <BarChart data={points as never} {...shared} /> : <LineChart data={points} {...shared} />}
+      <Headline value={headline} delta={delta} prevBest={prevBest} />
+      <LineChart data={points} formatValue={formatValue} height={160} seeWorkoutLabel={seeWorkoutLabel} onSelect={(p: LinePoint) => onSeeWorkout(p.workoutId)} />
     </Card>
   );
 }
@@ -96,6 +141,7 @@ export function ChartsTab({ exerciseId, measureType, unit }: { exerciseId: strin
   const locale = useLocale();
   const router = useRouter();
   const [period, setPeriod] = useState<Period>('3M');
+  const [cardioMode, setCardioMode] = useState<'distance' | 'pace'>('distance');
   const history = useMemo<HistoryEntry[]>(() => {
     try {
       return exerciseHistory(db, exerciseId, { limit: 100 }) as HistoryEntry[];
@@ -105,63 +151,95 @@ export function ChartsTab({ exerciseId, measureType, unit }: { exerciseId: strin
   }, [exerciseId]);
   const entries = useMemo(() => withinPeriod(history, period), [history, period]);
   const periodLabel = t(`periods.label.${period}`);
+  const seeWorkoutLabel = t('exercises.charts.seeWorkout');
   const navigate = (wid: string) => router.push(`/workout/${wid}` as never);
   const dateLabel = (p: { t: number }) => format(new Date(p.t), 'd MMM', { locale: locale === 'en' ? enUS : fr });
   const weightValue = (v: number) => formatWeight(v, unit);
   const repsValue = (v: number) => String(v);
   const kmValue = (v: number) => `${formatNumber(v / 1000, 'fr', 2)} km`;
+  const volumeValue = (v: number) => formatWeight(v, unit, { tonnes: true, locale });
 
   const base = {
     unit,
-    onNavigate: navigate,
+    seeWorkoutLabel,
+    onSeeWorkout: navigate,
   };
 
   if (measureType === 'duration') {
     const points = durationPoints(entries);
     return (
       <View style={styles.container}>
-        <PeriodControl value={period} onChange={setPeriod} />
+        <ChartPeriodControl value={period} onChange={setPeriod} />
         <ChartCard title={t('exercises.charts.maxDuration')} subtitle={periodLabel} points={points} kind="duration" formatValue={(v) => formatNumber(v, locale, 0)} {...base} />
       </View>
     );
   }
 
   if (measureType === 'cardio') {
-    const points = distancePoints(entries);
+    const isPace = cardioMode === 'pace';
+    const points = isPace ? pacePoints(entries) : distancePoints(entries);
     return (
       <View style={styles.container}>
-        <PeriodControl value={period} onChange={setPeriod} />
-        <ChartCard title={t('exercises.charts.cardio')} subtitle={periodLabel} points={points} kind="distance" formatValue={kmValue} {...base} />
+        <ChartPeriodControl value={period} onChange={setPeriod} />
+        <SegmentedControl
+          options={[
+            { key: 'distance', label: t('exercises.charts.distance') },
+            { key: 'pace', label: t('exercises.charts.pace') },
+          ]}
+          value={cardioMode}
+          onChange={(k) => setCardioMode(k as 'distance' | 'pace')}
+        />
+        <ChartCard
+          title={t('exercises.charts.cardio')}
+          subtitle={periodLabel}
+          points={points}
+          kind={isPace ? 'pace' : 'distance'}
+          formatValue={isPace ? formatPace : kmValue}
+          {...base}
+        />
       </View>
     );
   }
 
   const volume = volumePoints(entries).map((p) => ({ ...p, label: dateLabel(p) }));
   const volumeTotal = volume.reduce((acc, p) => acc + p.v, 0);
-  const volumeDelta = volume.length > 1 ? volume[volume.length - 1]!.v - volume[0]!.v : undefined;
+  const volumeFirst = volume[0];
+  const volumeLast = volume[volume.length - 1];
+  const volumeDiff = volume.length > 1 && volumeFirst && volumeLast ? volumeLast.v - volumeFirst.v : undefined;
+  const volumeSubtitle = t('exercises.charts.volumeSubtitle', { count: entries.length });
 
   return (
     <View style={styles.container}>
-      <PeriodControl value={period} onChange={setPeriod} />
-      <ChartCard title={t('exercises.charts.e1rm')} subtitle={t('exercises.charts.e1rmSubtitle', { period: periodLabel })} points={e1rmPoints(entries)} kind="weight" formatValue={weightValue} {...base} />
+      <ChartPeriodControl value={period} onChange={setPeriod} />
       <ChartCard title={t('exercises.charts.maxWeight')} subtitle={periodLabel} points={maxWeightPoints(entries)} kind="weight" formatValue={weightValue} {...base} />
-      <View>
+      <ChartCard title={t('exercises.charts.e1rm')} subtitle={t('exercises.charts.e1rmSubtitle', { period: periodLabel })} points={e1rmPoints(entries)} kind="weight" formatValue={weightValue} {...base} />
+      <Card
+        accessibilityLabel={t('exercises.charts.a11ySummary', {
+          title: t('exercises.charts.volume'),
+          value: volumeValue(volumeTotal),
+          delta: volumeDiff != null ? formatDelta('weight', volumeDiff, unit) : '—',
+          period: volumeSubtitle,
+        })}
+      >
         <Text variant="headline">{t('exercises.charts.volume')}</Text>
         <Text variant="caption" tone="t3">
-          {t('exercises.charts.volumeSubtitle', { count: entries.length })}
+          {volumeSubtitle}
         </Text>
-        <View style={styles.headlineRow}>
-          <Text variant="numLg" tabular>
-            {formatWeight(volumeTotal, unit)}
-          </Text>
-          {volumeDelta != null ? (
+        <Headline
+          value={volumeValue(volumeTotal)}
+          delta={volumeDiff != null ? { text: formatDelta('weight', volumeDiff, unit), positive: volumeDiff >= 0 } : undefined}
+          prevBest={volume.length > 1 && volumeFirst ? `${volumeValue(volumeFirst.v)} · ${volumeFirst.label}` : undefined}
+        />
+        {volume.length > 0 ? (
+          <BarChart data={volume} formatValue={volumeValue} height={160} seeWorkoutLabel={seeWorkoutLabel} onSelect={(d) => navigate(d.workoutId)} />
+        ) : (
+          <View style={styles.emptyChart}>
             <Text variant="caption" tone="t3">
-              {formatDelta('volume', volumeDelta, unit)}
+              {t('exercises.emptyChart')}
             </Text>
-          ) : null}
-        </View>
-        {volume.length > 0 ? <BarChart data={volume} formatValue={weightValue} height={160} /> : <View style={styles.emptyChart}><Text variant="caption" tone="t3">{t('exercises.emptyChart')}</Text></View>}
-      </View>
+          </View>
+        )}
+      </Card>
       <ChartCard title={t('exercises.charts.maxReps')} subtitle={periodLabel} points={maxRepsPoints(entries)} kind="reps" formatValue={repsValue} {...base} />
     </View>
   );

@@ -8,22 +8,21 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { getProgram } from '@/catalog/programs';
 import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
-import { createRoutinesFromProgram } from '@/db/repo/routines';
+import { createRoutinesFromProgram, listFolders } from '@/db/repo/routines';
+import { listCustomExercises } from '@/db/repo/exercises';
 import { formatTarget } from '@/domain/targets';
-import { exercises, folders } from '@/db/schema';
-import { isNull } from 'drizzle-orm';
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 import { haptics } from '@/lib/haptics';
-import { kvSetJSON } from '@/lib/mmkv';
+import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 import { useLocale } from '@/lib/locale';
-import { space } from '@/theme/tokens';
+import { screenMargin, space } from '@/theme/tokens';
 
 export default function ProgramDetailScreen() {
   const { t } = useTranslation();
@@ -32,20 +31,25 @@ export default function ProgramDetailScreen() {
   const id = params.id as string;
   const program = getProgram(id);
   const weightUnit = useSettings((s) => s.weightUnit);
-  const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const locale = useLocale();
   const [open, setOpen] = useState<string | null>(null);
 
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/routines' as never);
+  };
+
   if (!program) {
     return (
-      <Screen title={t('common.error')}>
-        <Text>{t('common.error')}</Text>
+      <Screen title={t('common.error')} back>
+        <EmptyState title={t('common.error')} cta={{ title: t('common.back'), onPress: goBack }} />
       </Screen>
     );
   }
 
+  const custom = listCustomExercises(db);
   const baseName = program.name[locale];
-  const existingNames = new Set((db.select().from(folders).where(isNull(folders.deletedAt)).all() as { name: string }[]).map((r) => r.name));
+  const existingNames = new Set(listFolders(db).map((r) => r.name));
   const alreadySaved = existingNames.has(baseName);
   const folderName = (() => {
     let name = baseName;
@@ -65,7 +69,8 @@ export default function ProgramDetailScreen() {
       action: {
         label: t('common.view'),
         onPress: () => {
-          kvSetJSON('routines.expandedFolders', { [folder.id]: true });
+          const prev = kvGetJSON<Record<string, boolean>>('routines.expandedFolders', {});
+          kvSetJSON('routines.expandedFolders', { ...prev, [folder.id]: true });
           router.navigate('/(tabs)/routines' as never);
         },
       },
@@ -73,7 +78,7 @@ export default function ProgramDetailScreen() {
   };
 
   return (
-    <Screen title={program.name[locale]} fixed contentContainerStyle={styles.screen}>
+    <Screen title={program.name[locale]} back fixed contentContainerStyle={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="caption" tone="t2">
           {t('routines.programs.pageMeta', { level: t(`profile.experience.${program.level}`), days: program.daysPerWeek, minutes: program.durationMin })}
@@ -102,7 +107,7 @@ export default function ProgramDetailScreen() {
               </Pressable>
               {expanded
                 ? routine.exercises.map((ex, exIdx) => {
-                    const view = resolveExercise(ex.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
+                    const view = resolveExercise(ex.exerciseId, custom, locale);
                     return (
                       <View key={exIdx} style={styles.exerciseRow}>
                         <Text variant="bodySm">{view?.name ?? ex.exerciseId}</Text>
@@ -128,9 +133,9 @@ export default function ProgramDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { gap: space.md, padding: space.lg, paddingBottom: space.xl },
-  sessionCard: { gap: space.sm, padding: space.md },
+  content: { gap: space.md, paddingHorizontal: screenMargin, paddingVertical: space.md },
+  sessionCard: { gap: space.sm },
   sessionHeader: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   exerciseRow: { gap: space.xs, paddingVertical: space.xs },
-  footer: { paddingHorizontal: space.lg, paddingTop: space.sm },
+  footer: { paddingHorizontal: screenMargin, paddingTop: space.sm },
 });

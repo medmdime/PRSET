@@ -1,39 +1,109 @@
-// One target row of the routine editor (spec 04.2): index pill with the
-// set-type letter, target text, tap → Target sheet.
+// One target row of the routine editor (spec 04.2): index (40) · pill +
+// set-type label (64) · target text (flex 1), tap → Target sheet,
+// swipe-left → delete (toast + undo in the caller).
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { Text } from '@/components/ui/Text';
-import { useTheme } from '@/theme/ThemeProvider';
 import type { SetType } from '@/domain/enums';
+import { useTheme } from '@/theme/ThemeProvider';
+import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
 import { radius, space } from '@/theme/tokens';
 
 const PILL_TONE = { W: 'warm', N: 't2', F: 'fail', D: 'drop' } as const;
 
-export function TargetRow({ n, setType, text, a11y, onPress }: { n: number; setType: SetType; text: string; a11y: string; onPress: () => void }) {
+export function TargetRow({
+  n,
+  setType,
+  text,
+  a11y,
+  onPress,
+  onDelete,
+}: {
+  n: number;
+  setType: SetType;
+  text: string;
+  a11y: string;
+  onPress: () => void;
+  onDelete: () => void;
+}) {
+  const { t } = useTranslation();
   const { c } = useTheme();
   const tone = PILL_TONE[setType] ?? 't2';
+  const translateX = useSharedValue(0);
+  const engagedSv = useSharedValue(false);
+  const [engaged, setEngaged] = useState(false);
+
+  const pan = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
+        .failOffsetY([-10, 10])
+        .onUpdate((e) => {
+          const x = Math.min(0, Math.max(-160, e.translationX));
+          translateX.set(x);
+          const next = Math.abs(x) > SWIPE_DELETE_THRESHOLD_PT;
+          if (next !== engagedSv.get()) {
+            engagedSv.set(next);
+            runOnJS(setEngaged)(next);
+          }
+        })
+        .onEnd((e) => {
+          const fastLeft = Math.abs(e.velocityX) > 200 && e.velocityX < 0;
+          const slowPast = Math.abs(e.velocityX) <= 200 && translateX.get() < -SWIPE_DELETE_THRESHOLD_PT;
+          if (fastLeft || slowPast) {
+            translateX.set(withSpring(-300, spring('ui')));
+            runOnJS(onDelete)();
+          } else {
+            translateX.set(withSpring(0, spring('ui')));
+          }
+        }),
+    [translateX, engagedSv, onDelete],
+  );
+
+  const animatedRow = useAnimatedStyle(() => ({ transform: [{ translateX: translateX.get() }] }));
+
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }]}>
-      <View style={[styles.pill, { backgroundColor: c.s2, borderColor: c.line }]}>
-        <Text variant="caption" tone={tone as never}>
-          {setType}
-        </Text>
-      </View>
-      <Text variant="bodySm" style={styles.index}>
-        {n}
-      </Text>
-      <Text variant="bodySm" style={styles.target} numberOfLines={1}>
-        {text}
-      </Text>
-    </Pressable>
+    <View style={styles.wrapper}>
+      <View style={[styles.deleteBg, { backgroundColor: c.fail, opacity: engaged ? 1 : 0 }]} />
+      <GestureDetector gesture={pan}>
+        <Animated.View style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }, animatedRow]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={styles.press}>
+            <Text variant="bodySm" tabular style={styles.index}>
+              {n}
+            </Text>
+            <View style={styles.type}>
+              <View style={[styles.pill, { backgroundColor: c.s2, borderColor: c.line }]}>
+                <Text variant="caption" tone={tone as never}>
+                  {setType}
+                </Text>
+              </View>
+              <Text variant="micro" tone="t3" numberOfLines={1} style={styles.typeLabel}>
+                {t(`setTypes.${setType}`)}
+              </Text>
+            </View>
+            <Text variant="bodySm" tabular style={styles.target} numberOfLines={1}>
+              {text}
+            </Text>
+          </Pressable>
+        </Animated.View>
+      </GestureDetector>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { height: 48, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.row },
+  wrapper: { overflow: 'hidden', borderRadius: radius.row },
+  deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: space.lg, borderRadius: radius.row },
+  row: { height: 48, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.row },
+  press: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
+  index: { width: 40, textAlign: 'center' },
+  type: { width: 64, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  index: { minWidth: 20, textAlign: 'center' },
+  typeLabel: { flex: 1 },
   target: { flex: 1 },
 });

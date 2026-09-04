@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { RoutineDetailAppBar } from '@/components/routines/RoutineDetailAppBar';
@@ -18,19 +19,19 @@ import { FolderSheet, type FolderSheetHandle } from '@/components/routines/Folde
 import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
 import { RoutineMenuSheet, type RoutineMenuSheetHandle } from '@/components/routines/RoutineMenuSheet';
 import { resolveExercise } from '@/catalog/index';
-import { db } from '@/db/client';
-import { getRoutine } from '@/db/repo/routines';
-import { estimateRoutineDurationS, formatChrono } from '@/domain/calc';
+import { estimateRoutineDurationS } from '@/domain/calc';
 import type { Muscle } from '@/domain/enums';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
+import { db } from '@/db/client';
 import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
+import { useRoutines } from '@/store/routines-query';
 import { useActiveWorkout } from '@/store/active-workout';
 import { showToast } from '@/store/toast';
 import { confirm } from '@/store/dialog';
 import { exercises } from '@/db/schema';
-import { space } from '@/theme/tokens';
+import { screenMargin, space } from '@/theme/tokens';
 
 export default function RoutineDetailScreen() {
   const { t } = useTranslation();
@@ -44,18 +45,23 @@ export default function RoutineDetailScreen() {
   const moveRef = useRef<MoveRoutineSheetHandle>(null);
   const folderRef = useRef<FolderSheetHandle>(null);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
-  const routine = (() => {
-    try {
-      return getRoutine(db, id);
-    } catch {
-      return null;
-    }
-  })();
+  const { routines, loading } = useRoutines();
+  const routine = routines.find((r) => r.id === id) ?? null;
+
+  if (loading && !routine) {
+    return (
+      <Screen>
+        <Text variant="caption" tone="t3">
+          {t('common.loading')}
+        </Text>
+      </Screen>
+    );
+  }
 
   if (!routine) {
     return (
-      <Screen title={t('routines.detail.notFound')}>
-        <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} />
+      <Screen>
+        <EmptyState title={t('routines.detail.notFound')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
       </Screen>
     );
   }
@@ -101,19 +107,14 @@ export default function RoutineDetailScreen() {
         <Text variant="caption" tone="t3">
           {t('routines.detail.summary', { minutes: Math.round(est / 60), sets: setCount, exercises: routine.exercises.length })}
         </Text>
-        <Card style={styles.silhouetteCard}>
-          <Silhouette primary={primaries} secondary={secondaries} width={160} />
-          <Text variant="caption" tone="t2">
-            {formatChrono(est)}
-          </Text>
-        </Card>
+        <Silhouette primary={primaries} secondary={secondaries} width={120} />
         {routine.note ? (
           <Text variant="bodySm" tone="t2">
             {routine.note}
           </Text>
         ) : null}
         {routine.exercises.length === 0 ? (
-          <Card style={styles.exerciseCard}>
+          <Card style={styles.emptyCard}>
             <Text variant="bodySm">{t('routines.card.noExercises')}</Text>
             <Button title={t('common.edit')} variant="ghost" size="sm" onPress={() => router.push(`/routine/edit?id=${routine.id}` as never)} />
           </Card>
@@ -126,7 +127,7 @@ export default function RoutineDetailScreen() {
       <View style={styles.footer}>
         <Button title={t('routines.detail.start')} variant="primary" size="lg" onPress={onStart} />
       </View>
-      <RoutineMenuSheet ref={menuRef} onMove={(rid) => moveRef.current?.present(rid)} />
+      <RoutineMenuSheet ref={menuRef} onMove={(rid) => moveRef.current?.present(rid, routine.folderId)} />
       <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
       <FolderSheet ref={folderRef} />
     </Screen>
@@ -135,8 +136,7 @@ export default function RoutineDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { gap: space.md, padding: space.lg, paddingBottom: space.xl },
-  silhouetteCard: { gap: space.sm, alignItems: 'center', padding: space.md },
-  exerciseCard: { flex: 1, gap: 6, padding: space.md },
-  footer: { paddingHorizontal: space.lg, paddingTop: space.sm },
+  content: { gap: space.md, paddingHorizontal: screenMargin, paddingVertical: space.md },
+  emptyCard: { gap: space.sm },
+  footer: { paddingHorizontal: screenMargin, paddingTop: space.sm },
 });

@@ -374,7 +374,11 @@
     "detail": {
       "notFound": "Workout not found"
     },
-    "routineSaved": "Routine created: {{title}}"
+    "routineSaved": "Routine created: {{title}}",
+    "activeExists": {
+      "title": "A workout is already in progress",
+      "body": "Resume the current workout and finish it before starting another one."
+    }
   },
   "plates": {
     "title": "Plate calculator",
@@ -523,12 +527,6 @@
       "link": "Copy the link",
       "copied": "Link copied",
       "tooLarge": "Routine too large for a link — send the file instead"
-    },
-    "import": {
-      "title": "Add to my routines",
-      "add": "Add",
-      "invalid": "This routine file is invalid",
-      "added": "Routine added to your routines"
     }
   },
   "exercises": {
@@ -668,7 +666,7 @@
     "streakA11y_one": "{{count}} week streak",
     "streakA11y_other": "{{count}} week streak",
     "share": "Share my profile",
-    "shareText": "{{name}} trains with PRSET: {{workouts}} workouts, a {{streak}}-week streak.",
+    "shareText": "{{name}} trains with PRSET — {{workouts}} workouts, {{volume}} lifted.",
     "counters": {
       "workouts": "Workouts",
       "volume": "Total volume",

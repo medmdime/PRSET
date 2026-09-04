@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { folders, routineExercises, routineSets, routines } from '@/db/schema';
@@ -10,8 +10,8 @@ import type { RoutineTree } from '@/db/repo/routines';
 // (routines → routine_exercises where routine_id in (…) → routine_sets where
 // routine_exercise_id in (…)) instead of one `getRoutine` query per routine.
 export function useRoutines(): { routines: RoutineTree[]; folders: typeof folders.$inferSelect[]; loading: boolean } {
-  const { data: folderRows } = useLiveQuery(db.select().from(folders).where(isNull(folders.deletedAt)));
-  const { data: routineRows } = useLiveQuery(db.select().from(routines).where(isNull(routines.deletedAt)));
+  const { data: folderRows } = useLiveQuery(db.select().from(folders).where(isNull(folders.deletedAt)).orderBy(asc(folders.position)));
+  const { data: routineRows } = useLiveQuery(db.select().from(routines).where(isNull(routines.deletedAt)).orderBy(asc(routines.position)));
   const activeIds = ((routineRows as unknown as typeof routines.$inferSelect[] | undefined) ?? []).filter((r) => r.archivedAt == null).map((r) => r.id);
   const { data: exerciseRows } = useLiveQuery(
     activeIds.length > 0

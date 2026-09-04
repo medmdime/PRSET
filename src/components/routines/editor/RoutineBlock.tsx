@@ -10,6 +10,7 @@ import { isNull } from 'drizzle-orm';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
 import { Field } from '@/components/ui/Field';
 import { IconButton } from '@/components/ui/IconButton';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
@@ -21,6 +22,7 @@ import { getCatalogExercise, resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { formatChrono } from '@/domain/calc';
+import { moveChunk } from '@/domain/reorder';
 import { formatTarget } from '@/domain/targets';
 import { useLocale } from '@/lib/locale';
 import { showToast } from '@/store/toast';
@@ -43,11 +45,14 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
   const setBlockNote = useRoutineEditor((s) => s.setBlockNote);
   const setSuperset = useRoutineEditor((s) => s.setSuperset);
   const setPendingReplace = useRoutineEditor((s) => s.setPendingReplace);
+  const removeSet = useRoutineEditor((s) => s.removeSet);
+  const restoreLastRemovedSet = useRoutineEditor((s) => s.restoreLastRemovedSet);
   const menuRef = useRef<SheetHandle>(null);
   const restRef = useRef<SheetHandle>(null);
   const supersetRef = useRef<SheetHandle>(null);
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const [noteOpen, setNoteOpen] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [restDraft, setRestDraft] = useState<number | null>(null);
   const [useDefault, setUseDefault] = useState(false);
 
@@ -64,6 +69,21 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
     setTimeout(() => restRef.current?.present(), 250);
   };
 
+  /** Drag-mode nudge (menu › Réorganiser): move this block's chunk one step. */
+  const moveBlock = (dir: -1 | 1) => {
+    const all = useRoutineEditor.getState().draft?.exercises ?? [];
+    const idx = all.findIndex((e) => e.localId === localId);
+    if (idx < 0) return;
+    const next = moveChunk(all, (e) => (e.supersetGroup != null ? `ss-${e.supersetGroup}` : e.localId), idx, idx + dir);
+    useRoutineEditor.getState().reorder(next.map((e) => e.localId));
+  };
+
+  const deleteSet = (setId: string) => {
+    if (block.sets.length <= 1) return;
+    removeSet(localId, setId);
+    showToast({ message: t('workout.setDeleted'), action: { label: t('common.undo'), onPress: () => restoreLastRemovedSet() } });
+  };
+
   return (
     <View style={styles.wrap}>
       {bar ? <View style={[styles.bar, { backgroundColor: bar }]} /> : null}
@@ -75,16 +95,17 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
               {view?.name ?? block.exerciseId}
             </Text>
           </Pressable>
+          {view?.isCustom ? <Chip label={t('exercises.custom')} size="sm" selected={false} /> : null}
           <IconButton icon="more-horizontal" label={t('common.options')} size={44} onPress={() => menuRef.current?.present()} />
         </View>
         <View style={styles.columns}>
-          <Text variant="micro" tone="t3">
+          <Text variant="micro" tone="t3" style={styles.colSet}>
             {t('workout.columns.set')}
           </Text>
-          <Text variant="micro" tone="t3">
+          <Text variant="micro" tone="t3" style={styles.colType}>
             {t('routines.editor.colType')}
           </Text>
-          <Text variant="micro" tone="t3">
+          <Text variant="micro" tone="t3" style={styles.colTarget}>
             {t('routines.editor.colTarget')}
           </Text>
         </View>
@@ -96,14 +117,22 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
             text={formatTarget(s, measure, weightUnit)}
             a11y={t('routines.targets.a11y', { n: idx + 1, type: t(`workout.setTypes.${s.setType}`), target: formatTarget(s, measure, weightUnit) })}
             onPress={() => onOpenTarget(localId, s.id)}
+            onDelete={() => deleteSet(s.id)}
           />
         ))}
-        <Button title={t('routines.editor.addSet')} variant="ghost" size="sm" onPress={() => addSet(localId)} />
+        <Button title={t('workout.addSet')} variant="ghost" size="sm" style={styles.addSet} onPress={() => addSet(localId)} />
         <Pressable accessibilityRole="button" onPress={openRest}>
           <Text variant="caption" tone="t3">
             {block.restSeconds != null ? t('routines.editor.restValue', { time: formatChrono(block.restSeconds) }) : t('routines.editor.restDefault')}
           </Text>
         </Pressable>
+        {moving ? (
+          <View style={styles.moving}>
+            <IconButton icon="arrow-up" label={t('common.moveUp')} size={44} onPress={() => moveBlock(-1)} />
+            <IconButton icon="arrow-down" label={t('common.moveDown')} size={44} onPress={() => moveBlock(1)} />
+            <Button title={t('common.validate')} variant="primary" size="sm" onPress={() => setMoving(false)} />
+          </View>
+        ) : null}
         {noteOpen || block.note ? (
           <Field label={t('routines.editor.exerciseNote')} value={block.note ?? ''} onChangeText={(v) => setBlockNote(localId, v || null)} placeholder={t('routines.editor.exerciseNote')} onBlur={() => setNoteOpen(false)} />
         ) : null}
@@ -142,6 +171,14 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
           )}
           <Button title={t('routines.editor.exerciseNote')} variant="ghost" onPress={() => { setNoteOpen(true); menuRef.current?.dismiss(); }} />
           <Button title={t('routines.editor.rest')} variant="ghost" onPress={openRest} />
+          <Button
+            title={t('workout.menu.reorder')}
+            variant="ghost"
+            onPress={() => {
+              menuRef.current?.dismiss();
+              setMoving(true);
+            }}
+          />
         </View>
       </Sheet>
       <Sheet ref={restRef} snapPoints={['40%']} title={t('routines.editor.rest')}>
@@ -184,6 +221,11 @@ const styles = StyleSheet.create({
   card: { flex: 1, gap: space.sm },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { flex: 1 },
-  columns: { flexDirection: 'row', gap: space.md },
+  columns: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
+  colSet: { width: 40, textAlign: 'center' },
+  colType: { width: 64 },
+  colTarget: { flex: 1 },
+  addSet: { height: 44 },
+  moving: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   menu: { gap: space.sm },
 });
