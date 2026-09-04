@@ -28,7 +28,7 @@ export function SupportCard() {
   if (!shouldShowSupportCard({ workouts: workoutCount, supporterSince, dismissedAt, now })) return null;
   return (
     <Card style={styles.card}>
-      <Text variant="headline">💛 {t('support.cardTitle')}</Text>
+      <Text variant="headline">{t('support.cardTitle')}</Text>
       <Text variant="bodySm" tone="t2">
         {t('support.cardBody')}
       </Text>

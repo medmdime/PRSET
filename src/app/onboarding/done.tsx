@@ -2,39 +2,60 @@ import { useRouter } from 'expo-router';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { Text } from '@/components/ui/Text';
 import { useSettings } from '@/store/settings';
-import { space } from '@/theme/tokens';
+import { spring } from '@/theme/motion';
+import { GLOW, GOLD, space } from '@/theme/tokens';
 
-/** Done 0.11 (spec 01 §0.11): two doors, onboardingDone written on the CTA. */
+/** Done 0.11 (spec 01 §0.11): two doors, onboardingDone written on mount. */
 export default function DoneScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const set = useSettings((s) => s.set);
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(reduceMotion ? 1 : 2.6);
 
   useEffect(() => {
-    set({ onboardingStep: 'done' });
+    set({ onboardingDone: true, onboardingStep: 'done' });
   }, [set]);
 
-  const finish = (href: '/(tabs)/workout' | '/(tabs)/routines') => {
-    set({ onboardingDone: true, onboardingStep: 'done' });
-    router.replace(href);
-  };
+  useEffect(() => {
+    if (reduceMotion) return;
+    scale.set(withSpring(1, spring('slam')));
+  }, [scale, reduceMotion]);
+
+  const animatedDisc = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   return (
     <OnboardingShell
       showBack={false}
       primaryTitle={t('onboarding.done.startWorkout')}
-      onPrimary={() => finish('/(tabs)/workout')}
+      onPrimary={() => router.replace('/(tabs)/workout')}
       secondaryTitle={t('onboarding.done.explorePrograms')}
-      onSecondary={() => finish('/(tabs)/routines')}
+      onSecondary={() => {
+        router.replace('/(tabs)/routines');
+        router.push('/routine/programs' as never);
+      }}
     >
       <View style={styles.hero}>
-        <Text variant="hLg" align="center">
-          💪
-        </Text>
+        <Svg width="100%" height={320} style={styles.nappe}>
+          <Defs>
+            <LinearGradient id="doneGlow" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={GLOW.pink} stopOpacity={1} />
+              <Stop offset="1" stopColor={GLOW.pink} stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Rect x={0} y={0} width="100%" height={320} fill="url(#doneGlow)" />
+        </Svg>
+        <View style={styles.discWrap}>
+          <Animated.View style={animatedDisc}>
+            <View style={[styles.disc, { backgroundColor: GOLD }]} />
+          </Animated.View>
+        </View>
         <Text variant="hLg" align="center" accessibilityRole="header">
           {t('onboarding.letsGo')}
         </Text>
@@ -48,4 +69,7 @@ export default function DoneScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.md, paddingTop: space.xl },
+  nappe: { position: 'absolute', top: 0, left: 0, right: 0 },
+  discWrap: { height: 320, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  disc: { width: 96, height: 96, borderRadius: 48 },
 });

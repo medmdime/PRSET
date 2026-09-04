@@ -3,23 +3,25 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { RestoreFlow } from '@/components/backup/RestoreFlow';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { Button } from '@/components/ui/Button';
+import { GoogleMark } from '@/components/ui/GoogleMark';
 import { Text } from '@/components/ui/Text';
-import { db } from '@/db/client';
-import { listWorkouts } from '@/db/repo/workouts';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
-import { restoreFromDrive, sync } from '@/sync/engine';
+import { sync } from '@/sync/engine';
 import { isGoogleConfigured, signIn } from '@/sync/google';
-import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { screenMargin, space } from '@/theme/tokens';
 
 /** Backup proposal 0.7 (ARCHITECTURE §5, §7): Google Drive, optional, skippable.
- * With `restore=1` (fresh install): sign in, then `restoreFromDrive()`; on
- * `'restored'` the backup's settings (incl. `onboardingDone`) take over and
- * the user lands on the workout tab. */
+ * Restore mode renders the shared `RestoreFlow` (spec 09 §R1); the Google CTA
+ * is a dedicated white-surface button per Google Sign-In branding, never the
+ * generic shell primary. */
 export default function BackupScreen() {
   const { t } = useTranslation();
+  const { c } = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ mode?: string; restore?: string }>();
   const mode = Array.isArray(params.mode) ? params.mode[0] : params.mode;
@@ -27,12 +29,30 @@ export default function BackupScreen() {
   const isRestore = mode === 'restore' || restoreFlag === '1';
   const set = useSettings((s) => s.set);
   const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
   const configured = isGoogleConfigured();
 
   useEffect(() => {
     // In restore mode the step is not advanced until a choice is made.
     if (!isRestore) set({ onboardingStep: 'backup' });
   }, [set, isRestore]);
+
+  useEffect(() => {
+    if (isRestore) return;
+    let live = true;
+    void (async () => {
+      try {
+        const net = await import('expo-network');
+        const state = await net.getNetworkStateAsync();
+        if (live) setOffline(!((state.isConnected ?? state.isInternetReachable) ?? true));
+      } catch {
+        // Offline status unknown: leave the button enabled, sync reports errors.
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [isRestore]);
 
   const goDone = () => {
     set({ onboardingStep: 'done' });
@@ -50,35 +70,13 @@ export default function BackupScreen() {
     try {
       const res = await signIn();
       if (!res) return;
+      set({ syncEnabled: true });
       // First backup runs in the background; onboarding never waits (T-082).
       void sync('manual');
       showToast({ message: t('onboarding.backup.enabledToast') });
       goDone();
     } catch {
-      showToast({ message: t('onboarding.restore.error') });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const connectAndRestore = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const res = await signIn();
-      if (!res) return;
-      const outcome = await restoreFromDrive();
-      if (outcome === 'nothing') {
-        showToast({ message: t('sync.nothingFound') });
-        goProfile();
-        return;
-      }
-      set({ onboardingDone: true });
-      const count = listWorkouts(db).length;
-      showToast({ message: t('sync.restored', { count }) });
-      router.replace('/(tabs)/workout');
-    } catch {
-      showToast({ message: t('onboarding.restore.error') });
+      showToast({ message: t('common.error') });
     } finally {
       setBusy(false);
     }
@@ -86,47 +84,33 @@ export default function BackupScreen() {
 
   if (isRestore) {
     return (
-      <OnboardingShell
-        primaryTitle={t('onboarding.restore.restore')}
-        primaryDisabled={!configured || busy}
-        onPrimary={() => void connectAndRestore()}
-        secondaryTitle={t('onboarding.restore.fresh')}
-        onSecondary={goProfile}
-      >
-        <View style={styles.hero}>
-          <Text variant="hLg" align="center">
-            ☁︎
-          </Text>
-          <Text variant="h" align="center" accessibilityRole="header">
-            {t('onboarding.restore.title')}
-          </Text>
-          <Text variant="body" tone="t2" align="center">
-            {t('onboarding.restore.body')}
-          </Text>
-          {!configured ? (
-            <Text variant="caption" tone="t4" align="center">
-              {t('common.soon')}
-            </Text>
-          ) : null}
-          {busy ? (
-            <Text variant="caption" tone="t3" align="center">
-              {t('onboarding.restore.progress')}
-            </Text>
-          ) : null}
-          <Button title={t('onboarding.restore.continueWithout')} variant="ghost" size="md" onPress={goProfile} />
-        </View>
-      </OnboardingShell>
+      <View style={[styles.restore, { backgroundColor: c.bg }]}>
+        <RestoreFlow
+          title={t('onboarding.restore.title')}
+          body={t('onboarding.restore.body')}
+          connectLabel={t('onboarding.backup.google')}
+          onDone={(outcome) => {
+            if (outcome === 'restored') {
+              set({ onboardingDone: true });
+              showToast({ message: t('onboarding.restore.doneToast') });
+              router.replace('/(tabs)/workout');
+            } else {
+              showToast({ message: t('onboarding.backup.enabledToast') });
+              goProfile();
+            }
+          }}
+          onKeepLocal={() => {
+            set({ syncEnabled: true });
+            goProfile();
+          }}
+        />
+      </View>
     );
   }
 
+  const googleLabel = t('onboarding.backup.google');
   return (
-    <OnboardingShell
-      primaryTitle={t('onboarding.backup.google')}
-      primaryDisabled={!configured || busy}
-      onPrimary={() => void connectAndFinish()}
-      secondaryTitle={t('common.later')}
-      onSecondary={goDone}
-    >
+    <OnboardingShell primaryTitle={t('common.later')} onPrimary={goDone}>
       <View style={styles.hero}>
         <Text variant="hLg" align="center">
           ☁︎
@@ -137,9 +121,26 @@ export default function BackupScreen() {
         <Text variant="body" tone="t2" align="center">
           {t('onboarding.backup.body')}
         </Text>
+        <Button
+          title={googleLabel}
+          variant="primary"
+          size="lg"
+          leading={<GoogleMark />}
+          textColor={c.ink}
+          accessibilityLabel={googleLabel}
+          disabled={!configured || busy || offline}
+          loading={busy}
+          onPress={() => void connectAndFinish()}
+          style={{ backgroundColor: c.primary }}
+        />
         {!configured ? (
           <Text variant="caption" tone="t4" align="center">
-            {t('common.soon')}
+            {t('google.notConfigured')}
+          </Text>
+        ) : null}
+        {offline ? (
+          <Text variant="caption" tone="t4" align="center">
+            {t('common.offlineHint')}
           </Text>
         ) : null}
         <Text variant="caption" tone="t4" align="center">
@@ -152,4 +153,5 @@ export default function BackupScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.md, paddingTop: space.xl },
+  restore: { flex: 1, paddingTop: space.xxl, paddingHorizontal: screenMargin },
 });

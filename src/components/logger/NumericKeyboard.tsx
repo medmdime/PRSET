@@ -19,7 +19,7 @@ import { haptics } from '@/lib/haptics';
 import { useLocale } from '@/lib/locale';
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { radius, space, withAlpha } from '@/theme/tokens';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
 import { usePlateBridge } from '@/store/plate-bridge';
@@ -255,6 +255,7 @@ export function NumericKeyboard() {
       useLoggerUi.getState().setFocus({ setId: focusedField.setId, field: nextField });
       return;
     }
+    haptics.light();
     const idx = focusedSet.we.sets.findIndex((s) => s.id === focusedField.setId);
     const tarList = targets[focusedSet.we.id] ?? [];
     const tar = tarList[idx] ?? null;
@@ -300,7 +301,7 @@ export function NumericKeyboard() {
   const isIntegerField = focusedField?.field === 'reps' || focusedField?.field === 'duration';
 
   return (
-    <Animated.View style={[styles.container, { height, backgroundColor: c.s2, borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: 24, borderTopRightRadius: 24 }, animatedStyle, { paddingBottom: insets.bottom }]}>
+    <Animated.View style={[styles.container, { height, backgroundColor: c.s2, borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }, animatedStyle, { paddingBottom: insets.bottom }]}>
       <GestureDetector gesture={pan}>
         <View style={styles.handleWrap}>
           <View style={[styles.handle, { backgroundColor: c.t4 }]} />
@@ -361,7 +362,7 @@ export function NumericKeyboard() {
         </Pressable>
         <View style={styles.stepValue}>
           {/* T-111: shrinks to fit instead of truncating at 130 % font scale. */}
-          <Text variant="numLg" style={{ textAlign: 'center' }} tone={draft ? 't1' : 't3'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text variant="numXl" style={{ textAlign: 'center' }} tone={draft ? 't1' : 't3'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {displayValue}
           </Text>
           {placeholderDisplay && draft ? null : null}
@@ -391,7 +392,7 @@ export function NumericKeyboard() {
                     else if (k === ',') handleKey(',');
                     else handleKey(k as '0');
                   }}
-                  style={[styles.key, { backgroundColor: c.bg, borderColor: c.line, opacity: disabled ? 0.3 : 1 }]}
+                  style={[styles.key, { backgroundColor: withAlpha(c.t1, 0.07), opacity: disabled ? 0.3 : 1 }]}
                   accessibilityLabel={a11y}
                 >
                   {k === 'back' ? (
@@ -422,10 +423,10 @@ const styles = StyleSheet.create({
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 260 },
   rpeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   rpeChip: { width: 48, height: 36, borderWidth: 1, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.md },
-  stepBtn: { width: 56, height: 56, borderWidth: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48, paddingHorizontal: space.lg, gap: space.md },
+  stepBtn: { width: 48, height: 48, borderWidth: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   stepValue: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   keys: { gap: space.sm, padding: space.md, paddingTop: space.xs },
   keyRow: { flexDirection: 'row', gap: space.sm },
-  key: { flex: 1, height: 56, minWidth: 72, borderWidth: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  key: { flex: 1, height: 56, minWidth: 72, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 });

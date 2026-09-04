@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { epley1RM, estimateKcal, formatChrono, formatDurationHuman, formatNumber, formatSetShort, formatWeight, kgToLb, lbToKg, setVolumeKg, shouldImportHealthWeight, workoutVolumeKg } from './calc';
+import { epley1RM, estimateKcal, formatChrono, formatDurationHuman, formatNumber, formatSetShort, formatWeight, kgToLb, lbToKg, pastChronoLabel, setVolumeKg, shouldImportHealthWeight, workoutVolumeKg } from './calc';
 
 describe('units', () => {
   test('kg ↔ lb round trip', () => {
@@ -75,6 +75,15 @@ describe('formatting', () => {
     expect(formatSetShort({ weightKg: 15, reps: 8 }, 'assisted')).toBe('−15 × 8');
     expect(formatSetShort({ weightKg: null, reps: null, durationS: 90 }, 'duration')).toBe('1:30');
     expect(formatSetShort({ weightKg: null, reps: null, durationS: 1500, distanceM: 5000 }, 'cardio')).toBe('5 km · 25:00');
+  });
+});
+
+describe('past chrono (spec 03 §3.2, G-021)', () => {
+  test('dash until an end time is set, duration after', () => {
+    expect(pastChronoLabel(1000, null)).toBe('—');
+    expect(pastChronoLabel(1000, undefined)).toBe('—');
+    expect(pastChronoLabel(0, 3_661_000)).toBe('1:01:01');
+    expect(pastChronoLabel(0, 48_000)).toBe('0:48');
   });
 });
 

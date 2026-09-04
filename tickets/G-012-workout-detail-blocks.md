@@ -1,6 +1,6 @@
 # G-012 · Workout detail blocks to spec (table, records, muscles, description, photos, order)
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/02-home.md` lines 105-147, `docs/DESIGN.md` board table
@@ -29,11 +29,14 @@ Make the detail content blocks match the spec. Every numbered item is independen
 
 ## Acceptance criteria
 
-- [ ] `grep -n "workout.columns.set\|recordDelta\|common.seeMore\|strava.retry\|ExerciseThumb" src/components/workout/detail/DetailBlocks.tsx` ≥ 5.
-- [ ] `grep -n "padding: space.md\|flexWrap" src/components/workout/detail/DetailBlocks.tsx` → 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "workout.columns.set\|recordDelta\|common.seeMore\|strava.retry\|ExerciseThumb" src/components/workout/detail/DetailBlocks.tsx` ≥ 5.
+- [x] `grep -n "padding: space.md\|flexWrap" src/components/workout/detail/DetailBlocks.tsx` → 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Rewrote `DetailBlocks.tsx` only (route file untouched, per scope fence): records rows push `/exercise/[id]?tab=records` via `useRouter`; Strava retry re-queues through `markStravaPending` (repo write).
+- No new pure logic (all presentational), so no new test file; `bun run check` green: tsc + eslint 0 warnings + 525 pass / 0 fail.
+- No i18n keys added — every key in the plan already existed in FR+EN.
+// TODO(visual): human eye should confirm silhouette 358 width, photo scroller, and record-delta rendering on a real workout.

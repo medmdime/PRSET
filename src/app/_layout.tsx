@@ -131,11 +131,12 @@ function Root() {
       <ThemeFade />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="onboarding" options={{ gestureEnabled: true }} />
         <Stack.Screen name="logger" options={{ animation: 'none' }} />
         {/* expo-router rejects Fragment children of Stack: one conditional per dev screen */}
         {__DEV__ ? <Stack.Screen name="dev/kit" options={{ headerShown: false }} /> : null}
         {__DEV__ ? <Stack.Screen name="dev/charts" options={{ headerShown: false }} /> : null}
+        {__DEV__ ? <Stack.Screen name="dev/seed" options={{ headerShown: false }} /> : null}
       </Stack>
       <ToastHost />
       <DialogHost />
