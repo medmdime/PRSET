@@ -4,7 +4,7 @@
 import { getCatalogExercise } from '@/catalog/index';
 import { formatNumber } from '@/domain/calc';
 import type { Muscle } from '@/domain/enums';
-import { bucketByWeek, weekKey, type WeekStart } from '@/domain/streak';
+import { type WeekStart } from '@/domain/streak';
 import { listCustomExercises } from '@/db/repo/exercises';
 import { recentRecords } from '@/db/repo/records';
 import {
@@ -26,6 +26,12 @@ export interface HeatWeek {
   key: string;
   level: 0 | 1 | 2 | 3 | 4;
   label: string;
+  /** Sessions in the week — drives `t('dashboard.tooltip.day', { count … })` in `CalendarCard`. */
+  count: number;
+  /** Working-set volume (kg) in the week — drives the tooltip's `{{volume}}`. */
+  volumeKg: number;
+  /** Week bucket start (ms) — drives the tooltip's `{{date}}`. */
+  start: number;
 }
 
 export interface DashboardData {
@@ -96,21 +102,16 @@ export function computeDashboardData(
   const average = weeks.length > 0 ? sessions / weeks.length : 0;
   const split = muscleSplit(db, { since: since ?? undefined, muscleOf });
 
-  // Assiduity: last 20 weeks with session-count levels.
-  const buckets = bucketByWeek(
-    (() => {
-      const rows = db.select().from(workouts).where(isNull(workouts.deletedAt)).all() as (typeof workouts.$inferSelect)[];
-      return rows.filter((w) => w.status === 'completed');
-    })(),
-    (w) => w.startedAt,
-    20,
-    now,
-    opts.weekStart,
-  );
-  const heatWeeks: HeatWeek[] = buckets.map((b) => ({
-    key: b.key,
-    level: levelForSessions(b.items.length),
-    label: `${weekKey(b.start.getTime(), opts.weekStart)} · ${b.items.length}`,
+  // Assiduity: last 20 weeks with real session counts + working-set volume,
+  // so CalendarCard can label each cell with dashboard.tooltip.day.
+  const stats20 = weeklyStats(db, { weeks: 20, weekStart: opts.weekStart, now });
+  const heatWeeks: HeatWeek[] = stats20.map((w) => ({
+    key: w.key,
+    level: levelForSessions(w.sessions),
+    label: `${w.key} · ${w.sessions}`,
+    count: w.sessions,
+    volumeKg: w.volumeKg,
+    start: w.start,
   }));
 
   const records = recentRecords(db, 10);
