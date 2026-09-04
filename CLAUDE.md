@@ -33,8 +33,8 @@ Work **one ticket at a time** from `tickets/`, in the order of `tickets/INDEX.md
   API before using a function from memory. Use `.get()` / `.set()` on Reanimated shared values.
 - No backend, no Supabase, no Clerk, no analytics SDKs. **No ads, ever** — the app is fully free; support is a one-time choice (5 € · 10 € · 20 €) via RevenueCat.
 - Libraries: only what `docs/STACK.md` lists. UI = `@rn-primitives/*` for behaviour + `StyleSheet` with
-  tokens for looks (React Native Reusables approach). **No NativeWind/Uniwind/Tailwind, no HeroUI, no
-  `@expo/ui` for app UI, no other chart or component library.**
+  tokens for looks (React Native Reusables approach). **No NativeWind/Uniwind/Tailwind, no HeroUI, no other chart or component library.** `@expo/ui` is allowed
+  only through its drop-in replacements (bottom sheet, menu, date-time picker, segmented control) — never for page layouts.
 - Every write to SQLite goes through a repository in `src/db/repo/`. Every formula through
   `src/domain/`. Every string through i18n. Every colour through tokens.
 - Every user-facing string already exists in `src/i18n/fr.json` + `en.json` (complete dictionary).
