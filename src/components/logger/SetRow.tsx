@@ -194,7 +194,7 @@ export function SetRow({
     <View style={styles.wrapper}>
       <View style={[styles.deleteBg, { backgroundColor: c.fail, opacity: engaged ? 1 : 0 }]} />
       <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.row, animatedRow, { backgroundColor: set.completed ? c.s1 : 'transparent' }]}>
+        <Animated.View style={[styles.row, animatedRow, { backgroundColor: set.completed ? withAlpha(c.success, 0.08) : 'transparent' }]}>
           <Animated.View pointerEvents="none" style={[styles.pressHighlight, { backgroundColor: withAlpha(c.success, 0.08) }, animatedHighlight]} />
           <PopoverPrimitive.Root>
             <PopoverPrimitive.Trigger ref={typeTriggerRef} asChild>
@@ -282,13 +282,13 @@ const styles = StyleSheet.create({
   // grow in height instead of truncating (no numberOfLines anywhere in the row).
   wrapper: { minHeight: 48, overflow: 'hidden' },
   deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: space.lg },
-  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.xs },
+  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.sm, borderRadius: radius.row },
   pressHighlight: { ...StyleSheet.absoluteFill },
   pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },
   typeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderWidth: 1, borderRadius: radius.row },
   typeDot: { width: 10, height: 10, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   typeTexts: { flex: 1, gap: 2 },
-  check: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   badge: { width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginLeft: space.xs },
 });

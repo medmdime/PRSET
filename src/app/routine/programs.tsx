@@ -1,6 +1,7 @@
 // Programs grid (spec 04.4): goal/level/equipment filter chips opening a
-// sheet of toggle chips + Effacer, "Suggéré pour toi" from suggestPrograms(),
-// then "Tous les programmes". Equipment and level labels go through t().
+// multi-select sheet of toggle chips + Effacer, "Suggéré pour toi" from
+// suggestPrograms(), then "Tous les programmes". Equipment and level labels
+// go through t().
 
 import React, { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -28,13 +29,16 @@ export default function ProgramsScreen() {
   const locale = useLocale();
   const experience = useSettings((s) => s.experience);
   const goals = useSettings((s) => s.goals);
-  const [level, setLevel] = useState<ProgramLevel | null>(() => (experience as ProgramLevel) ?? null);
-  const [goal, setGoal] = useState<ProgramGoal | null>(() => (goals[0] as ProgramGoal) ?? null);
-  const [equipment, setEquipment] = useState<string | null>(null);
+  const [level, setLevel] = useState<ProgramLevel | null>(null);
+  const [goalSel, setGoalSel] = useState<ProgramGoal[]>([]);
+  const [equipmentSel, setEquipmentSel] = useState<string[]>([]);
   const [sheetKind, setSheetKind] = useState<FilterKind | null>(null);
   const sheetRef = useRef<SheetHandle>(null);
 
-  const filters = useMemo(() => ({ level, goals: goal ? [goal] : undefined, equipment: equipment ? [equipment] : undefined }), [level, goal, equipment]);
+  const filters = useMemo(
+    () => ({ level, goals: goalSel.length > 0 ? goalSel : undefined, equipment: equipmentSel.length > 0 ? equipmentSel : undefined }),
+    [level, goalSel, equipmentSel],
+  );
   const hasOnboarding = experience != null || goals.length > 0;
   const suggested = useMemo(
     () => (hasOnboarding ? filterPrograms(suggestPrograms({ level: experience as ProgramLevel | null, goals: goals as ProgramGoal[] }), filters) : []),
@@ -51,41 +55,63 @@ export default function ProgramsScreen() {
   };
   const clearFilters = () => {
     setLevel(null);
-    setGoal(null);
-    setEquipment(null);
+    setGoalSel([]);
+    setEquipmentSel([]);
+  };
+  const clearActiveKind = () => {
+    if (sheetKind === 'level') setLevel(null);
+    else if (sheetKind === 'goal') setGoalSel([]);
+    else if (sheetKind === 'equipment') setEquipmentSel([]);
   };
 
   const filterOptions =
     sheetKind === 'level' ? PROGRAM_LEVELS.map((v) => ({ value: v, label: t(`profile.experience.${v}`) })) : sheetKind === 'equipment' ? EQUIPMENT.map((v) => ({ value: v, label: t(`equipment.${v}`) })) : PROGRAM_GOALS.map((v) => ({ value: v, label: t(`profile.goals.${v}`) }));
 
-  const active: Record<FilterKind, string | null> = { goal, level, equipment };
-  const select = (value: string | null) => {
-    if (sheetKind === 'level') setLevel(value as ProgramLevel | null);
-    else if (sheetKind === 'goal') setGoal(value as ProgramGoal | null);
-    else setEquipment(value);
-    sheetRef.current?.dismiss();
+  const selected: string[] =
+    sheetKind === 'level' ? (level ? [level] : []) : sheetKind === 'goal' ? goalSel : sheetKind === 'equipment' ? equipmentSel : [];
+
+  const toggle = (value: string) => {
+    if (sheetKind === 'level') {
+      setLevel(level === value ? null : (value as ProgramLevel));
+    } else if (sheetKind === 'goal') {
+      setGoalSel((prev) => (prev.includes(value as ProgramGoal) ? prev.filter((g) => g !== value) : [...prev, value as ProgramGoal]));
+    } else if (sheetKind === 'equipment') {
+      setEquipmentSel((prev) => (prev.includes(value) ? prev.filter((e) => e !== value) : [...prev, value]));
+    }
   };
 
   const chips = (
     <View style={styles.chips}>
-      <Chip label={t('routines.programs.filterGoal')} selected={goal != null} onPress={() => openFilter('goal')} />
+      <Chip label={t('routines.programs.filterGoal')} selected={goalSel.length > 0} onPress={() => openFilter('goal')} />
       <Chip label={t('routines.programs.filterLevel')} selected={level != null} onPress={() => openFilter('level')} />
-      <Chip label={t('routines.programs.filterEquipment')} selected={equipment != null} onPress={() => openFilter('equipment')} />
+      <Chip label={t('routines.programs.filterEquipment')} selected={equipmentSel.length > 0} onPress={() => openFilter('equipment')} />
     </View>
+  );
+
+  const sheet = (
+    <ProgramFilterSheet
+      ref={sheetRef}
+      kind={sheetKind}
+      options={filterOptions}
+      selected={selected}
+      onToggle={toggle}
+      onClear={clearActiveKind}
+      onValidate={() => sheetRef.current?.dismiss()}
+    />
   );
 
   if (suggested.length === 0 && rest.length === 0) {
     return (
-      <Screen title={t('routines.programs.title')}>
+      <Screen title={t('routines.programs.title')} back>
         {chips}
         <EmptyState title={t('routines.programs.emptyFiltered')} cta={{ title: t('routines.programs.clearFilters'), onPress: clearFilters }} />
-        <ProgramFilterSheet ref={sheetRef} kind={sheetKind} options={filterOptions} active={active[sheetKind ?? 'goal'] ?? null} onSelect={select} />
+        {sheet}
       </Screen>
     );
   }
 
   return (
-    <Screen title={t('routines.programs.title')}>
+    <Screen title={t('routines.programs.title')} back>
       {chips}
       {suggested.length > 0 ? (
         <>
@@ -107,12 +133,12 @@ export default function ProgramsScreen() {
           <ProgramCard key={p.id} program={p} locale={locale} onPress={() => router.push(`/routine/program/${p.id}` as never)} />
         ))}
       </View>
-      <ProgramFilterSheet ref={sheetRef} kind={sheetKind} options={filterOptions} active={active[sheetKind ?? 'goal'] ?? null} onSelect={select} />
+      {sheet}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: 'row', gap: space.sm, padding: space.lg, paddingBottom: space.xs, flexWrap: 'wrap' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, paddingHorizontal: space.lg },
+  chips: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs, flexWrap: 'wrap' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
 });

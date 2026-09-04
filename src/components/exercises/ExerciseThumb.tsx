@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
+import { useTranslation } from 'react-i18next'
 
 import { Text } from '@/components/ui/Text'
 import { useTheme } from '@/theme/ThemeProvider'
@@ -11,6 +12,7 @@ const failed = new Set<string>()
 
 export function ExerciseThumb({ name, mediaKey, size = 40, playOnPress }: { name: string; mediaKey: string | null; size?: number; playOnPress?: boolean }) {
   const { c } = useTheme()
+  const { t } = useTranslation()
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
   const key = mediaKey ?? ''
@@ -19,15 +21,16 @@ export function ExerciseThumb({ name, mediaKey, size = 40, playOnPress }: { name
   const gif = mediaUrl(mediaKey, 'gif')
   const uri = playing && gif ? gif : thumb
   const showImage = uri && !hasFailed && !error
+  const playable = !!playOnPress && !!gif
 
   const onPress = () => {
-    if (!playOnPress || !gif) return
+    if (!playable) return
     setPlaying(true)
     setTimeout(() => setPlaying(false), 3000)
   }
 
-  return (
-    <Pressable onPress={onPress} style={[styles.container, { width: size, height: size, borderRadius: radius.md, backgroundColor: c.s2 }]}>
+  const content = (
+    <>
       {showImage ? (
         <Image
           source={{ uri: uri! }}
@@ -48,6 +51,20 @@ export function ExerciseThumb({ name, mediaKey, size = 40, playOnPress }: { name
           {initials(name)}
         </Text>
       </View>
+    </>
+  )
+
+  if (!playable) {
+    return <View style={[styles.container, { width: size, height: size, borderRadius: radius.md, backgroundColor: c.s2 }]}>{content}</View>
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('exercises.playMedia')}
+      onPress={onPress}
+      style={[styles.container, { width: size, height: size, borderRadius: radius.md, backgroundColor: c.s2 }]}
+    >
+      {content}
     </Pressable>
   )
 }

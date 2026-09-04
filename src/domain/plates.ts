@@ -77,6 +77,14 @@ export function resolveBarKg(prefsBar: number | null | undefined, catalogueBar: 
   return settingsBar;
 }
 
+/** Bar picker option for a resolved bar weight (spec 03.6): 20 / 15 / 10, else custom. */
+export function barOptionKey(barKg: number): '20' | '15' | '10' | 'custom' {
+  if (barKg === 20) return '20';
+  if (barKg === 15) return '15';
+  if (barKg === 10) return '10';
+  return 'custom';
+}
+
 export function closestReachable(targetKg: number, barKg: number, inventory: PlateInventoryItem[] = DEFAULT_INVENTORY): number {
   return computePlates(targetKg, barKg, inventory).loadedKg;
 }

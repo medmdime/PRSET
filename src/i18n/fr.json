@@ -134,6 +134,7 @@
       "km": "Km",
       "plusKg": "+Kg",
       "minusKg": "−Kg",
+      "check": "✓",
       "rpe": "RPE"
     },
     "setTypes": {
@@ -374,7 +375,11 @@
     "detail": {
       "notFound": "Séance introuvable"
     },
-    "routineSaved": "Routine créée : {{title}}"
+    "routineSaved": "Routine créée : {{title}}",
+    "activeExists": {
+      "title": "Une séance est déjà en cours",
+      "body": "Reprends la séance en cours pour la terminer avant d'en démarrer une autre."
+    }
   },
   "plates": {
     "title": "Calculatrice de plaques",
@@ -649,7 +654,8 @@
       "private": "Exercice perso — visible uniquement par toi"
     },
     "empty": "Aucun exercice ne correspond.",
-    "emptyCreate": "Créer « {{query}} »"
+    "emptyCreate": "Créer « {{query}} »",
+    "selectedPosition": "sélectionné en position {{n}}"
   },
   "profile": {
     "title": "Profil",

@@ -272,6 +272,10 @@ export function setRoutineExercises(db: AppDb, routineId: string, inputs: Routin
 
 // ── folders ────────────────────────────────────────────────────────────
 
+export function listFolders(db: AppDb): (typeof folders.$inferSelect)[] {
+  return db.select().from(folders).where(isNull(folders.deletedAt)).orderBy(asc(folders.position)).all() as (typeof folders.$inferSelect)[];
+}
+
 export function createFolder(db: AppDb, name: string): typeof folders.$inferSelect {
   const id = newId();
   const existing = db.select().from(folders).where(isNull(folders.deletedAt)).all() as (typeof folders.$inferSelect)[];

@@ -158,23 +158,23 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-013 | Home streak badge and support card to spec | G-001, G-002 | S | done |
 | G-014 | Logger summary screen to spec | G-001, G-002 | S | done |
 | G-015 | Logger celebration and share screens to spec | G-001, G-002 | S | todo |
-| G-016 | Logger set table to the board (gap, radius, tint, ring, header tone, ✓ header key) | G-001, G-002 | S | todo |
-| G-017 | Numeric keyboard to the board (key veil, stepper 48, numXl, haptic, sheet radius token) | G-001, G-002 | S | todo |
-| G-018 | Rest timer banner to the board (label 10 caps, radius 9, action type, context caption, custom names) | G-001, G-002 | S | todo |
-| G-019 | Logger exercise block and settings sheet to spec | G-001, G-002 | S | todo |
+| G-016 | Logger set table to the board (gap, radius, tint, ring, header tone, ✓ header key) | G-001, G-002 | S | done |
+| G-017 | Numeric keyboard to the board (key veil, stepper 48, numXl, haptic, sheet radius token) | G-001, G-002 | S | done |
+| G-018 | Rest timer banner to the board (label 10 caps, radius 9, action type, context caption, custom names) | G-001, G-002 | S | done |
+| G-019 | Logger exercise block and settings sheet to spec | G-001, G-002 | S | done |
 | G-020 | Logger exercise menu: bar options and in-place superset selection | G-001, G-002 | S | todo |
-| G-021 | Logger chrome leftovers: reorder screen, hub Répéter, header chevron, minimise gesture, past chrono | G-001, G-002 | S | todo |
-| G-022 | Plate calculator sheet to spec (custom bar, i18n lists, drawing a11y) | G-001, G-002 | S | todo |
-| G-023 | Exercise picker and row to spec (title, returnTo, sort menu, no debounce, dock, a11y, margins) | G-001, G-002 | S | todo |
+| G-021 | Logger chrome leftovers: reorder screen, hub Répéter, header chevron, minimise gesture, past chrono | G-001, G-002 | S | done |
+| G-022 | Plate calculator sheet to spec (custom bar, i18n lists, drawing a11y) | G-001, G-002 | S | done |
+| G-023 | Exercise picker and row to spec (title, returnTo, sort menu, no debounce, dock, a11y, margins) | G-001, G-002 | S | done |
 | G-024 | Exercises tab list: persisted sort, layout maths, result-count announce | G-001, G-002 | S | todo |
 | G-025 | Exercise page shell and About tab to spec | G-001, G-002 | S | todo |
-| G-026 | Exercise Charts tab to spec (1M period, tooltip link, deltas, previous best, cardio toggle, tonnes) | G-001, G-002 | S | todo |
+| G-026 | Exercise Charts tab to spec (1M period, tooltip link, deltas, previous best, cardio toggle, tonnes) | G-001, G-002 | S | done |
 | G-027 | Exercise Records and History tabs to spec | G-001, G-002 | S | todo |
 | G-028 | Custom exercise editor to spec | G-001, G-002 | S | todo |
-| G-029 | Routines tab to spec (order, active-workout dialog, app-bar icons, explorer card, single scroll, folder drag, loading, margins) | G-001, G-002 | S | todo |
-| G-030 | Routine editor to spec (header actions, target sheet, target rows, add-set, empty state, save exit) | G-001, G-002 | S | todo |
-| G-031 | Routine detail, menu, move sheet and folder row to spec | G-001, G-002 | S | todo |
-| G-032 | Programs grid and program detail to spec | G-001, G-002 | S | todo |
+| G-029 | Routines tab to spec (order, active-workout dialog, app-bar icons, explorer card, single scroll, folder drag, loading, margins) | G-001, G-002 | S | done |
+| G-030 | Routine editor to spec (header actions, target sheet, target rows, add-set, empty state, save exit) | G-001, G-002 | S | done |
+| G-031 | Routine detail, menu, move sheet and folder row to spec | G-001, G-002 | S | done |
+| G-032 | Programs grid and program detail to spec | G-001, G-002 | S | done |
 | G-033 | Routine import as a sheet with the spec keys | G-001, G-002 | S | todo |
 | G-034 | Profile header to spec (3 counters, streak chip, avatar, share text, in-app browser, icon gear, shortcut tone) | G-001, G-002 | S | todo |
 | G-035 | Dashboard frame and sessions / volume / reps cards to spec | G-001, G-002 | S | todo |
@@ -198,7 +198,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-053 | CSV import wizard to spec (parsing state, back, skip, source rows, error body, mapping tap, chips, muscle autre, retry, Progress primitive, sizes, tokens) | G-001, G-002 | S | todo |
 | G-054 | Permission explainer for photos and camera (P2) wired into photo pickers | G-001, G-002 | S | todo |
 | G-055 | Chrome to the board: tab bar blur and shadow, centre label tone, toast radius and inset, Field s2 and type, Chip s2 | G-001, G-002 | S | todo |
-| G-056 | Dev seed data screen (/dev/seed) for testing populated screens | G-001, G-002 | S | todo |
+| G-056 | Dev seed data screen (/dev/seed) for testing populated screens | G-001, G-002 | S | done |
 | G-057 | Performance: active-workout store, workout tree query, rest-timer tick, batched bests | G-014, G-016, G-017, G-020, G-021 | S | todo |
 | G-058 | Performance: logger components (chrono scope, keyboard commits, timers, gesture memo, selectors, blur commits) | G-014, G-016, G-017, G-019, G-020, G-021, G-022, G-057 | S | todo |
 | G-059 | Performance: long lists (exercises, records, calendar, history, home, routines, photos) and thumb timer | G-010, G-023, G-024, G-029, G-038, G-039, G-044 | S | todo |
@@ -207,6 +207,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-062 | Press feedback on every row and card; haptics opt-in only | G-009, G-023, G-034, G-044, G-050 | S | todo |
 | G-063 | Router hygiene from the expo-router skill (modals, duplicate route, typed hrefs, native intent, not-found, Protected, dismissAll, param validation, anchors, dev guard, ROUTES.md) | G-010, G-011, G-015, G-021, G-025, G-029, G-031, G-032, G-033, G-041, G-050, G-051, G-053 | S | todo |
 | G-064 | Design-system drift: every colour, font-size, radius and off-grid spacing literal moved to tokens | G-055, G-057, G-058, G-059, G-060, G-061, G-062, G-063 | S | todo |
+| G-065 | Logger opens in past-log mode from `/logger?pastDate=1` | G-010, G-021 | S | todo |
 
 ## Suggested night order (a single agent)
 

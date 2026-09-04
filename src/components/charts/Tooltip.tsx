@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, type LayoutChangeEvent, type ViewStyle, View } from 'react-native';
+import { Pressable, StyleSheet, type LayoutChangeEvent, type ViewStyle, View } from 'react-native';
 import {
   runOnJS,
   useAnimatedReaction,
@@ -10,6 +10,7 @@ import {
 } from 'react-native-reanimated';
 
 import { Card } from '@/components/ui/Card';
+import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 
@@ -82,12 +83,19 @@ export function useChartTooltip<T>(state: PressCursorState, data: T[], yPosition
 }
 
 /** Small themed surface with an arrow pointing down to the anchored data point (spec 11.9). */
-export function Tooltip({ children }: { children: React.ReactNode }) {
+export function Tooltip({ children, action }: { children: React.ReactNode; action?: { label: string; onPress: () => void } }) {
   const { c } = useTheme();
   return (
-    <View style={styles.wrap} pointerEvents="none">
+    <View style={styles.wrap} pointerEvents="box-none">
       <Card level={2} padded={false} style={styles.card}>
         {children}
+        {action ? (
+          <Pressable accessibilityRole="link" accessibilityLabel={action.label} hitSlop={12} onPress={action.onPress} style={styles.link}>
+            <Text variant="caption" style={styles.linkLabel}>
+              {action.label}
+            </Text>
+          </Pressable>
+        ) : null}
       </Card>
       <View style={[styles.arrow, { borderTopColor: c.s2 }]} />
     </View>
@@ -97,6 +105,8 @@ export function Tooltip({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center' },
   card: { borderRadius: radius.row, paddingHorizontal: 10, paddingVertical: 6 },
+  link: { marginTop: 2, paddingVertical: 4 },
+  linkLabel: { textDecorationLine: 'underline' },
   arrow: {
     width: 0,
     height: 0,
