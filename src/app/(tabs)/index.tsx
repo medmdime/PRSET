@@ -172,6 +172,7 @@ export default function HomeScreen() {
       }
       accessory={<StreakBadge />}
       fixed
+      glow
     >
       {!isReady ? (
         <View style={styles.skeletons}>

@@ -29,6 +29,9 @@ export default function LicensesScreen() {
       <Text variant="bodySm" tone="t2">
         {t('settings.pages.about.licenseNotice')}
       </Text>
+      <Text variant="bodySm" tone="t2">
+        {t('settings.pages.about.mediaAttribution')}
+      </Text>
       {rows.map((dep) => (
         <View key={dep.name} style={styles.row}>
           <Text variant="body" style={styles.name}>

@@ -130,6 +130,11 @@
     "license": "MIT"
   },
   {
+    "name": "Gym visual exercise media",
+    "version": "gymvisual.com",
+    "license": "Media © Gym visual — gymvisual.com"
+  },
+  {
     "name": "date-fns",
     "version": "^4.4.0",
     "license": "MIT"
@@ -138,6 +143,11 @@
     "name": "drizzle-orm",
     "version": "^0.45.2",
     "license": "Apache-2.0"
+  },
+  {
+    "name": "exercises-dataset (hasaneyldrm)",
+    "version": "main",
+    "license": "MIT"
   },
   {
     "name": "expo",

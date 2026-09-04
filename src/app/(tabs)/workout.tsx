@@ -85,7 +85,7 @@ export default function WorkoutHubScreen() {
 
   if (workout) {
     return (
-      <Screen title={t('workout.hubTitle')}>
+      <Screen title={t('workout.hubTitle')} glow>
         <InProgressCard />
         {hasHistory ? (
           <Button title={t('workout.repeatLast')} variant="ghost" size="md" leading={<IconRepeat size={16} />} onPress={handleRepeat} disabled />
@@ -102,7 +102,7 @@ export default function WorkoutHubScreen() {
   }
 
   return (
-    <Screen title={t('workout.hubTitle')}>
+    <Screen title={t('workout.hubTitle')} glow>
       <Button title={t('workout.startEmpty')} size="lg" onPress={handleStartEmpty} />
       {hasHistory ? (
         <Button title={t('workout.repeatLast')} variant="ghost" size="md" leading={<IconRepeat size={16} />} onPress={handleRepeat} />

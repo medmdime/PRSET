@@ -171,6 +171,7 @@ export default function SummaryScreen() {
   };
   return (
     <Screen
+      glow
       title={
         // G-068: layout wrapper only — never an accessible element, so
         // Retour / Résumé / Enregistrer stay separate accessible elements.

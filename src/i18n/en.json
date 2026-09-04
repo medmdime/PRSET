@@ -591,7 +591,8 @@
       "emptyHistory": {
         "title": "No history yet"
       },
-      "notFound": "Exercise not found"
+      "notFound": "Exercise not found",
+      "mediaCredit": "Exercise media © Gym visual"
     },
     "charts": {
       "maxWeight": "Heaviest weight",
@@ -670,8 +671,6 @@
     "streakWeeks": "🔥 {{count}} wk",
     "streakA11y_one": "{{count}} week streak",
     "streakA11y_other": "{{count}} week streak",
-    "share": "Share my profile",
-    "shareText": "{{name}} trains with PRSET — {{workouts}} workouts, {{volume}} lifted.",
     "counters": {
       "workouts": "Workouts",
       "volume": "Total volume",
@@ -917,7 +916,8 @@
         "devTools": "Dev tools",
         "devKit": "UI kit",
         "devSeed": "Demo data",
-        "devSilhouette": "Silhouette"
+        "devSilhouette": "Silhouette",
+        "mediaAttribution": "Exercise data under the MIT licence (exercises-dataset). Exercise media © Gym visual — gymvisual.com."
       },
       "danger": {
         "title": "Erase all my local data",
@@ -987,7 +987,7 @@
     "start": "Get started",
     "haveAccount": "I already have a backup",
     "letsGo": "Let's go 💪",
-    "slide1Body": "Every set logged in one gesture, even without signal.",
+    "slide1Body": "Last session's weights are already there. One tap on ✓ and the set is history.",
     "slide2Body": "Estimated 1RM, volume, rep records: all computed for you.",
     "slide3Body": "Everything stays on your phone. Back up to your own Drive, export in one tap.",
     "slideOf": "Slide {{n}} of {{total}}",
@@ -1034,7 +1034,8 @@
         "unit_other": "workouts per week",
         "previewTitle": "Preview of your chart",
         "previewLegend": "Dashed line = your goal. Bars below the goal are dimmed.",
-        "a11y": "Goal: {{count}} workouts per week"
+        "a11y": "Goal: {{count}} workouts per week",
+        "subtitle": "This is the goal of your “Workouts per week” chart — and the basis of your streak. Changeable anytime."
       }
     },
     "permissions": {

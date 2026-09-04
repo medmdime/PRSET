@@ -33,6 +33,7 @@ bun run ios                 # dev build on the simulator (native modules ⇒ not
   imports). Repository tests use `createTestDb()` from `src/db/test-db.ts` (bun:sqlite, same
   migrations).
 - Reanimated 4 shared values: `sv.get()` / `sv.set(v)`, never `sv.value = …` (React Compiler lint).
+- Helpers used inside worklets (gesture callbacks, `useAnimatedStyle`, …) carry the `'worklet'` directive as their first line (H-016: `spring()` in `src/theme/motion.ts`).
 
 ## Data rules
 
