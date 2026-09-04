@@ -1,6 +1,6 @@
 # G-074 · Onboarding dock stays reachable above the keyboard
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-006, G-007
 - **Spec:** `docs/screens/01-onboarding.md` lines 26 and 364 ("dock stays visible (scroll view above it)"), `.agents/skills/expo-router/SKILL.md` §forms
@@ -22,11 +22,14 @@ On the profile step, typing the pseudo raises the iOS keyboard over the "Continu
 
 ## Acceptance criteria
 
-- [ ] `grep -n "KeyboardAvoidingView" src/components/onboarding/OnboardingShell.tsx` ≥ 1.
-- [ ] `grep -n "returnKeyType\|onSubmitEditing" src/app/onboarding/profile.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "KeyboardAvoidingView" src/components/onboarding/OnboardingShell.tsx` ≥ 1.
+- [x] `grep -n "returnKeyType\|onSubmitEditing" src/app/onboarding/profile.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Item 1 was already in place from G-006/G-007 (KAV padding-iOS/undefined-Android + `keyboardShouldPersistTaps="handled"`); verified by grep, no shell change needed. Android `adjustResize` lives in `app.config.ts`, outside this ticket's file scope — left for the orchestrator.
+- Item 2: pseudo → `returnKeyType="next"` focuses display-name via a new `Field inputRef` prop (bridged to gorhom's RNGH input type); display-name → `returnKeyType="done"` calls the same `submit` as Continuer (no-op while invalid).
+- Item 3: questionnaire steps have no text/numeric fields (Units = segments, Experience = cards, Goals = chips, Frequency = stepper), so the shell's KAV covers them; `questionnaire.tsx` untouched.
+- // TODO(visual): human should check on iOS that the keyboard pushes the Continuer dock up on the profile step and that return "next"/"done" move focus/submit — verified here only by grep + typecheck + tests.
