@@ -1,6 +1,6 @@
 # G-040 · Profile edit form to spec
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/06-profile-stats.md` lines 65-90
@@ -23,11 +23,13 @@ Fix the profile edit form fields, save copy and keyboard handling. Every numbere
 
 ## Acceptance criteria
 
-- [ ] `grep -n "toLocaleDateString\|profile.edit.save" src/app/profile/edit.tsx` → 0.
-- [ ] `grep -n "KeyboardAvoidingView\|profile.edit.toastSaved" src/app/profile/edit.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "toLocaleDateString\|profile.edit.save" src/app/profile/edit.tsx` → 0.
+- [x] `grep -n "KeyboardAvoidingView\|profile.edit.toastSaved" src/app/profile/edit.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Save uses `common.save` + `profile.edit.toastSaved`; stale `profile.edit.save/saved` keys left in the dict (harmless, another ticket may clean them).
+- Link validation lives in `isValidProfileLink` (`src/domain/profile.ts`, tested) since route files cannot be bun-tested; new `profile.edit.linkError` key added FR+EN. Date row is a pressable `dd/MM/yyyy` (date-fns + app locale) mounting the picker only on tap.
+- // TODO(visual): human should check the birth-date picker rendering (iOS spinner + Done dismiss, Android dialog) and the KeyboardAvoidingView lift with the keyboard open — verified only by grep/typecheck here.
