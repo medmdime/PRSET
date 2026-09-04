@@ -1,6 +1,6 @@
 # G-029 · Routines tab to spec (order, active-workout dialog, app-bar icons, explorer card, single scroll, folder drag, loading, margins)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/04-routines.md` lines 25-70, `docs/DESIGN.md` board table
@@ -27,11 +27,13 @@ Make the Routines tab match the spec. Every numbered item is independent; do the
 
 ## Acceptance criteria
 
-- [ ] `grep -n "orderBy" src/store/routines-query.ts` ≥ 2; `grep -n "abandon" src/app/\(tabs\)/routines.tsx` → 0.
-- [ ] `grep -n "space.lg\|120" src/app/\(tabs\)/routines.tsx` → 0; `grep -n "DragList" src/app/\(tabs\)/routines.tsx` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "orderBy" src/store/routines-query.ts` ≥ 2; `grep -n "abandon" src/app/\(tabs\)/routines.tsx` → 0.
+- [x] `grep -n "space.lg\|120" src/app/\(tabs\)/routines.tsx` → 0; `grep -n "DragList" src/app/\(tabs\)/routines.tsx` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- All 8 plan items implemented in `routines.tsx` + `routes-query.ts` ordering + new `workout.activeExists.*` FR/EN keys (mirrors `workout.repeat.activeExists` wording). No new pure logic, so no new test needed (i18n sync covered by `bun test src/i18n`).
+- Did not touch shared kit files; explorer `Card` relies on kit default padding/radius. Per-folder `DragList` nests inside the folders `DragList` (both View-based, no nested ScrollView).
+- // TODO(visual): human eye should check explorer row h56/chevron alignment, app-bar icon gap, skeleton cards, and single-scroll behaviour with tab bar + minimised banner on device.
