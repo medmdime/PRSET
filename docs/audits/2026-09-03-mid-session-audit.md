@@ -220,3 +220,40 @@ Muse Spark 1.3 on the Go plan), each merged into `main` only after `bun run chec
   profile, onboarding intro. Everything marked `// TODO(visual)` in the tickets still needs a device.
 - Known leftovers: `package.json` keeps an `expo.doctor` exclude for the removed `react-native-health`;
   `T-053` shortcuts and dashboard drag were fixed in F-012 but not re-screenshotted.
+
+## 11. Completeness pass (2026-09-04, 09:40 → 12:30)
+
+Second orchestrated run, after the user asked for the whole app to be finished "with all the details, backgrounds and margins".
+
+**Method.** Ten read-only audit agents (one per screen spec zone, one for chrome/backgrounds/margins, later two for the
+vendored `.agents/skills` best practices) compared every element of `docs/screens/*.md` and the board table with the
+code and produced ~400 concrete gaps. The gaps were cut into 75 file-scoped tickets (`tickets/G-001…G-075`,
+`tickets/INDEX.md` §E12): kit first (G-001/002), then screen zones, then performance, motion, router hygiene and
+token-drift sweeps, then six rounds of simulator findings. Eight OpenCode workers (Muse Spark 1.3, Go plan) pulled
+tickets from a shared queue in reusable worktrees; a merge loop merged each finished branch with `bun run check`;
+conflicts were re-merged by a resolver run. The simulator was driven with `agent-device` (open, press, fill,
+screenshot, deep links) on seed data from the new `/dev/seed` screen (G-056).
+
+**Result.** 75/75 tickets done and merged; `main` green (0 lint warnings, typecheck, 618+ tests); every screen
+checked on the simulator in dark and light themes with real data: onboarding end to end, hub, home, workout detail,
+logger (keyboard, rest banner, minimise banner, finish sheet, summary), routines (folder, editor, programs),
+exercises (list, search, page tabs, editor), profile (counters, dashboard, calendar, history, records), body (hub,
+weight detail), settings (every page, danger zone wipe), support.
+
+**Fixed along the way (found only on the simulator).** Dead card tap (nested Pressables in `Chip`), see-through
+numeric keyboard, raw floats and 2-decimal lb everywhere, `{{weight}}` never interpolated, set index missing,
+duplicate silhouette, wrong chart headline end, edge-to-edge routines rows, folder swallowing its children for
+VoiceOver, sheets rendered above the `ThemeProvider` (crash on "Nouveau dossier" and on the wipe confirmation),
+sheets hidden under the keyboard, save exit landing on the hub, GO_BACK crash on a cold `/logger`, `1M`+`8S` period
+controls, no back control on calendar/history/records, settings back on the right, segmented rows clipping,
+LogBox warnings covering the tab bar.
+
+**Still to check by a human on a device** (cannot be verified from the simulator or the code): Google Drive round
+trip, Strava OAuth, HealthKit/Health Connect, camera/photo library permissions and progress photos, notifications
+permission prompts, haptics, the RevenueCat purchase, share sheets, Live Activity, 130 % font scale on the logger
+and summary.
+
+**Leftovers noted, not ticketed:** the backup onboarding step still uses a "☁︎" text glyph (should be `IconCloud`
+64 in a 96 circle like the bell); the home empty state's "Enregistrer une séance passée" ghost is a full-width
+footer rather than a link under the CTA; the `PushNotificationIOS` invariant was seen once after validating a set
+and could not be reproduced (G-068 added a guard); `expo.doctor` still excludes the removed `react-native-health`.
