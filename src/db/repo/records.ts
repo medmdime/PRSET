@@ -219,11 +219,12 @@ export function getBestsFor(
   for (const exId of uniq) {
     const mt = measureTypeOf(db, exId);
     const exRows = byExercise.get(exId) ?? [];
-    const history: { sets: import('@/domain/calc').SetLike[]; measureType: MeasureType }[] = [];
+    const history: { sets: import('@/domain/calc').SetLike[]; measureType: MeasureType; achievedAt: number; workoutId: string }[] = [];
     let curWorkoutId: string | null = null;
     let cur: import('@/domain/calc').SetLike[] = [];
+    let curStartedAt = 0;
     const flush = () => {
-      if (curWorkoutId != null) history.push({ sets: cur, measureType: mt });
+      if (curWorkoutId != null) history.push({ sets: cur, measureType: mt, achievedAt: curStartedAt, workoutId: curWorkoutId });
       curWorkoutId = null;
       cur = [];
     };
@@ -231,6 +232,7 @@ export function getBestsFor(
       if (r.workout.id !== curWorkoutId) {
         flush();
         curWorkoutId = r.workout.id;
+        curStartedAt = r.workout.startedAt;
       }
       cur.push(toSetLike(r.set));
     }
