@@ -18,8 +18,8 @@ export function ImportEntryRow({ returnTo }: { returnTo?: string }) {
   const total = useImportStore((s) => s.total);
 
   const go = (source: ImportSource) => {
-    const suffix = returnTo ? `&from=${encodeURIComponent(returnTo)}` : '';
-    router.push(`/import?source=${source}${suffix}` as never);
+    if (returnTo) router.push({ pathname: '/import', params: { source, from: returnTo } });
+    else router.push({ pathname: '/import', params: { source } });
   };
   const running = status === 'importing' ? t('import.progress.running', { done, total }) : undefined;
 

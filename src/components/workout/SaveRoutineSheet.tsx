@@ -38,7 +38,7 @@ export const SaveRoutineSheet = forwardRef<SaveRoutineSheetHandle>(function Save
     sheetRef.current?.dismiss();
     showToast({
       message: t('workout.saveAsRoutine.done'),
-      action: { label: t('workout.saveAsRoutine.view'), onPress: () => router.push(`/routine/${routine.id}` as never) },
+      action: { label: t('workout.saveAsRoutine.view'), onPress: () => router.push({ pathname: '/routine/[id]', params: { id: routine.id } }) },
     });
   };
 

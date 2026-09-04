@@ -135,7 +135,7 @@ export default function ExercisePage() {
       </View>
       <Sheet ref={menuRef} snapPoints={['30%']}>
         <View style={styles.menu}>
-          <Button title={t('common.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push(`/exercise/edit?id=${id}` as never) }} />
+          <Button title={t('common.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push({ pathname: '/exercise/edit', params: { id } }) }} />
           <Button title={t('exercises.form.archive')} variant="ghost" onPress={onArchive} />
         </View>
       </Sheet>

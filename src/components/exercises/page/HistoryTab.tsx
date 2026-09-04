@@ -75,7 +75,7 @@ export function HistoryTab({ exerciseId, measureType, unit }: { exerciseId: stri
       <EmptyState
         title={t('exercises.page.emptyHistory.title')}
         body={t('exercises.emptyChart')}
-        cta={{ title: t('workout.startEmpty'), onPress: () => router.push('/(tabs)/workout' as never) }}
+        cta={{ title: t('workout.startEmpty'), onPress: () => router.push('/(tabs)/workout') }}
       />
     );
   }
@@ -85,7 +85,7 @@ export function HistoryTab({ exerciseId, measureType, unit }: { exerciseId: stri
   return (
     <View style={styles.container}>
       {entries.map((h) => (
-        <Pressable key={h.workout.id} accessibilityRole="button" onPress={() => router.push(`/workout/${h.workout.id}` as never)}>
+        <Pressable key={h.workout.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/workout/[id]', params: { id: h.workout.id } })}>
           <Card style={styles.card}>
             <Text variant="headline">{h.workout.title}</Text>
             <Text variant="caption" tone="t3">

@@ -41,7 +41,7 @@ export function CalendarCard({ weeks }: { weeks: HeatWeek[] }) {
         accessibilityRole="button"
         accessibilityLabel={t('dashboard.calendar.open')}
         hitSlop={8}
-        onPress={() => router.push('/profile/calendar' as never)}
+        onPress={() => router.push('/profile/calendar')}
       >
         <Text variant="caption" tone="t2">
           {t('dashboard.calendar.open')}

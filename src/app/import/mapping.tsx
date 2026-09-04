@@ -70,7 +70,7 @@ export default function MappingScreen() {
         if (ids[0]) setOverrides((prev) => ({ ...prev, [name]: ids[0] as string }));
       },
     });
-    router.push('/exercise/pick?mode=return' as never);
+    router.push({ pathname: '/exercise/pick', params: { mode: 'return' } });
   };
 
   const onCreateCustom = (name: string) => {
@@ -100,7 +100,7 @@ export default function MappingScreen() {
       notifyTitle: t('import.progress.notificationTitle'),
       notifyBody: (n) => t('import.progress.notificationBody', { count: n, source: sourceLabel }),
     });
-    router.push('/import/progress' as never);
+    router.push('/import/progress');
   };
 
   return (

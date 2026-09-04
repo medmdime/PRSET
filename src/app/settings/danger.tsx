@@ -44,7 +44,7 @@ export default function DangerScreen() {
     setWiping(true);
     try {
       await eraseLocalData(db);
-      router.replace('/onboarding/intro' as never);
+      router.replace('/onboarding/intro');
     } finally {
       setWiping(false);
     }

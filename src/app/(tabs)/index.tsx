@@ -72,7 +72,7 @@ function CardMenuContent({ workout }: { workout: Workout }) {
   const onShare = () => {
     const id = workout.id
     close()
-    router.push(`/logger/share?workoutId=${id}` as never)
+    router.push({ pathname: '/logger/share', params: { workoutId: id } })
   }
 
   const onEdit = () => {
@@ -178,9 +178,9 @@ export default function HomeScreen() {
       <EmptyState
         title={t('home.emptyTitle')}
         body={t('home.emptyBody')}
-        cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout' as never), size: 'lg' }}
+        cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout'), size: 'lg' }}
       />
-      <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push('/logger?pastDate=1' as never)} />
+      <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push({ pathname: '/logger', params: { pastDate: '1' } })} />
     </>
   ) : null
 

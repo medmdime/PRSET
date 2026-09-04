@@ -97,7 +97,7 @@ export default function Kit() {
       </View>
       <View style={styles.section}>
         <Text variant="hSm">Dev screens</Text>
-        <Button title="Seed demo data" variant="secondary" onPress={() => router.push('/dev/seed' as never)} />
+        <Button title="Seed demo data" variant="secondary" onPress={() => router.push('/dev/seed')} />
       </View>
       <View style={styles.section}>
         <Text variant="hSm">Empty & Skeleton</Text>

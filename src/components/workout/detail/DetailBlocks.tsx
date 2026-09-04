@@ -125,7 +125,7 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
       {records.length > 0 ? (
         <Card>
           {records.map((r) => (
-            <Pressable key={r.id} accessibilityRole="button" onPress={() => router.push(`/exercise/${r.exerciseId}?tab=records` as never)}>
+            <Pressable key={r.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: r.exerciseId, tab: 'records' } })}>
               <Text variant="bodySm">
                 {t('workoutDetail.recordLine', {
                   exercise: views[r.exerciseId]?.name ?? r.exerciseId,

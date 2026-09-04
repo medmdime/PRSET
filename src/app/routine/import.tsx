@@ -141,7 +141,7 @@ export default function RoutineImportScreen() {
         onPress={() => {
           const { routineId } = importRoutineFile(db, file);
           showToast({ message: t('routines.toast.imported') });
-          router.replace(`/routine/${routineId}` as never);
+          router.replace({ pathname: '/routine/[id]', params: { id: routineId } });
         }}
       />
       <Button title={t('common.cancel')} variant="ghost" onPress={() => router.back()} />

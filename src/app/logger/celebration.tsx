@@ -76,7 +76,7 @@ export default function CelebrationScreen() {
   }));
 
   const handleLater = useCallback(() => {
-    router.replace(`/workout/${workoutId}` as never);
+    router.replace({ pathname: '/workout/[id]', params: { id: workoutId } });
   }, [router, workoutId]);
 
   useEffect(() => {
@@ -119,7 +119,7 @@ export default function CelebrationScreen() {
         </Text>
         <CelebrationRecordList records={records} nameOf={record.nameOf} unit={unit} expanded={expanded} onExpand={() => setExpanded(true)} />
         <View style={styles.buttons}>
-          <Button title={t('workout.celebration.share')} variant="primary" size="lg" onPress={() => router.push(`/logger/share?workoutId=${workoutId}` as never)} style={{ backgroundColor: DARK.primary }} textColor={DARK.ink} />
+          <Button title={t('workout.celebration.share')} variant="primary" size="lg" onPress={() => router.push({ pathname: '/logger/share', params: { workoutId } })} style={{ backgroundColor: DARK.primary }} textColor={DARK.ink} />
           <Button title={t('common.later')} variant="ghost" size="md" onPress={handleLater} style={{ borderColor: DARK.edge }} textColor={DARK.t1} />
         </View>
       </ScrollView>

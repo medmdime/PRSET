@@ -98,7 +98,7 @@ export default function LoggerScreen() {
   // back to, so replace the hub — never router.back() (unhandled GO_BACK +
   // black screen on the simulator).
   useEffect(() => {
-    if (!workout) router.replace('/(tabs)/workout' as never);
+    if (!workout) router.replace('/(tabs)/workout');
   }, [workout, router]);
 
   // Edit mode (T-024): ✕ becomes « Annuler » — a true cancel, the DB rows

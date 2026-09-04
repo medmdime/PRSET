@@ -85,9 +85,9 @@ export default function SummaryScreen() {
   if (!draft) return null;
   const go = (list: number, wid?: string) => {
     const id = wid ?? doneId ?? sheet?.workoutId;
-    if (list > 0 && id) router.replace(`/logger/celebration?workoutId=${id}` as never);
-    else if (id) { router.dismissAll(); router.replace(`/workout/${id}` as never); }
-    else { router.dismissAll(); router.replace('/(tabs)/workout' as never); }
+    if (list > 0 && id) router.replace({ pathname: '/logger/celebration', params: { workoutId: id } });
+    else if (id) { router.dismissAll(); router.replace({ pathname: '/workout/[id]', params: { id } }); }
+    else { router.dismissAll(); router.replace('/(tabs)/workout'); }
     showToast({ message: t('workout.summary.savedToast') });
   };
   const onSave = async () => {
@@ -105,7 +105,7 @@ export default function SummaryScreen() {
       setSaving(false);
       showToast({ message: t('workout.edit.saved') });
       router.dismissAll();
-      router.replace(`/workout/${updated.id}` as never);
+      router.replace({ pathname: '/workout/[id]', params: { id: updated.id } });
       return;
     }
     const res = await finish({ title: draft.title, description: draft.description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });

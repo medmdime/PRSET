@@ -63,7 +63,7 @@ export function RecordsTab({ exerciseId, unit }: { exerciseId: string; unit: Wei
           </Text>
         ) : (
           table.map((r) => (
-            <Pressable key={r.reps} accessibilityRole="button" onPress={() => router.push(`/workout/${r.workoutId}` as never)} style={styles.row}>
+            <Pressable key={r.reps} accessibilityRole="button" onPress={() => router.push({ pathname: '/workout/[id]', params: { id: r.workoutId } })} style={styles.row}>
               <Text variant="caption" style={styles.col}>
                 {r.reps === 13 ? t('records.tier13Plus') : String(r.reps)}
               </Text>

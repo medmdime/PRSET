@@ -175,7 +175,7 @@ export default function ShareScreen() {
           onConnect={() => {
             // Proposed once, never again — even when leaving for the settings (spec 16.9).
             setSettings({ stravaPromptShown: true });
-            router.push('/settings/integrations' as never);
+            router.push('/settings/integrations');
           }}
           onLater={() => setSettings({ stravaPromptShown: true })}
         />

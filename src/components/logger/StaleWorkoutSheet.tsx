@@ -33,7 +33,7 @@ export const StaleWorkoutSheet = React.forwardRef<SheetHandle, { startedAt: numb
             useActiveWorkout.getState().prepareSummary();
             useActiveWorkout.getState().setSummaryDraft({ endedAt });
             (ref as React.RefObject<SheetHandle>).current?.dismiss();
-            router.push('/logger/summary' as never);
+            router.push('/logger/summary');
           }}
         />
         <Button

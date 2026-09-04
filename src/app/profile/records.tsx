@@ -78,7 +78,7 @@ export default function AllRecordsScreen() {
         data={visible}
         keyExtractor={(r) => r.id}
         renderItem={({ item }) => (
-          <RecordRow record={item} exerciseName={names.get(item.exerciseId) ?? item.exerciseId} onPress={() => router.push(`/workout/${item.workoutId}` as never)} />
+          <RecordRow record={item} exerciseName={names.get(item.exerciseId) ?? item.exerciseId} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: item.workoutId } })} />
         )}
         ListEmptyComponent={<EmptyState title={t('records.empty')} />}
         contentContainerStyle={styles.list}

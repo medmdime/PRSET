@@ -130,7 +130,7 @@ export default function ProgressPhotosScreen() {
             variant="primary"
             size="lg"
             disabled={selected.length !== 2}
-            onPress={() => router.push(`/body/compare?a=${selected[0]}&b=${selected[1]}` as never)}
+            onPress={() => router.push({ pathname: '/body/compare', params: { a: selected[0] ?? '', b: selected[1] ?? '' } })}
           />
         </View>
       ) : null}

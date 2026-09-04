@@ -36,7 +36,7 @@ export default function ProgramDetailScreen() {
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
-    else router.replace('/(tabs)/routines' as never);
+    else router.replace('/(tabs)/routines');
   };
 
   if (!program) {
@@ -71,7 +71,7 @@ export default function ProgramDetailScreen() {
         onPress: () => {
           const prev = kvGetJSON<Record<string, boolean>>('routines.expandedFolders', {});
           kvSetJSON('routines.expandedFolders', { ...prev, [folder.id]: true });
-          router.navigate('/(tabs)/routines' as never);
+          router.navigate('/(tabs)/routines');
         },
       },
     });

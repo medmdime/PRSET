@@ -27,7 +27,7 @@ export function WorkoutMenu({ onClose }: { onClose: () => void }) {
   return (
     <View style={styles.container}>
       <Button title={t('workout.menu.adjustStart')} variant="ghost" onPress={() => startRef.current?.present()} />
-      <Button title={t('workout.menu.reorder')} variant="ghost" onPress={() => { onClose(); router.push('/logger/reorder' as never); }} />
+      <Button title={t('workout.menu.reorder')} variant="ghost" onPress={() => { onClose(); router.push('/logger/reorder'); }} />
       <Button title={t('workout.menu.settings')} variant="ghost" onPress={() => settingsRef.current?.present()} />
       {isEdit ? (
         <Button
@@ -42,7 +42,7 @@ export function WorkoutMenu({ onClose }: { onClose: () => void }) {
               useActiveWorkout.getState().cancelEdit();
               onClose();
               router.dismissAll();
-              router.replace('/(tabs)' as never);
+              router.replace('/(tabs)');
               showToast({ message: t('workout.delete.done') });
             }
           }}
