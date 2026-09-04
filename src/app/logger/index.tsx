@@ -188,7 +188,7 @@ export default function LoggerScreen() {
           />
         </View>
       ) : (
-        <LoggerFooter onAddExercise={() => router.push('/logger/pick-exercise?mode=add' as never)} />
+        <LoggerFooter onAddExercise={() => router.push({ pathname: '/exercise/pick', params: { mode: 'add' } })} />
       )}
       <NumericKeyboard />
       <PlateCalculatorSheet />

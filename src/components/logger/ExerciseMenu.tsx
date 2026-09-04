@@ -93,7 +93,7 @@ export function ExerciseMenu({
           }}
         />
       )}
-      <Button title={t('workout.block.replace')} variant="ghost" onPress={() => router.push(`/logger/pick-exercise?mode=replace&workoutExerciseId=${workoutExerciseId}` as never)} />
+      <Button title={t('workout.block.replace')} variant="ghost" onPress={() => router.push({ pathname: '/exercise/pick', params: { mode: 'replace', workoutExerciseId } })} />
       <Button title={t('workout.reorder.title')} variant="ghost" onPress={() => { onClose(); router.push('/logger/reorder' as never); }} />
       <Button title={t('workout.block.restTimer')} variant="ghost" onPress={() => restRef.current?.present()} />
       {equipment === 'barre' ? (

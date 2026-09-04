@@ -8,7 +8,9 @@ export default function LoggerLayout() {
   const { c } = useTheme();
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+        <Stack.Screen name="reorder" options={{ presentation: 'modal' }} />
+      </Stack>
       <PortalHost name="logger" />
     </>
   );
