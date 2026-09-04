@@ -1266,7 +1266,7 @@
     },
     "reps": {
       "title": "Repetitions",
-      "thisWeek": "{{count}} reps this week"
+      "thisWeek": "{{value}} reps this week"
     },
     "split": {
       "title": "Muscle split",
