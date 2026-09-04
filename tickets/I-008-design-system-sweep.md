@@ -1,6 +1,6 @@
 # I-008 · Design-system sweep: no coloured left borders or tinted boxes outside the tokens
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** I-006
 - **Spec:** `docs/DESIGN.md` (surfaces, status colours only on set semantics), `docs/CONVENTIONS.md`
@@ -27,10 +27,12 @@ fail / drop) and the status tokens.
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "borderLeftWidth" src --include=*.tsx | grep -v Tooltip | wc -l` = 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "borderLeftWidth" src --include=*.tsx | grep -v Tooltip | wc -l` = 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Superset colour bars removed in 4 places: `ExerciseBlock.tsx` (borderLeft 4 + tinted pill → `Chip size="sm"` "Superset A"), `RoutineBlock.tsx` (side bar → same Chip in header), `RoutineExerciseCard.tsx` and `logger/reorder.tsx` (side bars → Chip / micro `t3` label). No new i18n key: reused `workout.superset.label`.
+- Sweep: no `rgba(`/hex literal outside `tokens.ts`, `derive.ts` (a11y palette overrides) and tests; all `c.success/warm/fail/drop` uses are set semantics (set types, completed tint, destructive, toggles) — nothing decorative left. `SUPERSET` token kept (tokens.ts is read-only).
+- // TODO(visual): human eye check that the "Superset A" chips read well in the logger, routine editor, routine detail and reorder rows in dark + light.
