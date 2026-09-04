@@ -64,3 +64,12 @@ Plain text, under 250 words, in this order:
 - Do not touch files outside your ticket's scope: another agent is probably editing them. If a step needs a change
   in a shared kit file that the ticket does not list, write one line in Notes and skip that step.
 - When you add an i18n key, add it at the end of the most specific existing object (never reorder the file).
+
+## Skills available in the repo (2026-09-04)
+
+`.agents/skills/` holds the Expo team skills and Callstack's React Native best practices. Before implementing,
+read the ones that match your ticket: `react-native-best-practices/SKILL.md` (lists, re-renders, Reanimated —
+follow its review guardrails: do not add memoisation without a measured problem), `expo-router/SKILL.md`
+(stacks, modals, form sheets, headers), `expo-animation/SKILL.md` (springs, gesture hand-off, haptics, reduce
+motion), `expo-design-system/SKILL.md` (tokens, no drift). They never override `CLAUDE.md`, `docs/STACK.md`
+or the board values; they tell you how to do what the ticket asks well.
