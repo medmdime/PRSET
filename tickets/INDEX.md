@@ -152,7 +152,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-007 | Onboarding shell: chrome app bar, icon back, gestures, animated progress, dock clearance | G-001, G-002 | S | done |
 | G-008 | Onboarding intro pager to spec | G-001, G-002 | S | done |
 | G-009 | Home workout card to spec | G-001, G-002 | S | done |
-| G-010 | Home list screen to spec (pagination, anchored menu, margins, delete keys, undo) | G-001, G-002 | S | todo |
+| G-010 | Home list screen to spec (pagination, anchored menu, margins, delete keys, undo) | G-001, G-002 | S | done |
 | G-011 | Workout detail screen shell to spec (back, docked CTA, redirect, viewer) | G-001, G-002 | S | done |
 | G-012 | Workout detail blocks to spec (table, records, muscles, description, photos, order) | G-001, G-002 | S | done |
 | G-013 | Home streak badge and support card to spec | G-001, G-002 | S | done |

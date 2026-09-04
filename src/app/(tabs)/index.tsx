@@ -1,32 +1,121 @@
-import React, { useMemo, useRef, useState } from 'react'
-import { FlatList, StyleSheet, View } from 'react-native'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { FlatList, Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import * as DropdownMenu from '@rn-primitives/dropdown-menu'
+import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated'
+import { and, desc, eq, isNull } from 'drizzle-orm'
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Screen } from '@/components/ui/Screen'
-import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { Text } from '@/components/ui/Text'
 import { Wordmark } from '@/components/brand/Wordmark'
 import { StreakBadge } from '@/components/home/StreakBadge'
 import { SupportCard } from '@/components/home/SupportCard'
 import { WorkoutCard } from '@/components/home/WorkoutCard'
-import { SaveRoutineSheet, type SaveRoutineSheetHandle } from '@/components/workout/SaveRoutineSheet'
-import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet'
 import { db } from '@/db/client'
 import { workouts, type Workout } from '@/db/schema'
-import { and, desc, eq, isNull } from 'drizzle-orm'
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { useBottomInset } from '@/components/navigation/BannerSlot'
 import { deleteWorkout, listWorkouts, restoreWorkout, workoutCardPreviews } from '@/db/repo/workouts'
 import { useWorkoutActions } from '@/hooks/use-workout-actions'
 import { confirm } from '@/store/dialog'
 import { showToast } from '@/store/toast'
-import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider'
+import { spring } from '@/theme/motion'
+import { radius, screenMargin, space } from '@/theme/tokens';
 
 const PAGE = 20
 const CARD_H = 96
+
+// Deleted cards leave with a spring('ui') layout animation (spec 02-home):
+// siblings reflow with LinearTransition, the removed row fades with FadeOut.
+const uiSpring = spring('ui')
+const rowLayoutAnimation = LinearTransition.springify()
+  .dampingRatio(uiSpring.dampingRatio ?? 1)
+  .duration(uiSpring.duration ?? 320)
+const rowExitingAnimation = FadeOut.springify()
+  .dampingRatio(uiSpring.dampingRatio ?? 1)
+  .duration(uiSpring.duration ?? 320)
+
+/**
+ * Positions the card menu at the measured anchor (spec 02-home: the menu is
+ * anchored to the ⋯). The ⋯ button itself is owned by WorkoutCard (G-009),
+ * so the row view is measured and the top-right corner — the ⋯ area — is
+ * used as the trigger position.
+ */
+function CardMenuAnchor({ pageX, pageY }: { pageX: number | undefined; pageY: number | undefined }) {
+  const { setTriggerPosition, onOpenChange } = DropdownMenu.useRootContext()
+  useEffect(() => {
+    if (pageX === undefined || pageY === undefined) return
+    setTriggerPosition({ width: 0, height: 0, pageX, pageY })
+    onOpenChange(true)
+  }, [pageX, pageY, onOpenChange, setTriggerPosition])
+  return null
+}
+
+/** The card ⋯ menu: exactly Partager / Modifier / Supprimer (spec 02-home). */
+function CardMenuContent({ workout }: { workout: Workout }) {
+  const { t } = useTranslation()
+  const { c } = useTheme()
+  const router = useRouter()
+  const { editWorkout } = useWorkoutActions()
+  const { setTriggerPosition, onOpenChange } = DropdownMenu.useRootContext()
+
+  const close = () => {
+    setTriggerPosition(null)
+    onOpenChange(false)
+  }
+
+  const onShare = () => {
+    const id = workout.id
+    close()
+    router.push(`/logger/share?workoutId=${id}` as never)
+  }
+
+  const onEdit = () => {
+    const id = workout.id
+    close()
+    void editWorkout(id)
+  }
+
+  const onDelete = async () => {
+    const target = workout
+    close()
+    const body = target.stravaState === 'sent' ? `${t('workoutDetail.deleteBody')}\n${t('strava.deleteWarning')}` : t('workoutDetail.deleteBody')
+    const ok = await confirm({ title: t('workoutDetail.deleteTitle'), body, confirmLabel: t('workout.delete.confirm'), cancelLabel: t('common.cancel'), destructive: true })
+    if (ok) {
+      deleteWorkout(db, target.id)
+      showToast({ message: t('home.deletedToast'), durationMs: 5000, action: { label: t('common.undo'), onPress: () => restoreWorkout(db, target.id) } })
+    }
+  }
+
+  return (
+    <DropdownMenu.Portal>
+      <DropdownMenu.Overlay style={StyleSheet.absoluteFill} />
+      <DropdownMenu.Content
+        side="bottom"
+        align="end"
+        sideOffset={8}
+        style={{ minWidth: 200, padding: space.xs, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, backgroundColor: c.s2, borderColor: c.line }}
+      >
+        <DropdownMenu.Item accessibilityLabel={t('common.share')} onPress={onShare} style={styles.menuItem}>
+          <Text variant="bodySm">{t('common.share')}</Text>
+        </DropdownMenu.Item>
+        <DropdownMenu.Item accessibilityLabel={t('common.edit')} onPress={onEdit} style={styles.menuItem}>
+          <Text variant="bodySm">{t('common.edit')}</Text>
+        </DropdownMenu.Item>
+        <DropdownMenu.Item accessibilityLabel={t('common.delete')} onPress={() => void onDelete()} style={styles.menuItem}>
+          <Text variant="bodySm" tone="fail">
+            {t('common.delete')}
+          </Text>
+        </DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu.Portal>
+  )
+}
 
 export default function HomeScreen() {
   const { t } = useTranslation()
@@ -37,12 +126,11 @@ export default function HomeScreen() {
   )
   const [extra, setExtra] = useState<Workout[]>([])
   const [hasMore, setHasMore] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
-  const [menuFor, setMenuFor] = useState<Workout | null>(null)
-  const menuRef = useRef<SheetHandle>(null)
-  const saveRoutineRef = useRef<SaveRoutineSheetHandle>(null)
-  const logPastRef = useRef<LogPastWorkoutSheetHandle>(null)
-  const { editWorkout, repeatWorkout } = useWorkoutActions()
+  const [menu, setMenu] = useState<{ workout: Workout; pageX: number; pageY: number } | null>(null)
+  const rowRefs = useRef(new Map<string, View>())
+  const listRef = useRef<FlatList<Workout> | null>(null)
   const isReady = rows !== undefined
 
   const list = useMemo(() => [...((rows as unknown as Workout[]) ?? []), ...extra], [rows, extra])
@@ -55,67 +143,57 @@ export default function HomeScreen() {
   }, [list])
 
   const loadMore = () => {
-    if (!hasMore || list.length === 0) return
-    const before = list[list.length - 1]!.startedAt
-    const page = listWorkouts(db, { limit: PAGE, before }).filter((w) => w.status === 'completed')
-    setExtra((prev) => [...prev, ...page.filter((w) => !prev.some((p) => p.id === w.id))])
-    if (page.length < PAGE) setHasMore(false)
+    if (!hasMore || loadingMore || list.length === 0) return
+    // Flip to loading first so the footer Skeletons paint for at least a
+    // frame; the SQLite read itself is synchronous.
+    setLoadingMore(true)
+    requestAnimationFrame(() => {
+      const before = list[list.length - 1]!.startedAt
+      const page = listWorkouts(db, { limit: PAGE, before }).filter((w) => w.status === 'completed')
+      setExtra((prev) => [...prev, ...page.filter((w) => !prev.some((p) => p.id === w.id))])
+      if (page.length < PAGE) setHasMore(false)
+      setLoadingMore(false)
+    })
   }
 
   const onRefresh = () => {
     setRefreshing(true)
     setExtra([])
     setHasMore(true)
+    setLoadingMore(false)
     requestAnimationFrame(() => setRefreshing(false))
   }
 
-  const onDelete = async () => {
-    if (!menuFor) return
-    menuRef.current?.dismiss()
-    const body = menuFor.stravaState === 'sent' ? `${t('workout.delete.body')}\n${t('strava.deleteWarning')}` : t('workout.delete.body')
-    const ok = await confirm({ title: t('workout.delete.title'), body, confirmLabel: t('workout.delete.confirm'), cancelLabel: t('common.cancel'), destructive: true })
-    if (ok) {
-      deleteWorkout(db, menuFor.id)
-      showToast({ message: t('workout.delete.done'), action: { label: t('common.undo'), onPress: () => restoreWorkout(db, menuFor.id) } })
-    }
-  }
-
-  const onEdit = () => {
-    if (!menuFor) return
-    menuRef.current?.dismiss()
-    void editWorkout(menuFor.id)
-  }
-
-  const onRepeat = () => {
-    if (!menuFor) return
-    menuRef.current?.dismiss()
-    void repeatWorkout(menuFor.id)
-  }
-
-  const onSaveRoutine = () => {
-    if (!menuFor) return
-    const id = menuFor.id
-    const title = menuFor.title
-    menuRef.current?.dismiss()
-    saveRoutineRef.current?.open(id, title)
-  }
-
-  const onShare = () => {
-    if (!menuFor) return
-    const id = menuFor.id
-    menuRef.current?.dismiss()
-    router.push(`/logger/share?workoutId=${id}` as never)
+  const openMenu = (workout: Workout) => {
+    // Measure the row and anchor the dropdown to its top-right corner (the ⋯
+    // area). WorkoutCard owns the ⋯ button itself (G-009) and only exposes
+    // `onMenu`, so the row view is the closest measurable anchor.
+    rowRefs.current.get(workout.id)?.measure((_x, _y, width, _height, pageX, pageY) => {
+      setMenu({ workout, pageX: pageX + width, pageY })
+    })
   }
 
   const empty = isReady && list.length === 0 ? (
     <>
-      <EmptyState title={t('home.emptyTitle')} body={t('home.emptyBody')} cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout' as never) }} />
-      <Button title={t('home.logPast')} variant="ghost" onPress={() => logPastRef.current?.open()} />
+      <EmptyState
+        title={t('home.emptyTitle')}
+        body={t('home.emptyBody')}
+        cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/workout' as never), size: 'lg' }}
+      />
+      <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push('/logger?pastDate=1' as never)} />
     </>
   ) : null
 
   return (
-    <Screen title={<Wordmark size={34} />} accessory={<StreakBadge />} fixed>
+    <Screen
+      title={
+        <Pressable accessibilityRole="button" accessibilityLabel={t('app.name')} onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}>
+          <Wordmark size={34} />
+        </Pressable>
+      }
+      accessory={<StreakBadge />}
+      fixed
+    >
       {!isReady ? (
         <View style={styles.skeletons}>
           {Array.from({ length: 6 }).map((_, i) => (
@@ -126,47 +204,55 @@ export default function HomeScreen() {
         empty
       ) : (
         <FlatList
+          ref={listRef}
           data={list}
           keyExtractor={(item) => item.id}
           contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
           renderItem={({ item, index }) => (
-            <View style={styles.item}>
-              <WorkoutCard
-                workout={item}
-                preview={previews[item.id]}
-                onMenu={() => {
-                  setMenuFor(item)
-                  menuRef.current?.present()
-                }}
-              />
+            <Animated.View
+              layout={rowLayoutAnimation}
+              exiting={rowExitingAnimation}
+              ref={(node: View | null) => {
+                if (node) rowRefs.current.set(item.id, node)
+                else rowRefs.current.delete(item.id)
+              }}
+              collapsable={false}
+              style={styles.item}
+            >
+              <WorkoutCard workout={item} preview={previews[item.id]} onMenu={() => openMenu(item)} />
               {index === 2 ? <SupportCard /> : null}
-            </View>
+            </Animated.View>
           )}
           refreshing={refreshing}
           onRefresh={onRefresh}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.5}
           ListFooterComponent={
-            hasMore && list.length >= PAGE ? <Button title={t('common.loadMore')} variant="ghost" size="md" onPress={loadMore} /> : null
+            loadingMore ? (
+              <View style={styles.footer}>
+                <Skeleton height={CARD_H} radius={12} />
+                <Skeleton height={CARD_H} radius={12} />
+              </View>
+            ) : null
           }
         />
       )}
-      <Sheet ref={menuRef} snapPoints={['44%']}>
-        <View style={styles.menu}>
-          <Button title={t('workout.actions.edit')} variant="ghost" onPress={onEdit} />
-          <Button title={t('workout.actions.repeat')} variant="ghost" onPress={onRepeat} />
-          <Button title={t('home.menu.share')} variant="ghost" onPress={onShare} />
-          <Button title={t('workout.actions.saveAsRoutine')} variant="ghost" onPress={onSaveRoutine} />
-          <Button title={t('workout.actions.delete')} variant="ghost" onPress={() => void onDelete()} />
-        </View>
-      </Sheet>
-      <SaveRoutineSheet ref={saveRoutineRef} />
-      <LogPastWorkoutSheet ref={logPastRef} />
+      <DropdownMenu.Root
+        onOpenChange={(open) => {
+          if (!open) setMenu(null)
+        }}
+      >
+        <CardMenuAnchor pageX={menu?.pageX} pageY={menu?.pageY} />
+        {menu ? <CardMenuContent workout={menu.workout} /> : null}
+      </DropdownMenu.Root>
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  list: { gap: space.md, paddingHorizontal: space.lg },
+  list: { gap: space.md, paddingHorizontal: screenMargin },
   item: { gap: space.md },
-  skeletons: { gap: space.md, paddingHorizontal: space.lg },
-  menu: { gap: space.sm },
+  footer: { gap: space.md },
+  skeletons: { gap: space.md, paddingHorizontal: screenMargin },
+  menuItem: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.sm },
 })
