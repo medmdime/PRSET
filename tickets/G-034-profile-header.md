@@ -1,6 +1,6 @@
 # G-034 · Profile header to spec (3 counters, streak chip, avatar, share text, in-app browser, icon gear, shortcut tone)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/06-profile-stats.md` lines 25-60

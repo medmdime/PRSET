@@ -27,7 +27,7 @@ export function Shortcuts() {
               <Card>
                 <View style={styles.content}>
                   <item.Icon size={24} />
-                  <Text variant="caption" tone="t5" align="center" numberOfLines={2}>
+                  <Text variant="caption" tone="t1" align="center" numberOfLines={2}>
                     {item.label}
                   </Text>
                 </View>
@@ -37,7 +37,7 @@ export function Shortcuts() {
             <Card>
               <View style={styles.content}>
                 <item.Icon size={24} />
-                <Text variant="caption" tone="t5" align="center" numberOfLines={2}>
+                <Text variant="caption" tone="t1" align="center" numberOfLines={2}>
                   {item.label}
                 </Text>
               </View>
