@@ -1,6 +1,6 @@
 # I-001 · Logger = one modal component: full screen ↔ floating mini card, never two stacked pages
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** H-007, H-015
 - **Spec:** `docs/screens/03-logger.md` (minimise/expand), `design/PRSET-Planche.dc.html` §3.2 Logger and §3.1 Hub (banner), `.agents/skills/expo-animation/SKILL.md` (gesture hand-off, springs)

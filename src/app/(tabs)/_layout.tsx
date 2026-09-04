@@ -6,8 +6,7 @@ import { View, StyleSheet } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { AppTabBar } from '@/components/navigation/AppTabBar';
-import { BannerSlot } from '@/components/navigation/BannerSlot';
-import { MinimisedWorkoutBanner } from '@/components/logger/MinimisedWorkoutBanner';
+import { WorkoutOverlay } from '@/components/logger/WorkoutOverlay';
 
 export default function TabLayout() {
   const { c } = useTheme();
@@ -30,9 +29,9 @@ export default function TabLayout() {
         <Tabs.Screen name="(exercises)" options={{ title: t('tabs.exercises') }} />
         <Tabs.Screen name="(profile)" options={{ title: t('tabs.profile') }} />
       </Tabs>
-      <BannerSlot>
-        <MinimisedWorkoutBanner />
-      </BannerSlot>
+      {/* I-001: the logger is one overlay component above the tab navigator —
+          full-screen modal or floating mini card, never a stacked page. */}
+      <WorkoutOverlay />
     </View>
   );
 }

@@ -1,13 +1,13 @@
 import React, { useImperativeHandle, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Text } from '@/components/ui/Text';
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { space } from '@/theme/tokens';
@@ -29,7 +29,7 @@ export interface LogPastWorkoutSheetProps {
  */
 export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, LogPastWorkoutSheetProps>(function LogPastWorkoutSheet({ onDismiss }, ref) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const { present } = useWorkoutPresentation();
   const sheetRef = useRef<SheetHandle>(null);
   const defaultTitle = t('history.pastSheet.title');
   const [title, setTitle] = useState(defaultTitle);
@@ -66,7 +66,7 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, L
       });
       if (choice === true) {
         sheetRef.current?.dismiss();
-        router.push('/logger');
+        present();
       }
       return;
     }
@@ -76,7 +76,7 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, L
       return;
     }
     sheetRef.current?.dismiss();
-    router.push('/logger');
+    present();
   };
 
   return (

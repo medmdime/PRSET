@@ -1,6 +1,6 @@
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { showToast } from '@/store/toast';
@@ -9,7 +9,7 @@ import { showToast } from '@/store/toast';
 // handlers of the hub (empty / repeat / routine), extracted from the route.
 export function useGuardedWorkoutStart() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const { present } = useWorkoutPresentation();
 
   const resumeOrReplace = async (): Promise<boolean> => {
     if (useActiveWorkout.getState().workout) {
@@ -20,7 +20,7 @@ export function useGuardedWorkoutStart() {
         cancelLabel: t('workout.alreadyActiveResume'),
       });
       if (!ok) {
-        router.push('/logger');
+        present();
         return false;
       }
       await useActiveWorkout.getState().abandon();
@@ -36,7 +36,7 @@ export function useGuardedWorkoutStart() {
     if (!(await resumeOrReplace())) return;
     try {
       await useActiveWorkout.getState().startEmpty();
-      router.push('/logger');
+      present();
     } catch (e) {
       report(e);
     }
@@ -46,7 +46,7 @@ export function useGuardedWorkoutStart() {
     try {
       const res = await useActiveWorkout.getState().repeatLast();
       if (!res) return;
-      router.push('/logger');
+      present();
     } catch (e) {
       report(e);
     }
@@ -55,7 +55,7 @@ export function useGuardedWorkoutStart() {
     if (!(await resumeOrReplace())) return;
     try {
       await useActiveWorkout.getState().startFromRoutine(routineId);
-      router.push('/logger');
+      present();
     } catch (e) {
       report(e);
     }

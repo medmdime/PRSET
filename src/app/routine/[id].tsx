@@ -18,6 +18,7 @@ import { Silhouette } from '@/components/silhouette/Silhouette';
 import { FolderSheet, type FolderSheetHandle } from '@/components/routines/FolderSheet';
 import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
 import { RoutineShareSheet, type RoutineShareSheetHandle } from '@/components/routines/RoutineShareSheet';
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { resolveExercise } from '@/catalog/index';
 import { estimateRoutineDurationS } from '@/domain/calc';
 import type { Muscle } from '@/domain/enums';
@@ -37,6 +38,7 @@ export default function RoutineDetailScreen() {
   const { t } = useTranslation();
   const locale = useLocale();
   const router = useRouter();
+  const { present } = useWorkoutPresentation();
   const params = useLocalSearchParams<{ id: string }>();
   // Param validation (G-063): expo-router may hand an array or undefined;
   // anything but a non-empty string renders the not-found EmptyState below.
@@ -93,7 +95,7 @@ export default function RoutineDetailScreen() {
     }
     try {
       await useActiveWorkout.getState().startFromRoutine(id);
-      router.push('/logger');
+      present();
     } catch (e) {
       showToast({ message: (e as Error).message });
     }

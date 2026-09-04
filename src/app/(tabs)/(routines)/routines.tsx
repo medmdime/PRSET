@@ -20,6 +20,7 @@ import { FolderSheet, type FolderSheetHandle } from '@/components/routines/Folde
 import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
 import { RoutineCard } from '@/components/routines/RoutineCard';
 import { RoutineShareSheet, type RoutineShareSheetHandle } from '@/components/routines/RoutineShareSheet';
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 import { db } from '@/db/client';
 import { deleteFolder, reorderRoutines, type RoutineTree } from '@/db/repo/routines';
@@ -38,6 +39,7 @@ type RoutinesRow = { key: string; kind: 'folder'; folder: Folder } | { key: stri
 export default function RoutinesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { present } = useWorkoutPresentation();
   const { c } = useTheme();
   const bottomInset = useBottomInset();
   const { routines: trees, folders: folderRows, loading } = useRoutines();
@@ -81,13 +83,13 @@ export default function RoutinesScreen() {
           cancelLabel: t('common.cancel'),
         });
         if (ok !== true) return;
-        router.push('/logger');
+        present();
         return;
       }
       await useActiveWorkout.getState().startFromRoutine(routineId);
-      router.push('/logger');
+      present();
     },
-    [router, t],
+    [present, t],
   );
   const askDeleteFolder = useCallback((folder: { id: string; name: string }) => {
     confirm({ title: t('routines.folders.deleteTitle', { name: folder.name }), body: t('routines.folders.deleteBody'), confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), destructive: true }).then((ok) => {
