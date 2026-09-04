@@ -1,6 +1,6 @@
 # H-020 · Skia: migrate the deprecated `SkPath.moveTo/lineTo` chains to `Skia.PathBuilder`
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E13 Polish before the device test (2026-09-04, afternoon)
 - **Depends on:** —
 - **Spec:** `docs/STACK.md` (Skia 2.6), migration guide https://shopify.github.io/react-native-skia/docs/shapes/path-migration
