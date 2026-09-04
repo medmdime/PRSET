@@ -35,7 +35,7 @@ export function PhotoViewer({ photos, index, onClose }: Props) {
             showsHorizontalScrollIndicator={false}
             initialScrollIndex={index}
             getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
-            renderItem={({ item }) => <Image source={{ uri: item.uri }} contentFit="contain" style={[styles.img, { width }]} />}
+            renderItem={({ item }) => <Image source={{ uri: item.uri }} cachePolicy="disk" contentFit="contain" style={[styles.img, { width }]} />}
           />
         ) : null}
         <View style={[styles.close, { top: insets.top + 8, right: screenMargin }]}>

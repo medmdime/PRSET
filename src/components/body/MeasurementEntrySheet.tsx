@@ -200,7 +200,7 @@ export const MeasurementEntrySheet = forwardRef<MeasurementEntrySheetHandle, { o
         <Field label={t('body.entry.note')} value={note} onChangeText={(v) => setNote(v.slice(0, 80))} placeholder={t('body.entry.notePlaceholder')} maxLength={80} />
         {shownPhoto ? (
           <View style={styles.photoRow}>
-            <Image source={{ uri: shownPhoto }} style={styles.thumb} contentFit="cover" />
+            <Image source={{ uri: shownPhoto }} cachePolicy="disk" style={styles.thumb} contentFit="cover" />
             <Button
               title={t('common.remove')}
               variant="ghost"

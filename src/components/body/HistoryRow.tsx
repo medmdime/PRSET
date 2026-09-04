@@ -88,7 +88,7 @@ export function HistoryRow({ dateLabel, valueText, deltaText, deltaSuccess = fal
                 {note}
               </Text>
             ) : null}
-            {photoUri ? <Image source={{ uri: photoUri }} style={styles.thumb} contentFit="cover" /> : null}
+            {photoUri ? <Image source={{ uri: photoUri }} cachePolicy="disk" style={styles.thumb} contentFit="cover" /> : null}
           </Pressable>
         </Animated.View>
       </GestureDetector>

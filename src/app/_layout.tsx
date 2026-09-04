@@ -148,7 +148,10 @@ function Root() {
 
 export default function RootLayout() {
   const language = useSettings((s) => s.language);
-  initI18n(language);
+  // Side effect, not render work: initialise (or switch) i18n after commit (G-060).
+  useEffect(() => {
+    initI18n(language);
+  }, [language]);
   return (
     <GestureHandlerRootView style={styles.fill}>
       <BottomSheetModalProvider>

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -130,7 +131,7 @@ export default function ExerciseEditScreen() {
             style={[styles.photoTile, { backgroundColor: c.s2, borderRadius: radius.lg }]}
           >
             {photoUri ? (
-              <Image source={{ uri: photoUri }} style={[styles.photoImg, { borderRadius: radius.lg }]} />
+              <Image source={{ uri: photoUri }} cachePolicy="disk" style={[styles.photoImg, { borderRadius: radius.lg }]} />
             ) : (
               <IconCamera size={28} color={c.t3} />
             )}

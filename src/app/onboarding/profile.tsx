@@ -87,7 +87,7 @@ export default function ProfileScreen() {
           style={styles.avatarHit}
         >
           {avatarUri ? (
-            <Image source={{ uri: avatarUri }} contentFit="cover" style={styles.avatar} />
+            <Image source={{ uri: avatarUri }} cachePolicy="disk" contentFit="cover" style={styles.avatar} />
           ) : (
             <View style={[styles.avatar, styles.tile, { backgroundColor: c.s2 }]}>
               <View style={[styles.veil, { backgroundColor: avatarVeil(username || '?') }]} />
