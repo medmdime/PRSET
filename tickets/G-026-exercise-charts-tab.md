@@ -1,6 +1,6 @@
 # G-026 · Exercise Charts tab to spec (1M period, tooltip link, deltas, previous best, cardio toggle, tonnes)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-001, G-002
 - **Spec:** `docs/screens/05-exercises.md` §Charts
@@ -24,11 +24,14 @@ Make the five chart cards match the spec. Every numbered item is independent; do
 
 ## Acceptance criteria
 
-- [ ] `grep -n "seeWorkout\|pacePoints\|tonnes" src/components/exercises/page/ChartsTab.tsx` ≥ 3.
-- [ ] `grep -n "onSelect" src/components/charts/BarChart.tsx` ≥ 2; `grep -n "pacePoints" src/components/exercises/page/charts-data.test.ts` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings; new pure logic has a test.
+- [x] `grep -n "seeWorkout\|pacePoints\|tonnes" src/components/exercises/page/ChartsTab.tsx` ≥ 3.
+- [x] `grep -n "onSelect" src/components/charts/BarChart.tsx` ≥ 2; `grep -n "pacePoints" src/components/exercises/page/charts-data.test.ts` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings; new pure logic has a test.
 
 ## Notes (filled by the implementer)
 
--
+- Periods are a local `SegmentedControl ['1M','3M','6M','1A','all']` in `ChartsTab`; shared `PeriodControl`/`period.ts` untouched so dashboard keeps `8S`.
+- `onSelect` on both charts now fires only from the pressable `seeWorkout` tooltip link (overlay is `box-none`); tapping the chart just moves the cursor. No i18n keys added (all existed in FR+EN).
+- Previous-best caption = first period point value + date (the delta reference); cards reordered maxWeight→e1RM per the spec table; `a11ySummary` labels added to volume + chart cards.
+- // TODO(visual): tooltip link placement/tap feel over the chart gradient needs a human eye on device; pace toggle only renders for `cardio` measure types.
