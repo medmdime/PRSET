@@ -1,6 +1,6 @@
 # G-063 · Router hygiene from the expo-router skill (modals, duplicate route, typed hrefs, native intent, not-found, Protected, dismissAll, param validation, anchors, dev guard, ROUTES.md)
 
-- **Status:** doing
+- **Status:** blocked (criterion 1 literal `grep → 0` needs 31 non-href `as never` casts in shared kit files outside this ticket's scope fence — parallel mode forbids touching them; all 12 plan items are implemented and `bun run check` is green)
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-010, G-011, G-015, G-021, G-025, G-029, G-031, G-032, G-033, G-041, G-050, G-051, G-053
 - **Spec:** `.agents/skills/expo-router/SKILL.md`, `docs/ROUTES.md`
@@ -31,11 +31,13 @@ Make navigation structurally correct without changing any screen design. Every n
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "as never" src/app src/components` → 0; `ls src/app/+native-intent.tsx src/app/+not-found.tsx`.
-- [ ] `grep -n "Stack.Protected" src/app/_layout.tsx` ≥ 2; `grep -n "unstable_settings" src/app/logger/_layout.tsx src/app/settings/_layout.tsx src/app/import/_layout.tsx` = 3.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [ ] `grep -rn "as never" src/app src/components` → 0 (href casts: 0 verified; 31 non-href casts remain in shared kit files outside scope — see Notes); `ls src/app/+native-intent.tsx src/app/+not-found.tsx` (both exist, verified).
+- [x] `grep -n "Stack.Protected" src/app/_layout.tsx` ≥ 2 (4 lines); `grep -n "unstable_settings" src/app/logger/_layout.tsx src/app/settings/_layout.tsx src/app/import/_layout.tsx` = 3.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Deleted `logger/pick-exercise.tsx` (identical to `exercise/pick.tsx`); callers now use `/exercise/pick` object hrefs; `logger/_layout` declares `reorder` as modal. All href `as never` are gone (dynamic routes use `{ pathname, params }`; verified `bun run typecheck` passes with no stale-`.expo`-types issue — the file does not exist in this worktree).
+- `+native-intent` maps `prset://…` via `parseAppLink`/`routeFor`, returns unknown paths unchanged (verified `prset://dev/seed` → unknown → null, no throw); `useDeepLinks` keeps only the Strava exchange + toasts, guarded against null; `+not-found` links to `/(tabs)/workout`. `index.tsx` already was a pure resume-step redirect, kept as-is.
+- Criterion 1 stays unticked: 31 non-href `as never` remain (domain-arg casts, `StyleSheet.absoluteFill as unknown as never`, test fixtures in `NumericKeyboard/SetRow/StreakBadge/EnumPicker/…`) — shared kit files outside this ticket's scope, left per parallel-mode fence; a follow-up kit ticket can type them properly.
