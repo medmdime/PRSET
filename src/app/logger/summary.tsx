@@ -75,7 +75,7 @@ export default function SummaryScreen() {
       const likes = we.sets.map((s) => ({ setType: s.setType as 'N', completed: !!s.completed, weightKg: s.weightKg, reps: s.reps, durationS: s.durationS, distanceM: s.distanceM }));
       try {
         for (const h of detectRecords(likes, (view?.measureType ?? 'weight_reps') as never, getBests(db, we.exerciseId, { excludeWorkoutId: workout.id })))
-          out.push({ exerciseId: we.exerciseId, exerciseName: view?.name ?? we.exerciseId, kind: h.kind as PrKind, value: h.kind === 'reps_at_weight' ? h.value : h.kind === 'session_volume' ? h.value : h.value });
+          out.push({ exerciseId: we.exerciseId, exerciseName: view?.name ?? we.exerciseId, kind: h.kind as PrKind, value: h.kind === 'reps_at_weight' ? h.value : h.kind === 'session_volume' ? h.value : h.value, previous: h.previous ?? null });
       } catch { /* bests unavailable */ }
     }
     return out;
@@ -86,6 +86,7 @@ export default function SummaryScreen() {
   const go = (list: number, wid?: string) => {
     const id = wid ?? doneId ?? sheet?.workoutId;
     if (list > 0 && id) router.replace(`/logger/celebration?workoutId=${id}` as never);
+    else if (id) { router.dismissAll(); router.replace(`/workout/${id}` as never); }
     else { router.dismissAll(); router.replace('/(tabs)/workout' as never); }
     showToast({ message: t('workout.summary.savedToast') });
   };
@@ -146,10 +147,24 @@ export default function SummaryScreen() {
     setDraft({ photos: next });
   };
   return (
-    <Screen title={t('workout.summary.title')} accessory={<Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} />}>
+    <Screen
+      title={
+        <View style={styles.titleRow}>
+          <Button title={t('common.back')} variant="ghost" size="sm" onPress={() => router.back()} />
+          <Text variant="screenTitle">{t('workout.summary.title')}</Text>
+        </View>
+      }
+      accessory={<Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} disabled={saving} loading={saving} />}
+    >
       <Field value={draft.title} onChangeText={(v) => setDraft({ title: v })} placeholder={t('workout.summary.titlePlaceholder')} />
       <Pressable onPress={() => setPicker('start')} style={styles.dateRow}>
-        <Text variant="caption">{format(new Date(draft.startedAt), 'd MMM yyyy', { locale: locale === 'en' ? enUS : fr })} · {format(new Date(draft.startedAt), 'HH:mm', { locale: locale === 'en' ? enUS : fr })} → {format(new Date(draft.endedAt), 'HH:mm', { locale: locale === 'en' ? enUS : fr })}</Text>
+        <Text variant="caption">
+          {t('workout.summary.dateTime', {
+            date: format(new Date(draft.startedAt), 'd MMM yyyy', { locale: locale === 'en' ? enUS : fr }),
+            time: `${format(new Date(draft.startedAt), 'HH:mm', { locale: locale === 'en' ? enUS : fr })} → ${format(new Date(draft.endedAt), 'HH:mm', { locale: locale === 'en' ? enUS : fr })}`,
+          })}{' '}
+          ▾
+        </Text>
       </Pressable>
       <Pressable onPress={() => setPicker('end')}>
         <Text variant="caption">{t('workout.summary.durationEdit', { time: formatChrono(durationS) })} ▾</Text>
@@ -160,16 +175,17 @@ export default function SummaryScreen() {
       <Card><Text variant="micro" tone="t3">{t('workout.summary.muscles')}</Text>{primary.length > 0 ? <Silhouette primary={primary} secondary={secondary} width={200} /> : <View style={styles.chips}>{[...primary, ...secondary].map((m) => <Chip key={m} label={t(`muscles.${m}`)} />)}</View>}</Card>
       <Field value={draft.description ?? ''} onChangeText={(v) => setDraft({ description: v })} placeholder={t('workout.summary.description')} multiline maxLength={500} />
       <Text variant="caption" tone="t3">{t('workout.summary.counter', { n: String(draft.description?.length ?? 0) })}</Text>
-      <SummaryPhotos photos={draft.photos} onAddGallery={() => pickPhotos(false)} onAddCamera={() => pickPhotos(true)} onRemove={(i) => setDraft({ photos: draft.photos.filter((_, x) => x !== i) })} />
+      <SummaryPhotos photos={draft.photos} onPick={(source) => pickPhotos(source === 'camera')} onRemove={(i) => setDraft({ photos: draft.photos.filter((_, x) => x !== i) })} />
       {/* Strava toggle is inside SummaryVisibility, rendered only when stravaConnected */}
       <SummaryVisibility visibility={draft.visibility} onChange={(v: Visibility) => setDraft({ visibility: v })} publishToStrava={draft.publishToStrava} onPublishChange={(v) => setDraft({ publishToStrava: v })} stravaConnected={stravaConnected} />
-      <Button title={t('workout.summary.save')} variant="primary" size="lg" onPress={onSave} />
+      <Button title={t('workout.summary.save')} variant="primary" size="lg" onPress={onSave} disabled={saving} loading={saving} />
       {sheet ? <UpdateRoutineSheet routineName={sheet.name} diffs={sheet.diffs} onConfirm={() => { try { routinesRepo.applyWorkoutToRoutine(db, sheet.routineId, sheet.workoutId); } catch { /* keep */ } const w = sheet.workoutId; setSheet(null); go(doneCount, w); }} onCancel={() => { const w = doneId ?? sheet.workoutId; setSheet(null); go(doneCount, w); }} /> : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dateRow: { padding: space.md },
   chips: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
 });
