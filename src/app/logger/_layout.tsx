@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
+import { headerBlur } from '@/components/navigation/native-header';
 
 // The logger stack always anchors on the active workout (G-063).
 export const unstable_settings = { anchor: 'index' };
@@ -23,7 +24,7 @@ export default function LoggerLayout() {
       <Stack
         screenOptions={{
           headerTransparent: true,
-          headerBlurEffect: scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight',
+          ...headerBlur(scheme),
           headerTintColor: c.t1,
           headerBackButtonDisplayMode: 'minimal',
           headerLargeTitle: true,

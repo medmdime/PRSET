@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
+import { headerBlur } from '@/components/navigation/native-header';
 
 /** CSV import flow (ticket T-071): tutorial+preview, mapping, progress. Native headers (H-013). */
 export const unstable_settings = { anchor: 'index' };
@@ -15,7 +16,7 @@ export default function ImportLayout() {
     <Stack
       screenOptions={{
         headerTransparent: true,
-        headerBlurEffect: scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight',
+        ...headerBlur(scheme),
         headerTintColor: c.t1,
         headerBackButtonDisplayMode: 'minimal',
         headerLargeTitle: true,

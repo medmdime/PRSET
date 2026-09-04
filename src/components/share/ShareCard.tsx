@@ -7,7 +7,7 @@ import React from 'react';
 import { StyleSheet, Text as RNText, View } from 'react-native';
 import { Image } from 'expo-image';
 
-import { DARK, GLOW, GOLD, fonts, radius } from '@/theme/tokens';
+import { DARK, GLOW, fonts, radius } from '@/theme/tokens';
 
 import { Wordmark } from '@/components/brand/Wordmark';
 
@@ -97,7 +97,7 @@ function renderBlock(block: ShareBlock, data: ShareData, s: number, overflowLabe
                   width: scaled(72, s),
                   height: scaled(72, s),
                   borderRadius: scaled(36, s),
-                  backgroundColor: GOLD,
+                  backgroundColor: DARK.primary,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}

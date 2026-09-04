@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
+import { headerBlur } from '@/components/navigation/native-header';
 
 /**
  * Settings stack (H-013): native headers with large titles everywhere; the
@@ -19,7 +20,7 @@ export default function SettingsLayout() {
     <Stack
       screenOptions={{
         headerTransparent: true,
-        headerBlurEffect: scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight',
+        ...headerBlur(scheme),
         headerTintColor: c.t1,
         headerBackButtonDisplayMode: 'minimal',
         headerLargeTitle: true,
