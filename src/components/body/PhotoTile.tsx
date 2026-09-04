@@ -2,10 +2,11 @@
 // overlay on a scrim, checkmark in selection mode.
 
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { SyncedImage } from '@/components/ui/SyncedImage';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { IconCheck } from '@/components/ui/icons';
 import type { ProgressPhoto } from '@/db/schema';
@@ -42,7 +43,7 @@ export function PhotoTile({
   const locale = useLocale();
   const { c } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={t('photos.tileA11y', { date: tileCaption(photo, weightUnit, locale), pose: t(`photos.poses.${photo.pose}`), weight: '' })}
       accessibilityState={{ selected }}
@@ -66,7 +67,7 @@ export function PhotoTile({
           {selected ? <IconCheck size={14} color={c.ink} /> : null}
         </View>
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 

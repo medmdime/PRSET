@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { IconChevronRight } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -35,7 +36,7 @@ export const ExerciseRow = React.memo(function ExerciseRow({
     selectedSuffix: selected ? t('exercises.selectedPosition', { n: selectedOrder }) : null,
   });
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
@@ -80,7 +81,7 @@ export const ExerciseRow = React.memo(function ExerciseRow({
       ) : (
         <IconChevronRight size={20} color={c.t3} />
       )}
-    </Pressable>
+    </PressableScale>
   );
 });
 

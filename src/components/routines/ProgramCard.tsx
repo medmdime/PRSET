@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Card } from '@/components/ui/Card';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import type { Program } from '@/catalog/programs';
 import type { AppLocale } from '@/lib/locale';
@@ -10,7 +11,7 @@ import { space } from '@/theme/tokens';
 export function ProgramCard({ program, onPress, locale }: { program: Program; onPress: () => void; locale: AppLocale }) {
   const { t } = useTranslation();
   return (
-    <Pressable onPress={onPress} style={styles.cardWrap}>
+    <PressableScale onPress={onPress} style={styles.cardWrap}>
       <Card style={styles.card}>
         <Text variant="headline" numberOfLines={2}>
           {program.name[locale]}
@@ -22,7 +23,7 @@ export function ProgramCard({ program, onPress, locale }: { program: Program; on
           {program.equipment.map((e) => t(`equipment.${e}`)).join(' · ')}
         </Text>
       </Card>
-    </Pressable>
+    </PressableScale>
   );
 }
 

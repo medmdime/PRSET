@@ -39,7 +39,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  * with inset hairline. Ghost = hairline edge. Destructive = ghost with fail
  * tone. Success = the green "Terminer" of the logger.
  */
-export function Button({ title, onPress, variant = 'primary', size = 'md', disabled, haptic = 'light', style, accessibilityLabel, testID, leading, loading, textColor }: ButtonProps) {
+export function Button({ title, onPress, variant = 'primary', size = 'md', disabled, haptic = 'none', style, accessibilityLabel, testID, leading, loading, textColor }: ButtonProps) {
   const { c } = useTheme();
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));

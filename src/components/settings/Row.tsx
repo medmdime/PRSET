@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Text, type TextTone } from '@/components/ui/Text';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { IconChevronRight } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space, touch } from '@/theme/tokens';
@@ -59,9 +60,9 @@ export function Row({ label, caption, value, chevron, right, leading, onPress, t
     );
   }
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={styles.row}>
+    <PressableScale accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={styles.row}>
       {content}
-    </Pressable>
+    </PressableScale>
   );
 }
 

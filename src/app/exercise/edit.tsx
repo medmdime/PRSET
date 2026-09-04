@@ -114,7 +114,7 @@ export default function ExerciseEditScreen() {
       accessory={
         <View style={styles.actions}>
           <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />
-          <Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} onPress={onSave} />
+          <Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />
         </View>
       }
     >
