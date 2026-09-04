@@ -1,6 +1,6 @@
 # G-066 · Simulator findings with seed data (card tap, number formatting, detail layout, period control, a11y roles)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-009, G-010, G-011, G-012, G-034, G-035, G-056
 - **Spec:** `docs/screens/02-home.md`, `docs/screens/06-profile-stats.md`, `docs/DESIGN.md` board table

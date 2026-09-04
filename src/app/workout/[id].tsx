@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { StyleSheet, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
@@ -10,6 +11,7 @@ import { DetailBlocks } from '@/components/workout/detail/DetailBlocks'
 import { DetailHeader, DetailMenuButton } from '@/components/workout/detail/DetailHeader'
 import { PhotoViewer } from '@/components/workout/detail/PhotoViewer'
 import { SaveRoutineSheet, type SaveRoutineSheetHandle } from '@/components/workout/SaveRoutineSheet'
+import { useBottomInset } from '@/components/navigation/BannerSlot'
 import { db } from '@/db/client'
 import { getWorkout } from '@/db/repo/workouts'
 import { useWorkoutActions } from '@/hooks/use-workout-actions'
@@ -17,6 +19,10 @@ import { useExerciseIndex } from '@/hooks/use-exercise-index'
 import { useLocale } from '@/lib/locale'
 import { useActiveWorkout } from '@/store/active-workout'
 import { useSettings } from '@/store/settings'
+import { useTheme } from '@/theme/ThemeProvider'
+
+/** Scroll reserve above the docked CTA: dock (~64) + breathing room (G-066). */
+const DOCK_RESERVE = 96
 
 export default function WorkoutDetailScreen() {
   const { t } = useTranslation()
@@ -31,6 +37,8 @@ export default function WorkoutDetailScreen() {
   const saveRoutineRef = useRef<SaveRoutineSheetHandle>(null)
   const { editWorkout, removeWorkout, repeatWorkout } = useWorkoutActions()
   const activeId = useActiveWorkout((s) => s.workout?.id)
+  const { c } = useTheme()
+  const bottomInset = useBottomInset()
 
   const workout = useMemo(() => {
     try {
@@ -99,17 +107,28 @@ export default function WorkoutDetailScreen() {
     setViewerIndex(found >= 0 ? found : 0)
   }
 
+  // The Répéter CTA is docked below the scroll (DetailActions), so the
+  // scroll content reserves its height (G-066).
   return (
-    <Screen
-      back
-      title={workout.title}
-      accessory={<DetailMenuButton onEdit={onEdit} onSaveRoutine={onSaveRoutine} onShare={() => router.push(`/logger/share?workoutId=${id}` as never)} onDelete={() => void onDelete()} />}
-    >
-      <DetailHeader workout={workout} locale={locale} />
-      <DetailBlocks workout={workout} views={views} unit={weightUnit} onOpenExercise={(eid) => router.push(`/exercise/${eid}` as never)} onOpenPhoto={onOpenPhoto} />
+    <View style={[styles.root, { backgroundColor: c.bg }]}>
+      <Screen
+        back
+        title={workout.title}
+        accessory={<DetailMenuButton onEdit={onEdit} onSaveRoutine={onSaveRoutine} onShare={() => router.push(`/logger/share?workoutId=${id}` as never)} onDelete={() => void onDelete()} />}
+        contentContainerStyle={{ paddingBottom: bottomInset + DOCK_RESERVE }}
+        style={styles.scroll}
+      >
+        <DetailHeader workout={workout} locale={locale} />
+        <DetailBlocks workout={workout} views={views} unit={weightUnit} onOpenExercise={(eid) => router.push(`/exercise/${eid}` as never)} onOpenPhoto={onOpenPhoto} />
+      </Screen>
       <DetailActions onRepeat={onRepeat} />
       <PhotoViewer photos={workout.photos} index={viewerIndex} onClose={() => setViewerIndex(null)} />
       <SaveRoutineSheet ref={saveRoutineRef} />
-    </Screen>
+    </View>
   )
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  scroll: { flex: 1 },
+})
