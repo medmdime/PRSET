@@ -1,6 +1,6 @@
 # G-068 · Simulator findings, round 3 (save exit, summary records line and a11y, keyboard height, row overflow, captions, dead handler, notification crash guard)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E12 Completeness pass (2026-09-04)
 - **Depends on:** G-014, G-015, G-017, G-063, G-066, G-067
 - **Spec:** `docs/screens/03-logger.md` §summary/§celebration, `docs/DESIGN.md` board table (Numeric keyboard, Set table)
@@ -28,12 +28,14 @@ Defects the tester saw while finishing a workout end to end on the simulator (un
 
 ## Acceptance criteria
 
-- [ ] `grep -n "dismissAll\|/workout/" src/app/logger/summary.tsx` shows the detail branch; `grep -n "weight:" src/components/logger/summary/SummaryRecords.tsx` ≥ 1.
-- [ ] `grep -n "onPress: () => {}" src/components/logger/UnvalidatedSetsDialog.tsx` → 0.
-- [ ] `grep -n "try {" src/store/timer.ts src/lib/notifications.ts` ≥ 1 around the scheduling call.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "dismissAll\|/workout/" src/app/logger/summary.tsx` shows the detail branch; `grep -n "weight:" src/components/logger/summary/SummaryRecords.tsx` ≥ 1.
+- [x] `grep -n "onPress: () => {}" src/components/logger/UnvalidatedSetsDialog.tsx` → 0.
+- [x] `grep -n "try {" src/store/timer.ts src/lib/notifications.ts` ≥ 1 around the scheduling call.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Save exit was already correct post-G-063 (records → celebration replace; no records → dismissAll + detail; no id → hub); locked with pure `summaryDestination()` + 4 tests. Keyboard numbers: 20 handle + 44 toolbar + 48 stepper + 4 keys-pad-top + 4×56 + 3×8 gaps + 12 keys-pad-bottom = 376 + bottom inset (old 280 clipped the `,` `0` `⌫` row). `src/app/logger/index.tsx:160` still uses `280 + insets.bottom` for the list padding (out of scope, needs one line to import `NUMERIC_KEYBOARD_PANEL`).
+- Item 8 cause: not reproduced. No `import *`/spread/Object.keys over `react-native` in src or direct deps (checked expo-*, reanimated, gesture-handler, gorhom, safe-area, screens, rn-primitives, expo-notifications build); only babel presets mention PushNotificationIOS. The throw comes from RN core's deprecated `get PushNotificationIOS()` shim (react-native/index.js) when the legacy native module is absent — any export-table enumeration triggers it. Guarded both scheduling layers with try/catch so it can never crash the logger.
+- // TODO(visual): items 3 (VoiceOver order on summary), 4 (4th keyboard row visible above safe area), 5 (no white spill at completed-row edge), 9 ("RECORDS BATTUS" on one line) need a human eye on the simulator; verified here by code reading + green check only.
