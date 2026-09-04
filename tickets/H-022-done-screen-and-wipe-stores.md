@@ -31,4 +31,5 @@ SQLite, MMKV and the settings store were reset.
 ## Notes (filled by the implementer)
 
 - Implemented by the orchestrator after the simulator pass.
+- Follow-up (merged with H-015): the store resets moved from dynamic imports inside `eraseLocalData` to a tiny `src/lib/wipe-hooks.ts` registry (the stores register their reset at load). Dynamic imports of the stores from `maintenance.ts` deadlocked bun's module loader when `active-workout.test.ts` and `maintenance.test.ts` ran in the same process.
 - // TODO(visual): run the wipe from Réglages › Zone de danger with a workout in progress and confirm the banner disappears immediately, then finish onboarding and confirm the disc screen shows before the tabs.

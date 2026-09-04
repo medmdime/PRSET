@@ -7,6 +7,7 @@ import { resolveExercise } from '@/catalog/index';
 import { resolveRestDuration } from '@/domain/rest-duration';
 import i18n from '@/i18n';
 import { kv, kvGetJSON, kvSetJSON } from '@/lib/mmkv';
+import { registerWipeHook } from '@/lib/wipe-hooks';
 import { getLocale } from '@/lib/locale';
 import { cancel, scheduleTimerEnd } from '@/lib/notifications';
 import { getSettings } from '@/store/settings';
@@ -208,3 +209,6 @@ export function useTimerRemaining(): number | null {
   if (!active) return null;
   return remaining;
 }
+
+// H-022: « Effacer mes données » ends a running rest timer with its row.
+registerWipeHook(() => useTimer.getState().skip());

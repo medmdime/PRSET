@@ -9,6 +9,7 @@ import { SYNCED_TABLES, personalRecords } from '@/db/schema';
 import type { AppDb } from '@/db/types';
 import { clearTokens } from '@/integrations/strava/tokens';
 import { kv } from '@/lib/mmkv';
+import { runWipeHooks } from '@/lib/wipe-hooks';
 import { useSettings } from '@/store/settings';
 
 const DEVICE_KEY = 'device.id';
@@ -90,18 +91,11 @@ export async function eraseLocalData(db: AppDb, platform: WipePlatform = default
   // the « Séance en cours » banner and a running rest timer survive the wipe
   // until the next launch. Dynamic imports keep this module free of the
   // store graph (the stores import the repositories).
-  try {
-    const { useActiveWorkout } = await import('@/store/active-workout');
-    useActiveWorkout.getState().clear();
-  } catch {
-    // Best-effort: a stale banner is the worst case, the rows are gone.
-  }
-  try {
-    const { useTimer } = await import('@/store/timer');
-    await useTimer.getState().skip();
-  } catch {
-    // Best-effort: the timer row was wiped with the tables above.
-  }
+  // H-022: the in-memory stores outlive the rows they mirror — without this
+  // the « Séance en cours » banner and a running rest timer survive the wipe
+  // until the next launch. The stores register their reset in `wipe-hooks`
+  // (no store import here, see that module).
+  runWipeHooks();
 
   await clearImageCache();
   try {

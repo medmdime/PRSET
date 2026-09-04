@@ -11,6 +11,7 @@ import { countSets, nextSupersetGroup } from '@/domain/active-workout-helpers';
 import { deviceId } from '@/lib/device';
 import { newId, now } from '@/lib/ids';
 import { kv, kvGetJSON, kvSetJSON } from '@/lib/mmkv';
+import { registerWipeHook } from '@/lib/wipe-hooks';
 import { getSettings } from '@/store/settings';
 import i18n from '@/i18n';
 
@@ -1056,3 +1057,6 @@ export function useChrono(): string {
   const elapsed = Math.max(0, Math.floor((nowMs - workout.startedAt) / 1000));
   return formatChrono(elapsed);
 }
+
+// H-022: « Effacer mes données » resets this store with the rows it mirrors.
+registerWipeHook(() => useActiveWorkout.getState().clear());
