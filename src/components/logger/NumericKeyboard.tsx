@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -8,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
+import { SafeBlurView } from '@/components/ui/SafeBlurView';
 import { Text } from '@/components/ui/Text';
 import { IconBackspace, IconChevronDown } from '@/components/ui/icons';
 import { applyKey, digitsFromDuration, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue } from '@/domain/keypad';
@@ -49,7 +49,7 @@ export const NUMERIC_KEYBOARD_PANEL = 20 + TOOLBAR_H + STEPPER_H + space.xs + 4 
 const KeyboardBackdrop = React.memo(function KeyboardBackdrop({ backgroundColor, rounded }: { backgroundColor: string; rounded: boolean }) {
   return (
     <>
-      <BlurView intensity={30} style={StyleSheet.absoluteFill} />
+      <SafeBlurView intensity={30} style={StyleSheet.absoluteFill} />
       <View
         style={[
           StyleSheet.absoluteFill,

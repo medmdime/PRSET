@@ -3,6 +3,8 @@
 
 import type { MMKV } from 'react-native-mmkv';
 
+import { reportMissingNativeModule } from './native-modules';
+
 let instance: MMKV | null = null;
 
 // In-memory fallback for bun tests (react-native-mmkv is native-only).
@@ -14,6 +16,18 @@ const isBunTestEnv = typeof process !== 'undefined' && !!(process as unknown as 
 if (isBunTestEnv) useMemory = true;
 
 let cachedCreateMMKV: ((opts: { id: string }) => MMKV) | null = null;
+let warnedMmkvFallback = false;
+
+// Outside bun tests the in-memory map forgets everything on relaunch, so a
+// missing native store is worth one warning plus a line in the dev banner.
+function warnMmkvFallback(): void {
+  if (warnedMmkvFallback || isBunTestEnv) return;
+  warnedMmkvFallback = true;
+  console.warn(
+    '[prset] react-native-mmkv is missing from this dev client — settings will not persist. Rebuild with `bunx expo run:ios --device`.',
+  );
+  reportMissingNativeModule('react-native-mmkv');
+}
 function getCreateMMKV(): ((opts: { id: string }) => MMKV) | null {
   if (cachedCreateMMKV) return cachedCreateMMKV;
   if (useMemory) return null;
@@ -24,6 +38,7 @@ function getCreateMMKV(): ((opts: { id: string }) => MMKV) | null {
     return cachedCreateMMKV;
   } catch {
     useMemory = true;
+    warnMmkvFallback();
     return null;
   }
 }
@@ -75,6 +90,7 @@ export function kv(): MMKV {
       return instance;
     } catch {
       useMemory = true;
+      warnMmkvFallback();
     }
   }
   instance = memMmkv();

@@ -301,7 +301,7 @@ T-113 → T-114 → T-115
 | K-002 | Done screen: no more canvas, no white disc | J-001 | XS | done |
 | K-003 | App background: no gap at the edges during the drift | J-008 | XS | done |
 | K-004 | Floating logger: transform-based presentation on the UI thread | I-019 | M | done |
-| K-005 | Never crash when the dev client lacks a native module; dev banner | H-010 | XS | todo |
+| K-005 | Never crash when the dev client lacks a native module; dev banner | H-010 | XS | done |
 | K-006 | Logger keyboard: a way to close it, and faster | G-067, I-003 | S | done |
 | K-007 | Set row fits 393 pt, red trash on swipe, native set-type menu | I-006, I-008 | S | done |
 | K-009 | Confirmations are native alerts | — | S | done |

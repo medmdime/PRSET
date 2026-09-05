@@ -6,6 +6,7 @@ import { View, StyleSheet } from 'react-native';
 import { AppTabBar } from '@/components/navigation/AppTabBar';
 import { TabBarPresenceContext } from '@/components/navigation/BannerSlot';
 import { WorkoutOverlay } from '@/components/logger/WorkoutOverlay';
+import { NativeModulesBanner } from '@/components/dev/NativeModulesBanner';
 
 export default function TabLayout() {
   const { t } = useTranslation();
@@ -14,6 +15,8 @@ export default function TabLayout() {
   return (
     <TabBarPresenceContext.Provider value>
     <View style={styles.fill}>
+      {/* K-005: __DEV__-only banner naming the native modules missing from an outdated dev client. */}
+      <NativeModulesBanner />
       <Tabs
         tabBar={(props) => <AppTabBar {...props} />}
         screenOptions={{
