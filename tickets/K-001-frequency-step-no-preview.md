@@ -1,6 +1,6 @@
 # K-001 · Frequency step: drop the preview chart, smaller number that never clips
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** J-004
 - **Estimate:** XS

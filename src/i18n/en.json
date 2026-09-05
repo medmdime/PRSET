@@ -1033,10 +1033,8 @@
         "title": "How many workouts per week?",
         "unit_one": "workout per week",
         "unit_other": "workouts per week",
-        "previewTitle": "Preview of your chart",
         "a11y": "Goal: {{count}} workouts per week",
-        "subtitle": "This is the goal of your “Workouts per week” chart — and the basis of your streak. Changeable anytime.",
-        "previewCaption": "{{count}} sessions ticked over 7 days"
+        "subtitle": "This is the goal of your “Workouts per week” chart — and the basis of your streak. Changeable anytime."
       }
     },
     "permissions": {
