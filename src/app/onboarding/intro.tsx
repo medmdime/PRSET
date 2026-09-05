@@ -9,7 +9,6 @@ import { LineChart } from '@/components/charts/LineChart';
 import { IntroMockSetTable } from '@/components/onboarding/IntroMockSetTable';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { GlowBackground } from '@/components/ui/GlowBackground';
 import { Text } from '@/components/ui/Text';
 import { IconCloud, IconFileText, IconPhone } from '@/components/ui/icons';
 import { haptics } from '@/lib/haptics';
@@ -106,7 +105,6 @@ function PageDot({ active, label, onGo }: { active: boolean; label: string; onGo
 export default function IntroScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
@@ -125,9 +123,9 @@ export default function IntroScreen() {
   };
 
   return (
-    <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top + 24 }]}>
-      {/* H-006: lava-nappe glow behind the slides; page background stays c.bg. */}
-      <GlowBackground />
+    // J-001: transparent so the root app background shows through (it is
+    // mounted once in the root layout — no screen owns its own copy).
+    <View style={[styles.fill, { backgroundColor: 'transparent', paddingTop: insets.top + 24 }]}>
       <FlatList
         ref={listRef}
         data={SLIDES}

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoggerScreenContent } from '@/components/logger/LoggerScreenContent';
 import { MiniWorkoutRow } from '@/components/logger/MinimisedWorkoutBanner';
+import { AppBackground } from '@/components/ui/AppBackground';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { snapProgress } from '@/domain/overlay';
 import { rubberBandSlider } from '@/domain/photos';
@@ -89,7 +90,10 @@ export function WorkoutOverlay() {
   if (!isPresented) return null;
 
   return (
-    <Animated.View style={[styles.overlay, { backgroundColor: c.bg }, animatedStyle]}>
+    // J-001: the full state is transparent with its own background copy; the
+    // mini card stays opaque over the tab content.
+    <Animated.View style={[styles.overlay, { backgroundColor: mini ? c.bg : 'transparent' }, animatedStyle]}>
+      {mini ? null : <AppBackground />}
       {/* I-017: the dark `s2` token is a translucent veil meant to sit on `bg` — layered here so the mini card is opaque over content. */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.s2 }, veilStyle]} />
       {mini ? (

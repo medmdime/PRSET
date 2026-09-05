@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PermissionHost } from '@/components/permissions/PermissionExplainer';
 import { DialogHost } from '@/components/ui/ConfirmDialog';
+import { AppBackground } from '@/components/ui/AppBackground';
 import { Text } from '@/components/ui/Text';
 import { ToastHost } from '@/components/ui/Toast';
 import * as dbClient from '@/db/client';
@@ -145,7 +146,7 @@ function Root() {
     <BootGate fontsReady={fontsReady}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <ThemeFade />
-      <Stack screenOptions={{ ...nativeHeaders, headerBackTitle: t('common.back'), contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
+      <Stack screenOptions={{ ...nativeHeaders, headerBackTitle: t('common.back'), contentStyle: { backgroundColor: 'transparent' }, animation: 'default' }}>
         <Stack.Protected guard={onboardingDone}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         </Stack.Protected>
@@ -231,6 +232,11 @@ function Root() {
 // effect below (G-060).
 initI18n(useSettings.getState().language);
 
+/** J-001: the one app-wide background, mounted once inside `ThemeProvider` before the navigators. */
+function RootBackground() {
+  return <AppBackground />;
+}
+
 export default function RootLayout() {
   const language = useSettings((s) => s.language);
   useEffect(() => {
@@ -239,6 +245,8 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.fill}>
       <ThemeProvider>
+        {/* J-001: the one app-wide background, mounted once before the navigators. */}
+        <RootBackground />
         <SafeAreaProvider>
           <WorkoutPresentationProvider>
             <Root />

@@ -11,7 +11,8 @@ export default function WorkoutTabLayout() {
   const { t } = useTranslation();
   return (
     <Stack
-      screenOptions={nativeHeaderOptions(c, scheme)}
+      // J-001: transparent so the root app background shows through.
+      screenOptions={{ ...nativeHeaderOptions(c, scheme), contentStyle: { backgroundColor: 'transparent' } }}
     >
       <Stack.Screen name="workout" options={{ title: t('workout.hubTitle') }} />
     </Stack>

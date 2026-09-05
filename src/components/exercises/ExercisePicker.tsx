@@ -9,6 +9,7 @@ import type { TriggerRef } from '@rn-primitives/popover';
 import { applyFilters } from '@/catalog/filter';
 import { searchIndex } from '@/catalog/index';
 import { Button } from '@/components/ui/Button';
+import { AppBackground } from '@/components/ui/AppBackground';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconButton } from '@/components/ui/IconButton';
@@ -157,6 +158,8 @@ export function ExercisePicker({
         }}
       />
       <View style={[styles.container, { paddingTop: headerHeight > 0 ? headerHeight + space.sm : 8 }]}>
+      {/* J-001: modals that present on their own carry their own background copy. */}
+      <AppBackground />
       <View style={styles.controlsRow}>
         <PopoverPrimitive.Root>
           <PopoverPrimitive.Trigger ref={sortTriggerRef} asChild>

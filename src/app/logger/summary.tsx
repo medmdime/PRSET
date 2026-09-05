@@ -9,6 +9,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
 
 import { Button } from '@/components/ui/Button';
+import { AppBackground } from '@/components/ui/AppBackground';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Field } from '@/components/ui/Field';
@@ -173,13 +174,14 @@ export default function SummaryScreen() {
     <>
     {/* H-013: native header carries the title + Enregistrer (the custom
         title row with its separate Retour button is gone — the native back
-        chevron returns to the logger). H-006: glow behind the screen. */}
+        chevron returns to the logger). J-001: the root app background shows
+        through the transparent surface. */}
     <Stack.Screen
       options={{
         headerRight: () => <Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} disabled={saving} loading={saving} />,
       }}
     />
-    <Screen glow>
+    <Screen>
       <SummaryTextInputs kind="title" initialTitle={draft.title} initialDescription={draft.description ?? ''} textRef={textRef} />
       <Pressable onPress={() => setPicker('start')} accessibilityRole="button" style={styles.dateRow}>
         <Text variant="caption">
@@ -204,11 +206,18 @@ export default function SummaryScreen() {
       <Button title={t('workout.summary.save')} variant="primary" size="lg" onPress={onSave} disabled={saving} loading={saving} />
       {sheet ? <UpdateRoutineSheet routineName={sheet.name} diffs={sheet.diffs} onConfirm={() => { try { routinesRepo.applyWorkoutToRoutine(db, sheet.routineId, sheet.workoutId); } catch { /* keep */ } const w = sheet.workoutId; setSheet(null); go(doneCount, w); }} onCancel={() => { const w = doneId ?? sheet.workoutId; setSheet(null); go(doneCount, w); }} /> : null}
     </Screen>
+    {/* J-001: modals that present on their own carry their own background
+        copy. It sits behind the content so `Screen` stays the first
+        descendant and the large native title keeps collapsing. */}
+    <View pointerEvents="none" style={styles.behind}>
+      <AppBackground />
+    </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  behind: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: -1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dateRow: { padding: space.md },
   chips: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },

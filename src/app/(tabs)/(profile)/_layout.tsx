@@ -14,7 +14,8 @@ export default function ProfileTabLayout() {
   const onSettings = useCallback(() => router.push('/settings'), [router]);
   return (
     <Stack
-      screenOptions={nativeHeaderOptions(c, scheme)}
+      // J-001: transparent so the root app background shows through.
+      screenOptions={{ ...nativeHeaderOptions(c, scheme), contentStyle: { backgroundColor: 'transparent' } }}
     >
       <Stack.Screen
         name="profile"
