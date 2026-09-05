@@ -13,6 +13,10 @@ near-white gradients band in 8-bit, deeper colours keep the steps smooth. Qualit
 """
 from pathlib import Path
 
+# NOTE (2026-09-05): `assets/backgrounds/app-light.jpg` is NOT produced by this script any more — the user asked for a
+# generated light equivalent, so it comes from Higgsfield (model nano_banana_2, job a723dea0-55ef-4cf9-9665-25f5f6acf3db),
+# centre-cropped to 786 × 1704 and saved at JPEG quality 88 with `sips`. `app-dark.jpg` is still rendered from FULL_DARK.
+
 W, H = 786, 1120
 # Second iteration (2026-09-05): the user wanted a smoother wash, not distinct blobs — four very wide, heavily
 # blurred gradients that overlap into one mesh, with a bottom fade into the page ground.
