@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -8,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
+import { SafeBlurView } from '@/components/ui/SafeBlurView';
 import { Text } from '@/components/ui/Text';
 import { IconBackspace } from '@/components/ui/icons';
 import { applyKey, digitsFromDuration, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue } from '@/domain/keypad';
@@ -304,7 +304,7 @@ export function NumericKeyboard() {
   if (!visible) {
     return (
       <Animated.View pointerEvents="none" style={[styles.container, { height, borderColor: c.line }, animatedStyle, { paddingBottom: insets.bottom }]}>
-        <BlurView intensity={30} style={StyleSheet.absoluteFill} />
+        <SafeBlurView intensity={30} style={StyleSheet.absoluteFill} />
         <View style={[StyleSheet.absoluteFill, { backgroundColor: c.keyboard }]} />
         <View style={styles.handleWrap}>
           <View style={[styles.handle, { backgroundColor: c.t4 }]} />
@@ -319,7 +319,7 @@ export function NumericKeyboard() {
     // G-067: opaque board surface (c.keyboard over a BlurView) so the list
     // never shows through the keys; keys stay a t1 veil.
     <Animated.View style={[styles.container, { height, borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }, animatedStyle, { paddingBottom: insets.bottom }]}>
-      <BlurView intensity={30} style={StyleSheet.absoluteFill} />
+      <SafeBlurView intensity={30} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: c.keyboard, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }]} />
       <GestureDetector gesture={pan}>
         <View style={styles.handleWrap}>
