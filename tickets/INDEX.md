@@ -277,3 +277,4 @@ T-113 → T-114 → T-115
 | I-015 | Exercise page: the name appears once (native large title), not twice | I-002, I-005, I-009 | XS | done |
 | I-016 | Sheets fully opaque (handle zone), bottom inset without the tab bar on pushed screens, back label | I-001, I-003, I-009 | S | todo |
 | I-017 | Floating logger: drag crash (worklet), opaque mini card; exercise page: one « Ajouter » | I-001, I-005, I-015 | XS | done |
+| I-018 | Floating logger: drag direction inverted, overlay could stick past full | I-001, I-017 | XS | done |
