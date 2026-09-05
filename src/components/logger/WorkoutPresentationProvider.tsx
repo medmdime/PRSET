@@ -19,6 +19,10 @@ interface WorkoutPresentationContextValue {
   minimise: () => void;
   /** True while the overlay is on screen (a workout is active and was presented). */
   isPresented: boolean;
+  /** Set once the overlay first reaches full: later expands morph out of the
+   * mini card instead of sliding up from the screen bottom (K-004). Reset
+   * whenever the overlay hides. Driven only with .get()/.set(). */
+  presentedOnce: SharedValue<boolean>;
   /** Set by present({ past: true }) with no active workout; cleared after the sheet opens. */
   pastRequest: boolean;
   clearPastRequest: () => void;
@@ -33,6 +37,7 @@ const WorkoutPresentationContext = createContext<WorkoutPresentationContextValue
 // never stack two logger pages: present() while full is a no-op.
 export function WorkoutPresentationProvider({ children }: { children: React.ReactNode }) {
   const progress = useSharedValue(0);
+  const presentedOnce = useSharedValue(false);
   const reduced = useReducedMotion();
   const workout = useActiveWorkout((s) => s.workout);
   // Cold start with a hydrated workout opens as the mini card (the old
@@ -80,15 +85,18 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
         if (s.workout != null && prev.workout == null) {
           // A fresh workout always starts from mini; the start flow's
           // present() then springs it full (never an instant pop-in).
+          // K-004: a new workout gets a bottom slide-up on first present.
           progress.set(0);
+          presentedOnce.set(false);
           setPresented(true);
         } else if (s.workout == null && prev.workout != null) {
           setPresented(false);
           setPastRequest(false);
           progress.set(0);
+          presentedOnce.set(false);
         }
       }),
-    [progress],
+    [progress, presentedOnce],
   );
 
   const value: WorkoutPresentationContextValue = {
@@ -96,6 +104,7 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
     present,
     minimise,
     isPresented: presented && workout != null,
+    presentedOnce,
     pastRequest,
     clearPastRequest,
   };
