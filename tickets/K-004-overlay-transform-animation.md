@@ -1,6 +1,6 @@
 # K-004 · Floating logger: smooth, native-feeling presentation (transforms on the UI thread, no layout animation)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** I-019
 - **Spec:** `docs/screens/03-logger.md` §3.2/§3.7, `.agents/skills/expo-animation/SKILL.md`
