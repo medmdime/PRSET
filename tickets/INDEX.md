@@ -298,7 +298,7 @@ T-113 → T-114 → T-115
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
 | K-001 | Frequency step: drop the preview chart, smaller number that never clips | J-004 | XS | todo |
-| K-002 | Done screen: no more canvas, no white disc | J-001 | XS | todo |
+| K-002 | Done screen: no more canvas, no white disc | J-001 | XS | done |
 | K-003 | App background: no gap at the edges during the drift | J-008 | XS | done |
 | K-004 | Floating logger: transform-based presentation on the UI thread | I-019 | M | todo |
 | K-005 | Never crash when the dev client lacks a native module; dev banner | H-010 | XS | todo |
