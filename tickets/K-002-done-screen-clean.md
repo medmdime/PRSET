@@ -1,6 +1,6 @@
 # K-002 · Done screen (« C'est parti ! »): no more canvas, no white disc
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** J-001
 - **Estimate:** XS
@@ -17,9 +17,11 @@ title only (fade + slight rise), nothing else.
 
 ## Acceptance criteria
 
-- [ ] `grep -n "Svg\|doneGlow\|disc" src/app/onboarding/done.tsx | wc -l` = 0.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "Svg\|doneGlow\|disc" src/app/onboarding/done.tsx | wc -l` = 0.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Removed the pink SVG nappe and the white slam, leaving the root app background, title, body and the two dock doors.
+- Title entrance is opacity 0→1 + translateY 12→0 with spring('ui'); reduced motion starts at final values.
+- `bun run check` green (667 pass, 0 fail); grep count 0. No visual check possible here — human should confirm the clean look on device.
