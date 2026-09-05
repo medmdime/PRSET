@@ -1,6 +1,6 @@
 # K-006 · Logger keyboard: a way to close it, and faster
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** G-067, I-003
 - **Estimate:** S

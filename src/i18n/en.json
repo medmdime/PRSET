@@ -305,7 +305,8 @@
       "backspace": "delete",
       "rpeTitle": "Set RPE",
       "a11yKey": "Key {{key}}",
-      "next": "Next"
+      "next": "Next",
+      "dismiss": "Dismiss keyboard"
     },
     "banner": {
       "a11y": "Workout in progress {{title}}, {{time}}, tap to resume"
