@@ -1034,9 +1034,9 @@
         "unit_one": "séance par semaine",
         "unit_other": "séances par semaine",
         "previewTitle": "Aperçu de ton graphique",
-        "previewLegend": "Ligne pointillée = ton objectif. Barres sous l'objectif atténuées.",
         "a11y": "Objectif : {{count}} séances par semaine",
-        "subtitle": "C'est l'objectif de ton graphique « Séances par semaine » — et la base de ton streak. Modifiable à tout moment."
+        "subtitle": "C'est l'objectif de ton graphique « Séances par semaine » — et la base de ton streak. Modifiable à tout moment.",
+        "previewCaption": "{{count}} séances cochées sur 7 jours"
       }
     },
     "permissions": {

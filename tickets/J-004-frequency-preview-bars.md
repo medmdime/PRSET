@@ -1,6 +1,6 @@
 # J-004 · Frequency step: the preview shows N filled days out of 7 for a goal of N
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E15 Device feedback round 2 (2026-09-05)
 - **Depends on:** H-008
 - **Spec:** `docs/screens/01-onboarding.md` (frequency step), board §0.8
