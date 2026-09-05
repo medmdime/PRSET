@@ -1,6 +1,6 @@
 # K-004 · Floating logger: smooth, native-feeling presentation (transforms on the UI thread, no layout animation)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** I-019
 - **Spec:** `docs/screens/03-logger.md` §3.2/§3.7, `.agents/skills/expo-animation/SKILL.md`
@@ -32,11 +32,13 @@ progress value; snapping stays in `onFinalize`.
 
 ## Acceptance criteria
 
-- [ ] `grep -n "top: interpolate\|bottom: interpolate\|left: interpolate\|right: interpolate" src/components/logger/WorkoutOverlay.tsx | wc -l` = 0.
-- [ ] `grep -c "translateY" src/components/logger/WorkoutOverlay.tsx` ≥ 2 and `grep -c "scale" src/components/logger/WorkoutOverlay.tsx` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "top: interpolate\|bottom: interpolate\|left: interpolate\|right: interpolate" src/components/logger/WorkoutOverlay.tsx | wc -l` = 0.
+- [x] `grep -c "translateY" src/components/logger/WorkoutOverlay.tsx` ≥ 2 and `grep -c "scale" src/components/logger/WorkoutOverlay.tsx` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Two layers share one `progress`: full sheet (absolute full-screen, `translateY`+`scale`+`borderRadius`, mounted while progress > 0.02) and mini card (fixed frame, `opacity: 1 − progress`, `pointerEvents` follows the visible layer). No layout props in animated styles.
+- First presentation slides up from `screenHeight`; `presentedOnce` (provider shared value, flipped when progress first reaches 0.99, reset per workout) switches later expands to morph out of the mini card. Spring `ui` + 200 ms reduced-motion timing and pan/`snapProgress`/`onFinalize` unchanged.
+// TODO(visual): feel-check on device — flick the grabber, interrupt mid-flight, reverse, cold-start expand; confirm the shrink lands on the mini frame on small screens.
