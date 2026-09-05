@@ -289,4 +289,4 @@ T-113 → T-114 → T-115
 | J-004 | Frequency step: the preview shows N filled days out of 7 | H-008 | XS | todo |
 | J-005 | Soutenir PRSET: a three-stop slider instead of the tier picker | I-013 | S | done |
 | J-006 | Accueil: native large title with the streak flame in the header | J-001, H-013 | XS | todo |
-| J-007 | Program detail in the native header; header buttons without the odd border | I-009 | XS | todo |
+| J-007 | Program detail in the native header; header buttons without the odd border | I-009 | XS | done |

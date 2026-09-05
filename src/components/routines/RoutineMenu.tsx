@@ -17,7 +17,7 @@ import { showToast } from '@/store/toast';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 
-export function RoutineMenu({ routineId, onMove, onShare }: { routineId: string; onMove: (routineId: string) => void; onShare: (routineId: string) => void }) {
+export function RoutineMenu({ routineId, onMove, onShare, inHeader }: { routineId: string; onMove: (routineId: string) => void; onShare: (routineId: string) => void; inHeader?: boolean }) {
   const { t } = useTranslation();
   const { c } = useTheme();
   const router = useRouter();
@@ -70,7 +70,13 @@ export function RoutineMenu({ routineId, onMove, onShare }: { routineId: string;
 
   return (
     <MenuView actions={actions} onPressAction={onPressAction}>
-      <View style={[styles.trigger, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.options')}>
+      {/* J-007: in the native header a borderless 36-pt glyph (the header
+          variant); in cards a subtle veil with no hairline border. */}
+      <View
+        style={[inHeader ? styles.triggerHeader : styles.trigger, !inHeader ? { backgroundColor: c.s1 } : null]}
+        accessibilityRole="button"
+        accessibilityLabel={t('common.options')}
+      >
         <IconMoreHorizontal size={20} color={c.t1} />
       </View>
     </MenuView>
@@ -78,5 +84,6 @@ export function RoutineMenu({ routineId, onMove, onShare }: { routineId: string;
 }
 
 const styles = StyleSheet.create({
-  trigger: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  trigger: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  triggerHeader: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

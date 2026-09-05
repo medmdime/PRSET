@@ -145,7 +145,8 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
           {group != null ? <Chip label={t('workout.superset.label', { letter: groupLabel(group) })} size="sm" selected={false} /> : null}
           {view?.isCustom ? <Chip label={t('exercises.custom')} size="sm" selected={false} /> : null}
           <MenuView actions={menuActions} onPressAction={onPressMenuAction} shouldOpenOnLongPress={false}>
-            <View style={[styles.more, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.options')}>
+            {/* J-007: in-card trigger keeps a subtle veil, no hairline border. */}
+            <View style={[styles.more, { backgroundColor: c.s1 }]} accessibilityRole="button" accessibilityLabel={t('common.options')}>
               <IconMoreHorizontal size={20} color={c.t1} />
             </View>
           </MenuView>
@@ -246,5 +247,5 @@ const styles = StyleSheet.create({
   colTarget: { flex: 1 },
   addSet: { height: 44 },
   moving: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  more: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  more: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

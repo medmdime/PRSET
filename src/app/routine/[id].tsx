@@ -116,7 +116,7 @@ export default function RoutineDetailScreen() {
         options={{
           title: routine.title,
           headerLargeTitle: true,
-          headerRight: () => <RoutineMenu routineId={routine.id} onMove={(rid) => moveRef.current?.present(rid, routine.folderId)} onShare={(rid) => shareRef.current?.present(rid)} />,
+          headerRight: () => <RoutineMenu inHeader routineId={routine.id} onMove={(rid) => moveRef.current?.present(rid, routine.folderId)} onShare={(rid) => shareRef.current?.present(rid)} />,
         }}
       />
       <Screen fixed contentContainerStyle={styles.screen}>

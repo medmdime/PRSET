@@ -164,7 +164,9 @@ export default function ExercisePage() {
           ) : null}
           {view.isCustom ? (
             <MenuView actions={menuActions} onPressAction={onPressMenuAction} shouldOpenOnLongPress={false}>
-              <View style={[styles.more, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
+              {/* J-007: trigger keeps a subtle veil, no hairline border (the
+                  header close button already uses IconButton header variant). */}
+              <View style={[styles.more, { backgroundColor: c.s1 }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
                 <IconMoreHorizontal size={18} color={c.t1} />
               </View>
             </MenuView>
@@ -211,5 +213,5 @@ const styles = StyleSheet.create({
   perso: { height: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   sticky: { paddingVertical: space.xs },
-  more: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  more: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 })

@@ -122,7 +122,8 @@ export function ExercisePageContent({ id }: { id: string }) {
           <View style={styles.actions}>
             {view.isCustom ? (
               <MenuView actions={menuActions} onPressAction={onPressMenuAction} shouldOpenOnLongPress={false}>
-                <View style={[styles.more, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
+                {/* J-007: in-card trigger keeps a subtle veil, no hairline border. */}
+                <View style={[styles.more, { backgroundColor: c.s1 }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
                   <IconMoreHorizontal size={18} color={c.t1} />
                 </View>
               </MenuView>
@@ -164,5 +165,5 @@ const styles = StyleSheet.create({
   title: { flexShrink: 1 },
   perso: { height: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  more: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  more: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });
