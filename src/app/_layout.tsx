@@ -1,9 +1,9 @@
 import { PortalHost } from '@rn-primitives/portal';
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -142,82 +142,92 @@ function Root() {
   // only before. `Stack.Protected` (verified in `node_modules/expo-router`)
   // enforces it structurally; `index.tsx` keeps the resume-step redirect.
   const onboardingDone = useSettings((s) => s.onboardingDone);
+  // J-008: the native stack and the tab navigator paint the *navigation*
+  // theme's `colors.background` under every screen (white by default), which
+  // covered the app-wide background from J-001. A transparent navigation
+  // background lets the root `AppBackground` show through everywhere.
+  const navigationTheme = useMemo(() => {
+    const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+    return { ...base, colors: { ...base.colors, background: 'transparent' } };
+  }, [scheme]);
   return (
     <BootGate fontsReady={fontsReady}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <ThemeFade />
-      <Stack screenOptions={{ ...nativeHeaders, headerBackTitle: t('common.back'), contentStyle: { backgroundColor: 'transparent' }, animation: 'default' }}>
-        <Stack.Protected guard={onboardingDone}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        </Stack.Protected>
-        <Stack.Protected guard={!onboardingDone}>
-          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: true }} />
-        </Stack.Protected>
-        {/* Nested stacks render their own headers; the entries stay chromeless. */}
-        {/* Logger keeps H-007 sheet modal presentation with H-013 chromeless entry. */}
-        <Stack.Screen
-          name="logger"
-          options={{
-            headerShown: false,
-            presentation: 'modal',
-            animation: 'slide_from_bottom',
-            gestureEnabled: true,
-            sheetGrabberVisible: true,
-          }}
-        />
-        <Stack.Screen name="settings" options={{ headerShown: false }} />
-        <Stack.Screen name="import" options={{ headerShown: false }} />
-        {/* Editors declare compact headers themselves (Annuler/Enregistrer need local state). */}
-        <Stack.Screen name="exercise/edit" options={{ headerLargeTitle: false }} />
-        <Stack.Screen name="routine/edit" options={{ headerLargeTitle: false }} />
-        <Stack.Screen name="profile/edit" options={{ headerLargeTitle: false }} />
-        {/* I-009: the picker and routine detail declare their own native
+      <NavigationTheme value={navigationTheme}>
+        <Stack screenOptions={{ ...nativeHeaders, headerBackTitle: t('common.back'), contentStyle: { backgroundColor: 'transparent' }, animation: 'default' }}>
+          <Stack.Protected guard={onboardingDone}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!onboardingDone}>
+            <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: true }} />
+          </Stack.Protected>
+          {/* Nested stacks render their own headers; the entries stay chromeless. */}
+          {/* Logger keeps H-007 sheet modal presentation with H-013 chromeless entry. */}
+          <Stack.Screen
+            name="logger"
+            options={{
+              headerShown: false,
+              presentation: 'modal',
+              animation: 'slide_from_bottom',
+              gestureEnabled: true,
+              sheetGrabberVisible: true,
+            }}
+          />
+          <Stack.Screen name="settings" options={{ headerShown: false }} />
+          <Stack.Screen name="import" options={{ headerShown: false }} />
+          {/* Editors declare compact headers themselves (Annuler/Enregistrer need local state). */}
+          <Stack.Screen name="exercise/edit" options={{ headerLargeTitle: false }} />
+          <Stack.Screen name="routine/edit" options={{ headerLargeTitle: false }} />
+          <Stack.Screen name="profile/edit" options={{ headerLargeTitle: false }} />
+          {/* I-009: the picker and routine detail declare their own native
             headers (title, close/menu, search); the entries keep the sheet
             modal presentation only. */}
-        <Stack.Screen
-          name="exercise/pick"
-          options={{
-            presentation: 'modal',
-            animation: 'slide_from_bottom',
-            gestureEnabled: true,
-            sheetGrabberVisible: true,
-          }}
-        />
-        <Stack.Screen name="routine/[id]" />
-        {/* Titles self-declared in the screens (dynamic names); sheet modal from main. */}
-        <Stack.Screen
-          name="exercise/[id]"
-          options={{
-            presentation: 'modal',
-            animation: 'slide_from_bottom',
-            gestureEnabled: true,
-            sheetGrabberVisible: true,
-          }}
-        />
-        <Stack.Screen name="workout/[id]" />
-        <Stack.Screen name="routine/program/[id]" />
-        <Stack.Screen name="body/[kind]" />
-        <Stack.Screen name="routine/programs" options={{ title: t('routines.programs.title') }} />
-        <Stack.Screen name="profile/calendar" options={{ title: t('calendar.title') }} />
-        <Stack.Screen name="profile/history" options={{ title: t('history.title') }} />
-        <Stack.Screen name="profile/records" options={{ title: t('profile.records') }} />
-        <Stack.Screen name="body/index" options={{ title: t('body.title') }} />
-        <Stack.Screen name="body/photos" options={{ title: t('photos.title') }} />
-        <Stack.Screen name="body/compare" options={{ title: t('photos.compareTitle') }} />
-        <Stack.Screen name="localhost/strava" options={{ title: t('common.loading') }} />
-        <Stack.Screen name="+not-found" options={{ title: t('links.unknown') }} />
-        {/* I-009: sheet-style modal with a native header (title + close);
+          <Stack.Screen
+            name="exercise/pick"
+            options={{
+              presentation: 'modal',
+              animation: 'slide_from_bottom',
+              gestureEnabled: true,
+              sheetGrabberVisible: true,
+            }}
+          />
+          <Stack.Screen name="routine/[id]" />
+          {/* Titles self-declared in the screens (dynamic names); sheet modal from main. */}
+          <Stack.Screen
+            name="exercise/[id]"
+            options={{
+              presentation: 'modal',
+              animation: 'slide_from_bottom',
+              gestureEnabled: true,
+              sheetGrabberVisible: true,
+            }}
+          />
+          <Stack.Screen name="workout/[id]" />
+          <Stack.Screen name="routine/program/[id]" />
+          <Stack.Screen name="body/[kind]" />
+          <Stack.Screen name="routine/programs" options={{ title: t('routines.programs.title') }} />
+          <Stack.Screen name="profile/calendar" options={{ title: t('calendar.title') }} />
+          <Stack.Screen name="profile/history" options={{ title: t('history.title') }} />
+          <Stack.Screen name="profile/records" options={{ title: t('profile.records') }} />
+          <Stack.Screen name="body/index" options={{ title: t('body.title') }} />
+          <Stack.Screen name="body/photos" options={{ title: t('photos.title') }} />
+          <Stack.Screen name="body/compare" options={{ title: t('photos.compareTitle') }} />
+          <Stack.Screen name="localhost/strava" options={{ title: t('common.loading') }} />
+          <Stack.Screen name="+not-found" options={{ title: t('links.unknown') }} />
+          {/* I-009: sheet-style modal with a native header (title + close);
             the sheet chrome (handle, dismiss) is the native grabber. */}
-        <Stack.Screen
-          name="routine/import"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
-        />
-        {/* expo-router rejects Fragment children of Stack: one conditional per dev screen */}
-        {__DEV__ ? <Stack.Screen name="dev/kit" options={{ title: 'UI Kit' }} /> : null}
-        {__DEV__ ? <Stack.Screen name="dev/charts" options={{ title: 'Charts' }} /> : null}
-        {__DEV__ ? <Stack.Screen name="dev/seed" options={{ title: 'Seed' }} /> : null}
-        {__DEV__ ? <Stack.Screen name="dev/silhouette" options={{ title: 'Silhouette' }} /> : null}
-      </Stack>
+          <Stack.Screen
+            name="routine/import"
+            options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
+          />
+          {/* expo-router rejects Fragment children of Stack: one conditional per dev screen */}
+          {__DEV__ ? <Stack.Screen name="dev/kit" options={{ title: 'UI Kit' }} /> : null}
+          {__DEV__ ? <Stack.Screen name="dev/charts" options={{ title: 'Charts' }} /> : null}
+          {__DEV__ ? <Stack.Screen name="dev/seed" options={{ title: 'Seed' }} /> : null}
+          {__DEV__ ? <Stack.Screen name="dev/silhouette" options={{ title: 'Silhouette' }} /> : null}
+        </Stack>
+      </NavigationTheme>
       <ToastHost />
       <DialogHost />
       <PermissionHost />
