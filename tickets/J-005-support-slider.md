@@ -1,6 +1,6 @@
 # J-005 · Soutenir PRSET: a three-stop slider (petit · moyen · grand) instead of the tier picker
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E15 Device feedback round 2 (2026-09-05)
 - **Depends on:** I-013
 - **Spec:** `specs/13-monetisation.md`, `.agents/skills/expo-animation/SKILL.md` (gestures, springs, haptics)
@@ -30,12 +30,14 @@ middle = moyen (10 €), right = grand (20 €) — used in the onboarding suppo
 
 ## Acceptance criteria
 
-- [ ] `ls src/components/support/TierSlider.tsx` exists; `grep -n "TierSlider" src/app/onboarding/support.tsx src/app/settings/support.tsx | wc -l` ≥ 2.
-- [ ] `grep -n "detentFromX" src/domain/support.test.ts` ≥ 1.
-- [ ] `grep -rn "TierPicker" src | wc -l` = 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `ls src/components/support/TierSlider.tsx` exists; `grep -n "TierSlider" src/app/onboarding/support.tsx src/app/settings/support.tsx | wc -l` ≥ 2.
+- [x] `grep -n "detentFromX" src/domain/support.test.ts` ≥ 1.
+- [x] `grep -rn "TierPicker" src | wc -l` = 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Slider reuses existing i18n keys only (`support.small/medium/large`, prices, `choose`, `tierA11y`); settings `support.cta` changed from em dash to `·` so both CTAs read « Soutenir · {price} » — no new keys.
+- Mid-drag detent ticks fire via `useAnimatedReaction` (change-only, never per-frame); tap uses `Gesture.Race(tap, pan)`; release snap can never cross a quarter-point threshold, so no double haptic.
+// TODO(visual): knob glide, detent-dot visibility under the knob, and edge-label alignment need a human eye on device (light + dark, large text).

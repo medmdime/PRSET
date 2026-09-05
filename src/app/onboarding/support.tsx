@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { ThanksState } from '@/components/support/ThanksState';
-import { TierPicker } from '@/components/support/TierPicker';
+import { TierSlider } from '@/components/support/TierSlider';
 import { Text } from '@/components/ui/Text';
 import { haptics } from '@/lib/haptics';
 import { loadTiers, support, type SupportTier, type TierOffer } from '@/monetisation/support/purchases';
@@ -109,7 +109,7 @@ export default function SupportStepScreen() {
           onAgain={() => {}}
         />
       ) : (
-        <TierPicker
+        <TierSlider
           options={(['small', 'medium', 'large'] as SupportTier[]).map((tier) => ({ tier, price: priceOf(tier) }))}
           selected={selected}
           onSelect={setSelected}

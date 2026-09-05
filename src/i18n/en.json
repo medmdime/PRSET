@@ -968,7 +968,7 @@
     "smallHint": "A coffee",
     "mediumHint": "A lunch",
     "largeHint": "A month of servers",
-    "cta": "Support — {{price}}",
+    "cta": "Support · {{price}}",
     "tierLabel": "{{tier}}",
     "again": "Support again",
     "restored": "Purchases restored",
