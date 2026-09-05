@@ -1,6 +1,6 @@
 # J-004 · Frequency step: the preview shows N filled days out of 7 for a goal of N
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E15 Device feedback round 2 (2026-09-05)
 - **Depends on:** H-008
 - **Spec:** `docs/screens/01-onboarding.md` (frequency step), board §0.8
@@ -27,12 +27,14 @@ the first N filled for a goal of N, the rest low and dimmed; no dashed goal line
 
 ## Acceptance criteria
 
-- [ ] `grep -n "previewBars" src/components/onboarding/FrequencyPreview.tsx src/domain/*.test.ts | wc -l` ≥ 2.
-- [ ] `grep -n "MOCK_WEEKS" src/components/onboarding/FrequencyPreview.tsx | wc -l` = 0.
-- [ ] `bun test src/i18n` passes.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "previewBars" src/components/onboarding/FrequencyPreview.tsx src/domain/*.test.ts | wc -l` ≥ 2.
+- [x] `grep -n "MOCK_WEEKS" src/components/onboarding/FrequencyPreview.tsx | wc -l` = 0.
+- [x] `bun test src/i18n` passes.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Pure `previewBars(goal)` in `src/domain/frequency-preview.ts` (first N of 7 true, clamped 0–7) with tests; `FrequencyPreview` renders 7 weekday columns (lun→dim via `weekdays.short.*`), filled full-height bars vs 8 pt stubs at 22 % opacity, existing `spring('snappy')` kept, dashed goal line removed.
+- `previewLegend` removed from FR+EN (only used by this preview); new `onboarding.q.frequency.previewCaption` with `{{count}}` in both languages.
+- // TODO(visual): a human should check the 7-bar preview at goals 1, 4 and 7 (filled vs stub contrast, day labels, caption) — no simulator available here.
