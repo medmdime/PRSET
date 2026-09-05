@@ -1,6 +1,6 @@
 # J-006 · Accueil: native large title with the streak flame in the header's top-right
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E15 Device feedback round 2 (2026-09-05)
 - **Depends on:** J-001, H-013
 - **Spec:** `docs/screens/02-home.md`, board §5.x Accueil
@@ -24,10 +24,11 @@ on Profil), and the title as a native large title (as on Profil) — same for th
 
 ## Acceptance criteria
 
-- [ ] `grep -n "headerRight" "src/app/(tabs)/(home)/_layout.tsx"` = 1; `grep -c "<StreakBadge" "src/app/(tabs)/(home)/index.tsx"` = 0.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "headerRight" "src/app/(tabs)/(home)/_layout.tsx"` = 1; `grep -c "<StreakBadge" "src/app/(tabs)/(home)/index.tsx"` = 0.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- `StreakBadge` gained a `compact` prop: a 36-pt header pill (same `s2` veil + hairline + `caption/t1` as `Chip`, proper `home.streakA11y` label) opening the same sheet; the shared `Chip` kit was left untouched (parallel mode). Séance hub needed no edit: native large title via `nativeHeaderOptions`, no in-content title (`Screen title=` is ignored since H-013).
+- `bun run check` green (tsc + eslint 0 warnings, 664 pass / 0 fail). // TODO(visual): confirm the header pill spacing/collapse against the Profil gear on device.
