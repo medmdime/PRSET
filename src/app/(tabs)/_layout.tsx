@@ -6,12 +6,16 @@ import { View, StyleSheet } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { AppTabBar } from '@/components/navigation/AppTabBar';
+import { TabBarPresenceContext } from '@/components/navigation/BannerSlot';
 import { WorkoutOverlay } from '@/components/logger/WorkoutOverlay';
 
 export default function TabLayout() {
   const { c } = useTheme();
   const { t } = useTranslation();
+  // I-016: marks the tab subtree so `useBottomInset()` keeps the tab-bar
+  // height here and skips it on pushed screens outside.
   return (
+    <TabBarPresenceContext.Provider value>
     <View style={[styles.fill, { backgroundColor: c.bg }]}>
       <Tabs
         tabBar={(props) => <AppTabBar {...props} />}
@@ -33,6 +37,7 @@ export default function TabLayout() {
           full-screen modal or floating mini card, never a stacked page. */}
       <WorkoutOverlay />
     </View>
+    </TabBarPresenceContext.Provider>
   );
 }
 

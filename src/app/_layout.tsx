@@ -145,7 +145,7 @@ function Root() {
     <BootGate fontsReady={fontsReady}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <ThemeFade />
-      <Stack screenOptions={{ ...nativeHeaders, contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
+      <Stack screenOptions={{ ...nativeHeaders, headerBackTitle: t('common.back'), contentStyle: { backgroundColor: c.bg }, animation: 'default' }}>
         <Stack.Protected guard={onboardingDone}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         </Stack.Protected>
