@@ -292,3 +292,19 @@ T-113 → T-114 → T-115
 | J-007 | Program detail in the native header; header buttons without the odd border | I-009 | XS | done |
 | J-008 | App-wide background: the navigation theme painted white over it | J-001 | XS | done |
 | J-009 | Permissions / import screens painted their own ground; support hero nappe and ✕ removed | J-001, J-005, J-008 | XS | done |
+
+## E16 · Device feedback round 3 (2026-09-05)
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| K-001 | Frequency step: drop the preview chart, smaller number that never clips | J-004 | XS | todo |
+| K-002 | Done screen: no more canvas, no white disc | J-001 | XS | todo |
+| K-003 | App background: no gap at the edges during the drift | J-008 | XS | doing |
+| K-004 | Floating logger: transform-based presentation on the UI thread | I-019 | M | todo |
+| K-005 | Never crash when the dev client lacks a native module; dev banner | H-010 | XS | todo |
+| K-006 | Logger keyboard: a way to close it, and faster | G-067, I-003 | S | todo |
+| K-007 | Set row fits 393 pt, red trash on swipe, native set-type menu | I-006, I-008 | S | todo |
+| K-009 | Confirmations are native alerts | — | S | todo |
+| K-010 | Accueil, Routines, Exercices: list-driven native large titles | H-021, J-006 | M | todo |
+| K-011 | Tab bar: no material, a soft gradient fading upward | I-010 | XS | todo |
+| K-012 | Profil charts: labels overlap on duration and repetitions | I-012 | S | todo |
