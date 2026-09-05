@@ -1,6 +1,6 @@
 # J-003 · Questionnaire: level and goal need a choice to continue (« Passer » stays)
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E15 Device feedback round 2 (2026-09-05)
 - **Depends on:** H-008
 - **Spec:** `specs/01` §0.8, `docs/screens/01-onboarding.md`

@@ -8,6 +8,7 @@ import { FrequencyStep } from '@/components/onboarding/FrequencyStep';
 import { GoalsStep } from '@/components/onboarding/GoalsStep';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { UnitsStep } from '@/components/onboarding/UnitsStep';
+import { canContinueStep } from '@/domain/onboarding';
 import { useSettings } from '@/store/settings';
 
 type QStep = 1 | 2 | 3 | 4;
@@ -25,6 +26,11 @@ export default function QuestionnaireScreen() {
   const params = useLocalSearchParams<{ step?: string }>();
   const step = parseStep(Array.isArray(params.step) ? params.step[0] : params.step);
   const set = useSettings((s) => s.set);
+  const experience = useSettings((s) => s.experience);
+  const goals = useSettings((s) => s.goals);
+  const weightUnit = useSettings((s) => s.weightUnit);
+  const distanceUnit = useSettings((s) => s.distanceUnit);
+  const lengthUnit = useSettings((s) => s.lengthUnit);
 
   useEffect(() => {
     const prev = useSettings.getState().onboardingStep;
@@ -58,6 +64,11 @@ export default function QuestionnaireScreen() {
       progress={step / 4}
       primaryTitle={t('common.continue')}
       onPrimary={goNext}
+      primaryDisabled={
+        step === 2 || step === 3
+          ? !canContinueStep(step, { experience, goals, units: { weightUnit, distanceUnit, lengthUnit } })
+          : undefined
+      }
       secondaryTitle={step === 2 || step === 3 ? t('common.skip') : undefined}
       onSecondary={step === 2 || step === 3 ? goNext : undefined}
     >
