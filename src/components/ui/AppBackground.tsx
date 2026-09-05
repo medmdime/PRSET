@@ -27,7 +27,9 @@ import { EASE_IN_OUT } from '@/theme/motion';
 
 /** One drift loop (there and back), board pace: very slow. */
 const DRIFT_MS = 45000;
-const DRIFT_SCALE = 1.06;
+/** K-003: the image is always over-scaled so the ±DRIFT_SHIFT translation never uncovers an edge (393 × 0.06 ≈ 24 pt > 10). */
+const DRIFT_BASE_SCALE = 1.06;
+const DRIFT_SCALE = 1.1;
 const DRIFT_SHIFT = 10;
 
 export function AppBackground() {
@@ -49,7 +51,7 @@ export function AppBackground() {
       transform: [
         { translateX: -DRIFT_SHIFT + 2 * DRIFT_SHIFT * p },
         { translateY: DRIFT_SHIFT * (0.5 - p) },
-        { scale: 1 + (DRIFT_SCALE - 1) * p },
+        { scale: DRIFT_BASE_SCALE + (DRIFT_SCALE - DRIFT_BASE_SCALE) * p },
       ],
     };
   });
