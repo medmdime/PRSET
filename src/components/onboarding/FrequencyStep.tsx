@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { FrequencyPreview } from '@/components/onboarding/FrequencyPreview';
 import { Text } from '@/components/ui/Text';
 import { haptics } from '@/lib/haptics';
 import { useSettings } from '@/store/settings';
@@ -46,7 +45,7 @@ function GoalChip({ n, selected, onPick }: { n: number; selected: boolean; onPic
   );
 }
 
-/** Questionnaire step 4 · weekly goal 1–7 (required) as 7 chips + chart preview. */
+/** Questionnaire step 4 · weekly goal 1–7 (required) as 7 chips. */
 export function FrequencyStep() {
   const { t } = useTranslation();
   const weeklyGoal = useSettings((s) => s.weeklyGoal);
@@ -60,7 +59,7 @@ export function FrequencyStep() {
       <Text variant="caption" tone="t3">
         {t('onboarding.q.frequency.subtitle')}
       </Text>
-      <Text variant="numXl" align="center" style={styles.bigNumber}>
+      <Text variant="display" tabular align="center" style={styles.bigNumber}>
         {weeklyGoal}
       </Text>
       <Text variant="micro" tone="t3" align="center">
@@ -71,14 +70,15 @@ export function FrequencyStep() {
           <GoalChip key={n} n={n} selected={n === weeklyGoal} onPick={(v) => set({ weeklyGoal: v })} />
         ))}
       </View>
-      <FrequencyPreview goal={weeklyGoal} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { gap: space.md },
-  bigNumber: { fontSize: 96, lineHeight: 82, letterSpacing: -3.84 },
+  // 64 pt Cabinet Grotesk with a 72 pt line box: the ascender/descender
+  // never exceed the em, so digits (e.g. « 4 ») cannot clip.
+  bigNumber: { fontSize: 64, lineHeight: 72, letterSpacing: -1.28 },
   chips: { flexDirection: 'row', gap: space.sm, justifyContent: 'space-between' },
   chip: {
     flex: 1,
