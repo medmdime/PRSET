@@ -46,6 +46,7 @@ export function WorkoutOverlay() {
   const miniBottom = TAB_BAR_HEIGHT + insets.bottom + space.sm;
   const miniTop = screenH - miniBottom - MINI_HEIGHT;
 
+  const veilStyle = useAnimatedStyle(() => ({ opacity: 1 - live.get() }));
   const animatedStyle = useAnimatedStyle(() => {
     const v = live.get();
     return {
@@ -54,7 +55,6 @@ export function WorkoutOverlay() {
       left: interpolate(v, [0, 1], [space.md, 0]),
       right: interpolate(v, [0, 1], [space.md, 0]),
       borderRadius: interpolate(v, [0, 1], [radius.card, 0]),
-      backgroundColor: interpolateColor(v, [0, 1], [c.s2, c.bg]),
       borderColor: interpolateColor(v, [0, 1], [c.line, c.bg]),
     };
   });
@@ -84,7 +84,9 @@ export function WorkoutOverlay() {
   if (!isPresented) return null;
 
   return (
-    <Animated.View style={[styles.overlay, animatedStyle]}>
+    <Animated.View style={[styles.overlay, { backgroundColor: c.bg }, animatedStyle]}>
+      {/* I-017: the dark `s2` token is a translucent veil meant to sit on `bg` — layered here so the mini card is opaque over content. */}
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.s2 }, veilStyle]} />
       {mini ? (
         <MiniWorkoutRow onPress={present} />
       ) : (

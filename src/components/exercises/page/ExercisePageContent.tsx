@@ -120,15 +120,6 @@ export function ExercisePageContent({ id }: { id: string }) {
             {t(`muscles.${view.primaryMuscle}`)} · {t(`equipment.${view.equipment}`)} · {t(`measureTypes.${view.measureType}`)}
           </Text>
           <View style={styles.actions}>
-            {showAdd ? (
-              <Button
-                title={t('common.add')}
-                accessibilityLabel={t(routineOpen ? 'exercises.page.addToRoutine' : 'exercises.page.addToWorkout')}
-                variant="secondary"
-                size="sm"
-                onPress={onAdd}
-              />
-            ) : null}
             {view.isCustom ? (
               <MenuView actions={menuActions} onPressAction={onPressMenuAction} shouldOpenOnLongPress={false}>
                 <View style={[styles.more, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
