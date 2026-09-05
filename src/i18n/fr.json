@@ -305,7 +305,8 @@
       "backspace": "effacer",
       "rpeTitle": "RPE de la série",
       "a11yKey": "Touche {{key}}",
-      "next": "Suivant"
+      "next": "Suivant",
+      "dismiss": "Fermer le clavier"
     },
     "banner": {
       "a11y": "Séance en cours {{title}}, {{time}}, toucher pour reprendre"
@@ -1033,10 +1034,8 @@
         "title": "Combien de séances par semaine ?",
         "unit_one": "séance par semaine",
         "unit_other": "séances par semaine",
-        "previewTitle": "Aperçu de ton graphique",
         "a11y": "Objectif : {{count}} séances par semaine",
-        "subtitle": "C'est l'objectif de ton graphique « Séances par semaine » — et la base de ton streak. Modifiable à tout moment.",
-        "previewCaption": "{{count}} séances cochées sur 7 jours"
+        "subtitle": "C'est l'objectif de ton graphique « Séances par semaine » — et la base de ton streak. Modifiable à tout moment."
       }
     },
     "permissions": {

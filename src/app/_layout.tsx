@@ -9,7 +9,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PermissionHost } from '@/components/permissions/PermissionExplainer';
-import { DialogHost } from '@/components/ui/ConfirmDialog';
 import { AppBackground } from '@/components/ui/AppBackground';
 import { Text } from '@/components/ui/Text';
 import { ToastHost } from '@/components/ui/Toast';
@@ -229,7 +228,6 @@ function Root() {
         </Stack>
       </NavigationTheme>
       <ToastHost />
-      <DialogHost />
       <PermissionHost />
     </BootGate>
   );

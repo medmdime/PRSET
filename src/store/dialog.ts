@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { Alert } from 'react-native';
 
 export interface ConfirmOptions {
   title: string;
@@ -11,31 +11,36 @@ export interface ConfirmOptions {
   secondary?: { label: string; onPress?: () => void };
 }
 
-interface DialogState {
-  current: (ConfirmOptions & { resolve: (v: boolean | 'secondary') => void }) | null;
-  confirm: (opts: ConfirmOptions) => Promise<boolean | 'secondary'>;
-  resolve: (v: boolean | 'secondary') => void;
-  dismiss: () => void;
-}
-
-export const useDialogStore = create<DialogState>((set, get) => ({
-  current: null,
-  confirm: (opts) =>
-    new Promise<boolean | 'secondary'>((resolve) => {
-      set({ current: { ...opts, resolve } });
-    }),
-  resolve: (v) => {
-    const cur = get().current;
-    if (cur) cur.resolve(v);
-    set({ current: null });
-  },
-  dismiss: () => {
-    const cur = get().current;
-    if (cur) cur.resolve(false);
-    set({ current: null });
-  },
-}));
-
+/**
+ * Native confirmation alert (K-009). Same promise contract as the former
+ * JS overlay so no call site changes: resolves `true` on confirm,
+ * `'secondary'` on the optional third button, `false` on cancel/dismiss.
+ */
 export function confirm(opts: ConfirmOptions): Promise<boolean | 'secondary'> {
-  return useDialogStore.getState().confirm(opts);
+  return new Promise<boolean | 'secondary'>((resolve) => {
+    Alert.alert(
+      opts.title,
+      opts.body,
+      [
+        { text: opts.cancelLabel ?? 'Annuler', style: 'cancel', onPress: () => resolve(false) },
+        ...(opts.secondary
+          ? [
+              {
+                text: opts.secondary.label,
+                onPress: () => {
+                  opts.secondary?.onPress?.();
+                  resolve('secondary' as const);
+                },
+              },
+            ]
+          : []),
+        {
+          text: opts.confirmLabel,
+          style: opts.destructive ? 'destructive' : 'default',
+          onPress: () => resolve(true),
+        },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
+  });
 }

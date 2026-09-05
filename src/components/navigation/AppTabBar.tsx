@@ -1,7 +1,7 @@
-import { BlurView } from 'expo-blur';
 import React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { haptics } from '@/lib/haptics';
 import { TAB_BAR_HEIGHT } from '@/store/ui';
@@ -27,39 +27,36 @@ function routeToIconName(routeName: string): TabIconName {
   return base as TabIconName;
 }
 
-// I-010: iOS 26+ renders tab chrome as glass — ultra-thin material reads like
-// the native header; older iOS keeps the chrome material.
-const IOS_MAJOR = Platform.OS === 'ios' ? parseInt(String(Platform.Version), 10) : 0;
-const USE_ULTRA_THIN = Platform.OS === 'ios' && IOS_MAJOR >= 26;
-
 export function AppTabBar(props: Record<string, unknown>) {
   const { state, descriptors, navigation } = props as unknown as {
     state: TabBarState;
     descriptors: TabBarDescriptors;
     navigation: TabBarNavigation;
   };
-  const { c, scheme, a11y } = useTheme();
+  const { c, a11y } = useTheme();
   const insets = useSafeAreaInsets();
   const reduceTransparency = a11y.reduceTransparency;
   const height = TAB_BAR_HEIGHT + insets.bottom;
-  // I-010: transparent blurred surface only — no top rule, no border, no
-  // shadow. The native material does the blur; the `chrome` veil stays thin
-  // so content shows through. The centre disc keeps its own elevation
-  // (shadows.tabDisc in TabCenterButton).
-  const blurTint = USE_ULTRA_THIN
-    ? scheme === 'light'
-      ? 'systemUltraThinMaterialLight'
-      : 'systemUltraThinMaterialDark'
-    : scheme === 'light'
-      ? 'systemChromeMaterialLight'
-      : 'systemChromeMaterialDark';
+  // K-011: no material — a soft vertical gradient fading upward (transparent
+  // at the top edge to `c.bg` at 78 % at the bottom). Icons/labels sit on
+  // top; the centre disc keeps its own elevation. Reduce Transparency keeps
+  // a solid `c.bg`.
 
   return (
-    <View style={[styles.container, { height, backgroundColor: reduceTransparency ? c.bg : c.chrome }]}>
+    <View style={[styles.container, { height, backgroundColor: reduceTransparency ? c.bg : 'transparent' }]}>
       {!reduceTransparency ? (
-        <BlurView tint={blurTint} intensity={24} blurMethod="dimezisBlurView" style={StyleSheet.absoluteFill} />
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Svg width="100%" height="100%">
+            <Defs>
+              <LinearGradient id="tabBarFade" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={c.bg} stopOpacity={0} />
+                <Stop offset="1" stopColor={c.bg} stopOpacity={0.78} />
+              </LinearGradient>
+            </Defs>
+            <Rect x={0} y={0} width="100%" height="100%" fill="url(#tabBarFade)" />
+          </Svg>
+        </View>
       ) : null}
-      {!reduceTransparency ? <View style={[StyleSheet.absoluteFill, { backgroundColor: c.chrome }]} /> : null}
       <View style={[styles.row, { paddingBottom: insets.bottom }]}>
         {state.routes.map((route: { key: string; name: string }, index: number) => {
           const isFocused = state.index === index;

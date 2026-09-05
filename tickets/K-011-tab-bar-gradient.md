@@ -1,6 +1,6 @@
 # K-011 · Tab bar: no material, a soft gradient fading upward
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** I-010
 - **Estimate:** XS
@@ -17,9 +17,11 @@ centre disc unchanged. Reduce Transparency keeps a solid `c.bg`.
 
 ## Acceptance criteria
 
-- [ ] `grep -n "BlurView" src/components/navigation/AppTabBar.tsx | wc -l` = 0 and `grep -c "LinearGradient" src/components/navigation/AppTabBar.tsx` ≥ 1.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "BlurView" src/components/navigation/AppTabBar.tsx | wc -l` = 0 and `grep -c "LinearGradient" src/components/navigation/AppTabBar.tsx` ≥ 1.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Replaced BlurView + chrome veil with a react-native-svg vertical gradient (transparent → c.bg at 0.78), following the ExerciseCtaDock/LoggerScrollEdge pattern; container is transparent unless Reduce Transparency (solid c.bg).
+- Centre disc untouched; no token changes (tokens.ts read-only per ticket); no new deps.
+- Gradient softness needs a human eye on device (fade height vs bar height).

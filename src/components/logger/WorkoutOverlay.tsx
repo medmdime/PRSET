@@ -15,13 +15,20 @@ import { TAB_BAR_HEIGHT } from '@/store/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, shadows, space } from '@/theme/tokens';
 
-// I-001: the logger is ONE modal component with two states (Apple Music
-// mini-player pattern). Full = the whole screen (top inset respected, radius
-// 0); mini = a floating 72-pt card, space.md from the screen edges,
-// radius.card, space.sm above the tab bar. `progress` (0 = mini, 1 = full)
-// drives top/bottom/left/right/radius/color; below 0.5 only the compact row
-// is mounted. Tokens carry no `elevation.raised`, so the mini card uses the
-// shared raised shadow (`shadows.tabDisc`).
+// K-004: the logger is ONE modal component with two layers, both driven by
+// `progress` (0 = mini, 1 = full) with transforms only (Apple Music
+// mini-player pattern — never top/left/right/bottom in an animated style,
+// which re-runs layout every frame):
+// (a) the full sheet, absolutely positioned full-screen, with
+// `transform: [{ translateY }, { scale }]` + `borderRadius` derived from
+// progress (1 → identity, 0 → shrunk towards the mini frame); mounted only
+// while progress > 0.02. First presentation slides up from the screen bottom
+// (`presentedOnce` false → translateY from screenH); later expands morph out
+// of the mini card (scale + translateY, radius follows).
+// (b) the mini card at its fixed frame (72-pt card, space.md from the edges,
+// space.sm above the tab bar) with `opacity: 1 − progress`. Tokens carry no
+// `elevation.raised`, so the mini card uses the shared raised shadow
+// (`shadows.tabDisc`). Each layer takes pointerEvents only while visible.
 const MINI_HEIGHT = 72;
 /** Finger travel mapping a full minimise/maximise drag (pt). */
 const DRAG_RANGE = 400;
@@ -29,35 +36,67 @@ const DRAG_RANGE = 400;
 export function WorkoutOverlay() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { height: screenH } = useWindowDimensions();
-  const { progress, present, minimise, isPresented } = useWorkoutPresentation();
+  const { width: screenW, height: screenH } = useWindowDimensions();
+  const { progress, present, minimise, isPresented, presentedOnce } = useWorkoutPresentation();
   // Gesture scratch + a derived mirror of progress for the animated style.
   const dragStart = useSharedValue(1);
   const live = useDerivedValue(() => progress.get());
-  // React-side mirror of the mini/full threshold: the full content is not
-  // mounted in mini (progress < 0.5 → mini row).
+  // React-side mirrors of the progress thresholds: pointer-events follow the
+  // mini/full half-point, while the full layer stays mounted until it has
+  // shrunk to the mini card (progress ≤ 0.02).
   const [mini, setMini] = useState(true);
+  const [showFull, setShowFull] = useState(false);
   useAnimatedReaction(
     () => progress.get() < 0.5,
     (isMini, prev) => {
       if (prev === null || isMini !== prev) scheduleOnRN(setMini, isMini);
     },
   );
+  useAnimatedReaction(
+    () => progress.get() > 0.02,
+    (visible, prev) => {
+      if (prev === null || visible !== prev) scheduleOnRN(setShowFull, visible);
+    },
+  );
+  // The first slide-up ends at full with the flag still false (both mappings
+  // are identity at 1, so flipping here is seamless); every later expand
+  // morphs out of the mini card instead.
+  const markPresented = () => {
+    presentedOnce.set(true);
+  };
+  useAnimatedReaction(
+    () => progress.get() >= 0.99,
+    (isFull, prev) => {
+      if (isFull && isFull !== prev) scheduleOnRN(markPresented);
+    },
+  );
 
   const miniBottom = TAB_BAR_HEIGHT + insets.bottom + space.sm;
   const miniTop = screenH - miniBottom - MINI_HEIGHT;
+  // Collapsed pose of the full sheet: uniform width match with the mini card,
+  // centred on the mini frame (translate first, then scale — skill order).
+  const fullH = screenH - insets.top;
+  const collapsedScale = (screenW - space.md * 2) / screenW;
+  const collapsedY = miniTop + MINI_HEIGHT / 2 - (insets.top + fullH / 2);
 
-  const veilStyle = useAnimatedStyle(() => ({ opacity: 1 - live.get() }));
-  const animatedStyle = useAnimatedStyle(() => {
+  const fullStyle = useAnimatedStyle(() => {
     const v = live.get();
+    const translateY = presentedOnce.get()
+      ? interpolate(v, [0, 1], [collapsedY, 0])
+      : interpolate(v, [0, 1], [screenH, 0]);
+    const scale = presentedOnce.get() ? interpolate(v, [0, 1], [collapsedScale, 1]) : 1;
     return {
-      top: interpolate(v, [0, 1], [miniTop, insets.top]),
-      bottom: interpolate(v, [0, 1], [miniBottom, 0]),
-      left: interpolate(v, [0, 1], [space.md, 0]),
-      right: interpolate(v, [0, 1], [space.md, 0]),
+      transform: [{ translateY }, { scale }],
       borderRadius: interpolate(v, [0, 1], [radius.card, 0]),
       borderColor: interpolateColor(v, [0, 1], [c.line, c.bg]),
     };
+  });
+  const miniStyle = useAnimatedStyle(() => {
+    const v = live.get();
+    // The mini row cross-fades in while the sheet shrinks onto it, sinking
+    // slightly as the full state takes over.
+    const translateY = interpolate(v, [0, 1], [0, 12]);
+    return { opacity: 1 - v, transform: [{ translateY }] };
   });
 
   // A pan on the grabber strip (top of the full state) drags progress down,
@@ -91,33 +130,61 @@ export function WorkoutOverlay() {
 
   return (
     // J-001: the full state is transparent with its own background copy; the
-    // mini card stays opaque over the tab content.
-    <Animated.View style={[styles.overlay, { backgroundColor: mini ? c.bg : 'transparent' }, animatedStyle]}>
-      {mini ? null : <AppBackground />}
-      {/* I-017: the dark `s2` token is a translucent veil meant to sit on `bg` — layered here so the mini card is opaque over content. */}
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.s2 }, veilStyle]} />
-      {mini ? (
+    // mini card stays opaque (c.bg + the dark `s2` veil, translucent by design
+    // — layered here so the mini card is opaque over content) over the tab content.
+    <View pointerEvents="box-none" style={styles.host}>
+      {showFull ? (
+        <Animated.View pointerEvents={mini ? 'none' : 'auto'} style={[styles.fullLayer, { top: insets.top }, fullStyle]}>
+          <AppBackground />
+          <View style={styles.full}>
+            <LoggerScreenContent />
+            <GestureDetector gesture={pan}>
+              <View style={styles.grabberHit}>
+                <View style={[styles.grabber, { backgroundColor: c.t4 }]} />
+              </View>
+            </GestureDetector>
+          </View>
+        </Animated.View>
+      ) : null}
+      <Animated.View
+        pointerEvents={mini ? 'auto' : 'none'}
+        style={[styles.miniLayer, { top: miniTop, backgroundColor: c.bg, borderColor: c.line }, miniStyle]}
+      >
+        {/* I-017: the dark `s2` token is a translucent veil meant to sit on `bg` — layered here so the mini card is opaque over content. */}
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.s2 }]} />
         <MiniWorkoutRow onPress={present} />
-      ) : (
-        <View style={styles.full}>
-          <LoggerScreenContent />
-          <GestureDetector gesture={pan}>
-            <View style={styles.grabberHit}>
-              <View style={[styles.grabber, { backgroundColor: c.t4 }]} />
-            </View>
-          </GestureDetector>
-        </View>
-      )}
-    </Animated.View>
+      </Animated.View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  host: {
     position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     zIndex: 10,
+  },
+  fullLayer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 1,
     overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth,
+  },
+  miniLayer: {
+    position: 'absolute',
+    left: space.md,
+    right: space.md,
+    height: MINI_HEIGHT,
+    zIndex: 2,
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.card,
     boxShadow: shadows.tabDisc,
   },
   full: { flex: 1 },

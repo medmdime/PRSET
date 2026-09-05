@@ -7,10 +7,9 @@ import { Bar, CartesianChart, useChartPressState } from 'victory-native';
 
 import InterRegular from '@/assets/fonts/Inter-Regular.ttf';
 import { Text } from '@/components/ui/Text';
-import { chartLayout } from '@/domain/charts';
+import { CHART_LABEL_MIN_GAP, chartLayout, pickLabelIndexes } from '@/domain/charts';
 import { useTheme } from '@/theme/ThemeProvider';
 
-import { xTicks } from './period';
 import { Tooltip, useChartTooltip, type PressCursorState } from './Tooltip';
 
 export interface BarDatum {
@@ -42,7 +41,7 @@ export interface BarChartProps<T extends BarDatum = BarDatum> {
 const ANIM = { type: 'spring', dampingRatio: 1, duration: 400 } as const;
 type Anim = typeof ANIM;
 
-function GoalLine({ y, left, right, top, color, bg, font, label }: { y: number; left: number; right: number; top: number; color: string; bg: string; font: ReturnType<typeof useFont>; label: string }) {
+function GoalLine({ y, dataTop, left, right, top, color, bg, font, label }: { y: number; dataTop: number; left: number; right: number; top: number; color: string; bg: string; font: ReturnType<typeof useFont>; label: string }) {
   const path = useMemo(() => {
     const b = Skia.PathBuilder.Make();
     b.moveTo(left, y);
@@ -50,13 +49,15 @@ function GoalLine({ y, left, right, top, color, bg, font, label }: { y: number; 
     return b.build();
   }, [left, right, y]);
   const width = font ? font.measureText(label).width : 0;
-  // Right-aligned label above the dotted line on a `c.bg` rect (2-pt padding)
-  // so it stays legible over bars (F-011 §2). Clamped so the pill stays
-  // inside the canvas (I-012): x never left of `left`, pill never above `top`.
+  // Right-aligned label on a `c.bg` rect (2-pt padding) so it stays legible
+  // over bars (F-011 §2). The pill sits above the tallest bar (K-012) and is
+  // clamped so it stays inside the canvas (I-012): x never left of `left`,
+  // pill never above `top`.
   const PAD = 2;
   const textH = font ? font.getSize() + 4 : 0;
   const x = Math.max(left + PAD, right - width - 6);
-  const pillY = Math.max(top, y - 8 - textH - PAD);
+  const anchorY = Math.min(y, dataTop);
+  const pillY = Math.max(top, anchorY - 8 - textH - PAD);
   return (
     <>
       <Path path={path} style="stroke" strokeWidth={1.5} strokeCap="round" color={color}>
@@ -90,8 +91,6 @@ export function BarChart<T extends BarDatum = BarDatum>({ data, goal, formatValu
   const domain = useMemo(() => ({ y: [0, Math.max(maxV, goal ?? 0, 1)] as [number, number] }), [maxV, goal]);
 
   const labelByKey = useMemo(() => new Map(data.map((d) => [d.key, d.label])), [data]);
-  const tickValues = useMemo(() => xTicks(data, 3), [data]);
-  const formatXLabel = useCallback((key: string) => labelByKey.get(key) ?? String(key), [labelByKey]);
 
   const valueLabel = useCallback((v: number) => (formatValue ? formatValue(v) : String(v)), [formatValue]);
 
@@ -104,6 +103,13 @@ export function BarChart<T extends BarDatum = BarDatum>({ data, goal, formatValu
     setContainerWidth(e.nativeEvent.layout.width);
   }, []);
   const rightInset = chartLayout(containerWidth, data.length).rightInset;
+  // K-012: at most one x label per 56 pt (first, last, evenly spaced) so
+  // labels never overlap on a 393-pt phone.
+  const tickValues = useMemo(
+    () => pickLabelIndexes(data.length, containerWidth, CHART_LABEL_MIN_GAP),
+    [data.length, containerWidth],
+  );
+  const formatXLabel = useCallback((key: string) => labelByKey.get(key) ?? String(key), [labelByKey]);
 
   return (
     <View style={styles.wrap} onLayout={onContainerLayout}>
@@ -119,18 +125,18 @@ export function BarChart<T extends BarDatum = BarDatum>({ data, goal, formatValu
           onChartBoundsChange={(b) => tooltip.bounds.set(b)}
           xAxis={{
             font: axisFont,
-            tickCount: 3,
+            tickCount: Math.max(1, tickValues.length),
             tickValues,
             formatXLabel,
             labelColor: c.t4,
             labelOffset: 4,
             lineWidth: 0,
           }}
-          yAxis={[{ font: null, tickCount: 4, lineColor: c.line, lineWidth: StyleSheet.hairlineWidth }]}
+          yAxis={[{ font: null, tickCount: 3, lineColor: c.line, lineWidth: StyleSheet.hairlineWidth }]}
         >
           {({ points, chartBounds, yScale }) => (
             <>
-              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} top={chartBounds.top} color={c.t2} bg={c.bg} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
+              {goal != null ? <GoalLine y={yScale(goal)} dataTop={yScale(maxV)} left={chartBounds.left} right={chartBounds.right} top={chartBounds.top} color={c.t2} bg={c.bg} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
               <Bar points={points.v} chartBounds={chartBounds} innerPadding={0.4} roundedCorners={{ topLeft: 6, topRight: 6 }} color={c.t1} animate={animate} />
               <Bar points={points.vdim} chartBounds={chartBounds} innerPadding={0.4} roundedCorners={{ topLeft: 6, topRight: 6 }} color={c.t1} opacity={0.35} animate={animate} />
               {data.map((d, i) => {
