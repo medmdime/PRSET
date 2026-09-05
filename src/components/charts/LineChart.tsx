@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { enUS, fr } from 'date-fns/locale';
 import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +27,7 @@ import {
 
 import InterRegular from '@/assets/fonts/Inter-Regular.ttf';
 import { Text } from '@/components/ui/Text';
+import { chartLayout } from '@/domain/charts';
 import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
 import { withAlpha } from '@/theme/tokens';
@@ -83,7 +84,7 @@ function AreaGradient({ points, chartBounds, color, animate }: { points: PointsA
   );
 }
 
-function GoalLine({ y, left, right, color, font, label }: { y: number; left: number; right: number; color: string; font: ReturnType<typeof useFont>; label: string }) {
+function GoalLine({ y, left, right, top, color, font, label }: { y: number; left: number; right: number; top: number; color: string; font: ReturnType<typeof useFont>; label: string }) {
   const path = useMemo(() => {
     const b = Skia.PathBuilder.Make();
     b.moveTo(left, y);
@@ -91,12 +92,15 @@ function GoalLine({ y, left, right, color, font, label }: { y: number; left: num
     return b.build();
   }, [left, right, y]);
   const width = font ? font.measureText(label).width : 0;
+  // Clamped so the goal pill stays inside the canvas (I-012).
+  const x = font ? Math.max(left + 2, right - width - 6) : right;
+  const pillY = Math.max(top, y - 8 - (font ? font.getSize() + 4 : 0) - 2);
   return (
     <>
       <Path path={path} style="stroke" strokeWidth={1.5} strokeCap="round" color={color}>
         <DashPathEffect intervals={[4, 4]} />
       </Path>
-      {font ? <SkiaText x={right - width - 6} y={y - 8} text={label} font={font} color={color} /> : null}
+      {font ? <SkiaText x={x} y={pillY + font.getSize() + 6} text={label} font={font} color={color} /> : null}
     </>
   );
 }
@@ -174,9 +178,18 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
     [locale, t],
   );
 
+  // I-012: the chart sizes from its own container, never from the window.
+  // Initial width 0 → render nothing until measured so the first frame never
+  // draws a wrong-width canvas.
+  const [containerWidth, setContainerWidth] = useState(0);
+  const onContainerLayout = useCallback((e: LayoutChangeEvent) => {
+    setContainerWidth(e.nativeEvent.layout.width);
+  }, []);
+
   if (sparkline) {
     return (
-      <View style={{ height }}>
+      <View style={{ height }} onLayout={onContainerLayout}>
+        {containerWidth > 0 ? (
         <CartesianChart
           data={rows}
           xKey="t"
@@ -191,18 +204,24 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
             </>
           )}
         </CartesianChart>
+        ) : null}
       </View>
     );
   }
 
+  // I-012: the right domain padding reserves at least half an x-axis label so
+  // the last point / label stays inside the card.
+  const rightInset = chartLayout(containerWidth, data.length).rightInset;
+
   return (
-    <View style={styles.wrap}>
+    <View style={styles.wrap} onLayout={onContainerLayout}>
       <View style={{ height }}>
+        {containerWidth > 0 ? (
         <CartesianChart
           data={rows}
           xKey="t"
           yKeys={yKeys}
-          domainPadding={{ left: 24, right: 24, top: 16, bottom: 16 }}
+          domainPadding={{ left: 24, right: Math.max(24, rightInset), top: 16, bottom: 16 }}
           chartPressState={state}
           onChartBoundsChange={(b) => tooltip.bounds.set(b)}
           xAxis={{
@@ -219,7 +238,7 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
         >
           {({ points, chartBounds, yScale }) => (
             <>
-              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} color={c.t3} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
+              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} top={chartBounds.top} color={c.t3} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
               <AreaGradient points={points.v} chartBounds={chartBounds} color={c.t1} animate={animate} />
               <ChartLine points={points.v} curveType="natural" strokeWidth={2.5} strokeCap="round" strokeJoin="round" color={c.t1} animate={animate} />
               {showMovingAverage ? <Scatter points={points.raw} radius={3} color={withAlpha(c.t4, 0.4)} animate={animate} /> : null}
@@ -227,6 +246,7 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
             </>
           )}
         </CartesianChart>
+        ) : null}
         {isActive && tooltip.active ? (
           <Animated.View pointerEvents="box-none" onLayout={tooltip.onTooltipLayout} style={[styles.tooltip, tooltip.style]}>
             <Tooltip

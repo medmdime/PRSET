@@ -1,10 +1,11 @@
 // Routine import sheet (spec 04 §4.5, ticket G-033): modal route reached
 // through `prset://routine/import?d=…` or a `.prset-routine.json` file
-// (`fileUri`). Sheet chrome (handle, radius.sheet, c.s2) with ✕ dismiss;
-// « Ajouter » creates an independent copy and lands on the new routine.
-// Invalid content shows a message, never a crash.
+// (`fileUri`). I-009: the native header carries the title + ✕ (the native
+// grabber replaces the custom handle); « Ajouter » creates an independent
+// copy and lands on the new routine. Invalid content shows a message,
+// never a crash.
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { File } from 'expo-file-system';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,22 +27,28 @@ const PREVIEW_LINES = 8;
 
 type State = { status: 'loading' } | { status: 'invalid' } | { status: 'ready'; file: RoutineFile; unknown: number };
 
-/** Sheet chrome shared by the three states: handle + hSm title + ✕ (common.close). */
+/** Sheet body shared by the three states; the title + ✕ live in the native header. */
 function ImportSheet({ children }: { children: React.ReactNode }) {
-  const { t } = useTranslation();
   const { c } = useTheme();
-  const router = useRouter();
   return (
     <Screen style={[styles.sheet, { backgroundColor: c.s2, borderColor: c.line }]}>
-      <View style={[styles.handle, { backgroundColor: c.t4 }]} />
-      <View style={styles.header}>
-        <Text variant="hSm" style={styles.title}>
-          {t('routines.share.importTitle')}
-        </Text>
-        <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
-      </View>
       {children}
     </Screen>
+  );
+}
+
+/** I-009: native header (compact) with the close button. */
+function ImportHeader() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <Stack.Screen
+      options={{
+        title: t('routines.share.importTitle'),
+        headerLargeTitle: false,
+        headerLeft: () => <IconButton icon="close" label={t('common.close')} variant="header" onPress={() => router.back()} />,
+      }}
+    />
   );
 }
 
@@ -75,22 +82,28 @@ export default function RoutineImportScreen() {
 
   if (state.status === 'loading') {
     return (
-      <ImportSheet>
-        <Text variant="body" tone="t3">
-          {t('common.loading')}
-        </Text>
-      </ImportSheet>
+      <>
+        <ImportHeader />
+        <ImportSheet>
+          <Text variant="body" tone="t3">
+            {t('common.loading')}
+          </Text>
+        </ImportSheet>
+      </>
     );
   }
 
   if (state.status === 'invalid') {
     return (
-      <ImportSheet>
-        <Text variant="body" tone="t2">
-          {t('routines.share.invalidFile')}
-        </Text>
-        <Button title={t('common.cancel')} variant="ghost" onPress={() => router.back()} />
-      </ImportSheet>
+      <>
+        <ImportHeader />
+        <ImportSheet>
+          <Text variant="body" tone="t2">
+            {t('routines.share.invalidFile')}
+          </Text>
+          <Button title={t('common.cancel')} variant="ghost" onPress={() => router.back()} />
+        </ImportSheet>
+      </>
     );
   }
 
@@ -100,8 +113,10 @@ export default function RoutineImportScreen() {
   const hidden = file.routine.exercises.length - shown.length;
 
   return (
-    <ImportSheet>
-      <Card>
+    <>
+      <ImportHeader />
+      <ImportSheet>
+        <Card>
         <Text variant="hSm">{file.routine.title}</Text>
         {file.routine.sharedBy ? (
           <Text variant="caption" tone="t3">
@@ -145,15 +160,13 @@ export default function RoutineImportScreen() {
         }}
       />
       <Button title={t('common.cancel')} variant="ghost" onPress={() => router.back()} />
-    </ImportSheet>
+      </ImportSheet>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderWidth: StyleSheet.hairlineWidth },
-  handle: { width: 36, height: 4, borderRadius: radius.pill, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  title: { flex: 1 },
   list: { gap: space.xs, marginTop: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   name: { flex: 1 },

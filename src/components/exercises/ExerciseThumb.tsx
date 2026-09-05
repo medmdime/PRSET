@@ -77,7 +77,8 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
     timer.current = setTimeout(() => setPlaying(false), GIF_PLAY_MS)
   }
 
-  const onImageError = () => {
+  const onImageError = (uri: string | null) => (event: { error: string }) => {
+    if (__DEV__) console.warn('[media]', uri, event.error)
     failed.add(key)
     setError(true)
   }
@@ -94,33 +95,36 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
         <>
           <Image
             source={{ uri: frames[0] }}
-            cachePolicy="disk"
+            cachePolicy="memory-disk"
+            priority="low"
             contentFit="cover"
-            transition={200}
+            transition={150}
             recyclingKey={key}
             style={[StyleSheet.absoluteFill, { borderRadius: radius.md }]}
-            onError={onImageError}
+            onError={onImageError(frames[0])}
           />
           <AnimatedImage
             source={{ uri: frames[1] }}
-            cachePolicy="disk"
+            cachePolicy="memory-disk"
+            priority="low"
             contentFit="cover"
-            transition={200}
+            transition={150}
             recyclingKey={`${key}:1`}
             style={[StyleSheet.absoluteFill, { borderRadius: radius.md }, frameStyle]}
-            onError={onImageError}
+            onError={onImageError(frames[1])}
           />
         </>
       ) : uri ? (
         <Image
           source={{ uri }}
-          cachePolicy="disk"
+          cachePolicy="memory-disk"
+          priority="low"
           contentFit="cover"
-          transition={playing ? 150 : 200}
+          transition={150}
           recyclingKey={key}
           autoplay={playing}
           style={[StyleSheet.absoluteFill, { borderRadius: radius.md }]}
-          onError={onImageError}
+          onError={onImageError(uri)}
         />
       ) : null}
     </>

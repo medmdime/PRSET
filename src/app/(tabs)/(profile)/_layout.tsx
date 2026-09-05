@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { IconButton } from '@/components/ui/IconButton';
 import { useTheme } from '@/theme/ThemeProvider';
-import { fonts } from '@/theme/tokens';
-import { headerBlur } from '@/components/navigation/native-header';
+import { nativeHeaderOptions } from '@/components/navigation/native-header';
 
 /** Profile tab stack (H-013): native large title + the settings gear as a header button. */
 export default function ProfileTabLayout() {
@@ -15,23 +14,13 @@ export default function ProfileTabLayout() {
   const onSettings = useCallback(() => router.push('/settings'), [router]);
   return (
     <Stack
-      screenOptions={{
-        headerTransparent: true,
-        ...headerBlur(scheme),
-        headerTintColor: c.t1,
-        headerBackButtonDisplayMode: 'minimal',
-        headerLargeTitle: true,
-        headerLargeTitleStyle: { fontFamily: fonts.display, fontSize: 34 },
-        headerTitleStyle: { fontFamily: fonts.sansSemiBold, fontSize: 17 },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: c.bg },
-      }}
+      screenOptions={nativeHeaderOptions(c, scheme)}
     >
       <Stack.Screen
         name="profile"
         options={{
           title: t('profile.title'),
-          headerRight: () => <IconButton icon="settings" label={t('profile.settings')} size={36} onPress={onSettings} />,
+          headerRight: () => <IconButton icon="settings" label={t('profile.settings')} size={36} variant="header" onPress={onSettings} />,
         }}
       />
     </Stack>

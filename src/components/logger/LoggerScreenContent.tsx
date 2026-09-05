@@ -1,16 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AppState, BackHandler, StyleSheet, View } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
+import type { SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
-import { ExerciseMenu } from '@/components/logger/ExerciseMenu';
+import { resolveExercise } from '@/catalog/index';
+import { prefetchMediaKey } from '@/lib/media';
 import { LoggerHeader, LoggerScrollEdge } from '@/components/logger/LoggerHeader';
-import { WorkoutMenu } from '@/components/logger/WorkoutMenu';
 import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
 import { LoggerFooter } from '@/components/logger/LoggerFooter';
 import { LoggerExerciseList } from '@/components/logger/LoggerExerciseList';
@@ -30,6 +30,9 @@ import { PlateCalculatorSheet } from '@/components/logger/PlateCalculatorSheet';
 import { StaleWorkoutSheet } from '@/components/logger/StaleWorkoutSheet';
 import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet';
 import { loggerMargin, space } from '@/theme/tokens';
+
+/** Workout ids whose thumbnails were already warmed (I-007: prefetch once per open). */
+const warmedWorkouts = new Set<string>();
 
 // I-001: the body of the former `/logger` route, now rendered inside
 // `WorkoutOverlay` (full state). The route file stays only for deep links.
@@ -70,10 +73,11 @@ export function LoggerScreenContent() {
   // I-001: ✕ minimises to the floating mini card (never abandons); the
   // workout stays active in the store and the overlay takes over.
   const { minimise } = useWorkoutPresentation();
-  const menuRef = useRef<SheetHandle>(null);
-  const exMenuRef = useRef<SheetHandle>(null);
-  const [activeExId, setActiveExId] = useState<string | null>(null);
   const onFinish = useFinishWorkout(workout);
+  // I-006: stable callback so the memoised list footer keeps its props.
+  const handleAddExercise = React.useCallback(() => {
+    router.push({ pathname: '/exercise/pick', params: { mode: 'add' } });
+  }, [router]);
 
   useEffect(() => {
     timerHydrate();
@@ -100,6 +104,18 @@ export function LoggerScreenContent() {
   useEffect(() => {
     if (isPastRequest) pastSheetRef.current?.open();
   }, [isPastRequest]);
+
+  // I-007: warm the disk cache with the thumbnails of the active workout when
+  // the logger opens (best-effort, once per workout — never blocks the UI).
+  useEffect(() => {
+    if (!workout || warmedWorkouts.has(workout.id)) return;
+    warmedWorkouts.add(workout.id);
+    const list = (custom as unknown as typeof exercises.$inferSelect[] | undefined) ?? [];
+    for (const ex of workout.exercises) {
+      const media = resolveExercise(ex.exerciseId, list)?.media;
+      if (media) void prefetchMediaKey(media, false);
+    }
+  }, [workout, custom]);
 
   // Edit mode (T-024): ✕ becomes « Annuler » — a true cancel, the DB rows
   // were never touched (in-memory draft), so leaving discards everything.
@@ -156,7 +172,6 @@ export function LoggerScreenContent() {
           onTitleChange={setTitle}
           onClose={isEdit ? () => void onCancelEdit() : onMinimise}
           onFinish={onFinish}
-          onMenu={() => menuRef.current?.present()}
           cancelTitle={isEdit ? t('workout.edit.cancel') : undefined}
           finishTitle={isEdit ? t('workout.edit.save') : undefined}
         />
@@ -176,10 +191,7 @@ export function LoggerScreenContent() {
         locale={locale}
         keyboardVisible={keyboardVisible}
         panelHeight={panelHeight}
-        onMenu={(workoutExerciseId) => {
-          setActiveExId(workoutExerciseId);
-          exMenuRef.current?.present();
-        }}
+        onAddExercise={handleAddExercise}
       />
       {supersetPick ? (
         <View style={styles.pickDock}>
@@ -199,19 +211,11 @@ export function LoggerScreenContent() {
           />
         </View>
       ) : (
-        <LoggerFooter onAddExercise={() => router.push({ pathname: '/exercise/pick', params: { mode: 'add' } })} />
+        <LoggerFooter />
       )}
       <NumericKeyboard />
       <PlateCalculatorSheet />
       <StaleWorkoutSheet ref={staleRef} startedAt={workout.startedAt} />
-      <Sheet ref={menuRef} snapPoints={['50%']}>
-        <WorkoutMenu onClose={() => menuRef.current?.dismiss()} />
-      </Sheet>
-      <Sheet ref={exMenuRef} snapPoints={['60%']}>
-        {activeExId ? (
-          <ExerciseMenu key={activeExId} workoutExerciseId={activeExId} exerciseId={workout.exercises.find((e) => e.id === activeExId)?.exerciseId ?? ''} onClose={() => exMenuRef.current?.dismiss()} />
-        ) : null}
-      </Sheet>
     </View>
   );
 }

@@ -9,6 +9,11 @@ export function fedbBaseUrl(): string {
   return process.env.EXPO_PUBLIC_MEDIA_BASE_URL ?? FEDB_RAW_BASE;
 }
 
+/** Base URL for `gv:` keys — override with a CDN mirror when licensed media exists. */
+export function gvBaseUrl(): string {
+  return process.env.EXPO_PUBLIC_MEDIA_BASE_URL ?? GV_RAW_BASE;
+}
+
 /** True when the catalogue media key points at a free-exercise-db exercise. */
 export function isFedbKey(key: string | null): key is `fedb:${string}` {
   return key != null && key.startsWith('fedb:');
@@ -37,7 +42,10 @@ export function mediaFrames(key: string | null): [string, string] | null {
  * - `fedb:<id>` → free-exercise-db frame 0 (`thumb`) or frame 1 (`gif`).
  * - `gv:<id>-<media_id>` → exercises-dataset file on GitHub raw: the animated
  *   GIF (`videos/…gif`) or its JPG still (`images/…jpg`). Media © Gym visual.
+ *   The id is percent-encoded so keys with spaces still produce a valid URL
+ *   (GitHub paths are case-sensitive — uppercase is preserved).
  * - legacy keys keep the old CDN layout.
+ * - unknown `scheme:` prefixes and blank keys → null (initials tile).
  * - `EXPO_PUBLIC_MEDIA_BASE_URL` overrides the remote base (self-hosted mirror).
  */
 export function mediaUrl(key: string | null, kind: 'thumb' | 'gif' = 'gif'): string | null {
@@ -47,10 +55,15 @@ export function mediaUrl(key: string | null, kind: 'thumb' | 'gif' = 'gif'): str
   if (frames) return kind === 'thumb' ? frames[0] : frames[1];
   if (key.startsWith('gv:')) {
     const id = key.slice(3)
-    if (!id) return null
-    const base = process.env.EXPO_PUBLIC_MEDIA_BASE_URL ?? GV_RAW_BASE
-    return kind === 'thumb' ? `${base}/images/${id}.jpg` : `${base}/videos/${id}.gif`
+    if (!id.trim()) return null
+    const base = gvBaseUrl()
+    const enc = encodeURIComponent(id)
+    return kind === 'thumb' ? `${base}/images/${enc}.jpg` : `${base}/videos/${enc}.gif`
   }
+  // Unknown `scheme:` prefix (typo, future key family): no URL to try, so the
+  // caller renders the initials tile instead of a broken CDN request (I-007).
+  if (key.includes(':')) return null
+  if (!key.trim()) return null
   const base = process.env.EXPO_PUBLIC_MEDIA_BASE_URL ?? 'https://media.prset.app/exercises'
   return `${base}/${key}${kind === 'thumb' ? '-thumb.jpg' : '.gif'}`
 }
@@ -98,16 +111,16 @@ export async function clearMediaCache(): Promise<void> {
 export async function prefetchMediaKey(key: string | null, both = false): Promise<void> {
   try {
     const frames = mediaFrames(key);
-    const urls = frames
+    const urls: (string | null)[] = frames
       ? (both ? [...frames] : [frames[0]!])
       : both && isGvKey(key)
-        ? [mediaUrl(key, 'thumb')!, mediaUrl(key, 'gif')!]
-        : mediaUrl(key, 'thumb')
-          ? [mediaUrl(key, 'thumb')!]
-          : [];
-    if (urls.length === 0) return;
+        ? [mediaUrl(key, 'thumb'), mediaUrl(key, 'gif')]
+        : [mediaUrl(key, 'thumb')];
+    // Drop nulls (unknown keys, I-007) and local files (nothing to fetch).
+    const valid = urls.filter((u): u is string => u != null && !u.startsWith('file://'));
+    if (valid.length === 0) return;
     const { Image } = await import('expo-image');
-    await Image.prefetch(urls, 'disk');
+    await Image.prefetch(valid, 'disk');
   } catch {
     return;
   }

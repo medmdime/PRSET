@@ -21,32 +21,69 @@ import { useLoggerUi } from '@/store/logger-ui';
 import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import type { WorkoutSet } from '@/db/schema';
-import type { MeasureType } from '@/domain/enums';
+import type { MeasureType, SetType } from '@/domain/enums';
 import * as PopoverPrimitive from '@rn-primitives/popover';
 import type { TriggerRef } from '@rn-primitives/popover';
 
-export function SetRow({
-  set,
+export type SetRowField = 'weight' | 'reps' | 'duration' | 'distance' | 'rpe';
+
+// I-006: memoised on primitive props only (plus one stable onFocus ref), so a
+// keystroke re-render of one row never cascades to its siblings. No object
+// props: the store row and its previous/target are flattened by SetTable.
+export const SetRow = React.memo(function SetRow({
+  setId,
+  setType,
+  completed,
+  weightKg,
+  reps,
+  durationS,
+  distanceM,
+  rpe,
   index,
   displayIndex,
   measureType,
-  previous,
-  target,
+  prevWeightKg,
+  prevReps,
+  prevDurationS,
+  prevDistanceM,
+  prevRpe,
+  targetWeightKg,
+  targetRepsMin,
+  targetRepsMax,
+  targetDurationS,
+  targetDistanceM,
+  targetRpe,
   isRecord,
   showRpe,
   onFocus,
   workoutExerciseId,
   setNumber,
 }: {
-  set: WorkoutSet;
+  setId: string;
+  setType: SetType;
+  completed: boolean;
+  weightKg: number | null;
+  reps: number | null;
+  durationS: number | null;
+  distanceM: number | null;
+  rpe: number | null;
   index: number;
   displayIndex: string | number;
   measureType: MeasureType;
-  previous: WorkoutSet | null;
-  target: { weightKg?: number | null; repsMin?: number | null; repsMax?: number | null; durationS?: number | null; distanceM?: number | null; rpe?: number | null } | null;
+  prevWeightKg: number | null;
+  prevReps: number | null;
+  prevDurationS: number | null;
+  prevDistanceM: number | null;
+  prevRpe: number | null;
+  targetWeightKg: number | null;
+  targetRepsMin: number | null;
+  targetRepsMax: number | null;
+  targetDurationS: number | null;
+  targetDistanceM: number | null;
+  targetRpe: number | null;
   isRecord: boolean;
   showRpe: boolean;
-  onFocus: (field: 'weight' | 'reps' | 'duration' | 'distance' | 'rpe') => void;
+  onFocus: (setId: string, field: SetRowField) => void;
   workoutExerciseId: string;
   setNumber: number;
 }) {
@@ -54,7 +91,7 @@ export function SetRow({
   const { c } = useTheme();
   // G-058: per-row focus slice — rows whose set is not focused get null on
   // every focus change and therefore do not re-render.
-  const focused = useLoggerUi((s) => (s.focusedField?.setId === set.id ? s.focusedField : null));
+  const focused = useLoggerUi((s) => (s.focusedField?.setId === setId ? s.focusedField : null));
   const weightUnit = useSettings((s) => s.weightUnit);
   const previousAsPlaceholder = useSettings((s) => s.previousAsPlaceholder);
   const locale = useLocale();
@@ -68,10 +105,10 @@ export function SetRow({
   const rowBg = useSharedValue(0);
 
   const onDelete = useCallback(() => {
-    deleteSet(set.id);
-    showToast({ message: t('workout.setDeleted'), action: { label: t('common.undo'), onPress: () => restoreSet(set.id) } });
+    deleteSet(setId);
+    showToast({ message: t('workout.setDeleted'), action: { label: t('common.undo'), onPress: () => restoreSet(setId) } });
     haptics.rigid();
-  }, [deleteSet, restoreSet, set.id, t]);
+  }, [deleteSet, restoreSet, setId, t]);
 
   // Created once: the worklet only touches shared values — the "engaged"
   // highlight is a shared value driving an Animated.View opacity, never React
@@ -105,29 +142,34 @@ export function SetRow({
   const animatedDeleteBg = useAnimatedStyle(() => ({ opacity: engagedSv.get() ? 1 : 0 }));
   const animatedHighlight = useAnimatedStyle(() => ({ opacity: rowBg.get() }));
 
-  const weightPlaceholder = placeholderFor('weight', target as unknown as { weightKg?: number | null }, previous, previousAsPlaceholder);
-  const repsPlaceholder = placeholderFor('reps', target as unknown as { repsMin?: number | null; repsMax?: number | null }, previous, previousAsPlaceholder);
-  const durationPlaceholder = placeholderFor('duration', target as unknown as { durationS?: number | null }, previous, previousAsPlaceholder);
-  const distancePlaceholder = placeholderFor('distance', target as unknown as { distanceM?: number | null }, previous, previousAsPlaceholder);
-  const rpePlaceholder = placeholderFor('rpe', target as unknown as { rpe?: number | null }, previous, previousAsPlaceholder);
+  // placeholderFor reads a WorkoutSet-like previous and a target-like object;
+  // both are rebuilt here from scalar props (plain consts — they never cross
+  // the memo boundary, so they cost nothing to sibling rows).
+  const previousLike = { weightKg: prevWeightKg, reps: prevReps, durationS: prevDurationS, distanceM: prevDistanceM, rpe: prevRpe } as unknown as WorkoutSet;
+  const targetLike = { weightKg: targetWeightKg, repsMin: targetRepsMin, repsMax: targetRepsMax, durationS: targetDurationS, distanceM: targetDistanceM, rpe: targetRpe };
+  const weightPlaceholder = placeholderFor('weight', targetLike, previousLike, previousAsPlaceholder);
+  const repsPlaceholder = placeholderFor('reps', targetLike, previousLike, previousAsPlaceholder);
+  const durationPlaceholder = placeholderFor('duration', targetLike, previousLike, previousAsPlaceholder);
+  const distancePlaceholder = placeholderFor('distance', targetLike, previousLike, previousAsPlaceholder);
+  const rpePlaceholder = placeholderFor('rpe', targetLike, previousLike, previousAsPlaceholder);
 
   // G-067: values, placeholders and previous cells show at most 1 decimal
   // in the user's locale — never a raw or 2-decimal conversion.
-  const weightVal = set.weightKg != null ? formatNumber(kgToUnit(set.weightKg, weightUnit), locale, 1) : null;
-  const repsVal = set.reps != null ? String(set.reps) : null;
-  const durationVal = set.durationS != null ? formatChrono(set.durationS) : null;
-  const distanceVal = set.distanceM != null ? formatNumber(set.distanceM / 1000, locale, 1) : null;
-  const rpeVal = set.rpe != null ? String(set.rpe).replace('.', ',') : null;
+  const weightVal = weightKg != null ? formatNumber(kgToUnit(weightKg, weightUnit), locale, 1) : null;
+  const repsVal = reps != null ? String(reps) : null;
+  const durationVal = durationS != null ? formatChrono(durationS) : null;
+  const distanceVal = distanceM != null ? formatNumber(distanceM / 1000, locale, 1) : null;
+  const rpeVal = rpe != null ? String(rpe).replace('.', ',') : null;
 
   const weightPlace = weightPlaceholder != null ? formatNumber(kgToUnit(weightPlaceholder, weightUnit), locale, 1) : null;
-  const repsLabel = repsLabelFor(target as unknown as { repsMin?: number | null; repsMax?: number | null });
+  const repsLabel = repsLabelFor(targetLike);
   const repsPlace = repsLabel ?? (repsPlaceholder != null ? String(repsPlaceholder) : null);
   const durationPlaceAlt = durationPlaceholder != null ? formatChrono(durationPlaceholder as number) : null;
   const distancePlace = distancePlaceholder != null ? formatNumber((distancePlaceholder as number) / 1000, locale, 1) : null;
   const rpePlace = rpePlaceholder != null ? String(rpePlaceholder).replace('.', ',') : null;
 
-  const typeColor = set.setType === 'W' ? c.warm : set.setType === 'F' ? c.fail : set.setType === 'D' ? c.drop : null;
-  const shortLabel = set.setType === 'W' ? t('setTypes.short.W') : set.setType === 'F' ? t('setTypes.short.F') : set.setType === 'D' ? t('setTypes.short.D') : '—';
+  const typeColor = setType === 'W' ? c.warm : setType === 'F' ? c.fail : setType === 'D' ? c.drop : null;
+  const shortLabel = setType === 'W' ? t('setTypes.short.W') : setType === 'F' ? t('setTypes.short.F') : setType === 'D' ? t('setTypes.short.D') : '—';
   const typeRows = [
     { key: 'W' as const, letter: t('setTypes.short.W'), name: t('workout.setTypes.W'), desc: t('workout.setTypes.WDesc'), dot: c.warm },
     { key: 'N' as const, letter: '—', name: t('workout.setTypes.N'), desc: t('workout.setTypes.NDesc'), dot: null as string | null },
@@ -137,11 +179,11 @@ export function SetRow({
 
   const commitPlaceholders = () => {
     const patch: Record<string, number | null> = {};
-    if (set.weightKg == null && weightPlaceholder != null) patch.weightKg = weightPlaceholder as number;
-    if (set.reps == null && repsPlaceholder != null) patch.reps = repsPlaceholder as number;
-    if (set.durationS == null && durationPlaceholder != null) patch.durationS = durationPlaceholder as number;
-    if (set.distanceM == null && distancePlaceholder != null) patch.distanceM = distancePlaceholder as number;
-    if (set.rpe == null && rpePlaceholder != null) patch.rpe = rpePlaceholder as number;
+    if (weightKg == null && weightPlaceholder != null) patch.weightKg = weightPlaceholder as number;
+    if (reps == null && repsPlaceholder != null) patch.reps = repsPlaceholder as number;
+    if (durationS == null && durationPlaceholder != null) patch.durationS = durationPlaceholder as number;
+    if (distanceM == null && distancePlaceholder != null) patch.distanceM = distancePlaceholder as number;
+    if (rpe == null && rpePlaceholder != null) patch.rpe = rpePlaceholder as number;
     return patch;
   };
 
@@ -149,7 +191,7 @@ export function SetRow({
     haptics.light();
     rowBg.set(withSpring(0.08, spring('ui')));
     const patch = commitPlaceholders();
-    void toggleSet(set.id, patch as unknown as Partial<WorkoutSet>).then((res) => {
+    void toggleSet(setId, patch as unknown as Partial<WorkoutSet>).then((res) => {
       if (res === 'completed') void useTimer.getState().onSetCompleted(workoutExerciseId, Number(setNumber) || index + 1);
     });
   };
@@ -159,43 +201,43 @@ export function SetRow({
   };
 
   const handlePreviousTap = () => {
-    if (!previous) return;
-    updateSet(set.id, { weightKg: previous.weightKg, reps: previous.reps, durationS: previous.durationS, distanceM: previous.distanceM } as unknown as Partial<WorkoutSet>);
+    if (prevWeightKg == null && prevReps == null && prevDurationS == null && prevDistanceM == null) return;
+    updateSet(setId, { weightKg: prevWeightKg, reps: prevReps, durationS: prevDurationS, distanceM: prevDistanceM } as unknown as Partial<WorkoutSet>);
   };
 
   const previousText = (() => {
-    if (!previous) return '—';
-    if (measureType === 'duration') return previous.durationS != null ? formatChrono(previous.durationS) : '—';
+    if (prevWeightKg == null && prevReps == null && prevDurationS == null && prevDistanceM == null) return '—';
+    if (measureType === 'duration') return prevDurationS != null ? formatChrono(prevDurationS) : '—';
     if (measureType === 'cardio') {
-      const km = previous.distanceM != null ? formatNumber(previous.distanceM / 1000, locale, 1) : '—';
-      const tm = previous.durationS != null ? formatChrono(previous.durationS) : '—';
+      const km = prevDistanceM != null ? formatNumber(prevDistanceM / 1000, locale, 1) : '—';
+      const tm = prevDurationS != null ? formatChrono(prevDurationS) : '—';
       return `${km} · ${tm}`;
     }
-    return `${previous.weightKg != null ? formatNumber(kgToUnit(previous.weightKg, weightUnit), locale, 1) : '—'} × ${previous.reps ?? '—'}`;
+    return `${prevWeightKg != null ? formatNumber(kgToUnit(prevWeightKg, weightUnit), locale, 1) : '—'} × ${prevReps ?? '—'}`;
   })();
 
   // G-067: the row announces its values (or "vide") in the user's unit.
-  const weightA11y = set.weightKg != null ? `${formatNumber(kgToUnit(set.weightKg, weightUnit), locale, 1)} ${weightUnit}` : t('workout.setEmpty');
-  const repsA11y = set.reps != null ? t('workout.setReps', { count: set.reps }) : t('workout.setEmpty');
+  const weightA11y = weightKg != null ? `${formatNumber(kgToUnit(weightKg, weightUnit), locale, 1)} ${weightUnit}` : t('workout.setEmpty');
+  const repsA11y = reps != null ? t('workout.setReps', { count: reps }) : t('workout.setEmpty');
 
-  const isFocused = (field: string) => focused?.setId === set.id && focused?.field === field;
+  const isFocused = (field: string) => focused?.setId === setId && focused?.field === field;
 
   const renderFields = () => {
     if (measureType === 'duration') {
-      return <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus('duration')} width={96} />;
+      return <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus(setId, 'duration')} width={96} />;
     }
     if (measureType === 'cardio') {
       return (
         <>
-          <NumberDisplayField value={distanceVal} placeholder={distancePlace ?? undefined} focused={isFocused('distance')} onPress={() => onFocus('distance')} width={64} />
-          <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus('duration')} width={64} />
+          <NumberDisplayField value={distanceVal} placeholder={distancePlace ?? undefined} focused={isFocused('distance')} onPress={() => onFocus(setId, 'distance')} width={64} />
+          <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus(setId, 'duration')} width={64} />
         </>
       );
     }
     return (
       <>
-        <NumberDisplayField value={weightVal} placeholder={weightPlace ?? undefined} focused={isFocused('weight')} onPress={() => onFocus('weight')} width={64} />
-        <NumberDisplayField value={repsVal} placeholder={repsPlace ?? undefined} focused={isFocused('reps')} onPress={() => onFocus('reps')} width={64} />
+        <NumberDisplayField value={weightVal} placeholder={weightPlace ?? undefined} focused={isFocused('weight')} onPress={() => onFocus(setId, 'weight')} width={64} />
+        <NumberDisplayField value={repsVal} placeholder={repsPlace ?? undefined} focused={isFocused('reps')} onPress={() => onFocus(setId, 'reps')} width={64} />
       </>
     );
   };
@@ -204,18 +246,18 @@ export function SetRow({
     <View style={styles.wrapper}>
       <Animated.View style={[styles.deleteBg, { backgroundColor: c.fail }, animatedDeleteBg]} />
       <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.row, animatedRow, { backgroundColor: set.completed ? withAlpha(c.success, 0.08) : 'transparent' }]}>
+        <Animated.View style={[styles.row, animatedRow, { backgroundColor: completed ? withAlpha(c.success, 0.08) : 'transparent' }]}>
           <Animated.View pointerEvents="none" style={[styles.pressHighlight, { backgroundColor: withAlpha(c.success, 0.08) }, animatedHighlight]} />
           <PopoverPrimitive.Root>
             <PopoverPrimitive.Trigger ref={typeTriggerRef} asChild>
               {/* G-067: SÉRIE shows the set number plus the W/F/D pill (never "—" — that is the detail screen's convention). */}
               <Pressable hitSlop={10} style={styles.serieCell} accessibilityRole="button" accessibilityLabel={t('workout.setTypeSheetTitle')}>
-                {set.setType === 'W' ? null : (
+                {setType === 'W' ? null : (
                   <Text variant="caption" tabular tone="t1" numberOfLines={1} style={styles.setNum}>
                     {displayIndex}
                   </Text>
                 )}
-                {set.setType === 'N' ? null : (
+                {setType === 'N' ? null : (
                   <View style={[styles.pill, { borderColor: c.line, backgroundColor: typeColor ?? 'transparent' }]}>
                     <Text variant="caption" tone="ink">
                       {shortLabel}
@@ -234,10 +276,10 @@ export function SetRow({
                     accessibilityRole="button"
                     accessibilityLabel={`${row.letter} — ${row.name}`}
                     onPress={() => {
-                      updateSet(set.id, { setType: row.key } as unknown as Partial<WorkoutSet>);
+                      updateSet(setId, { setType: row.key } as unknown as Partial<WorkoutSet>);
                       typeTriggerRef.current?.close();
                     }}
-                    style={[styles.typeRow, { borderColor: set.setType === row.key ? c.edge : c.line }]}
+                    style={[styles.typeRow, { borderColor: setType === row.key ? c.edge : c.line }]}
                   >
                     <View style={[styles.typeDot, { backgroundColor: row.dot ?? 'transparent', borderColor: c.line }]} />
                     <Text variant="headline">{row.letter}</Text>
@@ -272,20 +314,20 @@ export function SetRow({
           </Pressable>
           {renderFields()}
           {showRpe ? (
-            <NumberDisplayField value={rpeVal} placeholder={rpePlace ?? undefined} focused={isFocused('rpe')} onPress={() => onFocus('rpe')} width={48} />
+            <NumberDisplayField value={rpeVal} placeholder={rpePlace ?? undefined} focused={isFocused('rpe')} onPress={() => onFocus(setId, 'rpe')} width={48} />
           ) : null}
           {/* G-068: ✓ + PR flag share one 48-pt cell (board grid); the flag
               is an absolute corner so nothing renders past the card padding. */}
           <View style={styles.checkCell}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: weightA11y, reps: repsA11y, status: set.completed ? t('workout.setDone') : t('workout.setTodo') })}
+              accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: weightA11y, reps: repsA11y, status: completed ? t('workout.setDone') : t('workout.setTodo') })}
               onPressIn={handlePressIn}
               onPressOut={handlePressOut}
               hitSlop={10}
-              style={[styles.check, { backgroundColor: set.completed ? c.success : 'transparent', borderColor: c.line }]}
+              style={[styles.check, { backgroundColor: completed ? c.success : 'transparent', borderColor: c.line }]}
             >
-              <IconCheck size={16} color={set.completed ? c.ink : c.t1} />
+              <IconCheck size={16} color={completed ? c.ink : c.t1} />
             </Pressable>
             {isRecord ? (
               <View style={[styles.badge, { backgroundColor: c.primary }]}>
@@ -299,7 +341,7 @@ export function SetRow({
       </GestureDetector>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   // T-111 font-scale audit: rows are min-height, never fixed — at 130 % they

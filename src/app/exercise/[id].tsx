@@ -1,18 +1,21 @@
-import React, { useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/community/menu'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
 import { Screen } from '@/components/ui/Screen'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
-import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
+import { IconMoreHorizontal } from '@/components/ui/icons'
 import { ExerciseMedia } from '@/components/exercises/ExerciseMedia'
 import { AboutTab } from '@/components/exercises/page/AboutTab'
 import { ChartsTab } from '@/components/exercises/page/ChartsTab'
+import { ExerciseCtaDock } from '@/components/exercises/page/ExerciseCtaDock'
 import { HistoryTab } from '@/components/exercises/page/HistoryTab'
 import { RecordsTab } from '@/components/exercises/page/RecordsTab'
 import { getCatalogExercise } from '@/catalog/index'
@@ -33,6 +36,7 @@ export default function ExercisePage() {
   const { t } = useTranslation()
   const router = useRouter()
   const { c } = useTheme()
+  const insets = useSafeAreaInsets()
   const params = useLocalSearchParams<{ id: string; modal?: string }>()
   // Param validation (G-063): expo-router may hand an array or undefined.
   const idParam = params.id
@@ -43,7 +47,6 @@ export default function ExercisePage() {
   const weightUnit = useSettings((s) => s.weightUnit)
   const { index, isReady } = useExerciseIndex()
   const [tab, setTab] = useState<Tab>('about')
-  const menuRef = useRef<SheetHandle>(null)
   const view = index.find((v) => v.id === id) ?? null
   const raw = id ? getCatalogExercise(id) : undefined
   const active = useActiveWorkout((s) => s.workout)
@@ -84,13 +87,30 @@ export default function ExercisePage() {
     showToast({ message: t('exercises.page.addedToWorkout') })
   }
 
+  // I-005: floating CTA when no workout is active — start an empty workout
+  // with this exercise instead of sending the user to the hub.
+  const onStart = async () => {
+    await useActiveWorkout.getState().startEmpty()
+    await addExercise([id])
+    showToast({ message: t('exercises.page.addedToWorkout') })
+  }
+
   const onArchive = async () => {
-    menuRef.current?.dismiss()
     const ok = await confirm({ title: t('exercises.form.archiveTitle', { name: view.name }), body: t('exercises.form.archiveBody'), confirmLabel: t('common.delete'), destructive: true })
     if (ok) {
       archiveCustomExercise(db, id)
       router.back()
     }
+  }
+
+  const menuActions: MenuAction[] = [
+    { id: 'edit', title: t('common.edit'), image: 'pencil' },
+    { id: 'archive', title: t('exercises.form.archive'), image: 'archivebox' },
+  ]
+
+  const onPressMenuAction = ({ nativeEvent }: NativeActionEvent) => {
+    if (nativeEvent.event === 'edit') router.push({ pathname: '/exercise/edit', params: { id } })
+    else if (nativeEvent.event === 'archive') void onArchive()
   }
 
   const showAdd = routineOpen || active != null
@@ -104,27 +124,31 @@ export default function ExercisePage() {
         title: view.name,
         headerLeft:
           isModal
-            ? () => <IconButton icon="close" label={t('common.close')} size={36} onPress={() => router.back()} />
+            ? () => <IconButton icon="close" label={t('common.close')} size={36} variant="header" onPress={() => router.back()} />
             : undefined,
       }}
     />
+    <View style={[styles.fill, { backgroundColor: c.bg }]}>
     <Screen
       stickyHeaderIndices={[2]}
+      // I-005: the floating CTA (lg = 56 pt) sits `space.lg` above the bottom
+      // safe inset — the last section needs its height + both gaps on top of
+      // the offset so it is never hidden under the button.
+      contentContainerStyle={{ paddingBottom: insets.bottom + space.lg + 56 + space.lg }}
     >
       <View style={styles.header}>
         <ExerciseMedia mediaKey={view.media} name={view.name} primary={[view.primaryMuscle]} secondary={view.secondaryMuscles} />
-        <View style={styles.titleRow}>
-          <Text variant="h" style={styles.title}>
-            {view.name}
-          </Text>
-          {view.isCustom ? (
+        {/* I-015: the native large title carries the exercise name — no
+            in-content duplicate. The Perso badge stays for customs. */}
+        {view.isCustom ? (
+          <View style={styles.titleRow}>
             <View style={[styles.perso, { backgroundColor: c.s2 }]}>
               <Text variant="micro" tone="t2">
                 {t('exercises.custom')}
               </Text>
             </View>
-          ) : null}
-        </View>
+          </View>
+        ) : null}
         <Text variant="caption" tone="t3">
           {t(`muscles.${view.primaryMuscle}`)} · {t(`equipment.${view.equipment}`)} · {t(`measureTypes.${view.measureType}`)}
         </Text>
@@ -138,7 +162,13 @@ export default function ExercisePage() {
               onPress={onAdd}
             />
           ) : null}
-          {view.isCustom ? <IconButton icon="more-horizontal" label={t('common.moreActions')} size={36} onPress={() => menuRef.current?.present()} /> : null}
+          {view.isCustom ? (
+            <MenuView actions={menuActions} onPressAction={onPressMenuAction} shouldOpenOnLongPress={false}>
+              <View style={[styles.more, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
+                <IconMoreHorizontal size={18} color={c.t1} />
+              </View>
+            </MenuView>
+          ) : null}
         </View>
       </View>
       <View style={[styles.sticky, { backgroundColor: c.bg }]}>
@@ -159,23 +189,27 @@ export default function ExercisePage() {
         {tab === 'charts' ? <ChartsTab exerciseId={id} measureType={view.measureType} unit={weightUnit} /> : null}
         {tab === 'records' ? <RecordsTab exerciseId={id} unit={weightUnit} /> : null}
       </View>
-      <Sheet ref={menuRef} snapPoints={['30%']}>
-        <View style={styles.menu}>
-          <Button title={t('common.edit')} variant="ghost" onPress={() => { menuRef.current?.dismiss(); router.push({ pathname: '/exercise/edit', params: { id } }) }} />
-          <Button title={t('exercises.form.archive')} variant="ghost" onPress={onArchive} />
-        </View>
-      </Sheet>
     </Screen>
+    {/* I-005: floating bottom CTA — `space.lg` above the home indicator, pill,
+        raised; "Ajouter" into the active workout/routine, otherwise start an
+        empty workout with this exercise. */}
+    <ExerciseCtaDock
+      title={showAdd ? t('common.add') : t('workout.startEmpty')}
+      accessibilityLabel={showAdd ? t(routineOpen ? 'exercises.page.addToRoutine' : 'exercises.page.addToWorkout') : t('workout.startEmpty')}
+      onPress={showAdd ? onAdd : onStart}
+    />
+    </View>
     </>
   )
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   header: { gap: space.sm },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   title: { flexShrink: 1 },
   perso: { height: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   sticky: { paddingVertical: space.xs },
-  menu: { gap: space.sm },
+  more: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
 })

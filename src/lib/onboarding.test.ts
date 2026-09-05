@@ -9,7 +9,7 @@ describe('resolveOnboardingTarget', () => {
     ).toEqual({ route: 'intro' });
   });
   test('a user with onboardingDone: true never sees onboarding', () => {
-    for (const step of ['intro', 'profile', 'questionnaire', 'permissions', 'import', 'backup', 'done'] as const) {
+    for (const step of ['intro', 'profile', 'questionnaire', 'permissions', 'import', 'backup', 'support', 'done'] as const) {
       expect(
         resolveOnboardingTarget({ onboardingDone: true, onboardingStep: step, questionnaireStep: 3 }),
       ).toEqual({ route: 'workout' });
@@ -32,6 +32,9 @@ describe('resolveOnboardingTarget', () => {
     });
     expect(resolveOnboardingTarget({ onboardingDone: false, onboardingStep: 'backup', questionnaireStep: 1 })).toEqual({
       route: 'backup',
+    });
+    expect(resolveOnboardingTarget({ onboardingDone: false, onboardingStep: 'support', questionnaireStep: 1 })).toEqual({
+      route: 'support',
     });
     expect(resolveOnboardingTarget({ onboardingDone: false, onboardingStep: 'done', questionnaireStep: 1 })).toEqual({
       route: 'done',
