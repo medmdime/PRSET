@@ -305,6 +305,6 @@ T-113 → T-114 → T-115
 | K-006 | Logger keyboard: a way to close it, and faster | G-067, I-003 | S | done |
 | K-007 | Set row fits 393 pt, red trash on swipe, native set-type menu | I-006, I-008 | S | todo |
 | K-009 | Confirmations are native alerts | — | S | done |
-| K-010 | Accueil, Routines, Exercices: list-driven native large titles | H-021, J-006 | M | todo |
+| K-010 | Accueil, Routines, Exercices: list-driven native large titles | H-021, J-006 | M | done |
 | K-011 | Tab bar: no material, a soft gradient fading upward | I-010 | XS | todo |
 | K-012 | Profil charts: labels overlap on duration and repetitions | I-012 | S | todo |

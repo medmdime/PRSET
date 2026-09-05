@@ -6,7 +6,7 @@ import { ActiveFilterChips } from '@/components/exercises/ActiveFilterChips';
 import { Chip } from '@/components/ui/Chip';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import type { Equipment, Muscle } from '@/domain/enums';
-import {screenMargin, space} from '@/theme/tokens';
+import {space} from '@/theme/tokens';
 
 type Sort = 'alpha' | 'frequent' | 'recent';
 
@@ -22,7 +22,7 @@ interface Props {
   onOpenEquipment: () => void;
 }
 
-/** Sort segmented control and filter chips of the exercises tab (H-013: search lives in the native header). */
+/** Sort segmented control and filter chips of the exercises tab (H-013: search lives in the native header; K-010: rendered in the list `ListHeaderComponent`, horizontal margins come from the list content). */
 export function ExerciseListControls({ sort, onSortChange, muscles, equipment, onRemoveMuscle, onRemoveEquipment, onClearAll, onOpenMuscles, onOpenEquipment }: Props) {
   const { t } = useTranslation();
   const muscleLabel = muscles.length > 0 ? t('exercises.filters.withCount', { label: t('exercises.filters.muscle'), count: muscles.length }) : t('exercises.filters.muscle');
@@ -57,6 +57,6 @@ export function ExerciseListControls({ sort, onSortChange, muscles, equipment, o
 }
 
 const styles = StyleSheet.create({
-  top: { gap: space.md, paddingHorizontal: screenMargin, paddingTop: space.sm },
+  top: { gap: space.md },
   filterRow: { flexDirection: 'row', gap: space.sm },
 });
