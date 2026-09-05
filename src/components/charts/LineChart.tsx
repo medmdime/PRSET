@@ -27,13 +27,12 @@ import {
 
 import InterRegular from '@/assets/fonts/Inter-Regular.ttf';
 import { Text } from '@/components/ui/Text';
-import { chartLayout } from '@/domain/charts';
+import { CHART_LABEL_MIN_GAP, chartLayout, pickLabelIndexes } from '@/domain/charts';
 import { useLocale } from '@/lib/locale';
 import { useTheme } from '@/theme/ThemeProvider';
 import { withAlpha } from '@/theme/tokens';
 
 import { dedupeLabels, lineYDomain, movingAverage } from './adapters';
-import { xTicks } from './period';
 import { Tooltip, useChartTooltip, type PressCursorState } from './Tooltip';
 
 export interface LinePoint {
@@ -84,7 +83,7 @@ function AreaGradient({ points, chartBounds, color, animate }: { points: PointsA
   );
 }
 
-function GoalLine({ y, left, right, top, color, font, label }: { y: number; left: number; right: number; top: number; color: string; font: ReturnType<typeof useFont>; label: string }) {
+function GoalLine({ y, dataTop, left, right, top, color, font, label }: { y: number; dataTop: number; left: number; right: number; top: number; color: string; font: ReturnType<typeof useFont>; label: string }) {
   const path = useMemo(() => {
     const b = Skia.PathBuilder.Make();
     b.moveTo(left, y);
@@ -92,9 +91,11 @@ function GoalLine({ y, left, right, top, color, font, label }: { y: number; left
     return b.build();
   }, [left, right, y]);
   const width = font ? font.measureText(label).width : 0;
-  // Clamped so the goal pill stays inside the canvas (I-012).
+  // The pill sits above the tallest point (K-012) and is clamped so it stays
+  // inside the canvas (I-012).
   const x = font ? Math.max(left + 2, right - width - 6) : right;
-  const pillY = Math.max(top, y - 8 - (font ? font.getSize() + 4 : 0) - 2);
+  const anchorY = Math.min(y, dataTop);
+  const pillY = Math.max(top, anchorY - 8 - (font ? font.getSize() + 4 : 0) - 2);
   return (
     <>
       <Path path={path} style="stroke" strokeWidth={1.5} strokeCap="round" color={color}>
@@ -153,7 +154,22 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
     return { y: lineYDomain(visible, goal) } as const;
   }, [rows, goal]);
 
-  const tickValues = useMemo(() => xTicks(data).map((i) => data[i]?.t).filter((v): v is number => v !== undefined), [data]);
+  // I-012: the chart sizes from its own container, never from the window.
+  // Initial width 0 → render nothing until measured so the first frame never
+  // draws a wrong-width canvas.
+  const [containerWidth, setContainerWidth] = useState(0);
+  const onContainerLayout = useCallback((e: LayoutChangeEvent) => {
+    setContainerWidth(e.nativeEvent.layout.width);
+  }, []);
+  // K-012: at most one x label per 56 pt (first, last, evenly spaced) so
+  // labels never overlap on a 393-pt phone.
+  const tickValues = useMemo(
+    () =>
+      pickLabelIndexes(data.length, containerWidth, CHART_LABEL_MIN_GAP)
+        .map((i) => data[i]?.t)
+        .filter((v): v is number => v !== undefined),
+    [data, containerWidth],
+  );
   // Consecutive identical month labels ("août août sept.") are de-duplicated:
   // first of a run kept, repeats blanked (F-011 §3).
   const tickLabels = useMemo(
@@ -177,14 +193,8 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
     },
     [locale, t],
   );
-
-  // I-012: the chart sizes from its own container, never from the window.
-  // Initial width 0 → render nothing until measured so the first frame never
-  // draws a wrong-width canvas.
-  const [containerWidth, setContainerWidth] = useState(0);
-  const onContainerLayout = useCallback((e: LayoutChangeEvent) => {
-    setContainerWidth(e.nativeEvent.layout.width);
-  }, []);
+  // Tallest rendered value so the goal pill can sit above it (K-012).
+  const maxV = useMemo(() => rows.reduce((m, r) => Math.max(m, r.v, r.raw), 0), [rows]);
 
   if (sparkline) {
     return (
@@ -226,19 +236,19 @@ export function LineChart<T extends LinePoint = LinePoint>({ data, unit, formatV
           onChartBoundsChange={(b) => tooltip.bounds.set(b)}
           xAxis={{
             font: axisFont,
-            tickCount: 3,
+            tickCount: Math.max(1, tickValues.length),
             tickValues,
             formatXLabel: formatTick,
             labelColor: c.t4,
             labelOffset: 4,
             lineWidth: 0,
           }}
-          yAxis={[{ font: null, tickCount: 4, lineColor: c.line, lineWidth: StyleSheet.hairlineWidth }]}
+          yAxis={[{ font: null, tickCount: 3, lineColor: c.line, lineWidth: StyleSheet.hairlineWidth }]}
           domain={domain}
         >
           {({ points, chartBounds, yScale }) => (
             <>
-              {goal != null ? <GoalLine y={yScale(goal)} left={chartBounds.left} right={chartBounds.right} top={chartBounds.top} color={c.t3} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
+              {goal != null ? <GoalLine y={yScale(goal)} dataTop={yScale(maxV)} left={chartBounds.left} right={chartBounds.right} top={chartBounds.top} color={c.t3} font={axisFont} label={t('charts.goal', { value: valueLabel(goal) })} /> : null}
               <AreaGradient points={points.v} chartBounds={chartBounds} color={c.t1} animate={animate} />
               <ChartLine points={points.v} curveType="natural" strokeWidth={2.5} strokeCap="round" strokeJoin="round" color={c.t1} animate={animate} />
               {showMovingAverage ? <Scatter points={points.raw} radius={3} color={withAlpha(c.t4, 0.4)} animate={animate} /> : null}

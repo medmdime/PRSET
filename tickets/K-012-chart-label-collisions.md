@@ -1,6 +1,6 @@
 # K-012 · Profil charts: labels overlap on « Durée d'entraînement » and « Répétitions »
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** I-012
 - **Spec:** `specs/11-design-system.md` §11.9
