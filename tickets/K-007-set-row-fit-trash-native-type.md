@@ -1,6 +1,6 @@
 # K-007 · Set row fits a 393-pt phone, red trash on swipe, native set-type menu
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** I-006, I-008
 - **Spec:** `docs/screens/03-logger.md` §set table, `docs/DESIGN.md` §Type
@@ -26,10 +26,13 @@ becomes a native `MenuView` (Normal / Échauffement / Échec / Drop).
 
 ## Acceptance criteria
 
-- [ ] `grep -n "PopoverPrimitive" src/components/logger/SetRow.tsx | wc -l` = 0 and `grep -c "MenuView" src/components/logger/SetRow.tsx` ≥ 1.
-- [ ] `grep -n "c.fail" src/components/logger/SetRow.tsx | wc -l` ≥ 1 and `grep -n "trash" src/components/logger/SetRow.tsx | wc -l` ≥ 1.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "PopoverPrimitive" src/components/logger/SetRow.tsx | wc -l` = 0 and `grep -c "MenuView" src/components/logger/SetRow.tsx` ≥ 1.
+- [x] `grep -n "c.fail" src/components/logger/SetRow.tsx | wc -l` ≥ 1 and `grep -n "trash" src/components/logger/SetRow.tsx | wc -l` ≥ 1.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Set type is now a native `MenuView` (N/W/F/D with checkmark on the current type); the rn-primitives popover, portal and overlay are deleted, as is the popover's delete row (swipe covers delete).
+- Row fits 393 pt by construction: fixed serie 52 / inputs 52 (duration 64, RPE 44) / ✓ 36 in a 40 cell, PRÉCÉDENT is `flex:1` in both row and header so the ✓ never leaves the card (one Yoga pass, no JS remeasure).
+- Swipe background is `c.fail` with a white `IconTrash` (`c.t1`, white in the default dark register — no hex literal per lint); rigid haptic fires once when the threshold is crossed, before delete.
+- // TODO(visual): a human should check on iPhone 15 Pro that the ✓ sits inside the card, the red trash reveals on swipe, and the native menu opens from the série cell (no simulator here).
