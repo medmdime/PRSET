@@ -310,3 +310,4 @@ T-113 → T-114 → T-115
 | K-012 | Profil charts: labels overlap on duration and repetitions | I-012 | S | done |
 | K-013 | App background: still image, no drift | K-003 | XS | done |
 | K-014 | Tab bar fade: content no longer readable under the labels | K-011 | XS | done |
+| K-015 | Tab bar fade runs above the bar; dev banner under the status bar | K-014, K-005 | XS | done |
