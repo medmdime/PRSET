@@ -150,7 +150,8 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
         </Card>
       </PressableScale>
       <MenuView actions={menuActions} onPressAction={onPressAction} style={styles.more}>
-        <View style={[styles.moreTrigger, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
+        {/* J-007: in-card trigger keeps a subtle veil, no hairline border. */}
+        <View style={[styles.moreTrigger, { backgroundColor: c.s1 }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
           <IconMoreHorizontal size={20} color={c.t1} />
         </View>
       </MenuView>
@@ -166,7 +167,7 @@ export const WorkoutCard = React.memo(function WorkoutCard({ workout, preview, o
 function StaticPill({ label, selected }: { label: string; selected?: boolean }) {
   const { c } = useTheme()
   return (
-    <View style={[styles.pill, { backgroundColor: selected ? c.primary : 'transparent', borderColor: c.line }]}>
+    <View style={[styles.pill, { backgroundColor: selected ? c.primary : c.s1 }]}>
       <Text variant="caption" tone={selected ? 'ink' : 't1'}>
         {label}
       </Text>
@@ -177,14 +178,14 @@ function StaticPill({ label, selected }: { label: string; selected?: boolean }) 
 const styles = StyleSheet.create({
   shell: { position: 'relative' },
   more: { position: 'absolute', top: space.lg, right: space.lg },
-  moreTrigger: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  moreTrigger: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   card: { gap: space.sm },
   compact: { gap: space.xs, minHeight: 72 },
   compactRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, paddingRight: 48 },
   title: { flex: 1 },
   chips: { flexDirection: 'row', gap: space.sm },
-  pill: { height: 28, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  pill: { height: 28, paddingHorizontal: space.lg, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   preview: { gap: space.xs },
   photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md },
 })
