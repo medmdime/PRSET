@@ -1,15 +1,12 @@
-import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Wordmark } from '@/components/brand/Wordmark';
 import { ThanksState } from '@/components/support/ThanksState';
 import { TierSlider } from '@/components/support/TierSlider';
 import { Button } from '@/components/ui/Button';
-import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { haptics } from '@/lib/haptics';
@@ -17,12 +14,11 @@ import { showExternalDonationLink } from '@/monetisation/support/policy';
 import { loadTiers, restore, support, type SupportTier, type TierOffer } from '@/monetisation/support/purchases';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
-import { GLOW, screenMargin, space } from '@/theme/tokens';
+import { screenMargin, space } from '@/theme/tokens';
 
 /** U1 · Soutenir PRSET (T-091). Never blocking: ✕ always visible, nothing is gated by support. */
 export default function SupportScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
   const supporterSince = useSettings((s) => s.supporterSince);
   const supporterTier = useSettings((s) => s.supporterTier);
   const [offers, setOffers] = useState<TierOffer[] | null>(null);
@@ -88,19 +84,6 @@ export default function SupportScreen() {
   return (
     <Screen>
       <View style={styles.hero}>
-        <Svg width="100%" height={260} style={styles.nappe}>
-          <Defs>
-            <LinearGradient id="supportGlow" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={GLOW.pink} stopOpacity={1} />
-              <Stop offset="0.55" stopColor={GLOW.periwinkle} stopOpacity={0.6} />
-              <Stop offset="1" stopColor={GLOW.periwinkle} stopOpacity={0} />
-            </LinearGradient>
-          </Defs>
-          <Rect x={0} y={0} width="100%" height={260} fill="url(#supportGlow)" />
-        </Svg>
-        <View style={styles.closeRow}>
-          <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
-        </View>
         <View style={styles.heroText}>
           <Wordmark size={28} />
           <Text variant="h" align="center">
@@ -154,9 +137,7 @@ export default function SupportScreen() {
 
 const styles = StyleSheet.create({
   // Full-bleed nappe: negative screen margins, no radius, 260 tall.
-  hero: { minHeight: 260, marginHorizontal: -screenMargin, justifyContent: 'center', overflow: 'hidden' },
-  nappe: { position: 'absolute', top: 0, left: 0, right: 0 },
-  closeRow: { position: 'absolute', top: space.sm, left: screenMargin },
+  hero: { justifyContent: 'center', paddingTop: space.lg },
   heroText: { alignItems: 'center', gap: space.sm, paddingHorizontal: screenMargin },
   bmc: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

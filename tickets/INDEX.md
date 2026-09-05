@@ -291,3 +291,4 @@ T-113 → T-114 → T-115
 | J-006 | Accueil: native large title with the streak flame in the header | J-001, H-013 | XS | done |
 | J-007 | Program detail in the native header; header buttons without the odd border | I-009 | XS | done |
 | J-008 | App-wide background: the navigation theme painted white over it | J-001 | XS | done |
+| J-009 | Permissions / import screens painted their own ground; support hero nappe and ✕ removed | J-001, J-005, J-008 | XS | done |
