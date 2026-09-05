@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 
+import i18n from '@/i18n';
 import { fonts, type ColorScheme, type Palette } from '@/theme/tokens';
 
 /**
@@ -37,6 +38,9 @@ export function nativeHeaderOptions(c: Palette, scheme: ColorScheme) {
     ...headerBlur(scheme),
     headerTintColor: c.t1,
     headerBackButtonDisplayMode: 'minimal' as const,
+    // I-016: display mode stays `minimal` (chevron only, nothing drawn) but
+    // VoiceOver reads « Retour » instead of the raw route name ("(tabs)").
+    headerBackTitle: i18n.t('common.back'),
     headerLargeTitle: true,
     headerLargeTitleStyle: { fontFamily: fonts.display, fontSize: 34 },
     headerTitleStyle: { fontFamily: fonts.display, fontSize: 17 },
