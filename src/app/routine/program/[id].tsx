@@ -82,8 +82,25 @@ export default function ProgramDetailScreen() {
 
   return (
     <>
-    {/* H-013: native header carries the program name. */}
-    <Stack.Screen options={{ title: program.name[locale] }} />
+    {/* H-013: native header carries the program name (large title). The root
+        `routine/program/[id]` entry declares no title so it never overrides
+        this one. No in-content title duplicate; « Enregistrer » lives in the
+        header (borderless text button), not in a footer. */}
+    <Stack.Screen
+      options={{
+        title: program.name[locale],
+        headerRight: () => (
+          <Button
+            title={alreadySaved ? t('routines.programs.saveAgain') : t('routines.programs.save')}
+            accessibilityLabel={alreadySaved ? t('routines.programs.saveAgain') : t('routines.programs.save')}
+            variant="ghost"
+            size="sm"
+            style={styles.headerAction}
+            onPress={onSave}
+          />
+        ),
+      }}
+    />
     <Screen fixed contentContainerStyle={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
         <Text variant="caption" tone="t2">
@@ -130,9 +147,6 @@ export default function ProgramDetailScreen() {
           );
         })}
       </ScrollView>
-      <View style={styles.footer}>
-        <Button title={alreadySaved ? t('routines.programs.saveAgain') : t('routines.programs.save')} variant={alreadySaved ? 'secondary' : 'primary'} size="lg" onPress={onSave} />
-      </View>
     </Screen>
     </>
   );
@@ -144,5 +158,5 @@ const styles = StyleSheet.create({
   sessionCard: { gap: space.sm },
   sessionHeader: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   exerciseRow: { gap: space.xs, paddingVertical: space.xs },
-  footer: { paddingHorizontal: screenMargin, paddingTop: space.sm },
+  headerAction: { borderWidth: 0 },
 });

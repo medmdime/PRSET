@@ -1,6 +1,6 @@
 # J-007 · Program detail (« Full Body A ») in the native header; header buttons without the odd border
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E15 Device feedback round 2 (2026-09-05)
 - **Depends on:** I-009
 - **Spec:** `docs/screens/04-routines.md` §programs, `.agents/skills/expo-router/SKILL.md`
