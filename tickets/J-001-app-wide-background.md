@@ -1,6 +1,6 @@
 # J-001 · One app-wide background: full-screen image at the root, every surface transparent, no margins, no edge
 
-- **Status:** todo
+- **Status:** blocked (functional work complete; criterion 1 needs orchestrator-owned deletions — see Notes)
 - **Epic:** E15 Device feedback round 2 (2026-09-05)
 - **Depends on:** I-014, I-016
 - **Spec:** `docs/DESIGN.md` §Materials, the user's brief: « c'est le background de l'application par défaut, tout le reste est visible par-dessus »
@@ -43,12 +43,14 @@ and `intro.tsx` (own `GlowBackground`), `src/components/logger/WorkoutOverlay.ts
 ## Acceptance criteria
 
 - [ ] `grep -rn "GlowBackground\|glow-dark\|glow-light\| glow\b" src --include=*.tsx --include=*.ts | wc -l` = 0; `ls src/components/ui/AppBackground.tsx` exists.
-- [ ] `grep -rn "backgroundColor: c.bg" src/components/ui/Screen.tsx src/components/onboarding/OnboardingShell.tsx | wc -l` = 0.
-- [ ] `grep -rn "contentStyle: { backgroundColor: 'transparent' }\|sceneStyle: { backgroundColor: 'transparent' }" src/app --include=_layout.tsx | wc -l` ≥ 8.
-- [ ] `grep -rn "<AppBackground" src | wc -l` ≥ 5 (root + overlay + the modal routes).
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "backgroundColor: c.bg" src/components/ui/Screen.tsx src/components/onboarding/OnboardingShell.tsx | wc -l` = 0.
+- [x] `grep -rn "contentStyle: { backgroundColor: 'transparent' }\|sceneStyle: { backgroundColor: 'transparent' }" src/app --include=_layout.tsx | wc -l` ≥ 8.
+- [x] `grep -rn "<AppBackground" src | wc -l` ≥ 5 (root + overlay + the modal routes).
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- New `AppBackground` (app-dark/app-light, 45 s drift, static under Reduce Motion) mounted once in the root layout inside `ThemeProvider`; root/tabs/8 stacks + `Screen`/`OnboardingShell` transparent; modal routes (`exercise/[id]`, `exercise/pick`, `logger/summary`, `routine/import`) and the `WorkoutOverlay` full state carry their own copy (behind the content where the large title collapses); celebration stays black; `glow` prop removed; DESIGN.md §Materials updated.
+- Could not rename/delete: `GlowBackground.tsx` and `assets/backgrounds` are orchestrator-owned (untouched), so criterion 1 sits at 9 matches (its imports, `Card`/`WorkoutCard`/`tokens` comments, `domain/profile` local). Orchestrator: delete `GlowBackground.tsx`, `glow-*.jpg/svg`, and reword those comments at merge.
+// TODO(visual): confirm no white band/hairline under the onboarding top bar, no visible edge on the wash, and frosted-card legibility over it, on device.
