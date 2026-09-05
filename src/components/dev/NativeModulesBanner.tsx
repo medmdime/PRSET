@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -24,9 +25,10 @@ export function NativeModulesBanner() {
       return [];
     }
   }, []);
+  const insets = useSafeAreaInsets();
   if (!__DEV__ || dismissed || missing.length === 0) return null;
   return (
-    <View style={[styles.banner, { backgroundColor: c.s2, borderColor: c.line }]}>
+    <View style={[styles.banner, { backgroundColor: c.s2, borderColor: c.line, paddingTop: insets.top + space.sm }]}>
       <Text variant="caption" tone="warm" style={styles.message}>
         {t('nativeModules.message', { modules: missing.join(', ') })}
       </Text>

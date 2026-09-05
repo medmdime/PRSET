@@ -37,6 +37,8 @@ export function AppTabBar(props: Record<string, unknown>) {
   const insets = useSafeAreaInsets();
   const reduceTransparency = a11y.reduceTransparency;
   const height = TAB_BAR_HEIGHT + insets.bottom;
+  /** Fade run-up above the bar: content dissolves before it reaches the icons. */
+  const FADE_ABOVE = 40;
   // K-011: no material — a soft vertical gradient fading upward (transparent
   // at the top edge to `c.bg` at 78 % at the bottom). Icons/labels sit on
   // top; the centre disc keeps its own elevation. Reduce Transparency keeps
@@ -45,13 +47,15 @@ export function AppTabBar(props: Record<string, unknown>) {
   return (
     <View style={[styles.container, { height, backgroundColor: reduceTransparency ? c.bg : 'transparent' }]}>
       {!reduceTransparency ? (
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <View style={[StyleSheet.absoluteFill, { top: -FADE_ABOVE }]} pointerEvents="none">
+          {/* K-015: the fade lives ABOVE the bar (FADE_ABOVE pt of transparent → ground);
+              the bar itself is almost solid so nothing stays readable under the labels. */}
           <Svg width="100%" height="100%">
             <Defs>
               <LinearGradient id="tabBarFade" x1="0" y1="0" x2="0" y2="1">
                 <Stop offset="0" stopColor={c.bg} stopOpacity={0} />
-                <Stop offset="0.45" stopColor={c.bg} stopOpacity={0.7} />
-                <Stop offset="1" stopColor={c.bg} stopOpacity={0.96} />
+                <Stop offset={FADE_ABOVE / (height + FADE_ABOVE)} stopColor={c.bg} stopOpacity={0.92} />
+                <Stop offset="1" stopColor={c.bg} stopOpacity={1} />
               </LinearGradient>
             </Defs>
             <Rect x={0} y={0} width="100%" height="100%" fill="url(#tabBarFade)" />
