@@ -30,6 +30,45 @@ LIGHT = [
 ]
 BLUR = 120
 
+# Full-screen app background (J-001, 2026-09-05): 393 × 852 at 2×, one smooth wash with no bottom edge —
+# the whole app draws on top of it. A 3 % fractal-noise grain breaks 8-bit banding on OLED.
+FULL_W, FULL_H = 786, 1704
+FULL_DARK = [
+    (0.10, 0.06, 900, (110, 140, 235), 0.60),
+    (0.98, 0.02, 820, (230, 140, 235), 0.50),
+    (0.60, 0.42, 900, (90, 180, 200), 0.30),
+    (0.05, 0.75, 800, (120, 120, 220), 0.16),
+    (1.00, 0.95, 760, (220, 130, 180), 0.16),
+]
+FULL_LIGHT = [
+    (0.10, 0.06, 900, (120, 168, 255), 0.55),
+    (0.98, 0.02, 820, (238, 168, 255), 0.50),
+    (0.60, 0.42, 900, (110, 205, 210), 0.32),
+    (0.05, 0.75, 800, (150, 170, 255), 0.18),
+    (1.00, 0.95, 760, (236, 158, 214), 0.18),
+]
+
+
+def svg_full(bg: str, blobs, grain: float) -> str:
+    grads, rects = [], []
+    for i, (fx, fy, rad, (r, g, b), op) in enumerate(blobs):
+        grads.append(
+            f'<radialGradient id="g{i}" cx="{fx * FULL_W}" cy="{fy * FULL_H}" r="{rad}" gradientUnits="userSpaceOnUse">'
+            f'<stop offset="0" stop-color="rgb({r},{g},{b})" stop-opacity="{op:.2f}"/>'
+            f'<stop offset="0.5" stop-color="rgb({r},{g},{b})" stop-opacity="{op * 0.5:.2f}"/>'
+            f'<stop offset="1" stop-color="rgb({r},{g},{b})" stop-opacity="0"/></radialGradient>'
+        )
+        rects.append(f'<rect width="{FULL_W}" height="{FULL_H}" fill="url(#g{i})"/>')
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{FULL_W}" height="{FULL_H}" viewBox="0 0 {FULL_W} {FULL_H}">'
+        f'<defs>{"".join(grads)}'
+        f'<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="140"/></filter>'
+        f'<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/>'
+        f'<feColorMatrix type="saturate" values="0"/></filter></defs>'
+        f'<rect width="{FULL_W}" height="{FULL_H}" fill="{bg}"/><g filter="url(#blur)">{"".join(rects)}</g>'
+        f'<rect width="{FULL_W}" height="{FULL_H}" filter="url(#grain)" opacity="{grain}"/></svg>'
+    )
+
 def svg(bg: str, blobs) -> str:
     grads, rects = [], []
     for i, (fx, fy, rad, (r, g, b), op) in enumerate(blobs):
@@ -55,4 +94,6 @@ if __name__ == "__main__":
     here = Path(__file__).parent
     (here / "glow-dark.svg").write_text(svg("#000000", DARK))
     (here / "glow-light.svg").write_text(svg("#FFFFFF", LIGHT))
-    print("wrote glow-dark.svg and glow-light.svg")
+    (here / "app-dark.svg").write_text(svg_full("#000000", FULL_DARK, 0.035))
+    (here / "app-light.svg").write_text(svg_full("#FFFFFF", FULL_LIGHT, 0.03))
+    print("wrote glow-{dark,light}.svg and app-{dark,light}.svg (render: qlmanage -t -s 1704 …, sips quality 88)")
