@@ -1,6 +1,6 @@
 # J-006 · Accueil: native large title with the streak flame in the header's top-right
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E15 Device feedback round 2 (2026-09-05)
 - **Depends on:** J-001, H-013
 - **Spec:** `docs/screens/02-home.md`, board §5.x Accueil
