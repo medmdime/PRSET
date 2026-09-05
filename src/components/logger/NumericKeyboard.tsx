@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
-import { IconBackspace } from '@/components/ui/icons';
+import { IconBackspace, IconChevronDown } from '@/components/ui/icons';
 import { applyKey, digitsFromDuration, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue } from '@/domain/keypad';
 import { placeholderFor } from '@/domain/placeholders';
 import { formatNumber, kgToUnit } from '@/domain/calc';
@@ -42,6 +42,24 @@ const KEY_GAP = 8;
 // for the list's bottom padding — it must follow this constant (out of scope
 // for this ticket, see Notes).
 export const NUMERIC_KEYBOARD_PANEL = 20 + TOOLBAR_H + STEPPER_H + space.xs + 4 * KEY_H + 3 * KEY_GAP + space.md;
+
+// K-006: the blurred board surface hoisted out of the per-keystroke render
+// path — memoised so every draft change (each key) re-renders the keys only,
+// never the BlurView.
+const KeyboardBackdrop = React.memo(function KeyboardBackdrop({ backgroundColor, rounded }: { backgroundColor: string; rounded: boolean }) {
+  return (
+    <>
+      <BlurView intensity={30} style={StyleSheet.absoluteFill} />
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor },
+          rounded ? { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet } : null,
+        ]}
+      />
+    </>
+  );
+});
 
 export function NumericKeyboard() {
   const { t } = useTranslation();
@@ -304,8 +322,7 @@ export function NumericKeyboard() {
   if (!visible) {
     return (
       <Animated.View pointerEvents="none" style={[styles.container, { height, borderColor: c.line }, animatedStyle, { paddingBottom: insets.bottom }]}>
-        <BlurView intensity={30} style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: c.keyboard }]} />
+        <KeyboardBackdrop backgroundColor={c.keyboard} rounded={false} />
         <View style={styles.handleWrap}>
           <View style={[styles.handle, { backgroundColor: c.t4 }]} />
         </View>
@@ -319,8 +336,7 @@ export function NumericKeyboard() {
     // G-067: opaque board surface (c.keyboard over a BlurView) so the list
     // never shows through the keys; keys stay a t1 veil.
     <Animated.View style={[styles.container, { height, borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }, animatedStyle, { paddingBottom: insets.bottom }]}>
-      <BlurView intensity={30} style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: c.keyboard, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }]} />
+      <KeyboardBackdrop backgroundColor={c.keyboard} rounded />
       <GestureDetector gesture={pan}>
         <View style={styles.handleWrap}>
           <View style={[styles.handle, { backgroundColor: c.t4 }]} />
@@ -374,6 +390,20 @@ export function NumericKeyboard() {
         ) : null}
         <View style={{ flex: 1 }} />
         <Button title={isLastField ? t('workout.keyboard.validate') : t('common.next')} variant={isLastField ? 'success' : 'secondary'} size="sm" onPress={handleNext} accessibilityLabel={isLastField ? t('workout.keyboard.validate') : t('common.next')} />
+        {/* K-006: explicit dismiss key, top-right of the toolbar — blur() flushes the draft. */}
+        <Pressable
+          onPress={() => {
+            haptics.light();
+            blur();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={t('workout.keyboard.dismiss')}
+          testID="chevron-down-dismiss"
+          hitSlop={8}
+          style={styles.dismissBtn}
+        >
+          <IconChevronDown size={22} />
+        </Pressable>
       </View>
       <View style={styles.stepper}>
         <Pressable onPressIn={() => startLong(-1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('workout.keyboard.decrement')}>
@@ -440,6 +470,7 @@ const styles = StyleSheet.create({
   handle: { width: 36, height: 4, borderRadius: radius.pill },
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderBottomWidth: StyleSheet.hairlineWidth },
   plateBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  dismissBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chipBtn: { paddingHorizontal: space.md, height: 32, borderWidth: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 260 },
   rpeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s6 },

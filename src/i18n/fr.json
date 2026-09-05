@@ -305,7 +305,8 @@
       "backspace": "effacer",
       "rpeTitle": "RPE de la série",
       "a11yKey": "Touche {{key}}",
-      "next": "Suivant"
+      "next": "Suivant",
+      "dismiss": "Fermer le clavier"
     },
     "banner": {
       "a11y": "Séance en cours {{title}}, {{time}}, toucher pour reprendre"

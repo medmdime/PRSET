@@ -45,6 +45,7 @@ export function LoggerExerciseList({
   const mode = useActiveWorkout((s) => s.mode);
   const isEdit = mode === 'edit';
   const focusedField = useLoggerUi((s) => s.focusedField);
+  const blur = useLoggerUi((s) => s.blur);
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList>(null);
   // I-006 item 1: dev-only mount timer around the first paint. Read it in the
@@ -143,9 +144,8 @@ export function LoggerExerciseList({
       }
       contentContainerStyle={[styles.list, { paddingBottom: keyboardVisible ? panelHeight : insets.bottom + 16 }]}
       keyboardShouldPersistTaps="always"
-      onScrollBeginDrag={() => {
-        // do not blur automatically; only after large scroll could blur but keep parallel panel behavior
-      }}
+      // K-006: a list drag dismisses the numeric panel (blur flushes the draft).
+      onScrollBeginDrag={() => blur()}
       renderItem={renderItem}
     />
   );
