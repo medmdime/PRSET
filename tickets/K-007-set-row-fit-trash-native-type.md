@@ -1,6 +1,6 @@
 # K-007 · Set row fits a 393-pt phone, red trash on swipe, native set-type menu
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** I-006, I-008
 - **Spec:** `docs/screens/03-logger.md` §set table, `docs/DESIGN.md` §Type
