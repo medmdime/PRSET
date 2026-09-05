@@ -55,20 +55,32 @@ function probeLiveActivity(): void {
   if (mod === null) throw new Error('PrsetLiveActivity is not installed in this dev client');
 }
 
-function probeExpoPackage(name: 'expo-blur' | 'expo-haptics' | 'expo-image'): () => void {
-  return () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mod = require(name) as unknown;
-    if (mod === null || mod === undefined) throw new Error(`${name} resolved to null`);
-  };
+// Metro needs literal module names (a dynamic require with a variable is a
+// TransformError at bundle time), hence one static probe per package.
+function probeExpoBlur(): void {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const mod = require('expo-blur') as unknown;
+  if (mod === null || mod === undefined) throw new Error('expo-blur resolved to null');
+}
+
+function probeExpoHaptics(): void {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const mod = require('expo-haptics') as unknown;
+  if (mod === null || mod === undefined) throw new Error('expo-haptics resolved to null');
+}
+
+function probeExpoImage(): void {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const mod = require('expo-image') as unknown;
+  if (mod === null || mod === undefined) throw new Error('expo-image resolved to null');
 }
 
 export const defaultNativeModuleProbes: Record<NativeModuleName, NativeModuleProbe> = {
   'react-native-mmkv': probeMmkv,
   PrsetLiveActivity: probeLiveActivity,
-  'expo-blur': probeExpoPackage('expo-blur'),
-  'expo-haptics': probeExpoPackage('expo-haptics'),
-  'expo-image': probeExpoPackage('expo-image'),
+  'expo-blur': probeExpoBlur,
+  'expo-haptics': probeExpoHaptics,
+  'expo-image': probeExpoImage,
 };
 
 /**
