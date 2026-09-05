@@ -1,6 +1,6 @@
 # K-009 · Confirmations are native alerts (abandon workout, delete…), not a translucent JS dialog
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** —
 - **Estimate:** S
