@@ -1,6 +1,6 @@
 # I-016 · Sheets fully opaque (handle zone too), bottom inset without the tab bar on pushed screens, back label
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** I-001, I-003, I-009
 - **Spec:** `docs/DESIGN.md` (surfaces), https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/bottomsheet/

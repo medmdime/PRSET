@@ -25,6 +25,12 @@ export interface SheetHandle {
 const DEFAULT_SNAP: (string | number)[] = ['50%'];
 
 /**
+ * I-016: height of the native grabber zone the `s2` content wrapper covers.
+ * Board (DESIGN.md): handle 36 × 4 with ~8 pt breathing room on each side.
+ */
+const HANDLE_ZONE = 20;
+
+/**
  * I-003: opaque `s2` sheet background with the top hairline for the drop-in's
  * `backgroundComponent` slot (web + API compat). The installed native drop-in
  * documents `backgroundComponent` as having no effect on iOS/Android
@@ -63,7 +69,8 @@ export const Sheet = forwardRef<SheetHandle, SheetProps>(function Sheet(
   const memoSnapPoints = useMemo(() => snapPoints, [snapPoints]);
   // Board: sheets carry handle 36 × 4 in `t4`. The drop-in documents
   // `handleIndicatorStyle` as platform-controlled (no effect on native), but
-  // it is still passed for web/compat — the native indicator stays default.
+  // it is still passed for web/compat — the native indicator is hidden
+  // (`handleComponent={null}`, I-016) and drawn by us instead.
   const handleIndicatorStyle = useMemo(() => ({ backgroundColor: c.t4, width: 36, height: 4 }), [c]);
 
   return (
@@ -74,12 +81,33 @@ export const Sheet = forwardRef<SheetHandle, SheetProps>(function Sheet(
       enablePanDownToClose
       onClose={onDismiss}
       backgroundComponent={SheetBackground}
+      // I-016: the native drop-in renders no custom handle on iOS/Android —
+      // only `null` (hide the native indicator) vs non-null (default native
+      // indicator) is honoured (types.d.ts `handleComponent`). The native
+      // indicator cannot be covered by our wrapper, so it is hidden and our
+      // own 36 × 4 `t4` grabber below is the only one (board: sheets row).
+      handleComponent={null}
       handleIndicatorStyle={handleIndicatorStyle}
       backgroundStyle={[styles.bg, { backgroundColor: c.s2, borderColor: c.line }]}
       style={detached ? styles.detached : undefined}
     >
-      <BottomSheetView style={[styles.content, { backgroundColor: c.s2 }]}>
+      {/* I-016: the opaque `s2` wrapper covers the whole sheet including the
+          grabber zone — negative top margin over the native handle area, top
+          corners rounded `radius.sheet`, own grabber drawn inside. */}
+      <BottomSheetView
+        style={[
+          styles.content,
+          {
+            backgroundColor: c.s2,
+            marginTop: -HANDLE_ZONE,
+            paddingTop: space.lg + HANDLE_ZONE,
+            borderTopLeftRadius: radius.sheet,
+            borderTopRightRadius: radius.sheet,
+          },
+        ]}
+      >
         <Pressable accessible={false} onPress={Keyboard.dismiss} style={styles.dismiss}>
+          <View style={[styles.grabber, { backgroundColor: c.t4 }]} />
           {title ? <Text variant="hSm" style={styles.title}>{title}</Text> : null}
           {children}
         </Pressable>
@@ -114,6 +142,8 @@ const styles = StyleSheet.create({
   // Tap on the sheet's empty area dismisses the keyboard; child presses still
   // work (plain Pressable never swallows them, it only sees the tap itself).
   dismiss: { flex: 1 },
+  // I-016: our own grabber (board: 36 × 4, `t4`), centred above the title.
+  grabber: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: space.sm },
   title: { marginTop: space.lg, marginBottom: space.sm },
   detached: { marginHorizontal: space.sm },
 });
