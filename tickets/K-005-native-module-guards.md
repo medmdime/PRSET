@@ -1,6 +1,6 @@
 # K-005 · Never crash when the installed dev client lacks a native module; say so in dev
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** H-010
 - **Estimate:** XS
@@ -29,10 +29,12 @@ missing and that the dev client must be rebuilt (`bunx expo run:ios --device`).
 
 ## Acceptance criteria
 
-- [ ] `grep -rn "requireNativeModule(" src modules | wc -l` = 0.
-- [ ] `ls src/lib/native-modules.ts src/lib/native-modules.test.ts src/components/dev/NativeModulesBanner.tsx | wc -l` = 3.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -rn "requireNativeModule(" src modules | wc -l` = 0.
+- [x] `ls src/lib/native-modules.ts src/lib/native-modules.test.ts src/components/dev/NativeModulesBanner.tsx | wc -l` = 3.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Probes use lazy `require()` in try/catch (mock-injectable for tests); runtime failures also report (mmkv warn-once, haptics `ERR_UNAVAILABLE`, blur fallback) so the banner reflects real failures, not just probing. expo-haptics was already non-throwing (rejections swallowed by `safe()`).
+- `expo-blur` binds its native view manager at import time, so the keyboard now renders `SafeBlurView` (plain `View` fallback, opaque `c.keyboard` layer already covers it). `Card`/`AppTabBar`/`LoggerHeader` still import `expo-blur` directly — shared files left for their owners, same guard applies if needed.
+- // TODO(visual): on a stale dev client, check the `__DEV__` banner sits above the tabs (warm text on s2, dismissible) and that the logger keyboard opens as an opaque panel without blur; on a fresh client the banner must not appear.
