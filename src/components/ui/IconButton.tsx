@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { haptics } from '@/lib/haptics';
@@ -7,7 +7,6 @@ import { haptics } from '@/lib/haptics';
 import { PRESS_SCALE, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
-import { HEADER_GLASS_IOS_MAJOR, IOS_MAJOR } from '@/components/navigation/native-header';
 
 import {
   IconArrowDown,
@@ -142,10 +141,10 @@ export interface IconButtonProps {
   label: string;
   size?: 44 | 40 | 36;
   /**
-   * `header`: for `headerLeft`/`headerRight`. On iOS ≥ 26 the native header
-   * already draws a liquid-glass bubble around the button, so this renders
-   * the icon only (no background, no border); below iOS 26 it keeps the
-   * circle. Always a 36 pt box.
+   * `header`: for `headerLeft`/`headerRight`. Always icon-only (no
+   * background, no border) on every platform and iOS version; on iOS ≥ 26
+   * the native header draws its own liquid-glass bubble around the button.
+   * Always a 36 pt box.
    */
   variant?: 'ghost' | 'veil' | 'header';
   disabled?: boolean;
@@ -159,13 +158,13 @@ export function IconButton({ icon, onPress, onPressIn, onPressOut, label, size =
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
-  // I-009: on iOS 26+ the native glass bubble is the only chrome around
-  // header buttons; the custom circle would be a double bubble.
-  const glass = variant === 'header' && Platform.OS === 'ios' && IOS_MAJOR >= HEADER_GLASS_IOS_MAJOR;
+  // J-007: the header variant is always a borderless glyph (no border, no
+  // background) on every platform and iOS version; the native glass bubble
+  // on iOS ≥ 26 appears by itself.
   const boxSize = variant === 'header' ? 36 : size;
-  const bg = !glass && variant === 'veil' ? c.s1 : 'transparent';
-  const bordered = !glass && (variant === 'ghost' || variant === 'header');
-  const borderColor = variant === 'ghost' || variant === 'header' ? c.line : 'transparent';
+  const bg = variant === 'veil' ? c.s1 : 'transparent';
+  const bordered = variant === 'ghost';
+  const borderColor = variant === 'ghost' ? c.line : 'transparent';
 
   const renderIcon = () => {
     if (typeof icon === 'string') {
