@@ -1750,5 +1750,9 @@
       "duration": "≈ {{min}} min",
       "save": "Enregistrer dans mes routines"
     }
+  },
+  "nativeModules": {
+    "message": "Modules natifs manquants ({{modules}}) : reconstruisez le dev client — bunx expo run:ios --device",
+    "dismiss": "Masquer"
   }
 }
