@@ -9,24 +9,26 @@ Usage (macOS, no extra dependency):
 
 The canvas is the board's 393 × 560 top region at 2× (786 × 1120); the bottom half fades to the page ground
 (#000000 dark, #FFFFFF light) so the image dissolves into `c.bg` with no edge. Light mode uses deeper tints:
-near-white gradients band in 8-bit, deeper colours keep the steps smooth.
+near-white gradients band in 8-bit, deeper colours keep the steps smooth. Quality 85 JPEG.
 """
 from pathlib import Path
 
 W, H = 786, 1120
-DARK = [  # cx, cy (fractions), radius px, rgb, opacity — board blobs A…D brought into the visible region
-    (0.30, 0.22, 470, (150, 196, 255), 0.80),
-    (0.98, 0.32, 420, (248, 196, 255), 0.74),
-    (0.30, 0.86, 430, (133, 218, 220), 0.62),
-    (0.84, 0.92, 470, (240, 182, 224), 0.66),
+# Second iteration (2026-09-05): the user wanted a smoother wash, not distinct blobs — four very wide, heavily
+# blurred gradients that overlap into one mesh, with a bottom fade into the page ground.
+DARK = [  # cx, cy (fractions of the canvas), radius px, rgb, opacity
+    (0.15, 0.10, 760, (120, 150, 235), 0.62),
+    (0.95, 0.05, 700, (235, 150, 235), 0.50),
+    (0.55, 0.55, 760, (100, 190, 200), 0.40),
+    (1.00, 0.75, 640, (230, 140, 190), 0.40),
 ]
 LIGHT = [
-    (0.30, 0.22, 430, (120, 168, 255), 0.55),
-    (0.98, 0.32, 390, (238, 168, 255), 0.50),
-    (0.30, 0.86, 410, (96, 204, 208), 0.45),
-    (0.84, 0.92, 450, (236, 158, 214), 0.50),
+    (0.15, 0.10, 760, (120, 168, 255), 0.55),
+    (0.95, 0.05, 700, (238, 168, 255), 0.50),
+    (0.55, 0.55, 760, (110, 205, 210), 0.40),
+    (1.00, 0.75, 640, (236, 158, 214), 0.42),
 ]
-
+BLUR = 120
 
 def svg(bg: str, blobs) -> str:
     grads, rects = [], []
@@ -34,15 +36,16 @@ def svg(bg: str, blobs) -> str:
         grads.append(
             f'<radialGradient id="g{i}" cx="{fx * W}" cy="{fy * H}" r="{rad}" gradientUnits="userSpaceOnUse">'
             f'<stop offset="0" stop-color="rgb({r},{g},{b})" stop-opacity="{op:.2f}"/>'
-            f'<stop offset="0.72" stop-color="rgb({r},{g},{b})" stop-opacity="0"/></radialGradient>'
+            f'<stop offset="0.55" stop-color="rgb({r},{g},{b})" stop-opacity="{op * 0.45:.2f}"/>'
+            f'<stop offset="1" stop-color="rgb({r},{g},{b})" stop-opacity="0"/></radialGradient>'
         )
         rects.append(f'<rect width="{W}" height="{H}" fill="url(#g{i})"/>')
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
         f'<defs>{"".join(grads)}'
-        f'<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="{bg}" stop-opacity="0"/>'
-        f'<stop offset="0.8" stop-color="{bg}" stop-opacity="0.85"/><stop offset="1" stop-color="{bg}" stop-opacity="1"/></linearGradient>'
-        f'<filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="60"/></filter></defs>'
+        f'<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.45" stop-color="{bg}" stop-opacity="0"/>'
+        f'<stop offset="0.8" stop-color="{bg}" stop-opacity="0.9"/><stop offset="1" stop-color="{bg}" stop-opacity="1"/></linearGradient>'
+        f'<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="{BLUR}"/></filter></defs>'
         f'<rect width="{W}" height="{H}" fill="{bg}"/><g filter="url(#blur)">{"".join(rects)}</g>'
         f'<rect width="{W}" height="{H}" fill="url(#fade)"/></svg>'
     )
