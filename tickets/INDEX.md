@@ -309,3 +309,4 @@ T-113 → T-114 → T-115
 | K-011 | Tab bar: no material, a soft gradient fading upward | I-010 | XS | done |
 | K-012 | Profil charts: labels overlap on duration and repetitions | I-012 | S | done |
 | K-013 | App background: still image, no drift | K-003 | XS | done |
+| K-014 | Tab bar fade: content no longer readable under the labels | K-011 | XS | done |
