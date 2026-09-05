@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet'
 import { Button } from '@/components/ui/Button'
@@ -14,9 +15,15 @@ import { db } from '@/db/client'
 import { workouts } from '@/db/schema'
 import { and, eq, isNull } from 'drizzle-orm'
 import { useTheme } from '@/theme/ThemeProvider'
+import { PRESS_SCALE, spring } from '@/theme/motion'
 import { radius, space } from '@/theme/tokens'
 
-export function StreakBadge() {
+/**
+ * Streak chip + sheet (J-006): `compact` renders the 36-pt header pill for
+ * the native `headerRight` (same veil + hairline as `Chip`, same sheet);
+ * the default is the in-content `Chip sm`.
+ */
+export function StreakBadge({ compact }: { compact?: boolean }) {
   const { t } = useTranslation()
   const { c } = useTheme()
   const router = useRouter()
@@ -34,10 +41,30 @@ export function StreakBadge() {
   const progress = useMemo(() => currentWeekProgress(times as never, weeklyGoal as never, now, weekStart as never), [times, weeklyGoal, weekStart, now])
   const filled = Math.min(progress.done, weeklyGoal)
   const ref = useRef<SheetHandle>(null)
+  const scale = useSharedValue(1)
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }))
 
   return (
     <>
-      <Chip size="sm" label={t('home.streakChip', { count: streak })} onPress={() => ref.current?.present()} />
+      {compact ? (
+        <Animated.View style={animated}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('home.streakA11y', { count: streak })}
+            hitSlop={8}
+            onPressIn={() => scale.set(withSpring(PRESS_SCALE, spring('ui')))}
+            onPressOut={() => scale.set(withSpring(1, spring('ui')))}
+            onPress={() => ref.current?.present()}
+            style={[styles.headerPill, { backgroundColor: c.s2, borderColor: c.line }]}
+          >
+            <Text variant="caption" tone="t1" tabular>
+              {t('home.streakChip', { count: streak })}
+            </Text>
+          </Pressable>
+        </Animated.View>
+      ) : (
+        <Chip size="sm" label={t('home.streakChip', { count: streak })} onPress={() => ref.current?.present()} />
+      )}
       <Sheet ref={ref} snapPoints={['44%']}>
         <View style={styles.sheet}>
           <Text variant="headline">{t('home.streak.title', { count: streak })}</Text>
@@ -74,6 +101,16 @@ export function StreakBadge() {
 }
 
 const styles = StyleSheet.create({
+  headerPill: {
+    height: 36,
+    minWidth: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.pill,
+  },
   sheet: { gap: space.md, padding: space.xs },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dots: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs },

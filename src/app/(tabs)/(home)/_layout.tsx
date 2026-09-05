@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { nativeHeaderOptions } from '@/components/navigation/native-header';
+import { StreakBadge } from '@/components/home/StreakBadge';
 
 /**
  * Home tab stack (H-013, expo-router per-tab Stack): the tab root gets the
@@ -20,7 +21,10 @@ export default function HomeTabLayout() {
       // J-001: transparent so the root app background shows through.
       screenOptions={{ ...nativeHeaderOptions(c, scheme), contentStyle: { backgroundColor: 'transparent' } }}
     >
-      <Stack.Screen name="index" options={{ title: t('tabs.home') }} />
+      <Stack.Screen
+        name="index"
+        options={{ title: t('tabs.home'), headerRight: () => <StreakBadge compact /> }}
+      />
     </Stack>
   );
 }

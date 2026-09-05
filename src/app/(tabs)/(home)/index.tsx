@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Screen } from '@/components/ui/Screen'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { StreakBadge } from '@/components/home/StreakBadge'
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider'
 import { SupportCard } from '@/components/home/SupportCard'
 import { WorkoutCard } from '@/components/home/WorkoutCard'
@@ -166,13 +165,12 @@ export default function HomeScreen() {
 
   return (
     // H-013: the native large title replaces the branded Wordmark header
-    // (tap-to-top on the wordmark goes with it); the streak badge moves into
-    // the content. The inner list drives the large-title collapse.
+    // (tap-to-top on the wordmark goes with it). J-006: the streak badge
+    // lives in the native headerRight — the first card starts right under
+    // the large title (`Screen` spacing). The inner list drives the
+    // large-title collapse.
     // J-001: the root app background shows through the transparent surface.
     <Screen fixed>
-      <View style={styles.top}>
-        <StreakBadge />
-      </View>
       {!isReady ? (
         <View style={styles.skeletons}>
           {Array.from({ length: 6 }).map((_, i) => (
@@ -210,7 +208,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  top: { paddingHorizontal: screenMargin, alignItems: 'flex-start' },
   list: { gap: space.md, paddingHorizontal: screenMargin },
   item: { gap: space.md },
   footer: { gap: space.md },
