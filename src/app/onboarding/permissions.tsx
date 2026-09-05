@@ -50,7 +50,7 @@ export default function PermissionsScreen() {
   };
 
   return (
-    <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top }]}>
+    <View style={[styles.fill, { backgroundColor: 'transparent', paddingTop: insets.top }]}>
       <View style={styles.appbar}>
         <IconButton icon={<Text variant="h">‹</Text>} label={t('common.back')} onPress={() => router.back()} />
         <View />
@@ -75,7 +75,7 @@ export default function PermissionsScreen() {
           </Text>
         </View>
       </ScrollView>
-      <View style={[styles.dock, { paddingBottom: insets.bottom + space.lg, backgroundColor: c.bg }]}>
+      <View style={[styles.dock, { paddingBottom: insets.bottom + space.lg, backgroundColor: 'transparent' }]}>
         <Button
           title={t(denied ? 'onboarding.permissions.openSettings' : 'onboarding.permissions.enable')}
           size="lg"

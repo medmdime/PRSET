@@ -42,7 +42,7 @@ export default function ImportScreen() {
   ];
 
   return (
-    <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top }]}>
+    <View style={[styles.fill, { backgroundColor: 'transparent', paddingTop: insets.top }]}>
       <View style={styles.appbar}>
         <IconButton icon={<Text variant="h">‹</Text>} label={t('common.back')} onPress={() => router.back()} />
         <View />
