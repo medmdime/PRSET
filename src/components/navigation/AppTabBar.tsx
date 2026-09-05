@@ -50,7 +50,8 @@ export function AppTabBar(props: Record<string, unknown>) {
             <Defs>
               <LinearGradient id="tabBarFade" x1="0" y1="0" x2="0" y2="1">
                 <Stop offset="0" stopColor={c.bg} stopOpacity={0} />
-                <Stop offset="1" stopColor={c.bg} stopOpacity={0.78} />
+                <Stop offset="0.45" stopColor={c.bg} stopOpacity={0.7} />
+                <Stop offset="1" stopColor={c.bg} stopOpacity={0.96} />
               </LinearGradient>
             </Defs>
             <Rect x={0} y={0} width="100%" height="100%" fill="url(#tabBarFade)" />
