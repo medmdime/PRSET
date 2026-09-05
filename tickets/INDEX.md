@@ -275,3 +275,5 @@ T-113 → T-114 → T-115
 | I-013 | Onboarding: a « Soutenir PRSET » step with the three amounts, skippable | G-063, H-008 | S | done |
 | I-014 | Background: two generated images (dark, light) with a slow drift instead of the Skia canvas | H-023 | S | done |
 | I-015 | Exercise page: the name appears once (native large title), not twice | I-002, I-005, I-009 | XS | done |
+| I-016 | Sheets fully opaque (handle zone), bottom inset without the tab bar on pushed screens, back label | I-001, I-003, I-009 | S | todo |
+| I-017 | Floating logger: drag crash (worklet), opaque mini card; exercise page: one « Ajouter » | I-001, I-005, I-015 | XS | doing |
