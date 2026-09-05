@@ -13,7 +13,6 @@ import { Text } from '@/components/ui/Text';
 import { CelebrationConfetti } from '@/components/logger/CelebrationConfetti';
 import { CelebrationRecordList } from '@/components/logger/CelebrationRecordList';
 import { GoldDisc } from '@/components/logger/GoldDisc';
-import { GlowBackground } from '@/components/ui/GlowBackground';
 import { DARK, space } from '@/theme/tokens';
 import { spring } from '@/theme/motion';
 import { haptics } from '@/lib/haptics';
@@ -129,8 +128,7 @@ export default function CelebrationScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: DARK.bg }]}>
-      {/* H-006: the static pink nappe is now the drifting lava glow; the black ground stays. */}
-      <GlowBackground />
+      {/* J-001: the celebration keeps its black ground in both registers (T-111) — no app background here. */}
       <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         <Animated.View style={[styles.discWrap, animatedDisc]}>
           <GoldDisc size={160} onDark />

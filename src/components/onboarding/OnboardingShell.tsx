@@ -1,4 +1,3 @@
-import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,7 +42,7 @@ export function OnboardingShell({
   secondaryTitle,
   onSecondary,
 }: OnboardingShellProps) {
-  const { c, scheme, a11y } = useTheme();
+  const { c } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -66,7 +65,8 @@ export function OnboardingShell({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.fill, { backgroundColor: c.bg }]}
+      // J-001: transparent so the root app background shows through.
+      style={[styles.fill, { backgroundColor: 'transparent' }]}
     >
       <View
         style={[
@@ -74,14 +74,12 @@ export function OnboardingShell({
           {
             paddingTop: insets.top,
             minHeight: APP_BAR_HEIGHT + insets.top,
-            backgroundColor: a11y.reduceTransparency ? c.bg : c.chrome,
-            borderBottomColor: c.line,
+            // J-001: the top bar is transparent with no hairline (it read as
+            // a white band + line); the root background shows through.
+            backgroundColor: 'transparent',
           },
         ]}
       >
-        {a11y.reduceTransparency ? null : (
-          <BlurView tint={scheme === 'light' ? 'light' : 'dark'} intensity={20} style={StyleSheet.absoluteFill} />
-        )}
         <View style={styles.appbarRow}>
           {showBack ? (
             <IconButton icon="chevron-left" size={44} label={t('common.back')} onPress={() => router.back()} />
@@ -117,7 +115,9 @@ export function OnboardingShell({
       </ScrollView>
       <View
         onLayout={onDockLayout}
-        style={[styles.dock, { paddingBottom: insets.bottom + space.lg, backgroundColor: c.bg }]}
+        // J-001: the dock is transparent — the scroll content is padded by
+        // the dock height so nothing scrolls under it.
+        style={[styles.dock, { paddingBottom: insets.bottom + space.lg, backgroundColor: 'transparent' }]}
       >
         <Button title={primaryTitle} size="lg" disabled={primaryDisabled} onPress={onPrimary} />
         {secondaryTitle ? (
@@ -134,7 +134,6 @@ const styles = StyleSheet.create({
   appbar: {
     flexDirection: 'column',
     justifyContent: 'flex-end',
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   appbarRow: {
     minHeight: APP_BAR_HEIGHT,

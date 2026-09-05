@@ -18,7 +18,8 @@ export default function RoutinesTabLayout() {
   const onNew = useCallback(() => router.push('/routine/edit'), [router]);
   return (
     <Stack
-      screenOptions={nativeHeaderOptions(c, scheme)}
+      // J-001: transparent so the root app background shows through.
+      screenOptions={{ ...nativeHeaderOptions(c, scheme), contentStyle: { backgroundColor: 'transparent' } }}
     >
       <Stack.Screen
         name="routines"

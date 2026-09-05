@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { AppBackground } from '@/components/ui/AppBackground'
 import { IconButton } from '@/components/ui/IconButton'
 import { Screen } from '@/components/ui/Screen'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -128,7 +129,7 @@ export default function ExercisePage() {
             : undefined,
       }}
     />
-    <View style={[styles.fill, { backgroundColor: c.bg }]}>
+    <View style={styles.fill}>
     <Screen
       stickyHeaderIndices={[2]}
       // I-005: the floating CTA (lg = 56 pt) sits `space.lg` above the bottom
@@ -173,7 +174,7 @@ export default function ExercisePage() {
           ) : null}
         </View>
       </View>
-      <View style={[styles.sticky, { backgroundColor: c.bg }]}>
+      <View style={styles.sticky}>
         <SegmentedControl
           options={[
             { key: 'about', label: t('exercises.tabs.about') },
@@ -200,6 +201,12 @@ export default function ExercisePage() {
       accessibilityLabel={showAdd ? t(routineOpen ? 'exercises.page.addToRoutine' : 'exercises.page.addToWorkout') : t('workout.startEmpty')}
       onPress={showAdd ? onAdd : onStart}
     />
+    {/* J-001: modals that present on their own carry their own background
+        copy. It sits behind the content (`behind`) so `Screen` stays the
+        first descendant and the large native title keeps collapsing. */}
+    <View pointerEvents="none" style={styles.behind}>
+      <AppBackground />
+    </View>
     </View>
     </>
   )
@@ -207,6 +214,8 @@ export default function ExercisePage() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  // J-001: the modal's own background copy, layered behind the content.
+  behind: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: -1 },
   header: { gap: space.sm },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   title: { flexShrink: 1 },

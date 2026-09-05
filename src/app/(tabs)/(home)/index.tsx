@@ -168,8 +168,8 @@ export default function HomeScreen() {
     // H-013: the native large title replaces the branded Wordmark header
     // (tap-to-top on the wordmark goes with it); the streak badge moves into
     // the content. The inner list drives the large-title collapse.
-    // H-006: lava-nappe glow behind the screen.
-    <Screen fixed glow>
+    // J-001: the root app background shows through the transparent surface.
+    <Screen fixed>
       <View style={styles.top}>
         <StreakBadge />
       </View>

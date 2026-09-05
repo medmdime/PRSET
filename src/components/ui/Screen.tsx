@@ -1,14 +1,12 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation';
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { Platform, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '@/theme/ThemeProvider';
 import { screenMargin, space } from '@/theme/tokens';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 
 import { Text } from './Text';
-import { GlowBackground } from './GlowBackground';
 
 export interface ModalHeaderProps {
   title: string;
@@ -59,22 +57,19 @@ export interface ScreenProps extends ScrollViewProps {
   backLabel?: string;
   /** Custom header node rendered above the content (e.g. `<ModalHeader />` for editors). */
   header?: React.ReactNode;
-  /** Render the lava-nappe glow behind the top of the screen (H-006). Page background stays `c.bg`. */
-  glow?: boolean;
 }
 
 /**
- * Screen surface (H-013): margins, bottom inset, scroll. Titles, back
+ * Screen surface (H-013, J-001): margins, bottom inset, scroll. Titles, back
  * buttons and accessories live in the native stack header (`Stack.Screen
  * options` in the `_layout` files) — this component never renders a title
  * row. Scroll views use `contentInsetAdjustmentBehavior="automatic"` so the
- * large native title collapses on scroll. H-006: optional lava-nappe glow
- * behind the top of the screen; page background stays `c.bg`.
+ * large native title collapses on scroll. J-001: the surface is transparent
+ * — the one app-wide background mounted in the root layout shows through.
  */
 export function Screen({
   fixed,
   header,
-  glow,
   children,
   contentContainerStyle,
   style,
@@ -92,7 +87,6 @@ export function Screen({
   void ignoredBack;
   void ignoredBackIcon;
   void ignoredBackLabel;
-  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const bottomInset = useBottomInset();
   // H-021: the native stack publishes its live header height (0 when the
@@ -103,49 +97,22 @@ export function Screen({
   // status-bar inset was added on top of the automatic one (double gap under
   // every large title).
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
-  // Expanded large-title height = the largest value seen (it shrinks while
-  // the title collapses, the content origin does not move).
-  const [expandedHeader, setExpandedHeader] = useState(headerHeight);
-  if (headerHeight > expandedHeader) setExpandedHeader(headerHeight);
   const topPad = headerHeight > 0 ? (fixed ? headerHeight + space.sm : space.sm) : insets.top + 8;
 
   if (fixed) {
     return (
       <View
-        style={[styles.fill, { backgroundColor: c.bg, paddingTop: topPad, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
+        style={[styles.fill, { backgroundColor: 'transparent', paddingTop: topPad, paddingBottom: bottomInset + space.xl }, style as object, contentContainerStyle]}
       >
-        {glow ? <GlowBackground /> : null}
         {header ? <View style={styles.margins}>{header}</View> : null}
         {children}
       </View>
     );
   }
-  if (glow) {
-    // H-023: the ScrollView must be the screen's first descendant for the
-    // native large title to collapse (RNScreens walks the first-child chain
-    // to find the scroll view). The nappe therefore lives inside the scroll
-    // content, anchored to the screen top through the expanded header height
-    // (the largest value the stack reported), and scrolls away with the
-    // content like a hero.
-    return (
-      <ScrollView
-        {...rest}
-        style={[styles.fill, { backgroundColor: c.bg }, style]}
-        contentContainerStyle={[styles.margins, { paddingTop: topPad, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-        keyboardShouldPersistTaps="handled"
-      >
-        <GlowBackground style={{ top: -(expandedHeader + (headerHeight > 0 ? 0 : insets.top + 8)) }} />
-        {header}
-        {children}
-      </ScrollView>
-    );
-  }
   return (
     <ScrollView
       {...rest}
-      style={[styles.fill, { backgroundColor: c.bg }, style]}
+      style={[styles.fill, { backgroundColor: 'transparent' }, style]}
       contentContainerStyle={[styles.margins, { paddingTop: topPad, paddingBottom: bottomInset + space.xl }, contentContainerStyle]}
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}

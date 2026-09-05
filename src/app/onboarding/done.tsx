@@ -6,7 +6,6 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
-import { GlowBackground } from '@/components/ui/GlowBackground';
 import { Text } from '@/components/ui/Text';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -54,8 +53,8 @@ export default function DoneScreen() {
       }}
     >
       <View style={styles.hero}>
-        {/* H-006: drifting lava glow behind the nappe; the paper disc (H-002, no warm accent) stays the hero. */}
-        <GlowBackground />
+        {/* J-001: the root app background is behind this screen; the paper
+            disc (H-002, no warm accent) stays the hero. */}
         <Svg width="100%" height={320} style={styles.nappe}>
           <Defs>
             <LinearGradient id="doneGlow" x1="0" y1="0" x2="0" y2="1">

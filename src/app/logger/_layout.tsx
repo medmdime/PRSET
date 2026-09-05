@@ -21,7 +21,8 @@ export default function LoggerLayout() {
   return (
     <>
       <Stack
-        screenOptions={nativeHeaderOptions(c, scheme)}
+        // J-001: transparent so the root app background shows through.
+        screenOptions={{ ...nativeHeaderOptions(c, scheme), contentStyle: { backgroundColor: 'transparent' } }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         {/* Titles live here; Save/close buttons are self-declared in the

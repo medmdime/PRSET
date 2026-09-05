@@ -62,7 +62,7 @@ export default function WorkoutHubScreen() {
   }
   const rootRoutines = byFolder.get(null) ?? [];
 
-  // H-018: chrome only for the first 3 routine cards above the glow
+  // H-018: chrome only for the first 3 routine cards above the fold
   // (≤ ~6 BlurViews on screen); the rest stay opaque.
   const chromeIds = (() => {
     const ids: string[] = [];
@@ -93,7 +93,7 @@ export default function WorkoutHubScreen() {
 
   if (workout) {
     return (
-      <Screen title={t('workout.hubTitle')} glow>
+      <Screen title={t('workout.hubTitle')}>
         <InProgressCard />
         {hasHistory ? (
           <Button title={t('workout.repeatLast')} variant="ghost" size="md" leading={<IconRepeat size={16} />} onPress={handleRepeat} disabled />
@@ -110,7 +110,7 @@ export default function WorkoutHubScreen() {
   }
 
   return (
-    <Screen title={t('workout.hubTitle')} glow>
+    <Screen title={t('workout.hubTitle')}>
       <Button title={t('workout.startEmpty')} size="lg" onPress={handleStartEmpty} />
       {hasHistory ? (
         <Button title={t('workout.repeatLast')} variant="ghost" size="md" leading={<IconRepeat size={16} />} onPress={handleRepeat} />

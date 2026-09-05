@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { AppBackground } from '@/components/ui/AppBackground';
 import { Card } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
@@ -31,9 +32,14 @@ type State = { status: 'loading' } | { status: 'invalid' } | { status: 'ready'; 
 function ImportSheet({ children }: { children: React.ReactNode }) {
   const { c } = useTheme();
   return (
-    <Screen style={[styles.sheet, { backgroundColor: c.s2, borderColor: c.line }]}>
-      {children}
-    </Screen>
+    <View style={styles.fill}>
+      <Screen style={[styles.sheet, { backgroundColor: c.s2, borderColor: c.line }]}>{children}</Screen>
+      {/* J-001: modals that present on their own carry their own background
+          copy behind the content. */}
+      <View pointerEvents="none" style={styles.behind}>
+        <AppBackground />
+      </View>
+    </View>
   );
 }
 
@@ -166,6 +172,8 @@ export default function RoutineImportScreen() {
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  behind: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: -1 },
   sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderWidth: StyleSheet.hairlineWidth },
   list: { gap: space.xs, marginTop: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },

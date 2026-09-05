@@ -106,7 +106,7 @@ export default function ExercisesScreen() {
           },
         }}
       />
-    <Screen fixed glow>
+    <Screen fixed>
       <ExerciseListControls
         sort={sort}
         onSortChange={handleSortChange}
