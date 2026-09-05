@@ -1,6 +1,6 @@
 # I-016 · Sheets fully opaque (handle zone too), bottom inset without the tab bar on pushed screens, back label
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E14 Device feedback round 1 (2026-09-04, evening)
 - **Depends on:** I-001, I-003, I-009
 - **Spec:** `docs/DESIGN.md` (surfaces), https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/bottomsheet/
@@ -35,12 +35,15 @@ accessibility label is the raw route name ("(tabs)").
 
 ## Acceptance criteria
 
-- [ ] `grep -n "TabBarPresence" src/components/navigation/BannerSlot.tsx "src/app/(tabs)/_layout.tsx" | wc -l` ≥ 2.
-- [ ] `grep -rn "headerBackTitle" src/app --include=_layout.tsx | wc -l` ≥ 1.
-- [ ] `grep -n "grabber\|handleComponent" src/components/ui/Sheet.tsx | wc -l` ≥ 1.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "TabBarPresence" src/components/navigation/BannerSlot.tsx "src/app/(tabs)/_layout.tsx" | wc -l` ≥ 2.
+- [x] `grep -rn "headerBackTitle" src/app --include=_layout.tsx | wc -l` ≥ 1.
+- [x] `grep -n "grabber\|handleComponent" src/components/ui/Sheet.tsx | wc -l` ≥ 1.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Item 1: native grabber cannot be covered (drop-in honours only `handleComponent={null}` vs default on native), so it is hidden and our own 36×4 `t4` grabber is drawn inside the `s2` wrapper, which extends 20 pt over the handle zone with `radius.sheet` top corners.
+- Item 2: `TabBarPresenceContext` (default false) provided in `(tabs)/_layout.tsx`; `useBottomInset()` and `BannerSlot` skip `TAB_BAR_HEIGHT` outside the tabs. Routine detail / settings / exercise modal follow automatically via `Screen`.
+- Item 3: `headerBackTitle` added in root `screenOptions` (`t('common.back')`) and in shared `nativeHeaderOptions` (via `i18n.t`, re-evaluated each render so language switches apply) covering all nine stacks; display mode stays `minimal`.
+- // TODO(visual): confirm on device that sheet top band is fully opaque `s2` with our grabber only, that pushed-screen CTAs sit at safe-area bottom, and that VoiceOver announces « Retour » on back chevrons.
