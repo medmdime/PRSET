@@ -1,6 +1,6 @@
 # K-006 · Logger keyboard: a way to close it, and faster
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** G-067, I-003
 - **Estimate:** S
@@ -18,10 +18,12 @@ key presses go through `Pressable` with `onPressIn`, haptics selection.
 
 ## Acceptance criteria
 
-- [ ] `grep -n "keyboard.dismiss\|common.done\|chevron-down" src/components/logger/NumericKeyboard.tsx | wc -l` ≥ 1 (i18n key added FR+EN if new).
-- [ ] `grep -n "onScrollBeginDrag" src/components/logger/LoggerExerciseList.tsx | wc -l` ≥ 1.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "keyboard.dismiss\|common.done\|chevron-down" src/components/logger/NumericKeyboard.tsx | wc -l` ≥ 1 (i18n key added FR+EN if new).
+- [x] `grep -n "onScrollBeginDrag" src/components/logger/LoggerExerciseList.tsx | wc -l` ≥ 1.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- Dismiss key is a 44-pt `IconChevronDown` Pressable at the toolbar's top-right (`workout.keyboard.dismiss` FR+EN); `blur()` flushes the draft via the existing path. Keys already used `Pressable`+`onPressIn`+`haptics.selection`, kept as-is.
+- `BlurView` + board surface hoisted into a memoised `KeyboardBackdrop`, so per-key draft re-renders skip the blur. List drag now calls `blur()`; no blocking tap-outside scrim was added (it would swallow list scroll — taps land on rows, drag/pan/back/dismiss-key all close the panel).
+- // TODO(visual): human eye should confirm the chevron sits top-right of the toolbar without crowding Suivant/✓ at 130 % font scale.
