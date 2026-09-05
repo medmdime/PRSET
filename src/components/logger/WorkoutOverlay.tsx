@@ -75,7 +75,11 @@ export function WorkoutOverlay() {
       // Finger down (translationY > 0) shrinks the overlay towards mini (I-018: the sign was inverted).
       progress.set(rubberBandSlider(dragStart.get() - e.translationY / DRAG_RANGE, 1));
     })
-    .onEnd((e) => {
+    .onFinalize((e) => {
+      // I-019: `onFinalize` instead of `onEnd` — when the list underneath wins
+      // the touch the pan is cancelled, `onEnd` never fires and the card was
+      // left halfway. Finalize runs on end AND cancel, so the card always
+      // snaps to mini or full.
       'worklet';
       const target = snapProgress(progress.get(), e.velocityY);
       if (target === 1) scheduleOnRN(present);
