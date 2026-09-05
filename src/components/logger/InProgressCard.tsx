@@ -1,11 +1,11 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { useActiveWorkout, useChrono } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -13,7 +13,7 @@ import {radius, space} from '@/theme/tokens';
 
 export function InProgressCard() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const { present } = useWorkoutPresentation();
   const { c } = useTheme();
   const workout = useActiveWorkout((s) => s.workout);
   const abandon = useActiveWorkout((s) => s.abandon);
@@ -29,7 +29,7 @@ export function InProgressCard() {
         {workout.title}
       </Text>
       <View style={styles.row}>
-        <Button title={t('workout.resume')} onPress={() => router.push('/logger')} />
+        <Button title={t('workout.resume')} onPress={present} />
         <Button
           title={t('workout.abandon')}
           variant="ghost"

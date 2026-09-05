@@ -261,7 +261,7 @@ T-113 → T-114 → T-115
 
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
-| I-001 | Logger = one modal component: full screen ↔ floating mini card, never two stacked pages | H-007, H-015 | L | todo |
+| I-001 | Logger = one modal component: full screen ↔ floating mini card, never two stacked pages | H-007, H-015 | L | done |
 | I-002 | Every ⋯ is a native menu (MenuView), sheets stay only for inputs | H-012 | M | done |
 | I-003 | Sheets are opaque design surfaces; the keyboard goes down easily | H-012 | S | done |
 | I-004 | Haptics on every button, timer controls included | — | XS | done |

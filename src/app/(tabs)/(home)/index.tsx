@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Screen } from '@/components/ui/Screen'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { StreakBadge } from '@/components/home/StreakBadge'
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider'
 import { SupportCard } from '@/components/home/SupportCard'
 import { WorkoutCard } from '@/components/home/WorkoutCard'
 import { db } from '@/db/client'
@@ -45,6 +46,7 @@ const rowExitingAnimation = FadeOut.springify()
 export default function HomeScreen() {
   const { t } = useTranslation()
   const router = useRouter()
+  const { present } = useWorkoutPresentation()
   const bottomInset = useBottomInset()
   const { editWorkout } = useWorkoutActions()
   const { data: rows } = useLiveQuery(
@@ -158,7 +160,7 @@ export default function HomeScreen() {
         body={t('home.emptyBody')}
         cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/(workout)/workout'), size: 'lg' }}
       />
-      <Button title={t('home.logPast')} variant="ghost" onPress={() => router.push({ pathname: '/logger', params: { pastDate: '1' } })} />
+      <Button title={t('home.logPast')} variant="ghost" onPress={() => present({ past: true })} />
     </>
   ) : null
 

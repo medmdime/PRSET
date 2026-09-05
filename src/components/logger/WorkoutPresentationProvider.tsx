@@ -1,42 +1,104 @@
-import React, { createContext, useCallback, useContext } from 'react';
-import { useRouter } from 'expo-router';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { haptics } from '@/lib/haptics';
+import { useActiveWorkout } from '@/store/active-workout';
+import { spring } from '@/theme/motion';
+
+export interface PresentOptions {
+  /** Past-log deep link (`?pastDate=1`): open the date sheet when there is no workout. */
+  past?: boolean;
+}
 
 interface WorkoutPresentationContextValue {
-  expand: () => void;
+  /** 0 = mini floating card, 1 = full-screen modal. Driven only with .get()/.set(). */
+  progress: SharedValue<number>;
+  /** Show the overlay full-screen. Idempotent: a no-op while already full. */
+  present: (opts?: PresentOptions) => void;
+  /** Shrink the overlay to the mini floating card. */
   minimise: () => void;
+  /** True while the overlay is on screen (a workout is active and was presented). */
+  isPresented: boolean;
+  /** Set by present({ past: true }) with no active workout; cleared after the sheet opens. */
+  pastRequest: boolean;
+  clearPastRequest: () => void;
 }
 
 const WorkoutPresentationContext = createContext<WorkoutPresentationContextValue | null>(null);
 
-// H-007: the logger is a native modal card (presentation: 'modal' in
-// src/app/_layout.tsx). Minimise = native dismiss, expand = present again —
-// no JS translate container, the platform animates the card natively.
+// I-001: the logger is ONE modal component (`WorkoutOverlay`, mounted in
+// `(tabs)/_layout.tsx`) with two states — full (progress 1) and a floating
+// mini card (progress 0, Apple Music mini-player pattern). There is no
+// `/logger` push in the normal flow anymore, so starting a workout twice can
+// never stack two logger pages: present() while full is a no-op.
 export function WorkoutPresentationProvider({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
+  const progress = useSharedValue(0);
+  const reduced = useReducedMotion();
+  const workout = useActiveWorkout((s) => s.workout);
+  // Cold start with a hydrated workout opens as the mini card (the old
+  // banner-takeover behaviour); every start flow calls present() right after
+  // and takes it full.
+  const [presented, setPresented] = useState(() => useActiveWorkout.getState().workout != null);
+  const [pastRequest, setPastRequest] = useState(false);
 
-  const expand = useCallback(() => {
-    // Banner tap presents /logger again (slide from bottom, natively).
-    haptics.light();
-    router.push('/logger');
-  }, [router]);
+  const animateTo = useCallback(
+    (target: number) => {
+      if (reduced) progress.set(withTiming(target, { duration: 200 }));
+      else progress.set(withSpring(target, spring('ui')));
+    },
+    [progress, reduced],
+  );
+
+  const present = useCallback(
+    (opts?: PresentOptions) => {
+      if (opts?.past && !useActiveWorkout.getState().workout) setPastRequest(true);
+      // Idempotent: calling present() while already full does nothing — this
+      // is the double-page bug (two stacked /logger pushes) made impossible.
+      if (progress.get() > 0.99 && presented) return;
+      setPresented(true);
+      haptics.light();
+      animateTo(1);
+    },
+    [animateTo, presented, progress],
+  );
 
   const minimise = useCallback(() => {
-    // Pulling the card down, tapping ✕ or the hardware back natively
-    // dismisses the modal; the workout stays active in the store and the
-    // 56-pt banner (spring 'workoutBanner') takes over above the tab bar.
+    if (!presented || progress.get() < 0.01) return;
     haptics.light();
-    try {
-      router.dismiss();
-    } catch {
-      router.back();
-    }
-  }, [router]);
+    animateTo(0);
+  }, [animateTo, presented, progress]);
 
-  return (
-    <WorkoutPresentationContext.Provider value={{ expand, minimise }}>{children}</WorkoutPresentationContext.Provider>
+  const clearPastRequest = useCallback(() => setPastRequest(false), []);
+
+  // A newly started workout appears as the mini card until present() takes
+  // it full. Finishing/abandoning hides the overlay and resets the progress.
+  useEffect(
+    () =>
+      useActiveWorkout.subscribe((s, prev) => {
+        if (s.workout != null && prev.workout == null) {
+          // A fresh workout always starts from mini; the start flow's
+          // present() then springs it full (never an instant pop-in).
+          progress.set(0);
+          setPresented(true);
+        } else if (s.workout == null && prev.workout != null) {
+          setPresented(false);
+          setPastRequest(false);
+          progress.set(0);
+        }
+      }),
+    [progress],
   );
+
+  const value: WorkoutPresentationContextValue = {
+    progress,
+    present,
+    minimise,
+    isPresented: presented && workout != null,
+    pastRequest,
+    clearPastRequest,
+  };
+
+  return <WorkoutPresentationContext.Provider value={value}>{children}</WorkoutPresentationContext.Provider>;
 }
 
 export function useWorkoutPresentation(): WorkoutPresentationContextValue {

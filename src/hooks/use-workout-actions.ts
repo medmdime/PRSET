@@ -1,10 +1,10 @@
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { db } from '@/db/client';
 import { deleteWorkout, restoreWorkout } from '@/db/repo/workouts';
 import type { StravaState } from '@/domain/enums';
 import { useActiveWorkout } from '@/store/active-workout';
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { confirm } from '@/store/dialog';
 import { showToast } from '@/store/toast';
 
@@ -12,7 +12,7 @@ import { showToast } from '@/store/toast';
 // (T-051) and the home card menu (T-050) — T-024.
 export function useWorkoutActions() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const { present } = useWorkoutPresentation();
 
   /** « Modifier » → load the completed workout as an edit draft → /logger. */
   const editWorkout = async (id: string) => {
@@ -23,12 +23,12 @@ export function useWorkoutActions() {
         confirmLabel: t('workout.alreadyActiveResume'),
         cancelLabel: t('common.cancel'),
       });
-      if (choice) router.push('/logger');
+      if (choice) present();
       return;
     }
     try {
       await useActiveWorkout.getState().loadForEdit(id);
-      router.push('/logger');
+      present();
     } catch {
       showToast({ message: t('common.error') });
     }
@@ -66,12 +66,12 @@ export function useWorkoutActions() {
         confirmLabel: t('workout.alreadyActiveResume'),
         cancelLabel: t('common.cancel'),
       });
-      if (choice) router.push('/logger');
+      if (choice) present();
       return;
     }
     try {
       await useActiveWorkout.getState().repeatWorkout(id);
-      router.push('/logger');
+      present();
     } catch {
       showToast({ message: t('common.error') });
     }
