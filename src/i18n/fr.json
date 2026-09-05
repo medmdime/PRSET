@@ -968,7 +968,7 @@
     "smallHint": "Un café",
     "mediumHint": "Un déjeuner",
     "largeHint": "Un mois de serveurs",
-    "cta": "Soutenir — {{price}}",
+    "cta": "Soutenir · {{price}}",
     "tierLabel": "{{tier}}",
     "again": "Soutenir à nouveau",
     "restored": "Achats restaurés",

@@ -14,12 +14,12 @@ import type { SupportTier } from '@/monetisation/support/purchases';
 import { spring } from '@/theme/motion';
 import { space } from '@/theme/tokens';
 
-import { EMOJI } from './TierPicker';
+import { EMOJI } from '@/monetisation/support/tiers';
 
 interface ThanksStateProps {
   since: number;
   tierName: string;
-  /** Tier for the label emoji (shared EMOJI map with TierPicker). */
+  /** Tier for the label emoji (shared EMOJI map in monetisation/support/tiers). */
   tier?: SupportTier | null;
   showAgain: boolean;
   onAgain: () => void;

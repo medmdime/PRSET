@@ -7,7 +7,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Wordmark } from '@/components/brand/Wordmark';
 import { ThanksState } from '@/components/support/ThanksState';
-import { TierPicker } from '@/components/support/TierPicker';
+import { TierSlider } from '@/components/support/TierSlider';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
@@ -123,7 +123,7 @@ export default function SupportScreen() {
       ) : null}
       {showPicker ? (
         <>
-          <TierPicker
+          <TierSlider
             options={(['small', 'medium', 'large'] as SupportTier[]).map((tier) => ({ tier, price: priceOf(tier) }))}
             selected={selected}
             onSelect={setSelected}

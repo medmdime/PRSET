@@ -1,6 +1,6 @@
 # J-005 · Soutenir PRSET: a three-stop slider (petit · moyen · grand) instead of the tier picker
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E15 Device feedback round 2 (2026-09-05)
 - **Depends on:** I-013
 - **Spec:** `specs/13-monetisation.md`, `.agents/skills/expo-animation/SKILL.md` (gestures, springs, haptics)
