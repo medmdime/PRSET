@@ -1,6 +1,6 @@
 # J-003 · Questionnaire: level and goal need a choice to continue (« Passer » stays)
 
-- **Status:** doing
+- **Status:** done
 - **Epic:** E15 Device feedback round 2 (2026-09-05)
 - **Depends on:** H-008
 - **Spec:** `specs/01` §0.8, `docs/screens/01-onboarding.md`
@@ -23,10 +23,12 @@ the user picks at least one option; « Passer » remains the explicit skip.
 
 ## Acceptance criteria
 
-- [ ] `grep -n "canContinueStep" src/domain/onboarding.test.ts src/app/onboarding/questionnaire.tsx | wc -l` ≥ 2.
-- [ ] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `grep -n "canContinueStep" src/domain/onboarding.test.ts src/app/onboarding/questionnaire.tsx | wc -l` ≥ 2.
+- [x] Every numbered item above is implemented, or listed in Notes with the reason it could not be.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
--
+- `canContinueStep` gates only steps 2 (experience ≠ null) and 3 (goals non-empty); steps 1/4 stay always-continuable, « Passer » untouched on 2–3.
+- Domain types defined locally in `src/domain/onboarding.ts` (no store import) to keep the domain→store layering one-way.
+- // TODO(visual): human should check the disabled Continuer styling on steps 2–3 with nothing selected.
