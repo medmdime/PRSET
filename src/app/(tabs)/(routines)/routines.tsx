@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconButton } from '@/components/ui/IconButton';
-import { Screen } from '@/components/ui/Screen';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { DragList } from '@/components/ui/DragList';
@@ -140,66 +139,64 @@ export default function RoutinesScreen() {
     </Card>
   );
 
-  if (loading) {
-    return (
-      <Screen fixed>
-        <View style={styles.content}>
-          {explorer}
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} height={96} radius={12} />
-          ))}
-        </View>
-      </Screen>
-    );
-  }
-  if (trees.length === 0 && folderRows.length === 0) {
-    return (
-      <Screen fixed>
-        <View style={styles.content}>
-          {folderButton}
-          {explorer}
-          <EmptyState
-            title={t('routines.empty.title')}
-            body={t('routines.empty.body')}
-            cta={{ title: t('routines.new'), onPress: () => router.push('/routine/edit') }}
-            secondaryCta={{ title: t('routines.explore'), onPress: () => router.push('/routine/programs') }}
-          />
-        </View>
-        <FolderSheet ref={folderRef} />
-      </Screen>
-    );
-  }
+  const hasRows = rows.length > 0;
+  const isEmpty = !loading && trees.length === 0 && folderRows.length === 0;
+
+  // K-010: the FlatList is the screen's first child at the top edge with
+  // `contentInsetAdjustmentBehavior="automatic"` so the native large title
+  // collapses and blurs like Profil. The folder button, explorer card and
+  // section label live in `ListHeaderComponent`; skeleton / empty states
+  // render through `ListEmptyComponent` so the list stays mounted. Margins
+  // and bottom inset come from the content container via `useBottomInset`.
+  const listHeader = (
+    <View style={styles.header}>
+      {!loading ? folderButton : null}
+      {explorer}
+      {hasRows ? <Text variant="micro" tone="t3">{t('workout.myRoutines')}</Text> : null}
+    </View>
+  );
+  const listEmpty = loading ? (
+    <View style={styles.empty}>
+      {[0, 1, 2].map((i) => (
+        <Skeleton key={i} height={96} radius={12} />
+      ))}
+    </View>
+  ) : isEmpty ? (
+    <EmptyState
+      title={t('routines.empty.title')}
+      body={t('routines.empty.body')}
+      cta={{ title: t('routines.new'), onPress: () => router.push('/routine/edit') }}
+      secondaryCta={{ title: t('routines.explore'), onPress: () => router.push('/routine/programs') }}
+    />
+  ) : null;
+
   return (
-    <Screen fixed>
-      {/* G-067: Screen fixed does not pad children — the whole list content
-          sits in a screenMargin container; cards never exceed its width. */}
-      <View style={styles.content}>
-        {folderButton}
-        {explorer}
-        <FlatList
-          data={rows}
-          keyExtractor={(item) => item.key}
-          renderItem={renderRow}
-          removeClippedSubviews
-          style={styles.listFlex}
-          contentInsetAdjustmentBehavior="automatic"
-          ListHeaderComponent={<Text variant="micro" tone="t3">{t('workout.myRoutines')}</Text>}
-          contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
-        />
-      </View>
+    <>
+      <FlatList
+        data={loading ? [] : rows}
+        keyExtractor={(item) => item.key}
+        renderItem={renderRow}
+        removeClippedSubviews
+        style={styles.listFlex}
+        contentInsetAdjustmentBehavior="automatic"
+        ListHeaderComponent={listHeader}
+        ListEmptyComponent={listEmpty}
+        contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
+      />
       <FolderSheet ref={folderRef} />
       <RoutineShareSheet ref={shareRef} />
       <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
-    </Screen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   toolRow: { flexDirection: 'row', alignItems: 'center' },
   spacer: { flex: 1 },
-  content: { flex: 1, gap: space.md, paddingHorizontal: screenMargin },
   explorerRow: { height: 56, justifyContent: 'center' },
   explorerPress: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  list: { gap: space.md },
+  header: { gap: space.md },
+  empty: { gap: space.md },
+  list: { gap: space.md, paddingHorizontal: screenMargin },
   listFlex: { flex: 1 },
 });

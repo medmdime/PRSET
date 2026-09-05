@@ -10,7 +10,6 @@ import { ExerciseListView, type ListItem } from '@/components/exercises/Exercise
 import { applyFilters } from '@/catalog/filter';
 import { searchIndex } from '@/catalog/index';
 import type { ExerciseView } from '@/catalog/types';
-import { Screen } from '@/components/ui/Screen';
 import type { Equipment, Muscle } from '@/domain/enums';
 import { useExerciseIndex, useUsageStats } from '@/hooks/use-exercise-index';
 import { kv } from '@/lib/mmkv';
@@ -89,6 +88,24 @@ export default function ExercisesScreen() {
     AccessibilityInfo.announceForAccessibility(t('exercises.resultCount', { count: filtered.length }));
   }, [filtered.length, t]);
 
+  // K-010: the exercise list is the screen's first descendant at the top
+  // edge with `contentInsetAdjustmentBehavior="automatic"` (see
+  // `ExerciseListView`) so the native large title collapses and blurs like
+  // Profil; the sort/filter controls render in its `ListHeaderComponent`.
+  const controls = (
+    <ExerciseListControls
+      sort={sort}
+      onSortChange={handleSortChange}
+      muscles={[...muscles]}
+      equipment={[...equipment]}
+      onRemoveMuscle={(m) => setMuscles((prev) => { const n = new Set(prev); n.delete(m); return n; })}
+      onRemoveEquipment={(e) => setEquipment((prev) => { const n = new Set(prev); n.delete(e); return n; })}
+      onClearAll={() => { setMuscles(new Set()); setEquipment(new Set()); }}
+      onOpenMuscles={() => muscleSheet.current?.present()}
+      onOpenEquipment={() => equipSheet.current?.present()}
+    />
+  );
+
   return (
     <>
       <Stack.Screen
@@ -106,30 +123,18 @@ export default function ExercisesScreen() {
           },
         }}
       />
-    <Screen fixed>
-      <ExerciseListControls
-        sort={sort}
-        onSortChange={handleSortChange}
-        muscles={[...muscles]}
-        equipment={[...equipment]}
-        onRemoveMuscle={(m) => setMuscles((prev) => { const n = new Set(prev); n.delete(m); return n; })}
-        onRemoveEquipment={(e) => setEquipment((prev) => { const n = new Set(prev); n.delete(e); return n; })}
-        onClearAll={() => { setMuscles(new Set()); setEquipment(new Set()); }}
-        onOpenMuscles={() => muscleSheet.current?.present()}
-        onOpenEquipment={() => equipSheet.current?.present()}
-      />
       <ExerciseListView
         isReady={isReady}
         query={query}
         items={items}
         layout={layout}
         sticky={sticky}
+        header={controls}
         onPressRow={(id) => router.push({ pathname: '/exercise/[id]', params: { id } })}
         onEmptyCta={() => router.push({ pathname: '/exercise/edit', params: { name: query } })}
       />
       <ExerciseFilterSheet ref={muscleSheet} kind="muscle" selected={[...muscles]} onChange={(next) => setMuscles(new Set(next as Muscle[]))} count={filtered.length} />
       <ExerciseFilterSheet ref={equipSheet} kind="equipment" selected={[...equipment]} onChange={(next) => setEquipment(new Set(next as Equipment[]))} count={filtered.length} />
-      </Screen>
     </>
   );
 }

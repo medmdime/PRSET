@@ -8,7 +8,6 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { Screen } from '@/components/ui/Screen'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider'
 import { SupportCard } from '@/components/home/SupportCard'
@@ -152,64 +151,70 @@ export default function HomeScreen() {
 
   const getItemLayout = useCallback((_: unknown, index: number) => ({ length: CARD_H, offset: (CARD_H + space.md) * index, index }), [])
 
-  const empty = isReady && list.length === 0 ? (
-    <>
+  const empty = (
+    <View style={styles.empty}>
       <EmptyState
         title={t('home.emptyTitle')}
         body={t('home.emptyBody')}
         cta={{ title: t('home.emptyCta'), onPress: () => router.push('/(tabs)/(workout)/workout'), size: 'lg' }}
       />
       <Button title={t('home.logPast')} variant="ghost" onPress={() => present({ past: true })} />
-    </>
-  ) : null
+    </View>
+  )
 
+  const skeletons = (
+    <View style={styles.skeletons}>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <Skeleton key={i} height={CARD_H} radius={12} />
+      ))}
+    </View>
+  )
+
+  // K-010: the FlatList is the screen's first child at the top edge with
+  // `contentInsetAdjustmentBehavior="automatic"` so the native large title
+  // collapses and blurs like Profil. No `Screen fixed` wrapper (margins and
+  // bottom inset come from the content container via `useBottomInset`).
+  // Skeleton / empty states render through `ListEmptyComponent` so the list
+  // stays mounted; there are no header controls on this tab.
   return (
     // H-013: the native large title replaces the branded Wordmark header
     // (tap-to-top on the wordmark goes with it). J-006: the streak badge
     // lives in the native headerRight — the first card starts right under
-    // the large title (`Screen` spacing). The inner list drives the
-    // large-title collapse.
-    // J-001: the root app background shows through the transparent surface.
-    <Screen fixed>
-      {!isReady ? (
-        <View style={styles.skeletons}>
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} height={CARD_H} radius={12} />
-          ))}
-        </View>
-      ) : empty ? (
-        empty
-      ) : (
-        <FlatList
-          ref={listRef}
-          data={list}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
-          contentInsetAdjustmentBehavior="automatic"
-          renderItem={renderItem}
-          getItemLayout={getItemLayout}
-          windowSize={7}
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
-          ListFooterComponent={
-            loadingMore ? (
-              <View style={styles.footer}>
-                <Skeleton height={CARD_H} radius={12} />
-                <Skeleton height={CARD_H} radius={12} />
-              </View>
-            ) : null
-          }
-        />
-      )}
-    </Screen>
+    // the large title. J-001: the root app background shows through the
+    // transparent surface.
+    <FlatList
+      ref={listRef}
+      style={styles.flex}
+      data={!isReady ? [] : list}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
+      contentInsetAdjustmentBehavior="automatic"
+      ListHeaderComponent={null}
+      ListEmptyComponent={!isReady ? skeletons : list.length === 0 ? empty : null}
+      renderItem={renderItem}
+      getItemLayout={getItemLayout}
+      windowSize={7}
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+      onEndReached={loadMore}
+      onEndReachedThreshold={0.5}
+      ListFooterComponent={
+        loadingMore ? (
+          <View style={styles.footer}>
+            <Skeleton height={CARD_H} radius={12} />
+            <Skeleton height={CARD_H} radius={12} />
+          </View>
+        ) : null
+      }
+    />
   )
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   list: { gap: space.md, paddingHorizontal: screenMargin },
   item: { gap: space.md },
   footer: { gap: space.md },
-  skeletons: { gap: space.md, paddingHorizontal: screenMargin },
+  skeletons: { gap: space.md },
+  empty: { gap: space.md },
 })
