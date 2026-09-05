@@ -1,6 +1,6 @@
 # K-005 · Never crash when the installed dev client lacks a native module; say so in dev
 
-- **Status:** todo
+- **Status:** doing
 - **Epic:** E16 Device feedback round 3 (2026-09-05)
 - **Depends on:** H-010
 - **Estimate:** XS
