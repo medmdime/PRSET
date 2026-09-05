@@ -54,11 +54,19 @@ export function SetTable({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        {cols.map((c) => (
-          <Text key={c.key} variant="micro" tone="t2" style={{ width: c.width, textAlign: 'center' }}>
-            {t(c.label)}
-          </Text>
-        ))}
+        {cols.map((c) =>
+          // K-007: PRÉCÉDENT mirrors the row's flexible column (same flex +
+          // same row padding/gap), so header labels stay above their inputs.
+          c.key === 'previous' ? (
+            <Text key={c.key} variant="micro" tone="t2" style={styles.prevHeader} numberOfLines={1}>
+              {t(c.label)}
+            </Text>
+          ) : (
+            <Text key={c.key} variant="micro" tone="t2" style={{ width: c.width, textAlign: 'center' }}>
+              {t(c.label)}
+            </Text>
+          ),
+        )}
       </View>
       {sets.map((s, idx) => {
         const prev = previous[idx] ?? null;
@@ -103,4 +111,5 @@ export function SetTable({
 const styles = StyleSheet.create({
   container: { gap: space.xs },
   header: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.sm },
+  prevHeader: { flex: 1, minWidth: 0, textAlign: 'center' },
 });

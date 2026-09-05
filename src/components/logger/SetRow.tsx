@@ -1,13 +1,14 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useTranslation } from 'react-i18next';
+import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/community/menu';
 
 import { NumberDisplayField } from '@/components/ui/Field';
 import { Text } from '@/components/ui/Text';
-import { IconCheck } from '@/components/ui/icons';
+import { IconCheck, IconTrash } from '@/components/ui/icons';
 import { placeholderFor, repsLabelFor } from '@/domain/placeholders';
 import { haptics } from '@/lib/haptics';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
@@ -22,8 +23,6 @@ import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
 import type { WorkoutSet } from '@/db/schema';
 import type { MeasureType, SetType } from '@/domain/enums';
-import * as PopoverPrimitive from '@rn-primitives/popover';
-import type { TriggerRef } from '@rn-primitives/popover';
 
 export type SetRowField = 'weight' | 'reps' | 'duration' | 'distance' | 'rpe';
 
@@ -101,7 +100,6 @@ export const SetRow = React.memo(function SetRow({
   const restoreSet = useActiveWorkout((s) => s.restoreSet);
   const translateX = useSharedValue(0);
   const engagedSv = useSharedValue(false);
-  const typeTriggerRef = useRef<TriggerRef>(null);
   const rowBg = useSharedValue(0);
 
   const onDelete = useCallback(() => {
@@ -123,7 +121,12 @@ export const SetRow = React.memo(function SetRow({
           const raw = Math.min(0, Math.max(-160, e.translationX));
           const over = Math.abs(raw) - SWIPE_DELETE_THRESHOLD_PT;
           translateX.set(over > 0 ? -(SWIPE_DELETE_THRESHOLD_PT + over * 0.4) : raw);
-          engagedSv.set(Math.abs(raw) > SWIPE_DELETE_THRESHOLD_PT);
+          // K-007: rigid haptic the moment the threshold is crossed (before
+          // delete), not only after. scheduleOnRN(haptics.rigid) follows the
+          // celebration.tsx precedent; the engaged guard fires it once.
+          const engaged = Math.abs(raw) > SWIPE_DELETE_THRESHOLD_PT;
+          if (engaged && !engagedSv.get()) scheduleOnRN(haptics.rigid);
+          engagedSv.set(engaged);
         })
         .onEnd((e) => {
           const shouldDelete = (Math.abs(e.velocityX) > 200 && e.velocityX < 0) || (Math.abs(e.velocityX) <= 200 && translateX.get() < -SWIPE_DELETE_THRESHOLD_PT);
@@ -170,12 +173,17 @@ export const SetRow = React.memo(function SetRow({
 
   const typeColor = setType === 'W' ? c.warm : setType === 'F' ? c.fail : setType === 'D' ? c.drop : null;
   const shortLabel = setType === 'W' ? t('setTypes.short.W') : setType === 'F' ? t('setTypes.short.F') : setType === 'D' ? t('setTypes.short.D') : '—';
-  const typeRows = [
-    { key: 'W' as const, letter: t('setTypes.short.W'), name: t('workout.setTypes.W'), desc: t('workout.setTypes.WDesc'), dot: c.warm },
-    { key: 'N' as const, letter: '—', name: t('workout.setTypes.N'), desc: t('workout.setTypes.NDesc'), dot: null as string | null },
-    { key: 'F' as const, letter: t('setTypes.short.F'), name: t('workout.setTypes.F'), desc: t('workout.setTypes.FDesc'), dot: c.fail },
-    { key: 'D' as const, letter: t('setTypes.short.D'), name: t('workout.setTypes.D'), desc: t('workout.setTypes.DDesc'), dot: c.drop },
+  // K-007: native set-type menu (Normal / Échauffement / Échec / Drop). The
+  // current type shows the system checkmark; delete lives on the swipe only.
+  const menuActions: MenuAction[] = [
+    { id: 'N', title: t('workout.setTypes.N'), state: setType === 'N' ? 'on' : 'off' },
+    { id: 'W', title: t('workout.setTypes.W'), state: setType === 'W' ? 'on' : 'off' },
+    { id: 'F', title: t('workout.setTypes.F'), state: setType === 'F' ? 'on' : 'off' },
+    { id: 'D', title: t('workout.setTypes.D'), state: setType === 'D' ? 'on' : 'off' },
   ];
+  const onPressMenuAction = (event: NativeActionEvent) => {
+    updateSet(setId, { setType: event.nativeEvent.event as SetType } as unknown as Partial<WorkoutSet>);
+  };
 
   const commitPlaceholders = () => {
     const patch: Record<string, number | null> = {};
@@ -223,101 +231,67 @@ export const SetRow = React.memo(function SetRow({
   const isFocused = (field: string) => focused?.setId === setId && focused?.field === field;
 
   const renderFields = () => {
+    // K-007: inputs shrink to fit a 393-pt phone (52 pt, duration 64 pt).
     if (measureType === 'duration') {
-      return <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus(setId, 'duration')} width={96} />;
+      return <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus(setId, 'duration')} width={64} />;
     }
     if (measureType === 'cardio') {
       return (
         <>
-          <NumberDisplayField value={distanceVal} placeholder={distancePlace ?? undefined} focused={isFocused('distance')} onPress={() => onFocus(setId, 'distance')} width={64} />
-          <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus(setId, 'duration')} width={64} />
+          <NumberDisplayField value={distanceVal} placeholder={distancePlace ?? undefined} focused={isFocused('distance')} onPress={() => onFocus(setId, 'distance')} width={52} />
+          <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus(setId, 'duration')} width={52} />
         </>
       );
     }
     return (
       <>
-        <NumberDisplayField value={weightVal} placeholder={weightPlace ?? undefined} focused={isFocused('weight')} onPress={() => onFocus(setId, 'weight')} width={64} />
-        <NumberDisplayField value={repsVal} placeholder={repsPlace ?? undefined} focused={isFocused('reps')} onPress={() => onFocus(setId, 'reps')} width={64} />
+        <NumberDisplayField value={weightVal} placeholder={weightPlace ?? undefined} focused={isFocused('weight')} onPress={() => onFocus(setId, 'weight')} width={52} />
+        <NumberDisplayField value={repsVal} placeholder={repsPlace ?? undefined} focused={isFocused('reps')} onPress={() => onFocus(setId, 'reps')} width={52} />
       </>
     );
   };
 
   return (
     <View style={styles.wrapper}>
-      <Animated.View style={[styles.deleteBg, { backgroundColor: c.fail }, animatedDeleteBg]} />
+      {/* K-007: the revealed background is c.fail with a white trash glyph
+          (c.t1 is white in the default dark register). */}
+      <Animated.View style={[styles.deleteBg, { backgroundColor: c.fail }, animatedDeleteBg]}>
+        <IconTrash size={20} color={c.t1} />
+      </Animated.View>
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.row, animatedRow, { backgroundColor: completed ? withAlpha(c.success, 0.08) : 'transparent' }]}>
           <Animated.View pointerEvents="none" style={[styles.pressHighlight, { backgroundColor: withAlpha(c.success, 0.08) }, animatedHighlight]} />
-          <PopoverPrimitive.Root>
-            <PopoverPrimitive.Trigger ref={typeTriggerRef} asChild>
-              {/* G-067: SÉRIE shows the set number plus the W/F/D pill (never "—" — that is the detail screen's convention). */}
-              <Pressable hitSlop={10} style={styles.serieCell} accessibilityRole="button" accessibilityLabel={t('workout.setTypeSheetTitle')}>
-                {setType === 'W' ? null : (
-                  <Text variant="caption" tabular tone="t1" numberOfLines={1} style={styles.setNum}>
-                    {displayIndex}
+          {/* K-007: the série cell opens the native MenuView (same pattern as
+              WorkoutCard's ⋯ menu); the popover and its overlay are gone. */}
+          <MenuView title={t('workout.setTypeSheetTitle')} actions={menuActions} onPressAction={onPressMenuAction} style={styles.serieMenu}>
+            {/* G-067: SÉRIE shows the set number plus the W/F/D pill (never "—" — that is the detail screen's convention). */}
+            <View style={styles.serieCell} accessibilityRole="button" accessibilityLabel={t('workout.setTypeSheetTitle')}>
+              {setType === 'W' ? null : (
+                <Text variant="caption" tabular tone="t1" numberOfLines={1} style={styles.setNum}>
+                  {displayIndex}
+                </Text>
+              )}
+              {setType === 'N' ? null : (
+                <View style={[styles.pill, { borderColor: c.line, backgroundColor: typeColor ?? 'transparent' }]}>
+                  <Text variant="caption" tone="ink">
+                    {shortLabel}
                   </Text>
-                )}
-                {setType === 'N' ? null : (
-                  <View style={[styles.pill, { borderColor: c.line, backgroundColor: typeColor ?? 'transparent' }]}>
-                    <Text variant="caption" tone="ink">
-                      {shortLabel}
-                    </Text>
-                  </View>
-                )}
-              </Pressable>
-            </PopoverPrimitive.Trigger>
-            <PopoverPrimitive.Portal>
-              <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill as unknown as Record<string, unknown> as never} />
-              <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line } as unknown as never}>
-                <Text variant="headline">{t('workout.setTypeSheetTitle')}</Text>
-                {typeRows.map((row) => (
-                  <Pressable
-                    key={row.key}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${row.letter} — ${row.name}`}
-                    onPress={() => {
-                      updateSet(setId, { setType: row.key } as unknown as Partial<WorkoutSet>);
-                      typeTriggerRef.current?.close();
-                    }}
-                    style={[styles.typeRow, { borderColor: setType === row.key ? c.edge : c.line }]}
-                  >
-                    <View style={[styles.typeDot, { backgroundColor: row.dot ?? 'transparent', borderColor: c.line }]} />
-                    <Text variant="headline">{row.letter}</Text>
-                    <View style={styles.typeTexts}>
-                      <Text variant="bodySm">{row.name}</Text>
-                      <Text variant="caption" tone="t3">
-                        {row.desc}
-                      </Text>
-                    </View>
-                  </Pressable>
-                ))}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('workout.deleteSet')}
-                  onPress={() => {
-                    typeTriggerRef.current?.close();
-                    onDelete();
-                  }}
-                  style={[styles.typeRow, { borderColor: c.fail }]}
-                >
-                  <Text variant="bodySm" tone="fail">
-                    {t('workout.deleteSet')}
-                  </Text>
-                </Pressable>
-              </PopoverPrimitive.Content>
-            </PopoverPrimitive.Portal>
-          </PopoverPrimitive.Root>
-          <Pressable onPress={handlePreviousTap} style={{ width: 96, alignItems: 'center' }}>
-            <Text variant="caption" tone="t3">
+                </View>
+              )}
+            </View>
+          </MenuView>
+          <Pressable onPress={handlePreviousTap} style={styles.prevCell}>
+            <Text variant="caption" tone="t3" numberOfLines={1}>
               {previousText}
             </Text>
           </Pressable>
           {renderFields()}
           {showRpe ? (
-            <NumberDisplayField value={rpeVal} placeholder={rpePlace ?? undefined} focused={isFocused('rpe')} onPress={() => onFocus(setId, 'rpe')} width={48} />
+            <NumberDisplayField value={rpeVal} placeholder={rpePlace ?? undefined} focused={isFocused('rpe')} onPress={() => onFocus(setId, 'rpe')} width={44} />
           ) : null}
-          {/* G-068: ✓ + PR flag share one 48-pt cell (board grid); the flag
-              is an absolute corner so nothing renders past the card padding. */}
+          {/* K-007: ✓ is 36 pt inside a 40-pt cell (board grid tightened to
+              fit 393 pt); the PR flag is an absolute corner so nothing
+              renders past the card padding. */}
           <View style={styles.checkCell}>
             <Pressable
               accessibilityRole="button"
@@ -350,16 +324,18 @@ const styles = StyleSheet.create({
   deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: space.lg },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.sm, borderRadius: radius.row },
   pressHighlight: { ...StyleSheet.absoluteFill },
-  serieCell: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, minWidth: 40, minHeight: 44 },
-  setNum: { minWidth: 16, textAlign: 'center' },
+  // K-007: the série slot is a fixed 52 pt (num min 20 + gap 4 + pill 28),
+  // so the column stays aligned across rows; MenuView owns the tap, hence a
+  // plain View trigger (WorkoutCard ⋯ pattern).
+  serieMenu: { width: 52, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  serieCell: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, minHeight: 44 },
+  setNum: { minWidth: 20, textAlign: 'center' },
   pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },
-  typeRow: { flexDirection: 'row', alignItems: 'center', gap: space.s10, padding: space.s10, borderWidth: 1, borderRadius: radius.row },
-  typeDot: { width: 10, height: 10, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
-  typeTexts: { flex: 1, gap: space.xxs },
-  check: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  // G-068: the 48-pt ✓ column of the board grid (40 · 96 · 64 · 64 · 48);
-  // the PR flag pins to its corner, inside the cell.
-  checkCell: { width: 48, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  // K-007: PRÉCÉDENT is the flexible column — it takes whatever the fixed
+  // columns leave of the measured row width (one Yoga pass, no JS remeasure),
+  // so the ✓ never leaves the card on a 393-pt phone.
+  prevCell: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  checkCell: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 0, right: 0, width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
 });
