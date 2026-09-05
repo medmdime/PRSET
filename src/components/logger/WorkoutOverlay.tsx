@@ -72,7 +72,8 @@ export function WorkoutOverlay() {
     })
     .onUpdate((e) => {
       'worklet';
-      progress.set(rubberBandSlider(dragStart.get() + e.translationY / DRAG_RANGE, 1));
+      // Finger down (translationY > 0) shrinks the overlay towards mini (I-018: the sign was inverted).
+      progress.set(rubberBandSlider(dragStart.get() - e.translationY / DRAG_RANGE, 1));
     })
     .onEnd((e) => {
       'worklet';

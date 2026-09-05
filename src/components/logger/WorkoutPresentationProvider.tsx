@@ -52,19 +52,21 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
   const present = useCallback(
     (opts?: PresentOptions) => {
       if (opts?.past && !useActiveWorkout.getState().workout) setPastRequest(true);
-      // Idempotent: calling present() while already full does nothing — this
-      // is the double-page bug (two stacked /logger pushes) made impossible.
-      if (progress.get() > 0.99 && presented) return;
+      // Idempotent on state (no second presentation, no second haptic — the
+      // double-page bug made impossible) but the spring always runs: after a
+      // rubber-banded drag past 1 the overlay must settle back exactly on 1
+      // (I-018).
+      const alreadyFull = progress.get() > 0.99 && presented;
       setPresented(true);
-      haptics.light();
+      if (!alreadyFull) haptics.light();
       animateTo(1);
     },
     [animateTo, presented, progress],
   );
 
   const minimise = useCallback(() => {
-    if (!presented || progress.get() < 0.01) return;
-    haptics.light();
+    if (!presented) return;
+    if (progress.get() > 0.01) haptics.light();
     animateTo(0);
   }, [animateTo, presented, progress]);
 
