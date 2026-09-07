@@ -124,7 +124,6 @@ const config: ExpoConfig = {
     // Group on the app and the widget. The T-016 notification remains the
     // behaviour wherever the module is unavailable (Expo Go, old iOS).
     './plugins/withLiveActivity',
-    '@react-native-community/datetimepicker',
   ],
   experiments: {
     typedRoutes: true,
