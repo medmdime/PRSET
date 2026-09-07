@@ -311,3 +311,10 @@ T-113 → T-114 → T-115
 | K-013 | App background: still image, no drift | K-003 | XS | done |
 | K-014 | Tab bar fade: content no longer readable under the labels | K-011 | XS | done |
 | K-015 | Tab bar fade runs above the bar; dev banner under the status bar | K-014, K-005 | XS | done |
+
+## E17 · Finalisation (2026-09-07) — full audit, clean build, remaining tickets
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| L-000 | The app builds from a clean checkout: stale plugin, widget target settings, Live Activity podspec | H-010, H-012, H-017 | S | done |
+

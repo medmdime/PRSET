@@ -4,11 +4,12 @@
 // The widget UI lives in `PRSETWidgetLiveActivity.swift` (extension target,
 // added at prebuild by `plugins/withLiveActivity.ts`).
 //
-// This Mac cannot compile iOS today (CodeSign detritus error in
-// ExpoModulesJSI) — this file was written against the Expo Modules API
-// (`ExpoModulesCore`) and ActivityKit as documented in
-// `.agents/skills/expo-module/` and verified on a device build with
-// `bunx expo prebuild --clean` (see ticket Notes).
+// The `start` / `update` / `end` closures are `async`, so they resolve to the
+// Swift-concurrency `AsyncFunction` overload (`ConcurrentFunctionDefinition`
+// in ExpoModulesCore 57). That overload has no `.runOnQueue(_:)` modifier —
+// chaining it made the compiler pick the synchronous overload and fail with
+// "cannot pass function of type 'async -> Bool' to parameter expecting
+// synchronous function type" (L-000). ActivityKit calls are thread-agnostic.
 
 import ActivityKit
 import ExpoModulesCore
@@ -47,7 +48,7 @@ public class PrsetLiveActivityModule: Module {
         self.currentActivity = nil
         return false
       }
-    }.runOnQueue(.main)
+    }
 
     AsyncFunction("update") { (endsAt: Double, totalSeconds: Int) -> Bool in
       guard #available(iOS 16.2, *) else { return false }
@@ -57,13 +58,13 @@ public class PrsetLiveActivityModule: Module {
         endsAt: endsAt, totalSeconds: totalSeconds, exerciseName: exerciseName)
       await activity.update(.init(state: state, staleDate: nil))
       return true
-    }.runOnQueue(.main)
+    }
 
     AsyncFunction("end") { () -> Bool in
       guard #available(iOS 16.2, *) else { return false }
       await self.endCurrent()
       return true
-    }.runOnQueue(.main)
+    }
 
     // Atomically takes the `{action, at}` dict the widget App Intents wrote to
     // the App Group suite (H-010 §2) and clears it, so each tap applies once.
