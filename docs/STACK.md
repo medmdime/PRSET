@@ -66,6 +66,7 @@ tokens as TypeScript objects are what worklets and Skia need.
 | Charts | **victory-native 42** (Skia + Reanimated) | `src/components/charts/*` wrappers (T-052). No other chart lib. |
 | Images | **expo-image 57** (`cachePolicy="disk"`) | Exercise media, photos, avatars. |
 | Blur / chrome | **expo-blur 57** | Tab bar, logger app bar, minimised banner (`c.chrome`). |
+| Liquid Glass | **expo-glass-effect 57** via `SafeGlassView` (`hasLiquidGlass`) | Floating controls outside the native header (`IconButton variant="glass"`: onboarding back). iOS 26+ only; falls back to the ghost hairline circle. Header buttons get the native bubble for free — never wrap them. |
 | Haptics | **expo-haptics** via `src/lib/haptics.ts` | Vocabulary in spec 11.8. |
 | Native system pickers | **@expo/ui** drop-ins: `@expo/ui/community/datetime-picker` (`onValueChange`; no `minuteInterval` — round to 5 min in code), `@expo/ui/community/menu` (`MenuView`, `onPressAction`, destructive + SF Symbols on iOS) | Only for date/time pickers and ⋯ context menus. |
 | Toast / Dialog / Sheet | ours (`src/components/ui`, T-002/F-003) | Toast, Dialog, Sheet are ours (T-002/F-003); `@rn-primitives/alert-dialog` may be used for ConfirmDialog. |

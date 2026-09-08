@@ -82,7 +82,7 @@ export function OnboardingShell({
       >
         <View style={styles.appbarRow}>
           {showBack ? (
-            <IconButton icon="chevron-left" size={44} label={t('common.back')} onPress={() => router.back()} />
+            <IconButton icon="chevron-left" size={44} variant="glass" label={t('common.back')} onPress={() => router.back()} />
           ) : (
             <View style={styles.backSpacer} />
           )}

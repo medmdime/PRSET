@@ -8,6 +8,8 @@ import { PRESS_SCALE, spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 
+import { SafeGlassView, hasLiquidGlass } from './SafeGlassView';
+
 import {
   IconArrowDown,
   IconArrowUp,
@@ -145,8 +147,13 @@ export interface IconButtonProps {
    * background, no border) on every platform and iOS version; on iOS ≥ 26
    * the native header draws its own liquid-glass bubble around the button.
    * Always a 36 pt box.
+   *
+   * `glass`: a floating control outside the native header (onboarding back).
+   * On iOS 26+ the glyph sits in a real Liquid Glass bubble
+   * (`expo-glass-effect`, interactive); everywhere else it falls back to the
+   * `ghost` hairline circle.
    */
-  variant?: 'ghost' | 'veil' | 'header';
+  variant?: 'ghost' | 'veil' | 'header' | 'glass';
   disabled?: boolean;
   style?: ViewStyle;
 }
@@ -162,9 +169,11 @@ export function IconButton({ icon, onPress, onPressIn, onPressOut, label, size =
   // background) on every platform and iOS version; the native glass bubble
   // on iOS ≥ 26 appears by itself.
   const boxSize = variant === 'header' ? 36 : size;
+  const glass = variant === 'glass' && hasLiquidGlass;
   const bg = variant === 'veil' ? c.s1 : 'transparent';
-  const bordered = variant === 'ghost';
-  const borderColor = variant === 'ghost' ? c.line : 'transparent';
+  // `glass` without Liquid Glass (iOS < 26, Android) degrades to the ghost circle.
+  const bordered = variant === 'ghost' || (variant === 'glass' && !glass);
+  const borderColor = bordered ? c.line : 'transparent';
 
   const renderIcon = () => {
     if (typeof icon === 'string') {
@@ -198,11 +207,18 @@ export function IconButton({ icon, onPress, onPressIn, onPressOut, label, size =
         style,
       ]}
     >
-      {renderIcon()}
+      {glass ? (
+        <SafeGlassView glassEffectStyle="regular" isInteractive style={[styles.base, styles.glass, { borderRadius: radius.pill }]}>
+          {renderIcon()}
+        </SafeGlassView>
+      ) : (
+        renderIcon()
+      )}
     </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },
+  glass: { width: '100%', height: '100%', overflow: 'hidden' },
 });
