@@ -243,6 +243,8 @@ function withLiveActivityTarget(config: ExportedConfig): ExportedConfig {
       CURRENT_PROJECT_VERSION: `"${config.ios?.buildNumber ?? '1'}"`,
       SWIFT_EMIT_LOC_STRINGS: 'YES',
       CODE_SIGN_STYLE: 'Automatic',
+      // The widget is signed by the same team as the app (`APPLE_TEAM_ID`).
+      ...(config.ios?.appleTeamId ? { DEVELOPMENT_TEAM: `"${config.ios.appleTeamId}"` } : {}),
     });
     return config;
   });

@@ -26,6 +26,10 @@ const config: ExpoConfig = {
   backgroundColor: '#000000',
   ios: {
     bundleIdentifier: 'app.prset.mobile',
+    // Signing team for device builds, read from the environment so it is never
+    // committed and a fork can set its own (`APPLE_TEAM_ID` in `.env`). Left
+    // undefined, simulator builds still work and Xcode asks for a team.
+    appleTeamId: process.env.APPLE_TEAM_ID || undefined,
     supportsTablet: false,
     icon: './assets/images/icon.png',
     infoPlist: {
@@ -37,10 +41,11 @@ const config: ExpoConfig = {
       NSSupportsLiveActivities: true,
       NSPhotoLibraryUsageDescription: 'Pour ajouter des photos à tes séances et tes photos de progression.',
       NSCameraUsageDescription: 'Pour prendre une photo de séance ou de progression.',
-      // T-113 (blocked): iOS HealthKit postponed — `react-native-health`
-      // 1.19.0 calls `[RCTCallableJSModules setBridge:]` (removed in RN 0.86
-      // New Architecture) and has no newer version, so no NSHealth usage
-      // descriptions are declared here.
+      // T-113: iOS HealthKit via the local `prset-healthkit` Expo module
+      // (`modules/prset-healthkit/`) — no third-party dependency. These two
+      // strings are required for the permission sheet (workouts + body mass).
+      NSHealthShareUsageDescription: 'Pour lire ton poids depuis Santé quand PRSET est la source de vérité.',
+      NSHealthUpdateUsageDescription: 'Pour écrire tes séances et ton poids dans Santé.',
       LSApplicationQueriesSchemes: ['strava', 'instagram-stories'],
     },
   },
@@ -113,10 +118,13 @@ const config: ExpoConfig = {
     // - `react-native-health-connect` adds the Health Connect rationale
     //   intent to the manifest (permissions are declared above). Dev-build-only;
     //   Expo Go resolves to the noop adapter.
-    // - iOS HealthKit is postponed (T-113 blocked): `react-native-health`
-    //   1.19.0 is incompatible with RN 0.86 New Architecture, so no iOS health
-    //   plugin is declared here.
+    // - iOS HealthKit needs no config plugin: the local `prset-healthkit`
+    //   Expo module (`modules/prset-healthkit/`) autolinks, and the two
+    //   NSHealth usage descriptions are declared in `ios.infoPlist` above.
     'react-native-health-connect',
+    // Health Connect's client library needs Android 8.0 (API 26); the Expo
+    // template defaults to 24 and the manifest merger then fails the build.
+    ['./plugins/withAndroidMinSdk', { minSdkVersion: 26 }],
     // H-010: Live Activity widget extension (local module
     // `modules/prset-live-activity` + `plugins/withLiveActivity.ts`): adds the
     // `PRSETWidget` target (WidgetKit/ActivityKit), the
