@@ -1,10 +1,10 @@
-// Routines tab (spec 04.2): app-bar icons, always-visible explorer card,
+// Routines list (spec 04.2), pushed from the Séance tab: always-visible explorer card,
 // folders with counts and menus, cards with ⋯ everywhere, move chooser,
 // DragList resync, skeleton loading, single scroll surface.
 
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Card } from '@/components/ui/Card';
@@ -28,6 +28,7 @@ import { useRoutines } from '@/store/routines-query';
 import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
 import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
+import { ids } from '@/testing/ids';
 import { useTheme } from '@/theme/ThemeProvider';
 import { screenMargin, space } from '@/theme/tokens';
 
@@ -172,6 +173,14 @@ export default function RoutinesScreen() {
 
   return (
     <>
+      {/* The "new routine" button of the header; the folder button stays in the content (it opens a sheet owned by this screen). */}
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <IconButton icon="plus" label={t('routines.new')} size={36} variant="header" onPress={() => router.push('/routine/edit')} testID={ids.routines.create} />
+          ),
+        }}
+      />
       <FlatList
         data={loading ? [] : rows}
         keyExtractor={(item) => item.key}

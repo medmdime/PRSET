@@ -1,6 +1,6 @@
 # M-011 · Five tabs in Strong's order, on the native tab bar
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E18 Road to 1.0 (2026-10-04)
 - **Depends on:** M-003, M-010
 - **Spec:** `docs/STRONG-PARITY.md` §1, `docs/MOTION.md` §2.1, `docs/ROUTES.md`, `docs/screens/*`
@@ -41,12 +41,40 @@ exact failure in Notes. The five-tab order and the route moves are required eith
 
 ## Acceptance criteria
 
-- [ ] Five tabs in the order above, FR and EN labels, initial tab Séance; no `(routines)` tab.
-- [ ] Either `NativeTabs` is the navigator on iOS and Android, or Notes name the failing condition and the JS bar is kept.
-- [ ] `ids.tabs.*` set on every tab item (`tabBarItemTestID` / `testID`).
-- [ ] Workflow tests (M-003) pass unchanged; `bun test src/i18n` passes.
-- [ ] `docs/ROUTES.md`, `docs/SCREENS.md` and `docs/STACK.md` describe the new structure.
-- [ ] Verified on an iOS simulator screenshot (attached path in Notes) or // TODO(visual) with the reason.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] Five tabs in the order above, FR and EN labels, initial tab Séance; no `(routines)` tab.
+- [x] Either `NativeTabs` is the navigator on iOS and Android, or Notes name the failing condition and the JS bar is kept.
+- [x] `ids.tabs.*` set on every tab item (`tabBarItemTestID` / `testID`).
+- [x] Workflow tests (M-003) pass unchanged; `bun test src/i18n` passes.
+- [x] `docs/ROUTES.md`, `docs/SCREENS.md` and `docs/STACK.md` describe the new structure.
+- [x] Verified on an iOS simulator screenshot (attached path in Notes) or // TODO(visual) with the reason.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
+
+- `NativeTabs` is the navigator on both platforms; the fallback rule was not needed. Run and looked at on an iPhone 17 Pro
+  simulator (iOS 26.5, Liquid Glass bar, dark and with the system in light) and on a Pixel 9 emulator (Material bottom
+  navigation). Each tab was opened by its test id with a throwaway Maestro flow on iOS. Screenshots were not committed —
+  the reference set is M-033.
+- Routes: `(home)` → `(history)/history`, `(routines)/routines` → `routine/index` (pushed from a folder button in the
+  Séance header until M-015), new `(support)/support`. The support screen is now a component
+  (`src/components/support/SupportScreen.tsx`) rendered by the tab and by `settings/support`.
+- The old bar is deleted: `AppTabBar`, `TabCenterButton`, `TabItem`, `tab-icons`.
+- Things the native navigator needed:
+  - every native layer has an opaque default, so the tab controller, each tab screen and its content view are made clear
+    for the app-wide background to show through;
+  - native controls follow the *system* appearance, not our tokens: `ThemeProvider` now forces the interface style when a
+    theme is forced in the settings (a dark app under a light tab bar otherwise);
+  - Android has no automatic inset under a transparent header: there the header is an opaque bar
+    (`HEADER_OVERLAYS_CONTENT`), and `Screen` / `ExercisePicker` only add the header height on iOS;
+  - Material hides the labels of unselected items above three tabs: `labelVisibilityMode="labeled"`;
+  - the tab bar height is a platform metric (`TAB_BAR_HEIGHT`: 50 pt iOS, 80 dp Android, now next to `useBottomInset`):
+    no JavaScript API measures the native bar. On Android tab content already ends above the bar, so `useBottomInset`
+    adds nothing for it there. Plan item 4 ("measured") is therefore a constant; M-020 owns the docked bar geometry.
+- Also fixed on the way: the development banner told Android builds to rebuild for the iOS-only Live Activity module
+  (`nativeModuleProbesFor`, tested); a simulator-only expo-notifications log is ignored in development because its banner
+  covered the tab bar on every launch; after onboarding, "explore programs" now opens over the tabs (back lands on Séance).
+- Test ids on Android: upstream maps the tab `testID` to a view tag that Maestro cannot read; flows select Android tabs by
+  their label until M-030 settles it.
+- Seen and left to their tickets: Profil counters render tiny on iOS (M-013); the "A" section header of the exercises
+  list is an opaque black strip over the background (M-016); Android material icons of the tabs load a moment after the
+  bar appears in a development build (check on a release build in M-050).

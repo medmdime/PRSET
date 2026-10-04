@@ -19,7 +19,9 @@
    Historique (M-014); records stays reachable from the records card.
 5. Measurements sheet: sectioned list (core measures, body parts) with a "+" per row opening the existing entry
    sheet; row tap opens the detail (`body/[kind]`) inside the sheet's stack. Progress photos stay as a row at the top.
-6. Update `docs/screens/06-profile-stats.md` and `07-body.md`; add ids (`ids.profile.*`, `ids.body.*`).
+6. Bug seen on the iOS simulator (M-011): the three counters of the header tile render at a few points high (values
+   unreadable) while Android shows them at full size — find the cause (likely a font-fit or measured-width issue) and fix it.
+7. Update `docs/screens/06-profile-stats.md` and `07-body.md`; add ids (`ids.profile.*`, `ids.body.*`).
 
 ## Acceptance criteria
 

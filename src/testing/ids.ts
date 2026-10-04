@@ -17,6 +17,13 @@ export const ids = {
     exercises: 'tab-exercises',
     support: 'tab-support',
   },
+  workoutTab: {
+    startEmpty: 'workout-start-empty',
+    routines: 'workout-routines',
+  },
+  routines: {
+    create: 'routines-create',
+  },
   toast: {
     root: 'toast',
     action: 'toast-action',

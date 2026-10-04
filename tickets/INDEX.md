@@ -331,7 +331,7 @@ final screens, clarity and documentation, release. Tickets marked 👤 need a hu
 | [M-010](M-010-strong-motion-reference.md) | Reference from the Strong recording: `docs/MOTION.md` + `docs/STRONG-PARITY.md` | — | S | done |
 | [M-002](M-002-test-strategy-and-ids.md) | Test strategy (`docs/TESTING.md`) and the test-ID registry | M-001 | S | done |
 | [M-003](M-003-workflow-tests.md) | Workflow tests: 11 user journeys at store + repository level, coverage threshold | M-002 | L | done |
-| [M-011](M-011-native-tabs-and-structure.md) | Five tabs in Strong's order (Profil · Historique · Séance · Exercices · Soutenir) on the native tab bar | M-003, M-010 | L | todo |
+| [M-011](M-011-native-tabs-and-structure.md) | Five tabs in Strong's order (Profil · Historique · Séance · Exercices · Soutenir) on the native tab bar | M-003, M-010 | L | done |
 | [M-012](M-012-native-sheets.md) | Details and editors open as native sheets (exercise, routine preview, workout, settings, profile, calendar, body) | M-011 | L | todo |
 | [M-013](M-013-profile-tab.md) | Profil tab: header row, dashboard widgets, measurements entry | M-012 | M | todo |
 | [M-014](M-014-history-tab.md) | Historique tab: months, workout cards, calendar and detail sheets | M-012 | M | todo |

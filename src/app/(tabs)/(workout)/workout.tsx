@@ -72,7 +72,7 @@ export default function WorkoutHubScreen() {
   })();
   const routinesContent =
     routines.length === 0 ? (
-      <EmptyState title={t('workout.hub.emptyRoutinesTitle')} body={t('workout.hub.emptyRoutinesBody')} cta={{ title: t('workout.hub.goToRoutines'), onPress: () => router.navigate('/(tabs)/(routines)/routines') }} />
+      <EmptyState title={t('workout.hub.emptyRoutinesTitle')} body={t('workout.hub.emptyRoutinesBody')} cta={{ title: t('workout.hub.goToRoutines'), onPress: () => router.push('/routine') }} />
     ) : (
       <View style={{ gap: space.md }}>
         {folders.map((f) => {

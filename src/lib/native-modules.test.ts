@@ -6,6 +6,8 @@ import {
   reportMissingNativeModule,
   reportedMissingNativeModules,
   resetReportedNativeModules,
+  type NativeModuleProbes,
+  nativeModuleProbesFor,
 } from './native-modules';
 
 const ok = (): void => {};
@@ -63,6 +65,18 @@ describe('missingNativeModules', () => {
     resetReportedNativeModules();
     expect(missingNativeModules({})).toEqual([]);
     expect(reportedMissingNativeModules()).toEqual([]);
+  });
+
+  test('a module that only exists on iOS is not probed on Android', () => {
+    const everything: NativeModuleProbes = {
+      'react-native-mmkv': () => {},
+      PrsetLiveActivity: () => {
+        throw new Error('not in this build');
+      },
+      'expo-blur': () => {},
+    };
+    expect(missingNativeModules(nativeModuleProbesFor('android', everything))).toEqual([]);
+    expect(missingNativeModules(nativeModuleProbesFor('ios', everything))).toEqual(['PrsetLiveActivity']);
   });
 
   test('known list covers the five optional modules', () => {

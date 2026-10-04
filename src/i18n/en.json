@@ -8,7 +8,9 @@
     "routines": "Routines",
     "workout": "Workout",
     "exercises": "Exercises",
-    "profile": "Profile"
+    "profile": "Profile",
+    "history": "History",
+    "support": "Support"
   },
   "common": {
     "confirm": "Confirm",

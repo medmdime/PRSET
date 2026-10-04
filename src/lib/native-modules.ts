@@ -83,6 +83,26 @@ export const defaultNativeModuleProbes: Record<NativeModuleName, NativeModulePro
   'expo-image': probeExpoImage,
 };
 
+/** Modules that exist on one platform only; they are never "missing" on the other. */
+const PLATFORM_ONLY: Partial<Record<NativeModuleName, 'ios' | 'android'>> = {
+  PrsetLiveActivity: 'ios',
+};
+
+/**
+ * The probes that make sense on a platform: the default set without the
+ * modules that only exist on the other one (the Live Activity module is
+ * iOS-only, so an Android build must not be told to rebuild for it).
+ */
+export function nativeModuleProbesFor(platform: string, probes: NativeModuleProbes = defaultNativeModuleProbes): NativeModuleProbes {
+  const out: NativeModuleProbes = {};
+  for (const name of KNOWN_NATIVE_MODULES) {
+    const only = PLATFORM_ONLY[name];
+    if (only && only !== platform) continue;
+    if (probes[name]) out[name] = probes[name];
+  }
+  return out;
+}
+
 /**
  * Names of the native modules missing from this build, in
  * `KNOWN_NATIVE_MODULES` order. Never throws: a throwing probe counts as

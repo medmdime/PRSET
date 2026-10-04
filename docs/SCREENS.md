@@ -4,6 +4,10 @@ Zone-by-zone written wireframes for every screen (same style as `specs/13-maquet
 layout top to bottom with sizes from `src/theme/tokens.ts`, every tappable element with its French
 label, its i18n key and its behaviour, states (empty / loading / offline / error), accessibility.
 
+**Tabs (M-011):** Profil · Historique · Séance · Exercices · Soutenir, on the native tab bar. The routines list is no
+longer a tab: it is pushed from Séance and will be merged into it (M-015). `docs/STRONG-PARITY.md` maps each
+screen to its target.
+
 **Rule for implementers:** a screen is built from its spec file below + its ticket. Labels come from
 `src/i18n/fr.json` (already complete — search the key before adding one). When a spec here and an
 older spec in `specs/` differ, this folder wins (it applies `docs/ARCHITECTURE.md` §7).
@@ -11,7 +15,7 @@ older spec in `specs/` differ, this folder wins (it applies `docs/ARCHITECTURE.m
 | File | Screens | Tickets |
 |---|---|---|
 | [`screens/01-onboarding.md`](screens/01-onboarding.md) | splash gate, intro, profile, questionnaire, permissions, import question, backup proposal, end | T-070 |
-| [`screens/02-home.md`](screens/02-home.md) | Accueil journal, streak sheet, workout detail | T-050, T-051, T-024 |
+| [`screens/02-home.md`](screens/02-home.md) | Historique tab (the journal, called Accueil before M-011), streak sheet, workout detail | T-050, T-051, T-024, M-014 |
 | [`screens/03-logger.md`](screens/03-logger.md) | hub Séance, logger, exercise picker, set-type popover, keyboard, rest timer, plate calculator, minimised banner, reorder, workout settings, finish modal, summary, routine-update sheet, celebration, share image | T-010 → T-025, T-035 |
 | [`screens/04-routines.md`](screens/04-routines.md) | routines tab, editor, target editor, detail, programs, program page, share/import, folder sheets | T-030 → T-034 |
 | [`screens/05-exercises.md`](screens/05-exercises.md) | exercises tab, exercise page (4 tabs), custom exercise form | T-040 → T-045 |

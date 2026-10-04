@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { screenMargin, space } from '@/theme/tokens';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
+import { HEADER_OVERLAYS_CONTENT } from '@/components/navigation/native-header';
 
 import { Text } from './Text';
 
@@ -97,7 +98,9 @@ export function Screen({
   // status-bar inset was added on top of the automatic one (double gap under
   // every large title).
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
-  const topPad = headerHeight > 0 ? (fixed ? headerHeight + space.sm : space.sm) : insets.top + 8;
+  // Only an overlaying header (iOS) needs its height as padding on fixed
+  // screens; under Android's opaque bar the content already starts below it.
+  const topPad = headerHeight > 0 ? (fixed && HEADER_OVERLAYS_CONTENT ? headerHeight + space.sm : space.sm) : insets.top + 8;
 
   if (fixed) {
     return (

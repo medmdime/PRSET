@@ -18,6 +18,7 @@ import { haptics } from '@/lib/haptics';
 import { useActiveWorkout } from '@/store/active-workout';
 import { usePickerStore } from '@/store/picker';
 import { useExerciseIndex, useUsageStats } from '@/hooks/use-exercise-index';
+import { HEADER_OVERLAYS_CONTENT } from '@/components/navigation/native-header';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, screenMargin, space } from '@/theme/tokens';
 import { ExerciseRow } from './ExerciseRow';
@@ -157,7 +158,7 @@ export function ExercisePicker({
           },
         }}
       />
-      <View style={[styles.container, { paddingTop: headerHeight > 0 ? headerHeight + space.sm : 8 }]}>
+      <View style={[styles.container, { paddingTop: headerHeight > 0 && HEADER_OVERLAYS_CONTENT ? headerHeight + space.sm : 8 }]}>
       {/* J-001: modals that present on their own carry their own background copy. */}
       <AppBackground />
       <View style={styles.controlsRow}>

@@ -9,9 +9,9 @@ import { LoggerScreenContent } from '@/components/logger/LoggerScreenContent';
 import { MiniWorkoutRow } from '@/components/logger/MinimisedWorkoutBanner';
 import { AppBackground } from '@/components/ui/AppBackground';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
+import { TAB_BAR_HEIGHT } from '@/components/navigation/BannerSlot';
 import { snapProgress } from '@/domain/overlay';
 import { rubberBandSlider } from '@/domain/photos';
-import { TAB_BAR_HEIGHT } from '@/store/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, shadows, space } from '@/theme/tokens';
 

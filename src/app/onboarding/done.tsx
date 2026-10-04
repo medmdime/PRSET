@@ -50,7 +50,8 @@ export default function DoneScreen() {
       secondaryTitle={t('onboarding.done.explorePrograms')}
       onSecondary={() => {
         set({ onboardingDone: true });
-        router.replace('/(tabs)/(routines)/routines');
+        // The tabs first, then the programs on top: going back lands on Séance.
+        router.replace('/(tabs)/(workout)/workout');
         router.push('/routine/programs');
       }}
     >

@@ -1,10 +1,10 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
-import { missingNativeModules } from '@/lib/native-modules';
+import { missingNativeModules, nativeModuleProbesFor } from '@/lib/native-modules';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
@@ -20,7 +20,7 @@ export function NativeModulesBanner() {
   const missing = useMemo(() => {
     if (!__DEV__) return [];
     try {
-      return missingNativeModules();
+      return missingNativeModules(nativeModuleProbesFor(Platform.OS));
     } catch {
       return [];
     }

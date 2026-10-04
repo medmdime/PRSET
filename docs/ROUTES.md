@@ -1,27 +1,31 @@
 # Route map (expo-router, `src/app`)
 
-Keep these paths; tickets reference them. `(tabs)` is the only group; everything else is a stack
+Keep these paths; tickets reference them. `(tabs)` holds the five tab groups; everything else is a stack
 screen pushed over the tabs (modals/sheets are components, not routes, unless noted).
 This table lists every route file — if you add or delete one, update it here (G-063).
 
-## Tab stacks (H-013)
+## Tabs
 
-Each tab is a group hosting its own native `Stack`, so the tab root gets a
-large native title and pushes keep native headers. Group names vanish from
-URLs: `(tabs)/(workout)/workout.tsx` is still `/(tabs)/workout`. Shared
-header styling (transparent blurred chrome, `t1` tint, chevron-only back,
-Cabinet Grotesk 34 large title) lives in each `(tabs)/(…)/_layout.tsx`;
-`src/app/(tabs)/_layout.tsx` only owns the `Tabs` + custom tab bar.
+Five tabs, in this order, drawn by the platform's own tab bar (`NativeTabs` from
+`expo-router/unstable-native-tabs`: `UITabBarController` on iOS — Liquid Glass from iOS 26 — and Material
+bottom navigation on Android): **Profil · Historique · Séance · Exercices · Soutenir**. The app opens on Séance.
+
+Each tab is a group hosting its own native `Stack`, so the tab root gets a large native title and pushes keep
+native headers. Group names vanish from URLs: `(tabs)/(workout)/workout.tsx` is `/(tabs)/workout`. Shared header
+styling (transparent blurred chrome, `t1` tint, chevron-only back, large title in the display face) comes from
+`nativeHeaderOptions` in each `(tabs)/(…)/_layout.tsx`; `src/app/(tabs)/_layout.tsx` only owns the tab navigator
+and mounts the session overlay above it. Tab screens are transparent so the app-wide background shows through.
 
 | Route | File | Ticket |
 |---|---|---|
 | `/` | `index.tsx` — splash gate: onboarding or tabs | T-070 |
-| `/(tabs)` | `(tabs)/_layout.tsx` — 5 tabs | T-004 |
-| `/(tabs)` Accueil | `(tabs)/(home)/index.tsx` (+ `_layout.tsx` Stack) | T-050 |
-| `/(tabs)/routines` | `(tabs)/(routines)/routines.tsx` (+ `_layout.tsx` Stack) | T-030 |
-| `/(tabs)/workout` Séance hub | `(tabs)/(workout)/workout.tsx` (+ `_layout.tsx` Stack) | T-011 |
-| `/(tabs)/exercises` | `(tabs)/(exercises)/exercises.tsx` (+ `_layout.tsx` Stack, native search bar) | T-040 |
-| `/(tabs)/profile` | `(tabs)/(profile)/profile.tsx` (+ `_layout.tsx` Stack) | T-053 |
+| `/(tabs)` | `(tabs)/_layout.tsx` — the five native tabs | M-011 |
+| `/(tabs)/profile` Profil | `(tabs)/(profile)/profile.tsx` (+ `_layout.tsx` Stack) | T-053, M-013 |
+| `/(tabs)/history` Historique (the journal of workouts) | `(tabs)/(history)/history.tsx` (+ `_layout.tsx` Stack) | T-050, M-014 |
+| `/(tabs)/workout` Séance | `(tabs)/(workout)/workout.tsx` (+ `_layout.tsx` Stack) | T-011, M-015 |
+| `/(tabs)/exercises` Exercices | `(tabs)/(exercises)/exercises.tsx` (+ `_layout.tsx` Stack, native search bar) | T-040, M-016 |
+| `/(tabs)/support` Soutenir | `(tabs)/(support)/support.tsx` (+ `_layout.tsx` Stack) — renders `SupportScreen` | T-091, M-018 |
+| `/routine` routines list (was a tab; pushed from the Séance header until M-015 merges it into Séance) | `routine/index.tsx` | T-030 |
 | `/onboarding/*` | `onboarding/{intro,profile,questionnaire,permissions,import,backup,done}.tsx` | T-070 |
 | `/logger` active workout (full screen, slides from bottom) | `logger/index.tsx` | T-012 |
 | `/logger/summary` | `logger/summary.tsx` | T-021 |
@@ -41,7 +45,7 @@ Cabinet Grotesk 34 large title) lives in each `(tabs)/(…)/_layout.tsx`;
 | `/profile/records` | `profile/records.tsx` | T-056 |
 | `/body` measurements home, `/body/[kind]`, `/body/photos`, `/body/compare` | `body/…` | T-060, T-061 |
 | `/localhost/strava` OAuth landing (cold-start) | `localhost/strava.tsx` | T-100 |
-| `/settings` + sections | `settings/index.tsx`, `settings/{backup,backup/restore,units,workout,appearance,notifications,integrations,data,about,faq,licenses,plates,sharing,support,danger}.tsx` | T-110, T-091 |
+| `/settings` + sections | `settings/index.tsx`, `settings/{backup,backup/restore,units,workout,appearance,notifications,integrations,data,about,faq,licenses,plates,sharing,support,danger}.tsx` (`support` renders the same `SupportScreen` as the tab) | T-110, T-091 |
 | `/import` (`?source=hevy\|strong`) | `import/index.tsx`, `import/mapping.tsx`, `import/progress.tsx` | T-071 |
 | `/dev/{kit,charts,seed,silhouette}` (`__DEV__` only) | `dev/…` | — |
 | system redirect | `+native-intent.tsx` — `redirectSystemPath` via `parseAppLink`/`routeFor` | G-063 |

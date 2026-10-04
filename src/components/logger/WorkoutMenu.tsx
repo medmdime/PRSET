@@ -62,7 +62,7 @@ export function WorkoutMenu() {
             deleteWorkout(db, editWorkoutId);
             useActiveWorkout.getState().cancelEdit();
             router.dismissAll();
-            router.replace('/(tabs)/(home)');
+            router.replace('/(tabs)/(history)/history');
             showToast({ message: t('workout.delete.done') });
           }
         })();

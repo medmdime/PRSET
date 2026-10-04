@@ -12,6 +12,9 @@ import { fonts, type ColorScheme, type Palette } from '@/theme/tokens';
 export const IOS_MAJOR = Platform.OS === 'ios' ? parseInt(String(Platform.Version), 10) : 0;
 export const HEADER_BLUR_NEEDED = Platform.OS === 'ios' && IOS_MAJOR > 0 && IOS_MAJOR < 26;
 
+/** True where the native header is transparent and drawn over the content (iOS). */
+export const HEADER_OVERLAYS_CONTENT = Platform.OS === 'ios';
+
 /**
  * First iOS major whose native header draws liquid-glass bubbles around
  * header buttons (I-009). `IconButton variant="header"` renders the icon
@@ -34,7 +37,12 @@ export function headerBlur(scheme: ColorScheme): { headerBlurEffect?: 'systemChr
  */
 export function nativeHeaderOptions(c: Palette, scheme: ColorScheme) {
   return {
-    headerTransparent: true,
+    // iOS lets content scroll under a transparent header and insets scroll
+    // views by itself. Android has no such inset: a transparent header there
+    // sits on top of the first rows, so it gets an opaque bar and the content
+    // simply starts below it.
+    headerTransparent: HEADER_OVERLAYS_CONTENT,
+    ...(HEADER_OVERLAYS_CONTENT ? {} : { headerStyle: { backgroundColor: c.bg } }),
     ...headerBlur(scheme),
     headerTintColor: c.t1,
     headerBackButtonDisplayMode: 'minimal' as const,

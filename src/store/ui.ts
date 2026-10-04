@@ -14,5 +14,3 @@ export const useUiStore = create<UiState>((set) => ({
   dbReady: false,
   setDbReady: (ready) => set({ dbReady: ready }),
 }));
-
-export const TAB_BAR_HEIGHT = 50;

@@ -19,7 +19,9 @@
    À propos · Historique · Graphiques · Records. Segment choice is remembered per session, not persisted.
 6. Records segment: 1RM, max weight, max volume, records history, and the table reps → best performance →
    predicted (from the chosen 1RM formula, `src/domain`). Add the predicted column if it is missing.
-7. The same sheet is used from the session and from the routine preview. Update the screen spec; ids.
+7. Bug seen on the iOS simulator (M-011): the sticky section header ("A") is an opaque black strip over the app
+   background — it must be clear (or the system material), like the rest of the screen.
+8. The same sheet is used from the session and from the routine preview. Update the screen spec; ids.
 
 ## Acceptance criteria
 

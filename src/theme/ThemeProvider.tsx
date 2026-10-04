@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, useColorScheme } from 'react-native';
+import { AccessibilityInfo, Animated, Appearance, StyleSheet, useColorScheme } from 'react-native';
 
 import { useSettings } from '@/store/settings';
 
@@ -82,6 +82,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       for (const sub of subs) sub.remove();
     };
   }, []);
+
+  // Native controls (tab bar, header buttons, sheets, menus, alerts) take
+  // their look from the interface style of the app, not from our tokens. A
+  // theme forced in the settings must force them too, or a dark app would
+  // sit under a light tab bar; "system" hands the choice back to the OS.
+  useEffect(() => {
+    Appearance.setColorScheme(setting === 'system' ? 'unspecified' : setting);
+  }, [setting]);
 
   const scheme: ColorScheme = setting === 'system' ? (system === 'light' ? 'light' : 'dark') : setting;
   // 250 ms opacity crossfade on scheme change (screen spec 08 S4); instant

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, LogBox, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -38,6 +38,12 @@ import { space } from '@/theme/tokens';
 import { nativeHeaderOptions } from '@/components/navigation/native-header';
 
 SplashScreen.preventAutoHideAsync();
+
+// Development only. PRSET schedules local notifications and never registers
+// for push; on a simulator expo-notifications still tries to read a push
+// registration at start and logs an error, which LogBox shows as a banner
+// over the tab bar on every launch. Nothing is hidden in a release build.
+if (__DEV__) LogBox.ignoreLogs(['[expo-notifications] Error reading persisted server registration info']);
 
 function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsReady: boolean }) {
   // Single migration source: only BootGate runs migrations (namespace import keeps
@@ -191,6 +197,8 @@ function Root() {
               sheetGrabberVisible: true,
             }}
           />
+          {/* The routines list: a tab before, a pushed screen from Séance until it is merged there (M-015). */}
+          <Stack.Screen name="routine/index" options={{ title: t('routines.title') }} />
           <Stack.Screen name="routine/[id]" />
           {/* Titles self-declared in the screens (dynamic names); sheet modal from main. */}
           <Stack.Screen
