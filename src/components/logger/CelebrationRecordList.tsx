@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui/Text';
 import { formatRecordValue } from '@/domain/records';
 import { formatWeight, type WeightUnit } from '@/domain/calc';
+import type { PrKind } from '@/domain/enums';
 import { useLocale } from '@/lib/locale';
 import { DARK, space } from '@/theme/tokens';
 
@@ -14,7 +15,7 @@ export function CelebrationRecordList({
   expanded,
   onExpand,
 }: {
-  records: { id: string; exerciseId: string; kind: string; value: number; weightKg?: number | null }[];
+  records: { id: string; exerciseId: string; kind: PrKind; value: number; weightKg?: number | null }[];
   nameOf: (id: string) => string;
   unit: WeightUnit;
   expanded: boolean;
@@ -37,7 +38,7 @@ export function CelebrationRecordList({
         return (
           // Celebration ground stays black in both registers (T-111): raw dark tones, not theme tones.
           <Text key={r.id} variant="caption" style={{ color: DARK.t2 }}>
-            {t('workoutDetail.recordLine', { exercise: nameOf(r.exerciseId), kind: kindLabel, value: formatRecordValue(r.kind as never, r.value, unit) })}
+            {t('workoutDetail.recordLine', { exercise: nameOf(r.exerciseId), kind: kindLabel, value: formatRecordValue(r.kind, r.value, unit) })}
           </Text>
         );
       })}

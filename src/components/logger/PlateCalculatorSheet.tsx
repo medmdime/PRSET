@@ -113,12 +113,12 @@ export function PlateCalculatorSheet() {
         const tarList = useActiveWorkout.getState().targets[focused.we.id] ?? [];
         const idx = focused.we.sets.findIndex((s) => s.id === focused.set.id);
         const tar = tarList[idx] ?? null;
-        let prev: unknown = null;
+        let prev: import('@/db/schema').WorkoutSet | null = null;
         try {
           const list = previousPerformance(db, exerciseId, { excludeWorkoutId: workout?.id });
-          prev = (list as unknown as unknown[])[idx] ?? null;
+          prev = list[idx] ?? null;
         } catch {}
-        const phVal = placeholderFor('weight', tar as never, prev as never, previousAsPlaceholder);
+        const phVal = placeholderFor('weight', tar, prev, previousAsPlaceholder);
         if (phVal != null) return phVal as number;
       } catch {}
       return 60;

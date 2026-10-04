@@ -89,7 +89,7 @@ export default function SummaryScreen() {
       const bests = bestsByExercise[we.exerciseId];
       if (!bests) continue;
       try {
-        for (const h of detectRecords(likes, (view?.measureType ?? 'weight_reps') as never, bests))
+        for (const h of detectRecords(likes, view?.measureType ?? 'weight_reps', bests))
           out.push({ exerciseId: we.exerciseId, exerciseName: view?.name ?? we.exerciseId, kind: h.kind as PrKind, value: h.kind === 'reps_at_weight' ? h.value : h.kind === 'session_volume' ? h.value : h.value, previous: h.previous ?? null, weightKg: h.weightKg ?? null });
       } catch { /* bests unavailable */ }
     }

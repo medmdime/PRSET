@@ -37,7 +37,7 @@ export function RoutineExerciseCard({
         ) : null}
         {re.sets.map((s, idx) => (
           <Text key={s.id} variant="caption">
-            {t('routines.detail.setLine', { n: idx + 1, target: formatTarget(s as never, (view?.measureType as never) ?? 'weight_reps', weightUnit) })}
+            {t('routines.detail.setLine', { n: idx + 1, target: formatTarget(s, view?.measureType ?? 'weight_reps', weightUnit) })}
           </Text>
         ))}
         {re.restSeconds != null ? (

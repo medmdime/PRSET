@@ -238,7 +238,7 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
                   </View>
                 </View>
                 <Text variant="caption" tabular numberOfLines={1} style={styles.col}>
-                  {formatSetShort(s as never, (view?.measureType as never) ?? 'weight_reps', unit)}
+                  {formatSetShort(s, view?.measureType ?? 'weight_reps', unit)}
                 </Text>
                 <Text variant="caption" tabular tone="t3" numberOfLines={1} style={styles.colRpe}>
                   {s.rpe != null ? String(s.rpe) : '—'}

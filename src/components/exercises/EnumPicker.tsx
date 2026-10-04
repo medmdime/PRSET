@@ -75,9 +75,9 @@ export function EnumPicker<T extends string>({
                 if (multi) {
                   const arr = value as T[];
                   const next = arr.includes(o) ? arr.filter((x) => x !== o) : [...arr, o];
-                  onChange(next as never);
+                  onChange(next);
                 } else {
-                  onChange(o as never);
+                  onChange(o);
                   ref.current?.dismiss();
                 }
               }}

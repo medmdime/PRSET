@@ -175,8 +175,8 @@ export function ExercisePicker({
             </Pressable>
           </PopoverPrimitive.Trigger>
           <PopoverPrimitive.Portal>
-            <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill as unknown as never} />
-            <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line } as unknown as never}>
+            <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill} />
+            <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line }}>
               {SORT_OPTIONS.map((key) => (
                 <Pressable
                   key={key}

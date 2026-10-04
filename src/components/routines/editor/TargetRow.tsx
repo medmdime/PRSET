@@ -11,6 +11,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Text } from '@/components/ui/Text';
 import type { SetType } from '@/domain/enums';
+import type { TextTone } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
 import { radius, space } from '@/theme/tokens';
@@ -34,7 +35,7 @@ export function TargetRow({
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
-  const tone = PILL_TONE[setType] ?? 't2';
+  const tone: TextTone = PILL_TONE[setType] ?? 't2';
   const translateX = useSharedValue(0);
   const engagedSv = useSharedValue(false);
 
@@ -76,7 +77,7 @@ export function TargetRow({
             </Text>
             <View style={styles.type}>
               <View style={[styles.pill, { backgroundColor: c.s2, borderColor: c.line }]}>
-                <Text variant="caption" tone={tone as never}>
+                <Text variant="caption" tone={tone}>
                   {setType}
                 </Text>
               </View>

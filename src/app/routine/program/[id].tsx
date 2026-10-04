@@ -136,7 +136,7 @@ export default function ProgramDetailScreen() {
                         <Text variant="bodySm">{view?.name ?? ex.exerciseId}</Text>
                         {ex.sets.map((s, sIdx) => (
                           <Text key={sIdx} variant="caption" tone="t3">
-                            {t('routines.detail.setLine', { n: sIdx + 1, target: formatTarget(s as never, (view?.measureType as never) ?? 'weight_reps', weightUnit as never) })}
+                            {t('routines.detail.setLine', { n: sIdx + 1, target: formatTarget(s, view?.measureType ?? 'weight_reps', weightUnit) })}
                           </Text>
                         ))}
                       </View>

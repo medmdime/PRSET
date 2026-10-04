@@ -23,7 +23,7 @@ import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, withAlpha } from '@/theme/tokens';
 import { useActiveWorkout } from '@/store/active-workout';
-import { useLoggerUi } from '@/store/logger-ui';
+import { useLoggerUi, type FocusedField } from '@/store/logger-ui';
 import { usePlateBridge } from '@/store/plate-bridge';
 import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
@@ -160,12 +160,12 @@ export function NumericKeyboard() {
     const tarList = targets[focusedSet.we.id] ?? [];
     const tar = tarList[focusedIndex] ?? null;
     const prev = (prevList[focusedIndex] as unknown as import('@/db/schema').WorkoutSet) ?? null;
-    return placeholderFor(focusedField.field as unknown as 'weight' | 'reps' | 'duration' | 'distance' | 'rpe', tar as never, prev, previousAsPlaceholder);
+    return placeholderFor(focusedField.field, tar, prev, previousAsPlaceholder);
   }, [focusedField, focusedSet, workout, focusedIndex, prevList, targets, previousAsPlaceholder]);
 
   const isLastField = useMemo(() => {
     if (!focusedField) return false;
-    return nextFocus(columns as unknown as { key: string }[], focusedField.field) === 'validate';
+    return nextFocus(columns, focusedField.field) === 'validate';
   }, [columns, focusedField]);
 
   const displayValue = useMemo(() => {
@@ -270,7 +270,7 @@ export function NumericKeyboard() {
 
   const handleNext = () => {
     if (!focusedField || !focusedSet || !workout) return;
-    const nxt = nextFocus(columns as unknown as { key: string }[], focusedField.field);
+    const nxt = nextFocus(columns, focusedField.field);
     if (nxt !== 'validate') {
       const nextField = nxt as 'weight' | 'reps' | 'duration' | 'distance';
       // setFocus commits the current field's draft via flushDraft first.
@@ -294,10 +294,10 @@ export function NumericKeyboard() {
       await useLoggerUi.getState().flushDraft();
       const fresh = useActiveWorkout.getState().workout?.exercises.flatMap((e) => e.sets).find((s) => s.id === setId) as unknown as import('@/db/schema').WorkoutSet | undefined;
       const patch: Record<string, number | null> = {};
-      const wPh = placeholderFor('weight', tar as never, prev, previousAsPlaceholder);
-      const rPh = placeholderFor('reps', tar as never, prev, previousAsPlaceholder);
-      const dPh = placeholderFor('distance', tar as never, prev, previousAsPlaceholder);
-      const duPh = placeholderFor('duration', tar as never, prev, previousAsPlaceholder);
+      const wPh = placeholderFor('weight', tar, prev, previousAsPlaceholder);
+      const rPh = placeholderFor('reps', tar, prev, previousAsPlaceholder);
+      const dPh = placeholderFor('distance', tar, prev, previousAsPlaceholder);
+      const duPh = placeholderFor('duration', tar, prev, previousAsPlaceholder);
       if ((fresh?.weightKg ?? null) == null && wPh != null) patch.weightKg = wPh as number;
       if ((fresh?.reps ?? null) == null && rPh != null) patch.reps = rPh as number;
       if ((fresh?.distanceM ?? null) == null && dPh != null) patch.distanceM = dPh as number;
@@ -308,8 +308,8 @@ export function NumericKeyboard() {
           const nextWorkout = useActiveWorkout.getState().workout;
           const nextView = resolveExercise(nextWorkout?.exercises.find((e) => e.id === nextFlat.weId)?.exerciseId ?? '', (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
           const mt = nextView?.measureType ?? 'weight_reps';
-          const nextCols = mt === 'duration' ? ['duration'] : mt === 'cardio' ? ['distance'] : ['weight'];
-          useLoggerUi.getState().setFocus({ setId: nextFlat.s.id, field: nextCols[0] as never });
+          const nextCols: NonNullable<FocusedField>['field'][] = mt === 'duration' ? ['duration'] : mt === 'cardio' ? ['distance'] : ['weight'];
+          useLoggerUi.getState().setFocus({ setId: nextFlat.s.id, field: nextCols[0] ?? 'weight' });
         } else {
           blur();
         }
@@ -355,10 +355,10 @@ export function NumericKeyboard() {
             </Pressable>
           </PopoverPrimitive.Trigger>
           <PopoverPrimitive.Portal>
-            <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill as unknown as never} />
-            <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line } as unknown as never}>
+            <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill} />
+            <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line }}>
               {(['W', 'N', 'F', 'D'] as const).map((k) => (
-                <Button key={k} title={`${k} — ${t(`workout.setTypes.${k}`)}`} variant={focusedSet?.set.setType === k ? 'primary' : 'ghost'} size="sm" onPress={() => focusedField && updateSet(focusedField.setId, { setType: k } as unknown as never)} />
+                <Button key={k} title={`${k} — ${t(`workout.setTypes.${k}`)}`} variant={focusedSet?.set.setType === k ? 'primary' : 'ghost'} size="sm" onPress={() => focusedField && updateSet(focusedField.setId, { setType: k })} />
               ))}
             </PopoverPrimitive.Content>
           </PopoverPrimitive.Portal>
@@ -371,19 +371,19 @@ export function NumericKeyboard() {
               </Pressable>
             </PopoverPrimitive.Trigger>
             <PopoverPrimitive.Portal>
-              <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill as unknown as never} />
-              <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line } as unknown as never}>
+              <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill} />
+              <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line }}>
                 <Text variant="caption">{t('workout.keyboard.rpeTitle')}</Text>
                 <View style={styles.rpeRow}>
                   {[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map((v) => (
-                    <Pressable key={v} onPress={() => focusedField && updateSet(focusedField.setId, { rpe: v } as unknown as never)} hitSlop={8} style={[styles.rpeChip, { borderColor: c.line, backgroundColor: focusedSet?.set.rpe === v ? c.primary : 'transparent' }]}>
+                    <Pressable key={v} onPress={() => focusedField && updateSet(focusedField.setId, { rpe: v })} hitSlop={8} style={[styles.rpeChip, { borderColor: c.line, backgroundColor: focusedSet?.set.rpe === v ? c.primary : 'transparent' }]}>
                       <Text variant="caption" tone={focusedSet?.set.rpe === v ? 'ink' : 't1'}>
                         {String(v).replace('.', ',')}
                       </Text>
                     </Pressable>
                   ))}
                 </View>
-                <Button title={t('common.clear')} variant="ghost" size="sm" onPress={() => focusedField && updateSet(focusedField.setId, { rpe: null } as unknown as never)} />
+                <Button title={t('common.clear')} variant="ghost" size="sm" onPress={() => focusedField && updateSet(focusedField.setId, { rpe: null })} />
               </PopoverPrimitive.Content>
             </PopoverPrimitive.Portal>
           </PopoverPrimitive.Root>

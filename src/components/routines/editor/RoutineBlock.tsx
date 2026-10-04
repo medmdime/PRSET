@@ -65,7 +65,7 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
 
   if (!block) return null;
   const view = resolveExercise(block.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
-  const measure = (getCatalogExercise(block.exerciseId)?.t ?? view?.measureType ?? 'weight_reps') as never;
+  const measure = getCatalogExercise(block.exerciseId)?.t ?? view?.measureType ?? 'weight_reps';
   const group = block.supersetGroup;
 
   const openRest = () => {
