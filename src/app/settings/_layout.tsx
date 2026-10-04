@@ -1,41 +1,34 @@
-import { Stack, useRouter } from 'expo-router';
-import React, { useCallback } from 'react';
+import { Stack } from 'expo-router';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
 
-import { IconButton } from '@/components/ui/IconButton';
-import { useTheme } from '@/theme/ThemeProvider';
 import { nativeHeaderOptions } from '@/components/navigation/native-header';
+import { SheetBackground, SheetCloseButton } from '@/components/navigation/sheet';
+import { useTheme } from '@/theme/ThemeProvider';
 
 /**
- * Settings stack (H-013): native headers with large titles everywhere; the
- * native back chevron replaces the custom `Screen back` buttons. The stack
- * root is pushed from the Profil tab by the parent stack, so it has no
- * previous route of its own: H-024 gives it an explicit chevron that pops
- * the parent (same pattern as import/index.tsx). Deep-link edge: landing
- * directly on a sub-screen still shows no back affordance — TODO.
+ * Settings, presented as a sheet with its own pages. ✕ on the list closes the
+ * sheet; a sub-page has the native back chevron and a ✕ on the right that
+ * closes the sheet from any depth.
  */
 export const unstable_settings = { anchor: 'index' };
 
 export default function SettingsLayout() {
   const { c, scheme } = useTheme();
   const { t } = useTranslation();
-  const router = useRouter();
-  const goBack = useCallback(() => {
-    if (router.canGoBack()) router.back();
-    else router.replace('/(tabs)/(profile)/profile');
-  }, [router]);
   return (
+    <View style={styles.fill}>
     <Stack
-      // J-001: transparent so the root app background shows through.
-      screenOptions={{ ...nativeHeaderOptions(c, scheme), contentStyle: { backgroundColor: 'transparent' } }}
+      // Transparent pages over the sheet's own copy of the app background.
+      screenOptions={{
+        ...nativeHeaderOptions(c, scheme),
+        headerLargeTitle: false,
+        contentStyle: { backgroundColor: 'transparent' },
+        headerRight: () => <SheetCloseButton whole />,
+      }}
     >
-      <Stack.Screen
-        name="index"
-        options={{
-          title: t('settings.title'),
-          headerLeft: () => <IconButton icon="chevron-left" label={t('common.back')} size={36} variant="header" onPress={goBack} />,
-        }}
-      />
+      <Stack.Screen name="index" options={{ title: t('settings.title'), headerLeft: () => <SheetCloseButton />, headerRight: undefined }} />
       <Stack.Screen name="backup" options={{ title: t('settings.pages.backup.title') }} />
       <Stack.Screen name="backup/restore" options={{ title: t('backup.restoreTitle') }} />
       <Stack.Screen name="units" options={{ title: t('settings.units') }} />
@@ -51,5 +44,11 @@ export default function SettingsLayout() {
       <Stack.Screen name="support" options={{ title: t('settings.support') }} />
       <Stack.Screen name="danger" options={{ title: t('settings.danger') }} />
     </Stack>
+    <SheetBackground />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+});

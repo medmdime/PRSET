@@ -3,6 +3,7 @@
 // before, destructive delete. The share/move sheets stay mounted by the
 // screen and are opened through the `onShare` / `onMove` callbacks.
 
+import { ids } from '@/testing/ids';
 import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/community/menu';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -74,6 +75,7 @@ export function RoutineMenu({ routineId, onMove, onShare, inHeader }: { routineI
           variant); in cards a subtle veil with no hairline border. */}
       <View
         style={[inHeader ? styles.triggerHeader : styles.trigger, !inHeader ? { backgroundColor: c.s1 } : null]}
+        testID={inHeader ? ids.sheet.menu : undefined}
         accessibilityRole="button"
         accessibilityLabel={t('common.options')}
       >

@@ -51,5 +51,23 @@ and mounts the session overlay above it. Tab screens are transparent so the app-
 | system redirect | `+native-intent.tsx` — `redirectSystemPath` via `parseAppLink`/`routeFor` | G-063 |
 | unmatched route | `+not-found.tsx` — `EmptyState` + link to `/(tabs)/workout` | G-063 |
 
+## Presentation
+
+Every route is either a **tab root**, a **push** on the stack it was opened from, or a **sheet**: the platform's own
+modal over the screen you were on (page sheet on iOS, a modal sliding up on Android), with ✕ on the left, the title in
+the centre and at most one action on the right. Sheets get their options from `sheetOptions()` in
+`src/components/navigation/sheet.tsx` — never written inline — and draw their own copy of the app background
+(`SheetBackground`).
+
+| Presentation | Routes |
+|---|---|
+| Tab root | `(tabs)/(profile)`, `(history)`, `(workout)`, `(exercises)`, `(support)` |
+| Sheet, one page (`detail`) | `/exercise/[id]`, `/exercise/pick`, `/routine/[id]`, `/routine/import`, `/workout/[id]`, `/profile/edit`, `/profile/calendar` |
+| Sheet with its own pages (`stack`) | `/settings/*`, `/body/*` — ✕ on the first page; deeper pages have the back chevron and a ✕ on the right that closes the whole sheet |
+| Push | `/routine` (list), `/routine/edit`, `/routine/programs`, `/routine/program/[id]`, `/exercise/edit`, `/profile/history`, `/profile/records`, `/import/*`, `/logger/*`, `/localhost/strava`, `/dev/*` |
+| Overlay (not a route) | the session, mounted above the tab navigator (`WorkoutOverlay`) |
+
+A sheet can open over another sheet (an exercise from a workout or a routine) and over the session.
+
 Deep links (T-112): `prset://workout/{id}` → `/workout/[id]`, `prset://routine/{id}` → `/routine/[id]`,
 `prset://routine/import` → import sheet, `prset://localhost/strava` → OAuth callback (T-100).

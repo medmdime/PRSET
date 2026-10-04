@@ -1,6 +1,7 @@
+import { SheetBackground, SheetCloseButton } from '@/components/navigation/sheet';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
@@ -58,7 +59,7 @@ export default function CalendarScreen() {
 
   if (!isReady) {
     return (
-      <Screen title={t('calendar.title')} back fixed>
+      <Screen fixed>
         <View style={styles.loading}>
           {Array.from({ length: 3 }).map((_, i) => (
             <Skeleton key={i} height={220} radius={12} />
@@ -69,7 +70,9 @@ export default function CalendarScreen() {
   }
 
   return (
-    <Screen title={t('calendar.title')} back fixed>
+    <>
+    <Stack.Screen options={{ headerLeft: () => <SheetCloseButton /> }} />
+    <Screen fixed>
       <View style={styles.topRow}>
         <Button title={t('common.today')} variant="ghost" size="sm" onPress={() => listRef.current?.scrollToIndex({ index: 0, animated: true })} />
       </View>
@@ -101,6 +104,8 @@ export default function CalendarScreen() {
       />
       <LogPastWorkoutSheet ref={pastSheet} />
     </Screen>
+    <SheetBackground />
+    </>
   );
 }
 

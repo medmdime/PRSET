@@ -3,6 +3,7 @@
 // tap → exercise page), sticky "Démarrer la séance" with the
 // active-workout guard dialog.
 
+import { SheetBackground, SheetCloseButton } from '@/components/navigation/sheet';
 import React, { useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -110,12 +111,11 @@ export default function RoutineDetailScreen() {
 
   return (
     <>
-      {/* I-009: native header carries the routine name (large title) + the
-          existing RoutineMenu trigger; the custom app bar is gone. */}
+      {/* The routine opens as a sheet: name, ✕, menu; the start button stays docked at the bottom. */}
       <Stack.Screen
         options={{
           title: routine.title,
-          headerLargeTitle: true,
+          headerLeft: () => <SheetCloseButton />,
           headerRight: () => <RoutineMenu inHeader routineId={routine.id} onMove={(rid) => moveRef.current?.present(rid, routine.folderId)} onShare={(rid) => shareRef.current?.present(rid)} />,
         }}
       />
@@ -153,6 +153,7 @@ export default function RoutineDetailScreen() {
       <MoveRoutineSheet ref={moveRef} onNewFolder={(after) => folderRef.current?.presentCreate(after)} />
       <FolderSheet ref={folderRef} />
       </Screen>
+      <SheetBackground />
     </>
   );
 }

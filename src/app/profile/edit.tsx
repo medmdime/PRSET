@@ -1,3 +1,5 @@
+import { ids } from '@/testing/ids';
+import { SheetBackground } from '@/components/navigation/sheet';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
@@ -63,8 +65,8 @@ export default function EditProfileScreen() {
     <Stack.Screen
       options={{
         title: t('profile.edit.title'),
-        headerLeft: () => <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />,
-        headerRight: () => <Button title={t('common.save')} size="sm" disabled={!canSave} haptic="light" onPress={onSave} />,
+        headerLeft: () => <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} testID={ids.sheet.cancel} />,
+        headerRight: () => <Button title={t('common.save')} size="sm" disabled={!canSave} haptic="light" onPress={onSave} testID={ids.sheet.save} />,
       }}
     />
     <Screen>
@@ -152,6 +154,7 @@ export default function EditProfileScreen() {
         </Text>
       </KeyboardAvoidingView>
     </Screen>
+    <SheetBackground />
     </>
   );
 }

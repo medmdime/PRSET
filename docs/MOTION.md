@@ -82,7 +82,7 @@ in the centre and one action on the right — but presents it with the platform'
 | Strong card | Opens from | PRSET presentation |
 |---|---|---|
 | Exercise (About · History · Charts · Records) | exercise list, template preview "?", session exercise title | native sheet, large detent, segmented control |
-| Template preview (exercise list + start button) | a template card | native sheet, fits content up to large |
+| Template preview (exercise list + start button) | a template card | native sheet, full height (a short form sheet drew a blank list under a native header — M-012 Notes) |
 | Workout detail (sets, 1RM column, edit) | a history card | native sheet, large |
 | Settings (list, sub-pages pushed inside the card) | profile gear | native sheet with its own stack |
 | Profile editor | profile header | native sheet |
@@ -100,4 +100,4 @@ in the centre and one action on the right — but presents it with the platform'
 - [ ] §3 exercise add / remove / reorder (M-022)
 - [ ] §3 rest timer, keyboard (M-023)
 - [ ] §3 finish, cancel (M-024)
-- [ ] §4 native sheets for every card listed (M-012)
+- [x] §4 native sheets for every card listed (M-012)

@@ -97,7 +97,7 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
             // modal over the logger card, which lowers behind it and rises
             // again on dismiss (✕ / pull down).
             onPress={() => {
-              if (view) router.push({ pathname: '/exercise/[id]', params: { id: view.id, modal: '1' } });
+              if (view) router.push({ pathname: '/exercise/[id]', params: { id: view.id } });
             }}
           >
             <Text variant="headline">{view?.name ?? 'Exercice'}</Text>

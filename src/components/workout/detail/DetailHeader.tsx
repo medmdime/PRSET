@@ -1,3 +1,4 @@
+import { ids } from '@/testing/ids';
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -60,7 +61,7 @@ export function DetailMenuButton({ onEdit, onSaveRoutine, onShare, onDelete }: M
 
   return (
     <MenuView actions={actions} onPressAction={onPressAction}>
-      <View style={[styles.trigger, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
+      <View testID={ids.sheet.menu} style={[styles.trigger, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
         <IconMoreHorizontal size={20} color={c.t1} />
       </View>
     </MenuView>

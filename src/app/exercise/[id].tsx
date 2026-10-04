@@ -1,3 +1,4 @@
+import { ids } from '@/testing/ids'
 import React, { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
@@ -7,8 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { AppBackground } from '@/components/ui/AppBackground'
-import { IconButton } from '@/components/ui/IconButton'
+import { SheetBackground, SheetCloseButton } from '@/components/navigation/sheet'
 import { Screen } from '@/components/ui/Screen'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Text } from '@/components/ui/Text'
@@ -38,13 +38,10 @@ export default function ExercisePage() {
   const router = useRouter()
   const { c } = useTheme()
   const insets = useSafeAreaInsets()
-  const params = useLocalSearchParams<{ id: string; modal?: string }>()
+  const params = useLocalSearchParams<{ id: string }>()
   // Param validation (G-063): expo-router may hand an array or undefined.
   const idParam = params.id
   const id = typeof idParam === 'string' && idParam.length > 0 ? idParam : null
-  // `?modal=1` marks the sheet presentation (logger block name, routine editor):
-  // the leading control is then ✕ (common.close) instead of ‹.
-  const isModal = params.modal === '1'
   const weightUnit = useSettings((s) => s.weightUnit)
   const { index, isReady } = useExerciseIndex()
   const [tab, setTab] = useState<Tab>('about')
@@ -57,7 +54,7 @@ export default function ExercisePage() {
   if (!id) {
     return (
       <>
-        <Stack.Screen options={{ title: t('common.error') }} />
+        <Stack.Screen options={{ title: t('common.error'), headerLeft: () => <SheetCloseButton /> }} />
         <Screen>
           <EmptyState title={t('exercises.page.notFound')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
         </Screen>
@@ -68,7 +65,7 @@ export default function ExercisePage() {
   if (!isReady || !view) {
     return (
       <>
-        <Stack.Screen options={{ title: t('common.error') }} />
+        <Stack.Screen options={{ title: t('common.error'), headerLeft: () => <SheetCloseButton /> }} />
         <Screen>
           <Text>{isReady ? t('exercises.page.notFound') : t('common.loading')}</Text>
           {isReady ? <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} /> : null}
@@ -118,17 +115,8 @@ export default function ExercisePage() {
 
   return (
     <>
-    {/* H-013: native header carries the exercise name; the back chevron (or
-        ✕ in sheet mode) replaces the custom back control. */}
-    <Stack.Screen
-      options={{
-        title: view.name,
-        headerLeft:
-          isModal
-            ? () => <IconButton icon="close" label={t('common.close')} size={36} variant="header" onPress={() => router.back()} />
-            : undefined,
-      }}
-    />
+    {/* The exercise opens as a sheet from every entry point: name in the header, ✕ to close. */}
+    <Stack.Screen options={{ title: view.name, headerLeft: () => <SheetCloseButton /> }} />
     <View style={styles.fill}>
     <Screen
       stickyHeaderIndices={[2]}
@@ -167,7 +155,7 @@ export default function ExercisePage() {
             <MenuView actions={menuActions} onPressAction={onPressMenuAction} shouldOpenOnLongPress={false}>
               {/* J-007: trigger keeps a subtle veil, no hairline border (the
                   header close button already uses IconButton header variant). */}
-              <View style={[styles.more, { backgroundColor: c.s1 }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
+              <View testID={ids.sheet.menu} style={[styles.more, { backgroundColor: c.s1 }]} accessibilityRole="button" accessibilityLabel={t('common.moreActions')}>
                 <IconMoreHorizontal size={18} color={c.t1} />
               </View>
             </MenuView>
@@ -201,12 +189,7 @@ export default function ExercisePage() {
       accessibilityLabel={showAdd ? t(routineOpen ? 'exercises.page.addToRoutine' : 'exercises.page.addToWorkout') : t('workout.startEmpty')}
       onPress={showAdd ? onAdd : onStart}
     />
-    {/* J-001: modals that present on their own carry their own background
-        copy. It sits behind the content (`behind`) so `Screen` stays the
-        first descendant and the large native title keeps collapsing. */}
-    <View pointerEvents="none" style={styles.behind}>
-      <AppBackground />
-    </View>
+    <SheetBackground />
     </View>
     </>
   )
@@ -214,8 +197,6 @@ export default function ExercisePage() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  // J-001: the modal's own background copy, layered behind the content.
-  behind: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: -1 },
   header: { gap: space.sm },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   title: { flexShrink: 1 },

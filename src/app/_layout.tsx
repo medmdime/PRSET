@@ -36,6 +36,7 @@ import { useAppFonts } from '@/theme/fonts';
 import { WorkoutPresentationProvider } from '@/components/logger/WorkoutPresentationProvider';
 import { space } from '@/theme/tokens';
 import { nativeHeaderOptions } from '@/components/navigation/native-header';
+import { sheetOptions } from '@/components/navigation/sheet';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -179,55 +180,34 @@ function Root() {
               sheetGrabberVisible: true,
             }}
           />
-          <Stack.Screen name="settings" options={{ headerShown: false }} />
+          {/* Sheets (docs/MOTION.md §4): details, editors and settings open over where you were. */}
+          <Stack.Screen name="settings" options={sheetOptions('stack')} />
+          <Stack.Screen name="body" options={sheetOptions('stack')} />
           <Stack.Screen name="import" options={{ headerShown: false }} />
           {/* Editors declare compact headers themselves (Annuler/Enregistrer need local state). */}
           <Stack.Screen name="exercise/edit" options={{ headerLargeTitle: false }} />
           <Stack.Screen name="routine/edit" options={{ headerLargeTitle: false }} />
-          <Stack.Screen name="profile/edit" options={{ headerLargeTitle: false }} />
+          <Stack.Screen name="profile/edit" options={sheetOptions('detail')} />
           {/* I-009: the picker and routine detail declare their own native
             headers (title, close/menu, search); the entries keep the sheet
             modal presentation only. */}
-          <Stack.Screen
-            name="exercise/pick"
-            options={{
-              presentation: 'modal',
-              animation: 'slide_from_bottom',
-              gestureEnabled: true,
-              sheetGrabberVisible: true,
-            }}
-          />
+          <Stack.Screen name="exercise/pick" options={sheetOptions('detail')} />
           {/* The routines list: a tab before, a pushed screen from Séance until it is merged there (M-015). */}
           <Stack.Screen name="routine/index" options={{ title: t('routines.title') }} />
-          <Stack.Screen name="routine/[id]" />
-          {/* Titles self-declared in the screens (dynamic names); sheet modal from main. */}
-          <Stack.Screen
-            name="exercise/[id]"
-            options={{
-              presentation: 'modal',
-              animation: 'slide_from_bottom',
-              gestureEnabled: true,
-              sheetGrabberVisible: true,
-            }}
-          />
-          <Stack.Screen name="workout/[id]" />
+          {/* Titles are declared by the screens (dynamic names). */}
+          <Stack.Screen name="routine/[id]" options={sheetOptions('detail')} />
+          <Stack.Screen name="exercise/[id]" options={sheetOptions('detail')} />
+          <Stack.Screen name="workout/[id]" options={sheetOptions('detail')} />
           <Stack.Screen name="routine/program/[id]" />
-          <Stack.Screen name="body/[kind]" />
           <Stack.Screen name="routine/programs" options={{ title: t('routines.programs.title') }} />
-          <Stack.Screen name="profile/calendar" options={{ title: t('calendar.title') }} />
+          <Stack.Screen name="profile/calendar" options={{ ...sheetOptions('detail'), title: t('calendar.title') }} />
           <Stack.Screen name="profile/history" options={{ title: t('history.title') }} />
           <Stack.Screen name="profile/records" options={{ title: t('profile.records') }} />
-          <Stack.Screen name="body/index" options={{ title: t('body.title') }} />
-          <Stack.Screen name="body/photos" options={{ title: t('photos.title') }} />
-          <Stack.Screen name="body/compare" options={{ title: t('photos.compareTitle') }} />
           <Stack.Screen name="localhost/strava" options={{ title: t('common.loading') }} />
           <Stack.Screen name="+not-found" options={{ title: t('links.unknown') }} />
           {/* I-009: sheet-style modal with a native header (title + close);
             the sheet chrome (handle, dismiss) is the native grabber. */}
-          <Stack.Screen
-            name="routine/import"
-            options={{ presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true, sheetGrabberVisible: true }}
-          />
+          <Stack.Screen name="routine/import" options={sheetOptions('detail')} />
           {/* expo-router rejects Fragment children of Stack: one conditional per dev screen */}
           {__DEV__ ? <Stack.Screen name="dev/kit" options={{ title: 'UI Kit' }} /> : null}
           {__DEV__ ? <Stack.Screen name="dev/charts" options={{ title: 'Charts' }} /> : null}

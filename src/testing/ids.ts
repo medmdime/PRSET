@@ -30,6 +30,11 @@ export const ids = {
   },
   sheet: {
     close: 'sheet-close',
+    /** The ⋯ menu on the right of a sheet header (workout, routine, exercise). */
+    menu: 'sheet-menu',
+    /** The confirming action on the right of an editor sheet. */
+    save: 'sheet-save',
+    cancel: 'sheet-cancel',
   },
   keyboard: {
     root: 'keyboard',
