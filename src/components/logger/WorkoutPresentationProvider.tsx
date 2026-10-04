@@ -1,9 +1,10 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Gesture, type GestureType } from 'react-native-gesture-handler';
+import { cancelAnimation, ReduceMotion, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { haptics } from '@/lib/haptics';
 import { useActiveWorkout } from '@/store/active-workout';
-import { spring } from '@/theme/motion';
+import { sessionSheetSpring } from '@/theme/motion';
 
 export interface PresentOptions {
   /** Past-log deep link (`?pastDate=1`): open the date sheet when there is no workout. */
@@ -11,18 +12,26 @@ export interface PresentOptions {
 }
 
 interface WorkoutPresentationContextValue {
-  /** 0 = mini floating card, 1 = full-screen modal. Driven only with .get()/.set(). */
+  /**
+   * Where the session sheet is: 0 = docked on the tab bar, 1 = full. The one
+   * value every part of the sheet derives from. Read and written with
+   * `.get()` / `.set()` only.
+   */
   progress: SharedValue<number>;
-  /** Show the overlay full-screen. Idempotent: a no-op while already full. */
+  /** Scroll offset of the session list, kept on the UI thread for the sheet gesture. */
+  listScrollY: SharedValue<number>;
+  /** True while the finger is moving the sheet; the list does not scroll meanwhile. */
+  sheetDragging: SharedValue<boolean>;
+  /** Height of the session header: a drag that starts on it always moves the sheet. */
+  sheetHeaderHeight: SharedValue<number>;
+  /** The list's native scroll gesture, so the sheet's pan can run alongside it. */
+  listGesture: GestureType;
+  /** Open the sheet to full. */
   present: (opts?: PresentOptions) => void;
-  /** Shrink the overlay to the mini floating card. */
+  /** Dock the sheet on the tab bar. */
   minimise: () => void;
-  /** True while the overlay is on screen (a workout is active and was presented). */
+  /** True while a workout is in progress: the sheet is on screen, docked or full. */
   isPresented: boolean;
-  /** Set once the overlay first reaches full: later expands morph out of the
-   * mini card instead of sliding up from the screen bottom (K-004). Reset
-   * whenever the overlay hides. Driven only with .get()/.set(). */
-  presentedOnce: SharedValue<boolean>;
   /** Set by present({ past: true }) with no active workout; cleared after the sheet opens. */
   pastRequest: boolean;
   clearPastRequest: () => void;
@@ -30,26 +39,31 @@ interface WorkoutPresentationContextValue {
 
 const WorkoutPresentationContext = createContext<WorkoutPresentationContextValue | null>(null);
 
-// I-001: the logger is ONE modal component (`WorkoutOverlay`, mounted in
-// `(tabs)/_layout.tsx`) with two states — full (progress 1) and a floating
-// mini card (progress 0, Apple Music mini-player pattern). There is no
-// `/logger` push in the normal flow anymore, so starting a workout twice can
-// never stack two logger pages: present() while full is a no-op.
+/** Duration of the fallback movement when the system asks for reduced motion. */
+const REDUCED_MOTION_MS = 200;
+
+/**
+ * State of the session sheet (`SessionSheet`, mounted above the tab
+ * navigator). There is exactly one sheet and it exists as long as a workout
+ * is in progress, so starting a workout twice can never stack two screens:
+ * `present()` only moves the sheet that is already there.
+ */
 export function WorkoutPresentationProvider({ children }: { children: React.ReactNode }) {
   const progress = useSharedValue(0);
-  const presentedOnce = useSharedValue(false);
+  const listScrollY = useSharedValue(0);
+  const sheetDragging = useSharedValue(false);
+  const sheetHeaderHeight = useSharedValue(0);
+  const listGesture = useMemo(() => Gesture.Native(), []);
   const reduced = useReducedMotion();
-  const workout = useActiveWorkout((s) => s.workout);
-  // Cold start with a hydrated workout opens as the mini card (the old
-  // banner-takeover behaviour); every start flow calls present() right after
-  // and takes it full.
-  const [presented, setPresented] = useState(() => useActiveWorkout.getState().workout != null);
+  const hasWorkout = useActiveWorkout((s) => s.workout != null);
   const [pastRequest, setPastRequest] = useState(false);
 
-  const animateTo = useCallback(
-    (target: number) => {
-      if (reduced) progress.set(withTiming(target, { duration: 200 }));
-      else progress.set(withSpring(target, spring('ui')));
+  const moveTo = useCallback(
+    (target: 0 | 1) => {
+      cancelAnimation(progress);
+      // Reduced motion: a short, plain movement instead of the spring.
+      if (reduced) progress.set(withTiming(target, { duration: REDUCED_MOTION_MS, reduceMotion: ReduceMotion.Never }));
+      else progress.set(withSpring(target, sessionSheetSpring()));
     },
     [progress, reduced],
   );
@@ -57,57 +71,51 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
   const present = useCallback(
     (opts?: PresentOptions) => {
       if (opts?.past && !useActiveWorkout.getState().workout) setPastRequest(true);
-      // Idempotent on state (no second presentation, no second haptic — the
-      // double-page bug made impossible) but the spring always runs: after a
-      // rubber-banded drag past 1 the overlay must settle back exactly on 1
-      // (I-018).
-      const alreadyFull = progress.get() > 0.99 && presented;
-      setPresented(true);
-      if (!alreadyFull) haptics.light();
-      animateTo(1);
+      // The haptic marks a change of state, not a repeat of it.
+      if (progress.get() < 0.5) haptics.light();
+      moveTo(1);
     },
-    [animateTo, presented, progress],
+    [moveTo, progress],
   );
 
   const minimise = useCallback(() => {
-    if (!presented) return;
-    if (progress.get() > 0.01) haptics.light();
-    animateTo(0);
-  }, [animateTo, presented, progress]);
+    if (progress.get() > 0.5) haptics.light();
+    moveTo(0);
+  }, [moveTo, progress]);
 
   const clearPastRequest = useCallback(() => setPastRequest(false), []);
 
-  // A newly started workout appears as the mini card until present() takes
-  // it full. Finishing/abandoning hides the overlay and resets the progress.
+  // A workout that starts appears docked; the start flow calls present()
+  // right after and the sheet rises from the bar. When the workout ends the
+  // sheet is gone, and the next one starts docked again.
   useEffect(
     () =>
       useActiveWorkout.subscribe((s, prev) => {
-        if (s.workout != null && prev.workout == null) {
-          // A fresh workout always starts from mini; the start flow's
-          // present() then springs it full (never an instant pop-in).
-          // K-004: a new workout gets a bottom slide-up on first present.
-          progress.set(0);
-          presentedOnce.set(false);
-          setPresented(true);
-        } else if (s.workout == null && prev.workout != null) {
-          setPresented(false);
-          setPastRequest(false);
-          progress.set(0);
-          presentedOnce.set(false);
-        }
+        if ((s.workout == null) === (prev.workout == null)) return;
+        cancelAnimation(progress);
+        progress.set(0);
+        sheetDragging.set(false);
+        listScrollY.set(0);
+        if (s.workout == null) setPastRequest(false);
       }),
-    [progress, presentedOnce],
+    [progress, sheetDragging, listScrollY],
   );
 
-  const value: WorkoutPresentationContextValue = {
-    progress,
-    present,
-    minimise,
-    isPresented: presented && workout != null,
-    presentedOnce,
-    pastRequest,
-    clearPastRequest,
-  };
+  const value = useMemo<WorkoutPresentationContextValue>(
+    () => ({
+      progress,
+      listScrollY,
+      sheetDragging,
+      sheetHeaderHeight,
+      listGesture,
+      present,
+      minimise,
+      isPresented: hasWorkout,
+      pastRequest,
+      clearPastRequest,
+    }),
+    [progress, listScrollY, sheetDragging, sheetHeaderHeight, listGesture, present, minimise, hasWorkout, pastRequest, clearPastRequest],
+  );
 
   return <WorkoutPresentationContext.Provider value={value}>{children}</WorkoutPresentationContext.Provider>;
 }

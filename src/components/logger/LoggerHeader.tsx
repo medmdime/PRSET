@@ -12,7 +12,6 @@ import { WorkoutMenu } from '@/components/logger/WorkoutMenu';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useChrono } from '@/store/active-workout';
 import { radius, space, type } from '@/theme/tokens';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function LoggerHeader({
   title,
@@ -32,14 +31,13 @@ export function LoggerHeader({
   finishTitle?: string;
 }) {
   const { c, scheme, a11y } = useTheme();
-  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   // G-058: the 1 Hz chrono tick lives here so only the header re-renders.
   const chrono = useChrono();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(title);
   return (
-    <View style={[styles.header, { paddingTop: insets.top + 4, backgroundColor: a11y.reduceTransparency ? c.bg : c.chrome }]}>
+    <View style={[styles.header, { backgroundColor: a11y.reduceTransparency ? c.bg : c.chrome }]}>
       {a11y.reduceTransparency ? null : (
         <BlurView tint={scheme === 'light' ? 'light' : 'dark'} intensity={20} style={StyleSheet.absoluteFill} />
       )}
@@ -109,6 +107,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.s10,
     paddingHorizontal: space.lg,
+    // Room for the grabber of the sheet above the row.
+    paddingTop: space.xl,
     paddingBottom: space.md,
   },
   centre: { flex: 1, gap: space.xxs, minWidth: 0 },

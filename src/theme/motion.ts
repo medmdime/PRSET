@@ -7,7 +7,7 @@
 
 import { Easing, ReduceMotion, type WithSpringConfig } from 'react-native-reanimated';
 
-import { SPRINGS } from './tokens';
+import { SESSION_SHEET_SPRING, SPRINGS } from './tokens';
 
 export type SpringName = keyof typeof SPRINGS;
 
@@ -34,6 +34,17 @@ export function spring(name: SpringName, overrides: SpringOverrides = {}): WithS
     overshootClamping: overrides.overshootClamping,
     reduceMotion: overrides.reduceMotion ?? ReduceMotion.System,
   };
+}
+
+/**
+ * Spring of the session sheet (see `SESSION_SHEET_SPRING`). `velocity` is the
+ * release velocity of the finger in progress units per second, so the settle
+ * continues the gesture instead of restarting from rest. Reduced motion is
+ * handled by the caller (a short timing instead), hence `Never` here.
+ */
+export function sessionSheetSpring(velocity = 0): WithSpringConfig {
+  'worklet';
+  return { ...SESSION_SHEET_SPRING, velocity, reduceMotion: ReduceMotion.Never };
 }
 
 /** Pressed-state scale for buttons: 0.97 at pointer-down (spec 11.7 "Réponse instantanée"). */

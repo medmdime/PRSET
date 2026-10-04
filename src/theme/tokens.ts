@@ -318,8 +318,6 @@ export const SPRINGS = {
   ui: { dampingRatio: 1.0, duration: 320 },
   /** sheets / drawers — slight bounce because gesture */
   sheet: { dampingRatio: 0.8, duration: 300 },
-  /** minimised workout ↔ full screen */
-  workoutBanner: { dampingRatio: 0.8, duration: 350 },
   /** reorder */
   reorder: { dampingRatio: 1.0, duration: 400 },
   /** PR slam — the only generous bounce */
@@ -327,3 +325,14 @@ export const SPRINGS = {
   /** chevrons, plate slide-in */
   snappy: { dampingRatio: 1.0, duration: 300 },
 } as const;
+
+/**
+ * The session sheet moving between docked and full. Unlike the presets above
+ * it is given physically, because it is fitted to a measured curve
+ * (docs/MOTION.md §2): critically damped, natural frequency 21 rad/s — 36 %
+ * of the distance left after 100 ms, 9 % after 200 ms, 2 % after 300 ms, no
+ * overshoot. A duration-based preset cannot express that: the library turns a
+ * duration into a much stiffer spring.
+ */
+export const SESSION_SHEET_SPRING = { mass: 1, stiffness: 441, damping: 42 } as const;
+

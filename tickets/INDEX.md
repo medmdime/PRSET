@@ -340,7 +340,7 @@ final screens, clarity and documentation, release. Tickets marked 👤 need a hu
 | [M-017](M-017-settings-tree.md) | Réglages: one list in a sheet, Strong's tree, the missing settings | M-012 | L | todo |
 | [M-018](M-018-support-tab.md) | Soutenir tab (where Strong has its store) | M-011 | S | todo |
 | [M-019](M-019-session-content-parity.md) | Session content: header, list ends, inline rest timer, warm-up sets | M-016, M-017 | L | todo |
-| [M-020](M-020-session-sheet.md) | Session sheet: rises 1:1, docks as a bar on the tab bar, hides the tabs (measured spring) | M-011, M-019 | L | todo |
+| [M-020](M-020-session-sheet.md) | Session sheet: rises 1:1, docks as a bar on the tab bar, hides the tabs (measured spring) | M-011 | L | done |
 | [M-021](M-021-set-row-motion.md) | Set rows: validate / add / delete animated on the UI thread | M-020 | M | todo |
 | [M-022](M-022-exercise-blocks-and-reorder.md) | Exercise blocks: add, remove and reorder in place | M-020, M-021 | L | todo |
 | [M-023](M-023-timer-and-keyboard-motion.md) | Rest timer and keyboard: one animation each, no per-second JS | M-020 | M | todo |

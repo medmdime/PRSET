@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type FlatList } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedProps, useAnimatedScrollHandler } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExerciseBlock } from '@/components/logger/ExerciseBlock';
 import { RestTimerBanner } from '@/components/logger/RestTimerBanner';
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
@@ -13,7 +16,9 @@ import { exercises } from '@/db/schema';
 import type { WorkoutTree } from '@/db/repo/workouts';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
+import { confirm } from '@/store/dialog';
 import { showToast } from '@/store/toast';
+import { ids } from '@/testing/ids';
 import type { AppLocale } from '@/lib/locale';
 import { loggerMargin, space } from '@/theme/tokens';
 
@@ -47,7 +52,15 @@ export function LoggerExerciseList({
   const focusedField = useLoggerUi((s) => s.focusedField);
   const blur = useLoggerUi((s) => s.blur);
   const insets = useSafeAreaInsets();
-  const listRef = useRef<FlatList>(null);
+  const listRef = useRef<FlatList<ExerciseItem>>(null);
+  // The session sheet moves when this list is at its top and the finger pulls
+  // down. For that it needs the scroll offset on the UI thread, and the list
+  // must hold still while the sheet is the one being dragged.
+  const { listScrollY, sheetDragging, listGesture } = useWorkoutPresentation();
+  const onScroll = useAnimatedScrollHandler((e) => {
+    listScrollY.set(e.contentOffset.y);
+  });
+  const scrollProps = useAnimatedProps(() => ({ scrollEnabled: !sheetDragging.get() }));
   // I-006 item 1: dev-only mount timer around the first paint. Read it in the
   // simulator console (`logger:mount: 123.45ms`); the before/after numbers for
   // this ticket are noted in tickets/I-006-logger-open-performance.md.
@@ -94,16 +107,28 @@ export function LoggerExerciseList({
     ),
     [views, handleAddSet],
   );
-  // I-006 item 2: the "Ajouter un exercice" footer scrolls with the list
-  // instead of living in a sticky dock, so it never forces extra blocks to
-  // mount. The sticky LoggerFooter keeps the abandon action only.
+  // The end of the list: add exercises, then — last, where it cannot be hit
+  // by a thumb aiming at the tab bar — cancel the workout (with a confirmation).
+  const onCancelWorkout = useCallback(async () => {
+    const ok = await confirm({
+      title: t('workout.abandonDialog.title'),
+      body: t('workout.abandonDialog.body'),
+      confirmLabel: t('workout.abandonDialog.confirm'),
+      cancelLabel: t('workout.abandonDialog.cancel'),
+      destructive: true,
+    });
+    if (ok === true) await useActiveWorkout.getState().abandon();
+  }, [t]);
   const listFooter = useMemo(
     () => (
       <View style={styles.footer}>
-        <Button title={t('workout.addExercise')} variant="secondary" size="md" onPress={onAddExercise} style={styles.footerButton} />
+        <Button title={t('workout.addExercise')} variant="secondary" size="md" onPress={onAddExercise} style={styles.footerButton} testID={ids.session.addExercises} />
+        {isEdit ? null : (
+          <Button title={t('workout.cancelWorkout')} variant="destructive" size="md" onPress={onCancelWorkout} style={styles.footerButton} testID={ids.session.cancel} />
+        )}
       </View>
     ),
-    [onAddExercise, t],
+    [onAddExercise, onCancelWorkout, isEdit, t],
   );
 
   useEffect(() => {
@@ -119,9 +144,16 @@ export function LoggerExerciseList({
   }, [focusedField, workout]);
 
   return (
-    <FlatList
+    <GestureDetector gesture={listGesture}>
+    <Animated.FlatList
       ref={listRef}
       data={workout.exercises}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
+      animatedProps={scrollProps}
+      // No rubber band at the top: pulling down there moves the sheet instead.
+      bounces={false}
+      overScrollMode="never"
       keyExtractor={keyExtractor}
       // I-006 item 2: progressive mount for 8–10 exercise routines. No
       // getItemLayout: blocks have variable heights (set counts differ), so a
@@ -148,12 +180,13 @@ export function LoggerExerciseList({
       onScrollBeginDrag={() => blur()}
       renderItem={renderItem}
     />
+    </GestureDetector>
   );
 }
 
 const styles = StyleSheet.create({
   list: { gap: space.lg, padding: loggerMargin },
   editBanner: { marginBottom: space.xs },
-  footer: { paddingTop: space.xs },
+  footer: { paddingTop: space.xs, gap: space.sm },
   footerButton: { alignSelf: 'stretch' },
 });

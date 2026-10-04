@@ -25,7 +25,7 @@ One value, `progress` (0 = docked bar, 1 = full), drives everything.
 | What | Strong (measured) | PRSET target |
 |---|---|---|
 | Sheet movement | pure vertical translation, 1:1 with the finger; no scale, no morph into a floating card | `translateY` only |
-| Start a workout | the sheet leaves from the docked position and rises to rest in ≈ 380 ms (99 % at 350 ms, pixel-settled at 500 ms); **no overshoot** | spring `sessionSheet` (below) |
+| Start a workout | the sheet leaves from the docked position and rises to rest in ≈ 380 ms (99 % at 350 ms, pixel-settled at 500 ms); **no overshoot** | `SESSION_SHEET_SPRING` (below) |
 | Curve | critically damped: remaining distance 36 % at 100 ms, 9 % at 200 ms, 2 % at 300 ms | `withSpring`, damping ratio 1 |
 | Expand from the bar (tap) | same curve; remaining distance shrinks ×0.63 every 33 ms in the tail | same spring |
 | Tab bar | translates down by its own height while the sheet rises, gone after roughly the first third of the travel; returns the same way on minimise | see §2.1 |
@@ -35,27 +35,30 @@ One value, `progress` (0 = docked bar, 1 = full), drives everything.
 | Release | direction and speed of the finger decide, not the half-way point; the settle starts with the finger's velocity | `projectToAnchor` + spring with `velocity` |
 | Interrupt | touching the sheet mid-flight takes it where it is | cancel the spring in `onBegin` |
 
-Proposed token (add to `SPRINGS` in `tokens.ts` when M-020 is implemented):
+The spring (implemented in M-020, `SESSION_SHEET_SPRING` in `src/theme/tokens.ts`):
 
 ```ts
-/** session sheet ↔ docked bar: critically damped, ≈ 380 ms, measured (docs/MOTION.md §2) */
-sessionSheet: { dampingRatio: 1.0, duration: 380 },
+/** critically damped, natural frequency 21 rad/s — fitted to the measured curve */
+export const SESSION_SHEET_SPRING = { mass: 1, stiffness: 441, damping: 42 } as const;
 ```
 
-Physical equivalent for reference: mass 1, stiffness ≈ 360, damping ≈ 38 (ω ≈ 19 rad/s).
-Reduce motion: 200 ms cross-fade + translate, no spring.
+It is given physically on purpose. A critically damped spring leaves `(1 + ωt)·e^(−ωt)` of the distance after `t`;
+with ω = 21 rad/s that is 38 % at 100 ms, 8 % at 200 ms and 1 % at 300 ms — the measured curve. A duration-based
+preset (`{ dampingRatio: 1, duration: 380 }`) was tried first and came out about twice as fast: the animation library
+turns a duration into a much stiffer spring. The release velocity of the finger is passed to the spring, so a flick
+continues instead of restarting from rest. Reduce motion: a 200 ms plain movement, no spring.
+
+All the rules of this section are pure functions in `src/domain/session-sheet.ts`, with tests.
 
 ### 2.1 Tab bar with native tabs
 
-A native tab bar cannot be translated by a shared value. Rule:
+A native tab bar cannot be moved by an animated value, so it is covered instead of slid away. The sheet is seen
+through a clip that ends at the top of the tab bar while the sheet is docked; as the sheet rises its lower edge comes
+down over the bar at the same speed as the finger, so the bar is covered within the first points of travel (its own
+height) and uncovered the same way when the sheet docks. The clip and the sheet are both moved with transforms; nothing
+is resized.
 
-1. If M-011 lands native tabs: the sheet is drawn above the tab navigator and covers the tab bar as it rises
-   (the sheet layer fades in over the first 8 % of progress so the bar is not cut abruptly). At rest (progress 0)
-   only the docked bar is drawn, above the native tab bar.
-2. If native tabs are not usable (M-011 Notes say why): the JavaScript tab bar is translated with
-   `progress`, exactly as measured above.
-
-Either way the tab bar is not visible and not touchable while the sheet is full.
+While the sheet is open the tabs under it are hidden from assistive technologies and cannot be activated.
 
 ## 3. Inside the session
 
@@ -70,7 +73,7 @@ Either way the tab bar is not visible and not touchable while the sheet is full.
 | Rest timer (inline mode) | a bar under the validated row that empties; header shows the countdown | one `withTiming` from `endsAt`, no per-second JS for the bar | M-023 |
 | Keyboard | numeric pad rises from the bottom; the list keeps the focused row visible | keyboard translate and list inset share one value | M-023 |
 | Finish | centred dialog (title, body, three stacked buttons: complete unfinished sets / cancel the workout / back) over a dimmed sheet | native alert or kit dialog, then the sheet leaves downwards | M-024 |
-| Cancel the workout | destructive button at the very bottom of the list, under "add exercises" | same position | M-019 |
+| Cancel the workout | destructive button at the very bottom of the list, under "add exercises" | same position (done in M-020: it used to sit where the tab bar is) | M-020 |
 
 ## 4. Modals outside the session
 
@@ -92,9 +95,9 @@ in the centre and one action on the right — but presents it with the platform'
 
 ## 5. Checklist (ticked by the tickets that implement them)
 
-- [ ] §2 sheet translation, spring, backdrop, header cross-fade (M-020)
-- [ ] §2 drag from header and from the list at top, velocity release, interruptible (M-020)
-- [ ] §2.1 tab bar hidden while full (M-020)
+- [x] §2 sheet translation, spring, backdrop, header cross-fade (M-020)
+- [x] §2 drag from header and from the list at top, velocity release, interruptible (M-020)
+- [x] §2.1 tab bar hidden while full (M-020)
 - [ ] §3 validate / un-validate (M-021)
 - [ ] §3 add / delete set (M-021)
 - [ ] §3 exercise add / remove / reorder (M-022)

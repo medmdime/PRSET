@@ -21,7 +21,7 @@ What is *in* the session matches the reference; how it *moves* is M-020 → M-02
 2. Title block at the top of the list: title + ⋯ (workout menu), date line (opens the start-time sheet), elapsed line.
 3. Exercise block header: name in the accent tone (opens the exercise sheet), link button (superset), ⋯.
 4. End of list: "Ajouter des exercices" (tinted, full width) then "Annuler la séance" (destructive, full width,
-   confirm). The footer bar that held them is removed.
+   confirm). Done in M-020 (the sticky footer is gone); here only the tint of the first button remains.
 
 **Rest timer modes** (`restTimerMode` from M-017)
 

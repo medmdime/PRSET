@@ -61,10 +61,10 @@ built from the design system whose sources are in `design/ds-*.mjs` and whose ca
   navigation on Android. It takes two colours from the tokens (`t1` selected, `t3` idle) and nothing else.
 - Stack headers: transparent over the content with the system scroll-edge effect on iOS; a plain `bg` bar on Android,
   which has no automatic inset under a transparent header (`HEADER_OVERLAYS_CONTENT` in `native-header.ts`).
-- Logger app bar and the minimised-workout banner are translucent blurred chrome
+- The logger app bar is translucent blurred chrome
   (`chrome` + `expo-blur`), content scrolls underneath. Scroll edge = gradient mask, no 1-px rule.
 - Sheets "materialise" (blur + scale together). Modal tasks push the background back (scale 0.96).
-- Springs only (`spring('ui' | 'sheet' | 'workoutBanner' | 'reorder' | 'slam' | 'snappy')`).
+- Springs only (`spring('ui' | 'sheet' | 'reorder' | 'slam' | 'snappy')`, and `sessionSheetSpring()` for the session sheet).
   Bounce only when the gesture carried momentum. Everything is interruptible and follows the finger
   1:1 with the grab offset respected. Release: project from velocity, the *direction* of velocity
   decides (`projectToAnchor`).
@@ -92,7 +92,7 @@ periods are free. The profile header's Abonnés/Abonnements counters are **gone*
 - **Rest timer banner** h 64: ring 40 pt left, remaining time `num` tabular, −15 s · +15 s · Passer.
 - **Numeric keyboard**: non-modal sheet h ≈ 280; toolbar 44 (🧮 · W/F/D · RPE · Suivant→✓);
   stepper row (− value +); keys 7 8 9 / 4 5 6 / 1 2 3 / , 0 ⌫.
-- **Minimised workout banner** h 56 above the tab bar: ● title · chrono · ▲.
+- **Docked session bar** h 64 on the tab bar: ● · title over chrono, centred · rest ring. It is the top of the session sheet, not a separate card (`docs/MOTION.md` §1–2).
 - **Summary**: stats row `numLg` (Durée · Volume · Records), records list, silhouette, description,
   photos (≤ 3), visibility segmented, "Enregistrer la séance".
 - **Celebration**: black, pink nappe, gold disc slam ≤ 1.5 s, exercise + value + delta since date,
@@ -118,7 +118,7 @@ older paragraph of this file, this table wins; fix the token.**
 | Rest banner | card inside the list: margin 0 12 4, padding 10 12, radius 12, `s2` + hairline; ring 40; label 10 caps `t3`; time 22 / 700 tabular; −15 s / +15 s / Passer h32 radius 9 `s1` 12 / 700 |
 | Set table | inside the exercise card: header 11 caps `t2`; row h48 radius 10; grid 40 · 96 · 64 · 64 · 48 gap 8; KG/REPS fields h40 radius 12 `s2` + hairline, Number 18; pill 28; ✓ 32 ring 1.5 pt; completed row tint `success` 8 % |
 | Numeric keyboard | 358 wide (full width − 2×16), toolbar 44, stepper row 48, keys h56 radius 12 veil 7 %, gap 8 |
-| Minimised banner | h56 above the tab bar: ● `success` 8 · title 17 / 600 · chrono tabular `t3` · chevron-up |
+| Docked session bar | h64 on the tab bar, full width, top corners `radius.sheet`: ● `success` 8 · title 17 / 600 centred over chrono caption tabular `t3` · rest ring 28 |
 | Sheets | radius 24 top, `s2`, handle 36 × 4 `t4`, hairline |
 | Toast | `Card level={2}`, radius 14, bottom inset + 88 |
 

@@ -13,7 +13,6 @@ import { prefetchMediaKey } from '@/lib/media';
 import { LoggerHeader, LoggerScrollEdge } from '@/components/logger/LoggerHeader';
 import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
 import { shouldPromptStaleWorkout } from '@/domain/stale-workout';
-import { LoggerFooter } from '@/components/logger/LoggerFooter';
 import { LoggerExerciseList } from '@/components/logger/LoggerExerciseList';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { useFinishWorkout } from '@/hooks/use-finish-workout';
@@ -35,8 +34,8 @@ import { loggerMargin, space } from '@/theme/tokens';
 /** Workout ids whose thumbnails were already warmed (I-007: prefetch once per open). */
 const warmedWorkouts = new Set<string>();
 
-// I-001: the body of the former `/logger` route, now rendered inside
-// `WorkoutOverlay` (full state). The route file stays only for deep links.
+// The content of the session sheet (`SessionSheet`): header, exercise list,
+// keyboard and the sheets it owns.
 export function LoggerScreenContent() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -50,7 +49,7 @@ export function LoggerScreenContent() {
   const pastSheetRef = useRef<LogPastWorkoutSheetHandle>(null);
   // Past-log entry (G-065, spec 02.7): the Accueil ghost link calls
   // `present({ past: true })`; the T-055 date sheet opens instead of content.
-  const { pastRequest, clearPastRequest } = useWorkoutPresentation();
+  const { pastRequest, clearPastRequest, sheetHeaderHeight } = useWorkoutPresentation();
   const isPastRequest = pastRequest && !workout;
   const staleDismissedAt = useLoggerUi((s) => s.staleDismissedAt);
   const supersetPick = useLoggerUi((s) => s.supersetPick);
@@ -173,7 +172,8 @@ export function LoggerScreenContent() {
 
   return (
     <View style={styles.container}>
-      <View>
+      {/* The sheet needs the height of this header: a drag that starts on it always moves the sheet. */}
+      <View onLayout={(e) => sheetHeaderHeight.set(e.nativeEvent.layout.height)}>
         <LoggerHeader
           title={workout.title}
           onTitleChange={setTitle}
@@ -217,9 +217,7 @@ export function LoggerScreenContent() {
             }}
           />
         </View>
-      ) : (
-        <LoggerFooter />
-      )}
+      ) : null}
       <NumericKeyboard />
       <PlateCalculatorSheet />
       <StaleWorkoutSheet ref={staleRef} startedAt={workout.startedAt} />

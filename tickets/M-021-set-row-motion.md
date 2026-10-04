@@ -26,6 +26,8 @@ The ✓ is the most repeated gesture in the app; it must answer at press-down an
 4. Live PR badge: scale-in once, no loop.
 5. Lists: confirm the `FlatList` does not re-render sibling rows on a ✓ (render counter in dev; selectors per row).
 6. Reduce motion: instant fill, no pop, fades only.
+7. Seen in M-020: a horizontal swipe that starts on the ✓ validates the set (the ✓ acts at press-down) and then
+   deletes it, starting a rest timer for a set that no longer exists. A press that turns into a swipe must not validate.
 
 ## Acceptance criteria
 
