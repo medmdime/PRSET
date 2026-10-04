@@ -1,5 +1,7 @@
 import type { WorkoutSet } from '@/db/schema';
 
+import type { MeasureType } from './enums';
+
 type Target = { weightKg?: number | null; repsMin?: number | null; repsMax?: number | null; durationS?: number | null; distanceM?: number | null; rpe?: number | null } | null;
 
 export function placeholderFor(
@@ -39,6 +41,49 @@ export function placeholderFor(
     return null;
   }
   return null;
+}
+
+/** The value fields of a set, as stored. */
+export interface SetValues {
+  weightKg: number | null;
+  reps: number | null;
+  durationS: number | null;
+  distanceM: number | null;
+}
+
+/**
+ * The values a set takes when it is validated without typing: every empty
+ * field falls back to its placeholder (target, or previous performance when
+ * the setting allows it). Only the fields that change are returned.
+ */
+export function fillFromPlaceholders(
+  set: Partial<SetValues>,
+  target: Target,
+  previous: WorkoutSet | null,
+  previousAsPlaceholder: boolean,
+): Partial<SetValues> {
+  const fill: Partial<SetValues> = {};
+  const weight = set.weightKg == null ? placeholderFor('weight', target, previous, previousAsPlaceholder) : null;
+  const reps = set.reps == null ? placeholderFor('reps', target, previous, previousAsPlaceholder) : null;
+  const duration = set.durationS == null ? placeholderFor('duration', target, previous, previousAsPlaceholder) : null;
+  const distance = set.distanceM == null ? placeholderFor('distance', target, previous, previousAsPlaceholder) : null;
+  if (weight != null) fill.weightKg = weight;
+  if (reps != null) fill.reps = reps;
+  if (duration != null) fill.durationS = duration;
+  if (distance != null) fill.distanceM = distance;
+  return fill;
+}
+
+/**
+ * True when a set carries what its measure type needs to mean something:
+ * reps for anything counted in repetitions, a duration for timed work, a
+ * distance or a duration for cardio. A set without it is an empty row, and
+ * an empty row is never saved as a completed set.
+ */
+export function hasLoggableValues(set: Partial<SetValues>, measureType: MeasureType): boolean {
+  if (measureType === 'duration') return set.durationS != null;
+  if (measureType === 'cardio') return set.distanceM != null || set.durationS != null;
+  return set.reps != null;
 }
 
 export function repsLabelFor(target: Target): string | null {

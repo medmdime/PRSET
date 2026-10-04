@@ -1,6 +1,6 @@
 # M-003 · Workflow tests: every user journey at store + repository level
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E18 Road to 1.0 (2026-10-04)
 - **Depends on:** M-002
 - **Spec:** `docs/HAPPY-PATH.md`, `docs/REPOSITORIES.md`, `specs/00` §8
@@ -36,10 +36,34 @@ commit, and are where a regression in "finish a workout" is caught first.
 
 ## Acceptance criteria
 
-- [ ] 11 workflow files exist and pass; each has at least one failing-path case (cancel, undo, invalid input).
-- [ ] No test sleeps or reads the real clock.
-- [ ] Coverage threshold configured and enforced by `bun run check`; the measured numbers are in Notes.
-- [ ] Any bug found is fixed in this ticket with its test, or filed as a ticket and linked in Notes.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] 11 workflow files exist and pass; each has at least one failing-path case (cancel, undo, invalid input).
+- [x] No test sleeps or reads the real clock.
+- [x] Coverage threshold configured and enforced by `bun run check`; the measured numbers are in Notes.
+- [x] Any bug found is fixed in this ticket with its test, or filed as a ticket and linked in Notes.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
+
+- 11 files, 97 tests in `src/workflows/` on `harness.ts` (real stores + repositories on `createTestDb()`, in-memory
+  key-value store, clock driven by bun's `setSystemTime` — no `now()` seam had to be added). Hevy and Strong share one
+  file (`import.test.ts`). Suite total: 786 tests, gate ≈ 32 s.
+- Bugs found by the journeys and fixed here, each with a test:
+  1. **"Tout valider" at finish saved blank sets as completed.** T-021 ticked "saves them with their placeholder values";
+     the code completed them with no values. Now each unvalidated set takes its placeholders (target, or previous
+     performance when the setting allows) and a set that is still empty is removed (`fillFromPlaceholders`,
+     `hasLoggableValues` in `src/domain/placeholders.ts`; `finishWorkout({ fill })`).
+  2. **Undo of a workout deletion brought back sets and exercises removed earlier** (dropped at finish, deleted in an
+     edit). `restoreWorkout` now revives only the rows stamped by that deletion.
+  3. **Typed values disappeared from the screen** when a set, an exercise, a note or a title was added within the
+     300 ms write debounce, and a set added in that window copied stale values. The 14 store actions that reload the
+     workout now flush pending writes first (`settledDb()`).
+  4. **Recomputing records stamped `updatedAt` on every past workout of the exercises involved** — on each finish,
+     restore and import. `updatedAt` is the last-write-wins clock of the sync, so an untouched copy could overwrite a
+     real edit made on another phone, and a restore never reproduced the source rows. `prCount` is derived (like
+     `prFlags`) and no longer moves the clock.
+  5. `wipe-hooks.test.ts` assumed an empty global registry; it now counts relative to what other suites registered.
+- The eight-hour prompt rule moved from the screen to `src/domain/stale-workout.ts` (tested), used by `LoggerScreenContent`.
+- Coverage (lines / functions): whole project 83.6 / 82.9, `src/domain` 95.1 / 95.9, `src/db/repo` 96.3 / 95.0,
+  `src/store` 72.1 / 77.2. Floors two points under, in `scripts/check-coverage.ts`, run by `bun run check` and CI.
+  bun's own `coverageThreshold` is per file and fails on every native-module wrapper, hence the script.
+- Not covered by a journey, left to their unit suites: Strava queue, Drive engine, photo sync.

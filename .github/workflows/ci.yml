@@ -17,4 +17,5 @@ jobs:
       - run: bun run catalog:build
       - run: bun run typecheck
       - run: bun run lint
-      - run: bun test
+      - run: bun test --coverage
+      - run: bun run scripts/check-coverage.ts

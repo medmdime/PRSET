@@ -1,4 +1,13 @@
-# bun test runs the pure TypeScript suites (src/domain, src/catalog, src/import, src/sync).
-# React Native components are NOT tested with bun — see docs/CONVENTIONS.md.
+# bun test runs the pure TypeScript suites: unit tests next to the code and the
+# user journeys in src/workflows. React Native components are NOT tested with
+# bun — see docs/TESTING.md.
 [test]
 root = "src"
+
+# `bun run check` runs the tests with coverage and writes coverage/lcov.info
+# (no table in the terminal). The floors are enforced by
+# scripts/check-coverage.ts, per folder — bun's own threshold is per file and
+# would fail on every thin wrapper around a native module.
+coverageSkipTestFiles = true
+coverageReporter = ["lcov"]
+coverageDir = "coverage"

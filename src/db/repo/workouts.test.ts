@@ -158,7 +158,33 @@ describe('workouts', () => {
     expect(tree.exercises[0]!.sets[0]!.prFlags).toEqual([]);
   });
 
-  test('finishWorkout with dropUncompleted and completeAll', () => {
+  test('finishWorkout with completeAll fills from the given values and drops what stays empty', () => {
+    const db = createTestDb();
+    const ex = makeExercise(db);
+    const w = workoutsRepo.startWorkout(db, { title: 'T', startedAt: 1000 });
+    const we = workoutsRepo.addWorkoutExercise(db, w.id, ex.id);
+    workoutsRepo.addSet(db, we.id, { weightKg: 80, reps: 8, completed: true } as never);
+    const typed = workoutsRepo.addSet(db, we.id, { weightKg: 82.5, reps: 6, completed: false } as never);
+    const placeholder = workoutsRepo.addSet(db, we.id, { weightKg: null, reps: null, completed: false } as never);
+    const blank = workoutsRepo.addSet(db, we.id, { weightKg: null, reps: null, completed: false } as never);
+    const res = workoutsRepo.finishWorkout(db, w.id, {
+      endedAt: 2000,
+      completeAll: true,
+      fill: { [typed.id]: { weightKg: 60, reps: 12 }, [placeholder.id]: { weightKg: 80, reps: 8 } },
+    });
+    const sets = workoutsRepo.getWorkout(db, w.id)!.exercises[0]!.sets;
+    // Typed values win over the fill; the placeholder set takes the fill; the blank one is gone.
+    expect(sets.map((s) => [s.weightKg, s.reps, s.completed])).toEqual([
+      [80, 8, true],
+      [82.5, 6, true],
+      [80, 8, true],
+    ]);
+    expect(sets.some((s) => s.id === blank.id)).toBe(false);
+    expect(res.workout.setCount).toBe(3);
+    expect(res.workout.volumeKg).toBe(80 * 8 + 82.5 * 6 + 80 * 8);
+  });
+
+  test('finishWorkout with dropUncompleted', () => {
     const db = createTestDb();
     const ex = makeExercise(db);
     const w = workoutsRepo.startWorkout(db, { title: 'T', startedAt: 1000 });

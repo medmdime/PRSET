@@ -12,6 +12,7 @@ import { resolveExercise } from '@/catalog/index';
 import { prefetchMediaKey } from '@/lib/media';
 import { LoggerHeader, LoggerScrollEdge } from '@/components/logger/LoggerHeader';
 import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
+import { shouldPromptStaleWorkout } from '@/domain/stale-workout';
 import { LoggerFooter } from '@/components/logger/LoggerFooter';
 import { LoggerExerciseList } from '@/components/logger/LoggerExerciseList';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
@@ -85,15 +86,21 @@ export function LoggerScreenContent() {
 
   useEffect(() => {
     if (!workout) return;
-    // Edit mode: frozen chrono, no 8 h prompt, no rest timer. Past mode
-    // (T-055): same — the start date is old by design.
-    if (isEdit || mode === 'past') return;
-    // Persisted dismissal: once "still training" is tapped for this workout,
-    // the sheet does not re-present on every foreground.
-    if (staleDismissedAt != null && staleDismissedAt > workout.startedAt) return;
-    if (Date.now() - workout.startedAt > 8 * 3600000) staleRef.current?.present();
+    // The rule (eight hours, live mode only, one answer per workout) is
+    // `shouldPromptStaleWorkout`; it is checked now and on every return to
+    // the foreground.
+    const check = () => {
+      const stale = shouldPromptStaleWorkout({
+        startedAt: workout.startedAt,
+        now: Date.now(),
+        mode,
+        dismissedAt: staleDismissedAt,
+      });
+      if (stale) staleRef.current?.present();
+    };
+    check();
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active' && Date.now() - workout.startedAt > 8 * 3600000) staleRef.current?.present();
+      if (state === 'active') check();
     });
     return () => sub.remove();
   }, [workout, staleDismissedAt, isEdit, mode]);

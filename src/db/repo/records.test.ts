@@ -15,6 +15,36 @@ function makeEx(db: ReturnType<typeof createTestDb>) {
 }
 
 describe('records', () => {
+  test('recomputing records never changes updatedAt of a workout (it is the sync clock)', () => {
+    const db = createTestDb();
+    const ex = makeEx(db);
+    const w1 = workoutsRepo.startWorkout(db, { title: 'W1', startedAt: 1000 });
+    const we1 = workoutsRepo.addWorkoutExercise(db, w1.id, ex.id);
+    workoutsRepo.addSet(db, we1.id, { weightKg: 80, reps: 8, completed: true } as never);
+    workoutsRepo.finishWorkout(db, w1.id, { endedAt: 2000 });
+    const stampOf = (id: string) => workoutsRepo.getWorkout(db, id)!.updatedAt;
+    const before = stampOf(w1.id);
+    const realNow = Date.now;
+    try {
+      // Later in time: a second workout of the same exercise is finished,
+      // then records are rebuilt once more (restore, import, formula change).
+      Date.now = () => before + 60_000;
+      const w2 = workoutsRepo.startWorkout(db, { title: 'W2', startedAt: 3000 });
+      const we2 = workoutsRepo.addWorkoutExercise(db, w2.id, ex.id);
+      workoutsRepo.addSet(db, we2.id, { weightKg: 85, reps: 8, completed: true } as never);
+      workoutsRepo.finishWorkout(db, w2.id, { endedAt: 4000 });
+      const afterFinish = stampOf(w2.id);
+      Date.now = () => before + 120_000;
+      recordsRepo.recomputeRecords(db, [ex.id]);
+      expect(stampOf(w1.id)).toBe(before);
+      expect(stampOf(w2.id)).toBe(afterFinish);
+    } finally {
+      Date.now = realNow;
+    }
+    // The derived counter itself is still right.
+    expect(workoutsRepo.getWorkout(db, w1.id)!.prCount).toBeGreaterThan(0);
+  });
+
   test('3 workouts increasing loads → listRecords shows latest with previousValue', () => {
     const db = createTestDb();
     const ex = makeEx(db);

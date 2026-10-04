@@ -5,6 +5,7 @@ import { and, asc, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 
 import { isWorkingSet, setVolumeKg } from '@/domain/calc';
 import { detectRecords, finalRecords } from '@/domain/records';
+import { hasLoggableValues, type SetValues } from '@/domain/placeholders';
 import type { PrKind } from '@/domain/enums';
 import {
   workouts,
@@ -453,7 +454,7 @@ export function previousPerformance(
 export function finishWorkout(
   db: AppDb,
   workoutId: string,
-  opts: { endedAt: number; title?: string; description?: string | null; visibility?: import('@/domain/enums').Visibility; startedAt?: number; dropUncompleted?: boolean; completeAll?: boolean },
+  opts: { endedAt: number; title?: string; description?: string | null; visibility?: import('@/domain/enums').Visibility; startedAt?: number; dropUncompleted?: boolean; completeAll?: boolean; fill?: Record<string, Partial<SetValues>> },
 ): { workout: typeof workouts.$inferSelect; records: (import('@/domain/records').RecordHit & { exerciseId: string })[] } {
   return db.transaction((tx) => {
     const w = tx.select().from(workouts).where(eq(workouts.id, workoutId)).get() as typeof workouts.$inferSelect | undefined;
@@ -474,7 +475,18 @@ export function finishWorkout(
           if (opts.dropUncompleted) {
             deleteSet(tx, s.id);
           } else if (opts.completeAll) {
-            completeSet(tx, s.id);
+            // "Validate all": the set takes its placeholder values where it
+            // is empty. A set that is still empty is a blank row, not a
+            // performance — it is removed instead of saved as completed.
+            const fill = opts.fill?.[s.id] ?? {};
+            const filled = {
+              weightKg: s.weightKg ?? fill.weightKg ?? null,
+              reps: s.reps ?? fill.reps ?? null,
+              durationS: s.durationS ?? fill.durationS ?? null,
+              distanceM: s.distanceM ?? fill.distanceM ?? null,
+            };
+            if (hasLoggableValues(filled, measureTypeOf(tx, we.exerciseId))) completeSet(tx, s.id, filled);
+            else deleteSet(tx, s.id);
           }
         }
       }
@@ -595,31 +607,37 @@ export function deleteWorkout(db: AppDb, workoutId: string): string[] {
   });
 }
 
-/** Soft-delete undo for the home delete toast: resurrects the workout tree and recomputes records. */
+/**
+ * Undo of a workout deletion (the toast on the history list): brings back the
+ * workout and exactly what that deletion removed, then recomputes records.
+ *
+ * `abandonWorkout` stamps the workout and every child it deletes with one
+ * timestamp. Only children carrying that same timestamp come back: a set or
+ * an exercise the user had removed earlier (during the session, at finish, in
+ * an edit) was not part of this deletion and stays removed.
+ */
 export function restoreWorkout(db: AppDb, workoutId: string) {
   return db.transaction((tx) => {
     const w = tx.select().from(workouts).where(eq(workouts.id, workoutId)).get() as typeof workouts.$inferSelect | undefined;
-    if (!w) return;
-    tx.update(workouts).set({ deletedAt: null, ...stampUpdate() } as never).where(eq(workouts.id, workoutId)).run();
+    if (!w || w.deletedAt == null) return;
+    const deletedWithWorkout = (row: { deletedAt: number | null }) => row.deletedAt === w.deletedAt;
+    const revive = () => ({ deletedAt: null, ...stampUpdate() }) as never;
+
+    tx.update(workouts).set(revive()).where(eq(workouts.id, workoutId)).run();
     const exs = tx.select().from(workoutExercises).where(eq(workoutExercises.workoutId, workoutId)).all() as (typeof workoutExercises.$inferSelect)[];
     const exIds: string[] = [];
     for (const we of exs) {
-      if (we.deletedAt != null) {
-        tx.update(workoutExercises).set({ deletedAt: null, ...stampUpdate() } as never).where(eq(workoutExercises.id, we.id)).run();
-      }
+      if (we.deletedAt != null && !deletedWithWorkout(we)) continue;
+      if (we.deletedAt != null) tx.update(workoutExercises).set(revive()).where(eq(workoutExercises.id, we.id)).run();
       exIds.push(we.exerciseId);
       const sets = tx.select().from(workoutSets).where(eq(workoutSets.workoutExerciseId, we.id)).all() as (typeof workoutSets.$inferSelect)[];
       for (const s of sets) {
-        if (s.deletedAt != null) {
-          tx.update(workoutSets).set({ deletedAt: null, ...stampUpdate() } as never).where(eq(workoutSets.id, s.id)).run();
-        }
+        if (deletedWithWorkout(s)) tx.update(workoutSets).set(revive()).where(eq(workoutSets.id, s.id)).run();
       }
     }
     const photos = tx.select().from(workoutPhotos).where(eq(workoutPhotos.workoutId, workoutId)).all() as (typeof workoutPhotos.$inferSelect)[];
     for (const p of photos) {
-      if (p.deletedAt != null) {
-        tx.update(workoutPhotos).set({ deletedAt: null, ...stampUpdate() } as never).where(eq(workoutPhotos.id, p.id)).run();
-      }
+      if (deletedWithWorkout(p)) tx.update(workoutPhotos).set(revive()).where(eq(workoutPhotos.id, p.id)).run();
     }
     if (exIds.length > 0) recomputeRecords(tx, [...new Set(exIds)]);
   });

@@ -1,7 +1,7 @@
 // Records repository — recomputeRecords, getBests, listRecords, etc.
 // Derived data: personal_records is hard-deleted and rebuilt.
 
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, ne } from 'drizzle-orm';
 
 import { epley1RM, isWorkingSet, setVolumeKg } from '@/domain/calc';
 import { buildBests, detectRecords, finalRecords, emptyBests, weightKey } from '@/domain/records';
@@ -153,6 +153,13 @@ export function recomputeRecords(db: AppDb, exerciseIds: string[]) {
 
     // Keep cached aggregates right: prCount = rebuilt rows per touched workout
     // (counts rows of every exercise, including ones outside this rebuild).
+    //
+    // `updatedAt` is deliberately left alone. It is the last-write-wins clock
+    // of the sync (docs/ARCHITECTURE.md §5), and prCount — like prFlags above —
+    // is derived data that every device recomputes for itself after a merge.
+    // Stamping here would mark every past workout of these exercises as
+    // "edited now" on each finish, restore or import, and that copy would
+    // then overwrite a real edit made on another device.
     for (const workoutId of touchedWorkoutIds) {
       const count = tx
         .select()
@@ -160,8 +167,8 @@ export function recomputeRecords(db: AppDb, exerciseIds: string[]) {
         .where(eq(personalRecords.workoutId, workoutId))
         .all().length;
       tx.update(workouts)
-        .set({ prCount: count, updatedAt: now() } as never)
-        .where(eq(workouts.id, workoutId))
+        .set({ prCount: count } as never)
+        .where(and(eq(workouts.id, workoutId), ne(workouts.prCount, count)))
         .run();
     }
   });

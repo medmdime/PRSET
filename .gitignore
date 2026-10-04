@@ -59,3 +59,6 @@ node_modules
 
 # Gradle / Xcode output of the local Expo modules
 modules/**/build/
+
+# bun test --coverage
+coverage/

@@ -3,6 +3,10 @@ import { expect, test } from 'bun:test';
 import { registerWipeHook, runWipeHooks } from './wipe-hooks';
 
 test('runWipeHooks runs every registered hook and survives throwing or rejecting ones', async () => {
+  // Stores loaded by other test files of the same run register their own
+  // hooks in this shared registry, so the counts are relative to what is
+  // already there.
+  const already = runWipeHooks();
   const calls: string[] = [];
   const off1 = registerWipeHook(() => {
     calls.push('sync');
@@ -14,12 +18,12 @@ test('runWipeHooks runs every registered hook and survives throwing or rejecting
   const off4 = registerWipeHook(async () => {
     calls.push('async');
   });
-  expect(runWipeHooks()).toBe(3);
+  expect(runWipeHooks()).toBe(already + 3);
   await Promise.resolve();
   expect(calls).toEqual(['sync', 'async']);
   off1();
   off2();
   off3();
   off4();
-  expect(runWipeHooks()).toBe(0);
+  expect(runWipeHooks()).toBe(already);
 });

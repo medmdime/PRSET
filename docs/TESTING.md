@@ -16,11 +16,11 @@ a simulator.
 ## Commands
 
 ```bash
-bun run check                 # typecheck + lint + every bun test — the gate before each commit
+bun run check                 # typecheck + lint + every bun test + the coverage floors — the gate before each commit
 bun test src/domain           # one folder
 bun test src/workflows        # the user journeys
 bun test --watch src/domain/records.test.ts
-bun test --coverage
+bun test --coverage --coverage-reporter=text   # the per-file table in the terminal
 ```
 
 End-to-end commands (`bun run e2e:ios`, `e2e:android`, `e2e:smoke`) are added with the Maestro foundation
@@ -39,9 +39,36 @@ End-to-end commands (`bun run e2e:ios`, `e2e:android`, `e2e:smoke`) are added wi
 A workflow test reads like the journey: start a workout, add an exercise, log three sets, finish, then assert
 on what was saved. It calls the same store actions and repository functions the screens call.
 
-- No sleeping and no real clock: time comes from the injectable clock, so a test can jump eight hours.
-- Haptics, notifications and other device effects are replaced by recording fakes.
+- Everything comes from `src/workflows/harness.ts`: `world` (the database and the stores), `resetWorld()` in
+  `beforeEach` (empty database, default settings, no session, clock at a fixed Monday evening), `at()` and
+  `advance()` to move the clock.
+- No sleeping and no real clock: the harness drives `Date.now()` with bun's `setSystemTime`, so a test can jump
+  eight hours in one line.
+- The device is faked at its seams: an in-memory key-value store, notifications that only record their ids, a
+  second in-memory database when a test needs "another phone".
 - Each journey has at least one failing path (cancel, undo, invalid input).
+
+| File | Journey |
+|---|---|
+| `first-workout` | empty workout → exercise → sets → finish; abandon; one session at a time |
+| `routine-run` | start from a routine, targets, the "update the routine" proposal, the three choices at finish |
+| `superset-and-timer` | which rest duration wins, ±15 s, skip, restart, supersets |
+| `restore-after-kill` | the app is killed mid-workout; nothing typed is ever lost |
+| `edit-past-workout` | edit, cancel an edit, delete and undo, save as routine, repeat |
+| `set-edge-cases` | set types, validate and un-validate, delete and undo, the 150-set cap, the eight-hour prompt |
+| `import` | Hevy and Strong CSV → history and records; importing twice adds nothing |
+| `export-and-backup` | CSV export, restore on a new phone row for row, two phones merging |
+| `body` | weigh-ins and measurements, goals, correction, delete and undo |
+| `stats` | a known month of training → totals, weeks, calendar, streak, muscle split, records |
+| `wipe` | erase all data → a fresh install, in the database and in memory |
+
+## Coverage
+
+`bun run check` runs the tests with coverage and then `scripts/check-coverage.ts`, which fails when line or
+function coverage of the whole project, `src/domain`, `src/db/repo` or `src/store` drops under its floor. The floors
+are a ratchet: two points under the last measured value, raised when coverage rises, never lowered. bun's built-in
+threshold is not used because it applies to every file separately, and the thin wrappers around native modules
+cannot be exercised under bun.
 
 ## Test IDs
 

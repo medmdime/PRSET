@@ -104,7 +104,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,json}\" \"scripts/**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "check": "bun run typecheck && bun run lint && bun test",
+    "check": "bun run typecheck && bun run lint && bun test --coverage && bun run scripts/check-coverage.ts",
     "db:generate": "drizzle-kit generate",
     "catalog:build": "bun run scripts/build-catalog.ts && bun run scripts/build-licenses.ts",
     "licenses:build": "bun run scripts/build-licenses.ts",
