@@ -205,7 +205,7 @@ B7–B12; the tickets below cover what is still open. T-052 and T-043 are reopen
 | G-060 | Performance and hygiene: render-time side effects, unstable defaults, blur commits, expo-image, Metro tree shaking | G-013, G-015, G-028, G-030 | S | done |
 | G-061 | Motion polish from the expo-animation skill (UI-thread gestures, velocity hand-off, easing tokens, reduce motion, no layout-prop animation) | G-016, G-017, G-018, G-021, G-026, G-043, G-045, G-055 | S | done |
 | G-062 | Press feedback on every row and card; haptics opt-in only | G-009, G-023, G-034, G-044, G-050 | S | done |
-| G-063 | Router hygiene from the expo-router skill (modals, duplicate route, typed hrefs, native intent, not-found, Protected, dismissAll, param validation, anchors, dev guard, ROUTES.md) | G-010, G-011, G-015, G-021, G-025, G-029, G-031, G-032, G-033, G-041, G-050, G-051, G-053 | S | blocked |
+| G-063 | Router hygiene from the expo-router skill (modals, duplicate route, typed hrefs, native intent, not-found, Protected, dismissAll, param validation, anchors, dev guard, ROUTES.md) | G-010, G-011, G-015, G-021, G-025, G-029, G-031, G-032, G-033, G-041, G-050, G-051, G-053 | S | done |
 | G-064 | Design-system drift: every colour, font-size, radius and off-grid spacing literal moved to tokens | G-055, G-057, G-058, G-059, G-060, G-061, G-062, G-063 | S | done |
 | G-065 | Logger opens in past-log mode from `/logger?pastDate=1` | G-010, G-021 | S | done |
 | G-066 | Simulator findings with seed data (card tap, number formatting, detail layout, period control, a11y roles) | G-009, G-010, G-011, G-012, G-034, G-035, G-056 | S | done |
@@ -284,7 +284,7 @@ T-113 → T-114 → T-115
 
 | ID | Title | Depends on | Est. | Status |
 |---|---|---|---|---|
-| J-001 | One app-wide background: full-screen image at the root, every surface transparent, no margins, no edge | I-014, I-016 | M | blocked (functional work complete; criterion 1 needs orchestrator-owned deletions — see Notes) |
+| J-001 | One app-wide background: full-screen image at the root, every surface transparent, no margins, no edge | I-014, I-016 | M | done |
 | J-003 | Questionnaire: level and goal need a choice to continue (« Passer » stays) | H-008 | XS | done |
 | J-004 | Frequency step: the preview shows N filled days out of 7 | H-008 | XS | done |
 | J-005 | Soutenir PRSET: a three-stop slider instead of the tier picker | I-013 | S | done |
@@ -318,3 +318,41 @@ T-113 → T-114 → T-115
 |---|---|---|---|---|
 | L-000 | The app builds from a clean checkout: stale plugin, widget target settings, Live Activity podspec | H-010, H-012, H-017 | S | done |
 
+
+## E18 · Road to 1.0 (2026-10-04) — Strong-style structure and session motion, native feel, tests, docs, publish
+
+References: `docs/STRONG-PARITY.md` (what is copied, what is not), `docs/MOTION.md` (measured motion).
+Order matters: workflow tests first (they survive the restructure), then structure, motion, end-to-end tests on the
+final screens, clarity and documentation, release. Tickets marked 👤 need a human (devices, store accounts).
+
+| ID | Title | Depends on | Est. | Status |
+|---|---|---|---|---|
+| [M-001](M-001-clean-tree-and-baseline.md) | Clean working tree (commit the pending health / timer modules) and a recorded performance baseline | L-000 | S | todo |
+| [M-010](M-010-strong-motion-reference.md) | Reference from the Strong recording: `docs/MOTION.md` + `docs/STRONG-PARITY.md` | — | S | done |
+| [M-002](M-002-test-strategy-and-ids.md) | Test strategy (`docs/TESTING.md`) and the test-ID registry | M-001 | S | todo |
+| [M-003](M-003-workflow-tests.md) | Workflow tests: 11 user journeys at store + repository level, coverage threshold | M-002 | L | todo |
+| [M-011](M-011-native-tabs-and-structure.md) | Five tabs in Strong's order (Profil · Historique · Séance · Exercices · Soutenir) on the native tab bar | M-003, M-010 | L | todo |
+| [M-012](M-012-native-sheets.md) | Details and editors open as native sheets (exercise, routine preview, workout, settings, profile, calendar, body) | M-011 | L | todo |
+| [M-013](M-013-profile-tab.md) | Profil tab: header row, dashboard widgets, measurements entry | M-012 | M | todo |
+| [M-014](M-014-history-tab.md) | Historique tab: months, workout cards, calendar and detail sheets | M-012 | M | todo |
+| [M-015](M-015-workout-tab.md) | Séance tab: quick start, routines as templates in folders, preview sheet (Routines tab merged) | M-012 | L | todo |
+| [M-016](M-016-exercises-tab.md) | Exercices tab: A–Z index, best set on the row, exercise sheet with four segments | M-012 | M | todo |
+| [M-017](M-017-settings-tree.md) | Réglages: one list in a sheet, Strong's tree, the missing settings | M-012 | L | todo |
+| [M-018](M-018-support-tab.md) | Soutenir tab (where Strong has its store) | M-011 | S | todo |
+| [M-019](M-019-session-content-parity.md) | Session content: header, list ends, inline rest timer, warm-up sets | M-016, M-017 | L | todo |
+| [M-020](M-020-session-sheet.md) | Session sheet: rises 1:1, docks as a bar on the tab bar, hides the tabs (measured spring) | M-011, M-019 | L | todo |
+| [M-021](M-021-set-row-motion.md) | Set rows: validate / add / delete animated on the UI thread | M-020 | M | todo |
+| [M-022](M-022-exercise-blocks-and-reorder.md) | Exercise blocks: add, remove and reorder in place | M-020, M-021 | L | todo |
+| [M-023](M-023-timer-and-keyboard-motion.md) | Rest timer and keyboard: one animation each, no per-second JS | M-020 | M | todo |
+| [M-024](M-024-finish-flow-motion.md) | Finish flow: sheet → summary → celebration as one movement | M-020 | S | todo |
+| [M-025](M-025-performance-budget.md) | Performance budget measured on release builds, replayable perf scenarios | M-020, M-021, M-022, M-023, M-024 | M | todo |
+| [M-030](M-030-maestro-foundation.md) | Maestro foundation: reset / seed / fixed-clock entry points, scripts, first smoke flow | M-002, M-025 | M | todo |
+| [M-031](M-031-e2e-logger-flows.md) | End-to-end flows: the session (10 flows) | M-030 | L | todo |
+| [M-032](M-032-e2e-app-flows.md) | End-to-end flows: onboarding, history, séance, exercises, profile, body, settings, data | M-030 | L | todo |
+| [M-033](M-033-ci-e2e-and-screenshots.md) | CI runs the flows; screenshot baselines for every screen, dark and light | M-031, M-032 | M | todo |
+| [M-040](M-040-code-clarity.md) | Code clarity: why-comments, split large files, TSDoc on the public surface, folder READMEs | M-033 | L | todo |
+| [M-041](M-041-open-source-readiness.md) | Open-source readiness: README rewrite, contributor docs, secret scan, licence audit | M-040 | M | todo |
+| [M-042](M-042-user-guide.md) | User guide: how to use PRSET (FR + EN, checked against the app's labels) | M-033 | M | todo |
+| [M-043](M-043-website.md) | Website: landing, guide, privacy, changelog — built from the repository, not deployed | M-041, M-042 | M | todo |
+| [M-050](M-050-builds-and-device-run.md) | 👤 Preview builds and the human device run (closes T-113, T-114, T-115) | M-041, M-042 | M | todo |
+| [M-051](M-051-publish.md) | 👤 Publish 1.0: stores, website, public repository, tagged release | M-050, M-043 | M | todo |

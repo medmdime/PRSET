@@ -1,0 +1,103 @@
+# PRSET — Motion reference for the session
+
+Measured on a 60 fps screen recording of Strong 6.5.0 (iPhone, 393 × 852 pt, light theme, 2026-10-04).
+The recording itself is third-party footage and is **not** in the repository. PRSET copies the
+**behaviour and timing** described here; colours, type, radii and icons stay on our tokens
+(`src/theme/tokens.ts`, `docs/DESIGN.md`).
+
+How the numbers were obtained: the top edge of a fixed element of the sheet was tracked on every frame
+(`ffmpeg` raw pixel column → position per frame). Positions are in points, times in milliseconds.
+
+## 1. Geometry
+
+| Element | Strong (measured) | PRSET target |
+|---|---|---|
+| Tab bar | 83 pt including the home indicator | native tab bar (M-011), whatever the system gives |
+| Docked session bar (minimised) | 64 pt, full width, sits directly on the tab bar; grabber 36 × 5 centred at the top; title + elapsed time centred on two lines; hairline + soft shadow on its top edge | same anatomy, `c.bg` + `c.line`, `type` tokens |
+| Full sheet | full width, top edge 1 pt under the safe-area top, top corners rounded (~10 pt), grabber visible | `radius.sheet`, top = `insets.top` |
+| Backdrop behind the full sheet | page stays in place (no scale), dimmed with black ≈ 0.54 | `c.scrim` driven by progress |
+| Header (full) | left: rest-timer button · centre: elapsed time once the title has scrolled away · right: green "finish" button | same slots |
+
+## 2. The sheet (start, minimise, expand)
+
+One value, `progress` (0 = docked bar, 1 = full), drives everything.
+
+| What | Strong (measured) | PRSET target |
+|---|---|---|
+| Sheet movement | pure vertical translation, 1:1 with the finger; no scale, no morph into a floating card | `translateY` only |
+| Start a workout | the sheet leaves from the docked position and rises to rest in ≈ 380 ms (99 % at 350 ms, pixel-settled at 500 ms); **no overshoot** | spring `sessionSheet` (below) |
+| Curve | critically damped: remaining distance 36 % at 100 ms, 9 % at 200 ms, 2 % at 300 ms | `withSpring`, damping ratio 1 |
+| Expand from the bar (tap) | same curve; remaining distance shrinks ×0.63 every 33 ms in the tail | same spring |
+| Tab bar | translates down by its own height while the sheet rises, gone after roughly the first third of the travel; returns the same way on minimise | see §2.1 |
+| Backdrop | dim fades in with progress, out on minimise | opacity = progress × scrim alpha |
+| Header content | finish button and timer button fade out towards the bar; the centred title + elapsed fade in | cross-fade on progress (0 → 0.35) |
+| Where the drag starts | anywhere on the header; and on the list when it is scrolled to its top and the finger moves down | pan simultaneous with the list's scroll, active only when `scrollY ≤ 0` |
+| Release | direction and speed of the finger decide, not the half-way point; the settle starts with the finger's velocity | `projectToAnchor` + spring with `velocity` |
+| Interrupt | touching the sheet mid-flight takes it where it is | cancel the spring in `onBegin` |
+
+Proposed token (add to `SPRINGS` in `tokens.ts` when M-020 is implemented):
+
+```ts
+/** session sheet ↔ docked bar: critically damped, ≈ 380 ms, measured (docs/MOTION.md §2) */
+sessionSheet: { dampingRatio: 1.0, duration: 380 },
+```
+
+Physical equivalent for reference: mass 1, stiffness ≈ 360, damping ≈ 38 (ω ≈ 19 rad/s).
+Reduce motion: 200 ms cross-fade + translate, no spring.
+
+### 2.1 Tab bar with native tabs
+
+A native tab bar cannot be translated by a shared value. Rule:
+
+1. If M-011 lands native tabs: the sheet is drawn above the tab navigator and covers the tab bar as it rises
+   (the sheet layer fades in over the first 8 % of progress so the bar is not cut abruptly). At rest (progress 0)
+   only the docked bar is drawn, above the native tab bar.
+2. If native tabs are not usable (M-011 Notes say why): the JavaScript tab bar is translated with
+   `progress`, exactly as measured above.
+
+Either way the tab bar is not visible and not touchable while the sheet is full.
+
+## 3. Inside the session
+
+| Interaction | Strong (observed) | PRSET target | Ticket |
+|---|---|---|---|
+| Validate a set | the whole row takes a light success tint and the check button turns solid success, within one frame of touch-down; a medium-length rest timer starts if auto-start is on | fill + check driven by a shared value from the press-in handler; store write after | M-021 |
+| Un-validate | tint and check return, same speed | reverse | M-021 |
+| Add a set | new row appears under the last one, the "add a set" button and everything below slide down | enter + layout transition | M-021 |
+| Delete a set | swipe left reveals a destructive background; past the threshold the row leaves and the gap closes | swipe → collapse → store removal → undo toast | M-021 |
+| Set number tap | a small dark popover anchored to the row (set type / goal indicator) | native menu (already `MenuView`) | — |
+| Exercise ⋯ / workout ⋯ | dark popover menu anchored to the button | native menu | — |
+| Rest timer (inline mode) | a bar under the validated row that empties; header shows the countdown | one `withTiming` from `endsAt`, no per-second JS for the bar | M-023 |
+| Keyboard | numeric pad rises from the bottom; the list keeps the focused row visible | keyboard translate and list inset share one value | M-023 |
+| Finish | centred dialog (title, body, three stacked buttons: complete unfinished sets / cancel the workout / back) over a dimmed sheet | native alert or kit dialog, then the sheet leaves downwards | M-024 |
+| Cancel the workout | destructive button at the very bottom of the list, under "add exercises" | same position | M-019 |
+
+## 4. Modals outside the session
+
+Strong draws its own centred cards (16 pt side margins, dimmed backdrop, tab bar still visible underneath).
+PRSET keeps the **same usage** — a detail or an editor opens over the place you were, with ✕ on the left, the title
+in the centre and one action on the right — but presents it with the platform's own sheet
+(`presentation: 'formSheet'` / `'pageSheet'` on iOS, Material bottom sheet / modal on Android). See M-012.
+
+| Strong card | Opens from | PRSET presentation |
+|---|---|---|
+| Exercise (About · History · Charts · Records) | exercise list, template preview "?", session exercise title | native sheet, large detent, segmented control |
+| Template preview (exercise list + start button) | a template card | native sheet, fits content up to large |
+| Workout detail (sets, 1RM column, edit) | a history card | native sheet, large |
+| Settings (list, sub-pages pushed inside the card) | profile gear | native sheet with its own stack |
+| Profile editor | profile header | native sheet |
+| Calendar | history "calendar" action | native sheet |
+| Measurements | profile ruler icon | native sheet |
+| Small confirmations, new folder, export options | — | native alert / kit dialog |
+
+## 5. Checklist (ticked by the tickets that implement them)
+
+- [ ] §2 sheet translation, spring, backdrop, header cross-fade (M-020)
+- [ ] §2 drag from header and from the list at top, velocity release, interruptible (M-020)
+- [ ] §2.1 tab bar hidden while full (M-020)
+- [ ] §3 validate / un-validate (M-021)
+- [ ] §3 add / delete set (M-021)
+- [ ] §3 exercise add / remove / reorder (M-022)
+- [ ] §3 rest timer, keyboard (M-023)
+- [ ] §3 finish, cancel (M-024)
+- [ ] §4 native sheets for every card listed (M-012)
