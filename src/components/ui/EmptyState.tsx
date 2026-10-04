@@ -11,9 +11,9 @@ import { Text } from './Text';
 export interface EmptyStateProps {
   title: string;
   body?: string;
-  cta?: { title: string; onPress: () => void; size?: ButtonSize };
+  cta?: { title: string; onPress: () => void; size?: ButtonSize; testID?: string };
   /** Optional second action (ghost) under the primary one — e.g. restore "other account". */
-  secondaryCta?: { title: string; onPress: () => void };
+  secondaryCta?: { title: string; onPress: () => void; testID?: string };
   illustration?: React.ReactNode;
 }
 
@@ -40,8 +40,8 @@ export function EmptyState({ title, body, cta, secondaryCta, illustration }: Emp
           {body}
         </Text>
       ) : null}
-      {cta ? <Button title={cta.title} onPress={cta.onPress} size={cta.size ?? 'md'} style={styles.cta} /> : null}
-      {secondaryCta ? <Button title={secondaryCta.title} onPress={secondaryCta.onPress} variant="ghost" size="md" /> : null}
+      {cta ? <Button title={cta.title} onPress={cta.onPress} size={cta.size ?? 'md'} style={styles.cta} testID={cta.testID} /> : null}
+      {secondaryCta ? <Button title={secondaryCta.title} onPress={secondaryCta.onPress} variant="ghost" size="md" testID={secondaryCta.testID} /> : null}
     </View>
   );
 }

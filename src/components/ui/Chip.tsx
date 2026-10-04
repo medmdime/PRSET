@@ -19,9 +19,10 @@ export interface ChipProps {
   /** Half the horizontal padding — for dense rows such as the seven weekday chips (H-024). */
   compact?: boolean;
   style?: ViewStyle;
+  testID?: string;
 }
 
-export function Chip({ label, selected, onPress, leading, size = 'md', disabled, compact, style }: ChipProps) {
+export function Chip({ label, selected, onPress, leading, size = 'md', disabled, compact, style, testID }: ChipProps) {
   const { c } = useTheme();
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -30,6 +31,7 @@ export function Chip({ label, selected, onPress, leading, size = 'md', disabled,
   return (
     <Animated.View style={[animated, style]}>
       <Pressable
+        testID={testID}
         accessibilityRole="button"
         accessibilityState={{ selected: !!selected, disabled: !!disabled }}
         accessibilityLabel={label}

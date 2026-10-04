@@ -92,6 +92,7 @@ bun run check               # typecheck + lint + tests
 
 Other commands: `bun run db:generate` after editing `src/db/schema.ts`, `bun run catalog:build`
 after editing `src/catalog/source/*.json`, `bun test src/domain` for the pure suites.
+How the app is tested, layer by layer: [`docs/TESTING.md`](docs/TESTING.md).
 
 ## Contributing
 

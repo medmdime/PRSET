@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import { haptics } from '@/lib/haptics';
 import { spring } from '@/theme/motion';
 import { useTheme } from '@/theme/ThemeProvider';
+import { subId } from '@/testing/ids';
 import { radius, space, withAlpha } from '@/theme/tokens';
 
 import { Text } from './Text';
@@ -13,9 +14,11 @@ export interface SegmentedControlProps {
   options: { key: string; label: string }[];
   value: string;
   onChange: (key: string) => void;
+  /** Each option gets `<testID>-<key>`. */
+  testID?: string;
 }
 
-export function SegmentedControl({ options, value, onChange }: SegmentedControlProps) {
+export function SegmentedControl({ options, value, onChange, testID }: SegmentedControlProps) {
   const { c } = useTheme();
   const [widths, setWidths] = useState<Record<string, number>>({});
   const translateX = useSharedValue(0);
@@ -64,6 +67,7 @@ export function SegmentedControl({ options, value, onChange }: SegmentedControlP
       {options.map((opt) => (
         <Pressable
           key={opt.key}
+          testID={subId(testID, opt.key)}
           accessibilityRole="tab"
           accessibilityState={{ selected: opt.key === value }}
           accessibilityLabel={opt.label}

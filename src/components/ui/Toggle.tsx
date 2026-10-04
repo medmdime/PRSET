@@ -13,9 +13,10 @@ export interface ToggleProps {
   label?: string;
   description?: string;
   disabled?: boolean;
+  testID?: string;
 }
 
-export function Toggle({ value, onValueChange, label, description, disabled }: ToggleProps) {
+export function Toggle({ value, onValueChange, label, description, disabled, testID }: ToggleProps) {
   const { c } = useTheme();
   const handleChange = (v: boolean) => {
     if (disabled) return;
@@ -24,6 +25,7 @@ export function Toggle({ value, onValueChange, label, description, disabled }: T
   };
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="switch"
       accessibilityState={{ checked: value, disabled: !!disabled }}
       accessibilityLabel={label}

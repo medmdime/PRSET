@@ -30,6 +30,12 @@ module.exports = defineConfig([
           selector: "Literal[value=/^#[0-9a-fA-F]{3,8}$/]",
           message: 'Use a token from src/theme/tokens.ts instead of a hex colour (see docs/DESIGN.md).',
         },
+        {
+          // Test ids live in src/testing/ids.ts so screens and end-to-end flows share one registry.
+          selector:
+            "JSXAttribute[name.name='testID'] > Literal, JSXAttribute[name.name='testID'] > JSXExpressionContainer > Literal, JSXAttribute[name.name='testID'] > JSXExpressionContainer > TemplateLiteral",
+          message: 'Take the testID from src/testing/ids.ts instead of a string literal (see docs/TESTING.md).',
+        },
       ],
     },
   },

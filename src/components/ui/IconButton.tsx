@@ -156,11 +156,12 @@ export interface IconButtonProps {
   variant?: 'ghost' | 'veil' | 'header' | 'glass';
   disabled?: boolean;
   style?: ViewStyle;
+  testID?: string;
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export function IconButton({ icon, onPress, onPressIn, onPressOut, label, size = 44, variant = 'ghost', disabled, style }: IconButtonProps) {
+export function IconButton({ icon, onPress, onPressIn, onPressOut, label, size = 44, variant = 'ghost', disabled, style, testID }: IconButtonProps) {
   const { c } = useTheme();
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -186,6 +187,7 @@ export function IconButton({ icon, onPress, onPressIn, onPressOut, label, size =
 
   return (
     <AnimatedPressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}

@@ -8,6 +8,7 @@ import { spring } from '@/theme/motion';
 
 import { Card } from './Card';
 import { Text } from './Text';
+import { ids } from '@/testing/ids';
 import { space, screenMargin } from '@/theme/tokens';
 
 export function ToastHost() {
@@ -46,6 +47,7 @@ export function ToastHost() {
         </Text>
         {current.action ? (
           <Pressable
+            testID={ids.toast.action}
             accessibilityRole="button"
             accessibilityLabel={current.action.label}
             hitSlop={8}

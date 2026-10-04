@@ -1,6 +1,6 @@
 # M-002 · Test strategy, `docs/TESTING.md`, and the test-ID registry
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E18 Road to 1.0 (2026-10-04)
 - **Depends on:** M-001
 - **Spec:** `docs/CONVENTIONS.md` §Tests, `docs/HAPPY-PATH.md`, `docs/SCREENS.md`
@@ -35,10 +35,20 @@ ticket adds the ids of the screens it touches**, and M-030 sweeps what is left.
 
 ## Acceptance criteria
 
-- [ ] `src/testing/ids.ts` exists; `bun test src/testing` passes.
-- [ ] Every kit component that receives touches forwards `testID` (list in Notes).
-- [ ] A literal `testID="x"` in `src/app` fails `bun run lint` (shown once in Notes, then reverted).
-- [ ] `docs/TESTING.md` exists and is linked from README and CONTRIBUTING.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] `src/testing/ids.ts` exists; `bun test src/testing` passes.
+- [x] Every kit component that receives touches forwards `testID` (list in Notes).
+- [x] A literal `testID="x"` in `src/app` fails `bun run lint` (shown once in Notes, then reverted).
+- [x] `docs/TESTING.md` exists and is linked from README and CONTRIBUTING.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
+
+- Registry: `ids` (tabs, toast, sheet, keyboard, session) plus the builders `ids.block(i)` and `ids.setRow(block, set)`;
+  `subId(base, part)` for kit components with several touch targets. `ids.test.ts` checks kebab-case and uniqueness.
+- Forwarding: `Button` (already), `Chip`, `IconButton`, `Toggle`, `NumberDisplayField`, `EmptyState` (per action),
+  `SegmentedControl` (`<testID>-<key>`), `Stepper` (`<testID>-minus` / `-plus`), `Toast` action (fixed id);
+  `Field`, `PressableScale`, `Card`, `Screen` already spread their props.
+- Lint: `no-restricted-syntax` on a `testID` attribute holding a string or template literal. Probed with a throwaway
+  file: `testID="x"`, `testID={"x"}` and ``testID={`x-${1}`}`` each give the warning (an error under `--max-warnings 0`),
+  `testID={ids.toast.root}` gives none. The one existing literal (`NumericKeyboard`) now uses `ids.keyboard.dismiss`.
+- Ids for screens are added by the tickets that rework them (M-011 → M-019); M-030 sweeps the rest.

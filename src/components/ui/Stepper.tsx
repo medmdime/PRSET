@@ -7,6 +7,7 @@ import { haptics } from '@/lib/haptics';
 import { IconButton } from './IconButton';
 import { Text, type TextVariant } from './Text';
 import { nextValue } from './stepper-math';
+import { subId } from '@/testing/ids';
 import { space } from '@/theme/tokens';
 
 export { nextValue };
@@ -21,9 +22,11 @@ export interface StepperProps {
   accessibilityLabel?: string;
   /** Central value type scale (spec 01 §frequency needs numXl). Default `num`. */
   valueVariant?: TextVariant;
+  /** The buttons get `<testID>-minus` and `<testID>-plus`. */
+  testID?: string;
 }
 
-export function Stepper({ value, onChange, step, min, max, format, accessibilityLabel, valueVariant = 'num' }: StepperProps) {
+export function Stepper({ value, onChange, step, min, max, format, accessibilityLabel, valueVariant = 'num', testID }: StepperProps) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { t } = useTranslation();
   const interval = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -76,6 +79,7 @@ export function Stepper({ value, onChange, step, min, max, format, accessibility
   return (
     <View style={styles.row} accessibilityRole="adjustable" accessibilityLabel={accessibilityLabel ?? visibleValue}>
       <IconButton
+        testID={subId(testID, 'minus')}
         icon="minus"
         label={t('common.decrease')}
         size={44}
@@ -88,6 +92,7 @@ export function Stepper({ value, onChange, step, min, max, format, accessibility
         {visibleValue}
       </Text>
       <IconButton
+        testID={subId(testID, 'plus')}
         icon="plus"
         label={t('common.increase')}
         size={44}

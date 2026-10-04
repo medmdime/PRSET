@@ -95,7 +95,8 @@ tokens as TypeScript objects are what worklets and Skia need.
 |---|---|
 | Typecheck | `tsc --noEmit` (`bun run typecheck`) |
 | Lint / format | ESLint 9 + `eslint-config-expo`, Prettier (`bun run lint`, `bun run format`) |
-| Tests | `bun test` — pure domain, catalogue, repositories (bun:sqlite), sync merge, parsers |
+| Tests | `bun test` — pure domain, catalogue, repositories (bun:sqlite), sync merge, parsers, user journeys (`src/workflows`) |
+| End-to-end tests | **Maestro** (CLI installed on the machine, not an npm dependency) — flows in `.maestro/`, selectors from `src/testing/ids.ts`. See `docs/TESTING.md` |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): catalogue build, typecheck, lint, tests |
 | Builds | EAS (`eas.json`, T-115): `development` · `preview` · `production` |
 | Licence | GPL-3.0 (see `docs/ARCHITECTURE.md`; contributor agreement to be added before external PRs) |

@@ -113,12 +113,14 @@ export interface NumberDisplayFieldProps {
   onPress: () => void;
   width?: number;
   align?: 'center' | 'left' | 'right';
+  testID?: string;
 }
 
-export function NumberDisplayField({ value, placeholder, focused, onPress, width = 64, align = 'center' }: NumberDisplayFieldProps) {
+export function NumberDisplayField({ value, placeholder, focused, onPress, width = 64, align = 'center', testID }: NumberDisplayFieldProps) {
   const { c } = useTheme();
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={value ?? placeholder ?? 'field'}
       onPress={onPress}

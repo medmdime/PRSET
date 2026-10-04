@@ -27,6 +27,7 @@ import { useLoggerUi, type FocusedField } from '@/store/logger-ui';
 import { usePlateBridge } from '@/store/plate-bridge';
 import { useSettings } from '@/store/settings';
 import { useTimer } from '@/store/timer';
+import { ids } from '@/testing/ids';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
 import * as PopoverPrimitive from '@rn-primitives/popover';
@@ -398,7 +399,7 @@ export function NumericKeyboard() {
           }}
           accessibilityRole="button"
           accessibilityLabel={t('workout.keyboard.dismiss')}
-          testID="chevron-down-dismiss"
+          testID={ids.keyboard.dismiss}
           hitSlop={8}
           style={styles.dismissBtn}
         >
