@@ -14,7 +14,8 @@ Expo account (`eas init`), Apple Developer and Play Console access, the secrets 
 ## Implementation plan
 
 1. Agent: `eas init`, env vars created from a checklist the owner fills, `eas build --profile preview` for both
-   platforms, install links in Notes.
+   platforms, install links in Notes. Before building: declare French and English in the iOS bundle
+   (`CFBundleLocalizations`) — system controls such as the date wheels are in English in the French app (seen in M-028).
 2. Human, on both phones — fill the tables in place:
    - `docs/HAPPY-PATH.md` (8 steps),
    - the device rows of `docs/PERFORMANCE.md`,

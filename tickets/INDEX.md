@@ -334,8 +334,9 @@ final screens, clarity and documentation, release. Tickets marked 👤 need a hu
 | [M-011](M-011-native-tabs-and-structure.md) | Five tabs in Strong's order (Profil · Historique · Séance · Exercices · Soutenir) on the native tab bar | M-003, M-010 | L | done |
 | [M-012](M-012-native-sheets.md) | Details and editors open as native sheets (exercise, routine preview, workout, settings, profile, calendar, body) | M-011 | L | done |
 | [M-026](M-026-keyboard-crash-and-entry.md) | Numeric keyboard: no crash on "Suivant", value not cropped, typing replaces (owner request) | M-020 | M | done |
-| [M-027](M-027-custom-tab-bar.md) | Tab bar: back to the custom bar with our icons, sliding away under the session sheet (owner request) | M-020 | M | blocked |
-| [M-028](M-028-android-date-pickers.md) | Android: date and time fields open their dialog on demand, and "date + time" picks both (blocks the Android check of M-027) | M-012 | M | todo |
+| [M-027](M-027-custom-tab-bar.md) | Tab bar: back to the custom bar with our icons, sliding away under the session sheet (owner request) | M-020 | M | done |
+| [M-028](M-028-android-date-pickers.md) | Android: date and time fields open their dialog on demand, and "date + time" picks both (blocks the Android check of M-027) | M-012 | M | done |
+| [M-029](M-029-android-kit-sheets.md) | Android: the kit bottom sheet has no surface and sits at the top of the screen | M-012 | M | todo |
 | [M-013](M-013-profile-tab.md) | Profil tab: header row, dashboard widgets, measurements entry | M-012 | M | todo |
 | [M-014](M-014-history-tab.md) | Historique tab: months, workout cards, calendar and detail sheets | M-012 | M | todo |
 | [M-015](M-015-workout-tab.md) | Séance tab: quick start, routines as templates in folders, preview sheet (Routines tab merged) | M-012 | L | todo |
@@ -344,6 +345,7 @@ final screens, clarity and documentation, release. Tickets marked 👤 need a hu
 | [M-018](M-018-support-tab.md) | Soutenir tab (where Strong has its store) | M-011 | S | todo |
 | [M-019](M-019-session-content-parity.md) | Session content: header, list ends, inline rest timer, warm-up sets | M-016, M-017 | L | todo |
 | [M-020](M-020-session-sheet.md) | Session sheet: rises 1:1, docks as a bar on the tab bar, hides the tabs (measured spring) | M-011 | L | done |
+| [M-034](M-034-android-sheet-pull-from-list.md) | Android: pull the session sheet down from its list | M-020 | S | todo |
 | [M-021](M-021-set-row-motion.md) | Set rows: validate / add / delete animated on the UI thread | M-020 | M | todo |
 | [M-022](M-022-exercise-blocks-and-reorder.md) | Exercise blocks: add, remove and reorder in place | M-020, M-021 | L | todo |
 | [M-023](M-023-timer-and-keyboard-motion.md) | Rest timer and keyboard: one animation each, no per-second JS | M-020 | M | todo |

@@ -58,6 +58,8 @@ export default function TabLayout() {
         <NativeModulesBanner />
         <Tabs
           initialRouteName={FIRST_TAB}
+          // Android back: through the tabs visited, then out of the app — not to the first tab of the bar.
+          backBehavior="history"
           tabBar={(props) => <TabChrome {...props} />}
           screenLayout={({ children }) => <TabScreen>{children}</TabScreen>}
           // Transparent scenes: the app-wide background is one image drawn at the root.

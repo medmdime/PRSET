@@ -13,6 +13,8 @@
     "support": "Support"
   },
   "common": {
+    "date": "Date",
+    "time": "Time",
     "confirm": "Confirm",
     "cancel": "Cancel",
     "save": "Save",

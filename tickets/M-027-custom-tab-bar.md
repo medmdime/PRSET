@@ -1,6 +1,6 @@
 # M-027 · Tab bar: back to the custom bar with our icons, sliding away under the session sheet
 
-- **Status:** blocked
+- **Status:** done
 - **Epic:** E18 Road to 1.0 (2026-10-04)
 - **Depends on:** M-020 (owner request, 2026-10-05, after trying the native bar of M-011: "for the bottom tabs keep it
   as before i prefered the custom one with icones")
@@ -35,16 +35,25 @@ can do what the reference does: slide down out of the screen as the session shee
 - [x] Five tabs on the custom bar, drawn icons, centre disc; each tab reachable by its test id.
 - [x] The bar is off screen while the sheet is full and back when it docks (simulator check in Notes).
 - [x] Pure test for the bar's offset.
-- [ ] Lists clear the bar and the docked session bar on iOS and Android.
+- [x] Lists clear the bar and the docked session bar on iOS and Android.
 - [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
 
-- **Blocked on Android only, by M-028.** iOS is done and checked. On the Android emulator the bar renders (five
-  items, disc, docked session bar above it), but the test workout there is thirteen hours old (the prompt starts at eight): the "forgotten
-  workout" sheet opens a date dialog that comes back each time it is cancelled, so nothing under it can be used. That
-  bug is older than this ticket and has its own (M-028). The unticked criterion is the Android half; re-check after
-  M-028 and close.
+- **Android, checked after M-028** (Pixel 9 emulator, API 37; the forgotten-workout dialog had blocked it): the bar
+  renders with its five items and the disc, the docked session bar on it; Profil, Historique and Exercices open from
+  their items; the sheet opens by tap and by dragging the bar up, docks with the back button, ✕ and by dragging the
+  header; the bar is off screen while it is open. With the sheet open, an accessibility-only dump lists the session's
+  elements and nothing else. The exercise list scrolled to its end shows its last row whole above the docked bar. Not
+  working on Android, as before this ticket: pulling the sheet down from its list (M-034).
+- **Android back button, fixed here.** Since M-020 the session content stays mounted while the sheet is docked, and
+  its back handler always answered "handled": with a workout in progress the system back button did nothing anywhere
+  (seen on an exercise sheet that would not close). It now acts only while the sheet is open and in front; otherwise
+  the screen in front gets it. The tabs use `backBehavior="history"`: back goes through the tabs visited, then leaves
+  the app, instead of jumping to the first tab of the bar. Checked on the emulator: back on a tab with the session
+  docked changes tab; back on the open sheet docks it.
+- One development reload happened on the emulator during these checks, with nothing in the log to explain it; it did
+  not happen again on the same steps.
 - **What was built.** `Tabs` from `expo-router` with `AppTabBar` (restored from before M-011: fade above the bar, items,
   centre disc) for the five tabs of M-011, same order, same first tab (Séance), same ids. New drawings for Historique
   (clock running backwards) and Soutenir (heart). `NativeTabs` and the code that made its layers transparent are gone.

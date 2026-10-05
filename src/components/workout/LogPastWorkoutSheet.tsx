@@ -1,10 +1,10 @@
 import React, { useImperativeHandle, useRef, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
-import { DateTimePicker } from '@expo/ui/community/datetime-picker';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
+import { DateTimeField } from '@/components/ui/DateTimeField';
 import { Field } from '@/components/ui/Field';
 import { Text } from '@/components/ui/Text';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
@@ -86,26 +86,11 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, L
         <Text variant="caption" tone="t2">
           {t('history.pastSheet.date')}
         </Text>
-        <DateTimePicker
-          value={new Date(at)}
-          mode="date"
-          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          maximumDate={new Date()}
-          onValueChange={(_, d) => {
-            setAt(d.getTime());
-          }}
-        />
+        <DateTimeField value={new Date(at)} mode="date" iosDisplay="spinner" maximumDate={new Date()} onChange={(d) => setAt(d.getTime())} />
         <Text variant="caption" tone="t2">
           {t('history.pastSheet.time')}
         </Text>
-        <DateTimePicker
-          value={new Date(at)}
-          mode="time"
-          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          onValueChange={(_, d) => {
-            setAt(d.getTime());
-          }}
-        />
+        <DateTimeField value={new Date(at)} mode="time" iosDisplay="spinner" onChange={(d) => setAt(d.getTime())} />
         <Button title={t('history.pastSheet.start')} variant="primary" size="md" onPress={() => void onStart()} />
       </View>
     </Sheet>

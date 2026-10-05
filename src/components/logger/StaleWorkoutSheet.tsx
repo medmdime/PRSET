@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
+import { DateTimeField } from '@/components/ui/DateTimeField';
 import { Text } from '@/components/ui/Text';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
@@ -24,7 +24,7 @@ export const StaleWorkoutSheet = React.forwardRef<SheetHandle, { startedAt: numb
         <Text variant="bodySm" tone="t2">
           {t('workout.longWorkout.body', { hours })}
         </Text>
-        <DateTimePicker value={new Date(endedAt)} mode="datetime" maximumDate={new Date()} minimumDate={new Date(props.startedAt + 60000)} onValueChange={(_, d) => setEndedAt(d.getTime())} />
+        <DateTimeField value={new Date(endedAt)} mode="datetime" maximumDate={new Date()} minimumDate={new Date(props.startedAt + 60000)} onChange={(d) => setEndedAt(d.getTime())} />
         <Button
           title={t('workout.longWorkout.finish')}
           variant="primary"

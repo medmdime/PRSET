@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { AppState, BackHandler, StyleSheet, View } from 'react-native';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect, useSegments } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -72,7 +72,7 @@ export function LoggerScreenContent() {
   const timerHydrate = useTimer((s) => s.hydrate);
   // I-001: ✕ minimises to the floating mini card (never abandons); the
   // workout stays active in the store and the overlay takes over.
-  const { minimise } = useWorkoutPresentation();
+  const { minimise, progress } = useWorkoutPresentation();
   const onFinish = useFinishWorkout(workout);
   // I-006: stable callback so the memoised list footer keeps its props.
   const handleAddExercise = React.useCallback(() => {
@@ -138,10 +138,15 @@ export function LoggerScreenContent() {
     }
   };
 
-  // Hardware back mirrors ✕ (G-063): minimise to the mini card instead of
-  // popping the stack — except with the keyboard open (blur).
+  // Android's back button mirrors ✕: it docks the sheet (or closes the keyboard
+  // first). Only while the sheet is open and in front — this content stays
+  // mounted while the sheet is docked, and then the back button belongs to
+  // the screen the person is looking at, as it does to a screen opened above
+  // the session (exercise picker, exercise sheet).
+  const inFront = useSegments()[0] === '(tabs)';
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!inFront || progress.get() < 0.5) return false;
       if (focusedField) {
         blur();
         return true;
@@ -150,7 +155,7 @@ export function LoggerScreenContent() {
       return true;
     });
     return () => sub.remove();
-  }, [focusedField, blur, minimise]);
+  }, [focusedField, blur, minimise, inFront, progress]);
 
   // ✕ = minimise (I-001): commit the keyboard draft first so the in-progress
   // keystrokes survive into the mini-card chrono.

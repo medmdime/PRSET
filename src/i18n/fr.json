@@ -13,6 +13,8 @@
     "support": "Soutenir"
   },
   "common": {
+    "date": "Date",
+    "time": "Heure",
     "confirm": "Confirmer",
     "cancel": "Annuler",
     "save": "Enregistrer",
