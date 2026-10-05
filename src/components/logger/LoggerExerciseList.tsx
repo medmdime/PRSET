@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { StyleSheet, View, type FlatList } from 'react-native';
-import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedProps, useAnimatedScrollHandler } from 'react-native-reanimated';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View, type FlatList } from 'react-native';
+import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,6 +16,7 @@ import type { WorkoutTree } from '@/db/repo/workouts';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
 import { useTimer } from '@/store/timer';
+import { useUiStore } from '@/store/ui';
 import { confirm } from '@/store/dialog';
 import { showToast } from '@/store/toast';
 import { ids } from '@/testing/ids';
@@ -41,6 +41,25 @@ const FOCUSED_ROW_AT = 1 / 3;
  */
 const FIRST_ROW_OFFSET = 90;
 const ROW_PITCH = 52;
+/** What a block adds under its last row: the "add a set" button, the card padding and the gap to the next block. */
+const BLOCK_TAIL = 76;
+/** A sheet that never opens (a workout found at launch stays docked) still gets its whole list after this long (ms). */
+const WHOLE_LIST_AFTER_MS = 1200;
+
+/**
+ * How many blocks it takes to fill the screen. A workout that starts mounts
+ * these and no more while its sheet rises: mounting the rest of a long
+ * routine in the middle of the movement froze it for several frames. The
+ * rest follows once the sheet has arrived.
+ */
+function blocksToFill(blocks: readonly ExerciseItem[], height: number): number {
+  let filled = 0;
+  for (let i = 0; i < blocks.length; i += 1) {
+    filled += FIRST_ROW_OFFSET + blocks[i]!.sets.length * ROW_PITCH + BLOCK_TAIL;
+    if (filled >= height) return i + 1;
+  }
+  return blocks.length;
+}
 
 export function LoggerExerciseList({
   workout,
@@ -67,14 +86,30 @@ export function LoggerExerciseList({
   const blur = useLoggerUi((s) => s.blur);
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<ExerciseItem>>(null);
-  // The session sheet moves when this list is at its top and the finger pulls
-  // down. For that it needs the scroll offset on the UI thread, and the list
-  // must hold still while the sheet is the one being dragged.
-  const { listScrollY, sheetDragging, listGesture } = useWorkoutPresentation();
+  // The first screenful only until the sheet has arrived (see `blocksToFill`).
+  const { height: screenHeight } = useWindowDimensions();
+  const [whole, setWhole] = useState(() => useUiStore.getState().sessionOpen);
+  useEffect(() => {
+    const done = () => setWhole(true);
+    const unsubscribe = useUiStore.subscribe((ui) => {
+      if (ui.sessionOpen) done();
+    });
+    const timer = setTimeout(done, WHOLE_LIST_AFTER_MS);
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
+  }, []);
+  const [firstBlocks] = useState(() => Math.max(1, blocksToFill(workout.exercises, screenHeight)));
+  const allShown = whole || workout.exercises.length <= firstBlocks;
+  const data = useMemo(() => (allShown ? workout.exercises : workout.exercises.slice(0, firstBlocks)), [allShown, firstBlocks, workout.exercises]);
+  // This list scrolls like any list: the session sheet is dragged by its
+  // header only, never from here. The offset is kept on the UI thread for the
+  // edge the header draws once content is under it.
+  const { listScrollY, discard } = useWorkoutPresentation();
   const onScroll = useAnimatedScrollHandler((e) => {
     listScrollY.set(e.contentOffset.y);
   });
-  const scrollProps = useAnimatedProps(() => ({ scrollEnabled: !sheetDragging.get() }));
   // I-006 item 1: dev-only mount timer around the first paint. Read it in the
   // simulator console (`logger:mount: 123.45ms`); the before/after numbers for
   // this ticket are noted in tickets/I-006-logger-open-performance.md.
@@ -131,8 +166,9 @@ export function LoggerExerciseList({
       cancelLabel: t('workout.abandonDialog.cancel'),
       destructive: true,
     });
-    if (ok === true) await useActiveWorkout.getState().abandon();
-  }, [t]);
+    // The sheet leaves the screen first, then the workout is discarded.
+    if (ok === true) await discard(() => useActiveWorkout.getState().abandon());
+  }, [t, discard]);
   const listFooter = useMemo(
     () => (
       <View style={styles.footer}>
@@ -173,28 +209,23 @@ export function LoggerExerciseList({
   const endInset = keyboardVisible ? panelHeight : insets.bottom + 16;
   return (
     <View style={styles.fill}>
-    <GestureDetector gesture={listGesture}>
     <Animated.FlatList
       ref={listRef}
-      data={workout.exercises}
+      data={data}
       onLayout={(e) => {
         listHeight.current = e.nativeEvent.layout.height;
       }}
       onScroll={onScroll}
       scrollEventThrottle={16}
-      animatedProps={scrollProps}
-      // No rubber band at the top: pulling down there moves the sheet instead.
-      bounces={false}
-      overScrollMode="never"
       keyExtractor={keyExtractor}
       // I-006 item 2: progressive mount for 8–10 exercise routines. No
       // getItemLayout: blocks have variable heights (set counts differ), so a
-      // fixed layout would misplace rows. No FlashList: not in docs/STACK.md
-      // and no new dependency allowed.
-      initialNumToRender={2}
+      // fixed layout would misplace rows.
+      initialNumToRender={Math.max(2, firstBlocks)}
       windowSize={5}
       removeClippedSubviews
-      ListFooterComponent={listFooter}
+      // The end of the list comes with the last block, not before it.
+      ListFooterComponent={allShown ? listFooter : null}
       ListHeaderComponent={
         isEdit ? (
           <Card level={2} style={styles.editBanner}>
@@ -210,7 +241,6 @@ export function LoggerExerciseList({
       onScrollBeginDrag={() => blur()}
       renderItem={renderItem}
     />
-    </GestureDetector>
     {/* The running rest floats over the end of the list: in view wherever the
         list is, above the keyboard when it is up. It takes no room in the
         list, so validating a set never moves the row under the thumb. */}

@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { EQUIPMENT, MEASURE_TYPES, MUSCLES } from '@/domain/enums';
 
-/** GymVisual dataset locales stored in the `i18n` block (H-011): es/it/tr/ru/zh/hi/pl/ko. */
+/** Locales of the `i18n` block (exercises-dataset text, H-011): es/it/tr/ru/zh/hi/pl/ko. */
 export const DATASET_LOCALES = ['es', 'it', 'tr', 'ru', 'zh', 'hi', 'pl', 'ko'] as const;
 export type DatasetLocale = (typeof DATASET_LOCALES)[number];
 
@@ -65,9 +65,9 @@ export const CatalogSourceSchema = z.object({
   steps: z.object({ fr: z.array(z.string()), en: z.array(z.string()) }).nullable().default(null),
   /** frequent mistakes, FR / EN */
   mistakes: z.object({ fr: z.array(z.string()), en: z.array(z.string()) }).nullable().default(null),
-  /** media key (not a URL — spec 15.9); null until GIFs are licensed */
+  /** media key, never a URL (spec 15.9): `wg:<slug>` = bundled illustration, set by the build; null = no picture */
   media: z.string().nullable().default(null),
-  /** GymVisual dataset text, patched into the built catalogue by build-media-map (H-011) */
+  /** exercises-dataset text, merged by build-catalog from `source/i18n-steps.json` (H-011) */
   i18n: DatasetI18nSchema.default({ names: {}, steps: {} }),
 });
 export type CatalogSource = z.infer<typeof CatalogSourceSchema>;
@@ -100,7 +100,7 @@ export interface ExerciseView {
   isCustom: boolean;
   archived: boolean;
   media: string | null;
-  /** GymVisual dataset text (H-011); empty for custom exercises and unmapped rows */
+  /** exercises-dataset text (H-011); empty for custom exercises and rows without translated steps */
   i18n: DatasetI18n;
   q: string;
   qx: string;

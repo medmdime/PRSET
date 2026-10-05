@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Text } from '@/components/ui/Text';
+import { RecordBadge } from '@/components/records/RecordBadge';
 import { db } from '@/db/client';
 import { exerciseHistory } from '@/db/repo/workouts';
 import type { Workout, WorkoutSet } from '@/db/schema';
@@ -124,7 +125,7 @@ export function HistoryTab({ exerciseId, measureType, unit }: { exerciseId: stri
                 >
                   {s.rpe != null ? String(s.rpe) : '—'}
                 </Text>
-                <View style={styles.col}>{s.prFlags && (s.prFlags as unknown as string[]).length > 0 ? <Text>🏆</Text> : null}</View>
+                <View style={styles.colRecord}>{s.prFlags && (s.prFlags as unknown as string[]).length > 0 ? <RecordBadge size={22} /> : null}</View>
               </View>
             ))}
           </Card>
@@ -140,4 +141,5 @@ const styles = StyleSheet.create({
   card: { gap: space.s6 },
   row: { flexDirection: 'row', alignItems: 'center' },
   col: { flex: 1, textAlign: 'left' },
+  colRecord: { flex: 1, alignItems: 'flex-start', justifyContent: 'center' },
 });

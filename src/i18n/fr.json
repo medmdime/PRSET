@@ -609,7 +609,7 @@
         "title": "Pas encore d'historique"
       },
       "notFound": "Exercice introuvable",
-      "mediaCredit": "Médias d'exercices © Gym visual"
+      "mediaCredit": "Illustration : Workout Guide (Bryl Lim) et Everkinetic · CC BY-SA 4.0"
     },
     "charts": {
       "maxWeight": "Poids le plus lourd",
@@ -934,7 +934,10 @@
         "devKit": "Kit UI",
         "devSeed": "Données de démo",
         "devSilhouette": "Silhouette",
-        "mediaAttribution": "Données d'exercices sous licence MIT (exercises-dataset). Médias d'exercices © Gym visual — gymvisual.com.",
+        "mediaAttribution": "Illustrations d'exercices : Workout Guide, de Bryl Lim, d'après les dessins d'Everkinetic. Elles sont sous licence Creative Commons Attribution – Partage dans les mêmes conditions 4.0 (CC BY-SA 4.0). PRSET les a modifiées : recadrées, allégées, et recolorées à l'affichage. Elles restent sous CC BY-SA 4.0, alors que le code de l'app est sous GPL-3.0. Les instructions traduites viennent de exercises-dataset (licence MIT).",
+        "illustrationsSource": "Workout Guide, par Bryl Lim (GitHub)",
+        "illustrationsOrigin": "Everkinetic (GitHub)",
+        "illustrationsLicense": "Texte de la licence CC BY-SA 4.0",
         "devMedia": "Médias"
       },
       "danger": {
@@ -968,7 +971,7 @@
   },
   "support": {
     "title": "Soutenir PRSET",
-    "body": "PRSET est gratuit, sans publicité et open source. Si l'app t'aide, choisis le soutien qui te convient : il paie les licences des GIF, les comptes développeur et le temps de développement.",
+    "body": "PRSET est gratuit, sans publicité et open source. Si l'app t'aide, choisis le soutien qui te convient : il paie les comptes développeur et le temps de développement.",
     "choose": "Choisis ton soutien",
     "small": "Petit soutien",
     "medium": "Soutien moyen",

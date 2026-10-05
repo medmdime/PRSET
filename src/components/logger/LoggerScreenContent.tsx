@@ -35,7 +35,10 @@ const warmedWorkouts = new Set<string>();
 
 // The content of the session sheet (`SessionSheet`): header, exercise list,
 // keyboard and the sheets it owns.
-export function LoggerScreenContent() {
+// Memoised (it takes no props): the sheet around it re-renders when it
+// changes halves, in the middle of its movement, and must not drag the
+// whole session along.
+export const LoggerScreenContent = React.memo(function LoggerScreenContent() {
   const router = useRouter();
   const { t } = useTranslation();
   const locale = useLocale();
@@ -67,7 +70,7 @@ export function LoggerScreenContent() {
   const timerHydrate = useTimer((s) => s.hydrate);
   // I-001: ✕ minimises to the floating mini card (never abandons); the
   // workout stays active in the store and the overlay takes over.
-  const { minimise, progress } = useWorkoutPresentation();
+  const { minimise, progress, discard } = useWorkoutPresentation();
   const onFinish = useFinishWorkout();
   // I-006: stable callback so the memoised list footer keeps its props.
   const handleAddExercise = React.useCallback(() => {
@@ -122,7 +125,7 @@ export function LoggerScreenContent() {
       destructive: true,
     });
     if (ok === true) {
-      useActiveWorkout.getState().cancelEdit();
+      await discard(() => useActiveWorkout.getState().cancelEdit());
     }
   };
 
@@ -163,7 +166,7 @@ export function LoggerScreenContent() {
 
   return (
     <View style={styles.container}>
-      {/* The sheet needs the height of this header: a drag that starts on it always moves the sheet. */}
+      {/* The sheet needs the height of this header: it is the zone the sheet is dragged by. */}
       <View onLayout={(e) => sheetHeaderHeight.set(e.nativeEvent.layout.height)}>
         <LoggerHeader
           title={workout.title}
@@ -214,7 +217,7 @@ export function LoggerScreenContent() {
       <StaleWorkoutSheet ref={staleRef} startedAt={workout.startedAt} />
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: { flex: 1 },

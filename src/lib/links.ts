@@ -19,6 +19,11 @@ const UNIVERSAL_HOSTS = new Set(['prset.app', 'www.prset.app']);
 /** Canonical repo URL (spec 08 S9: source, issues, legal placeholders). */
 export const REPO_URL = 'https://github.com/medmdime/PRSET';
 
+/** Exercise illustrations (assets/exercises): their source, the artwork they derive from, their licence. */
+export const ILLUSTRATIONS_URL = 'https://github.com/bryllim/workout-guide';
+export const ILLUSTRATIONS_ORIGIN_URL = 'https://github.com/everkinetic/data';
+export const ILLUSTRATIONS_LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/';
+
 /** Store pages used as the `expo-store-review` fallback (spec 08 S9). */
 export const STORE_URL_IOS = 'https://apps.apple.com/search?term=PRSET';
 export const STORE_URL_ANDROID = 'https://play.google.com/store/apps/details?id=app.prset.mobile';

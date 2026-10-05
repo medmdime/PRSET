@@ -157,7 +157,7 @@ backup is a plain JSON so a user can download it from a forked app or a script �
 | Social feed, follow, likes, comments, notifications, search users, public profiles (02, 08) | **Out of scope (needs a backend).** Accueil = personal journal: my workouts, streak, PR highlights. Share image + routine file sharing stay. Everything in spec 08 §8.1–8.4, 8.6 is V3. |
 | Free vs Pro limits, paywall (10) | **Everything is free.** No limits on routines, custom exercises, chart periods, measurements, photos. Spec 10's paywall screen is replaced by the **Support screen** (3 one-time levels, Yuka-style). |
 | "Aucune publicité, jamais" (00 §3.6, 10.5) | **Kept as is.** No ads, no tracking, no analytics SDK. |
-| Supabase Storage + CDN for GIFs (15) | GIFs are served from a **static public bucket/CDN of the maintainer** (Cloudflare R2), cached on disk. Until GymVisual media is licensed, `media: null` → silhouette + name (spec 15.6 "shorter card, not an empty state"). |
+| Supabase Storage + CDN for GIFs (15) | **No media server at all** (owner decision 2026-10-05): the exercise pictures are open SVG illustrations (bryllim/workout-guide, CC BY-SA 4.0) bundled in the app — `docs/STACK.md` §2 "Exercise media". An exercise without a fitting drawing has `media: null` → silhouette + name (spec 15.6 "shorter card, not an empty state"). |
 | Exercise catalogue delta sync from Postgres (15.7) | Catalogue updates ship **with app updates** (`catalog.json`). V2: fetch a signed `catalog.vN.json` from the CDN. |
 | Sync tokens in an RLS-protected table (16.6) | Tokens in `expo-secure-store` on the device. |
 | Server-side PR recomputation (14) | `domain/records.ts` on device. |

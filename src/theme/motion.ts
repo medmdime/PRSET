@@ -47,6 +47,19 @@ export function sessionSheetSpring(velocity = 0): WithSpringConfig {
   return { ...SESSION_SHEET_SPRING, velocity, reduceMotion: ReduceMotion.Never };
 }
 
+/** The plain movement that replaces the sheet's spring when the system asks for reduced motion (ms). */
+export const SESSION_SHEET_REDUCED_MS = 200;
+
+/**
+ * How long a discarded session takes to leave the screen (ms): from full it
+ * crosses the whole screen, from the dock only the height of the bar.
+ */
+export function sessionSheetExitMs(fromProgress: number, reduced: boolean): number {
+  'worklet';
+  if (reduced) return SESSION_SHEET_REDUCED_MS;
+  return fromProgress >= 0.5 ? 340 : 240;
+}
+
 /** Pressed-state scale for buttons: 0.97 at pointer-down (spec 11.7 "Réponse instantanée"). */
 export const PRESS_SCALE = 0.97;
 
@@ -54,6 +67,8 @@ export const PRESS_SCALE = 0.97;
 export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 export const EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
 export const EASE_SHEET = Easing.bezier(0.32, 0.72, 0, 1);
+/** A surface that leaves for good: it gathers speed, then lands. Slow enough at the start to be seen going. */
+export const EASE_EXIT = Easing.bezier(0.4, 0, 0.2, 1);
 
 /** Duration tokens in ms: feedback / transitions / large surfaces. */
 export const duration = { fast: 150, base: 250, slow: 400 } as const;

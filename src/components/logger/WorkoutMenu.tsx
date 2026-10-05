@@ -4,7 +4,8 @@
 // sheets are input sheets presented from the menu callbacks.
 //
 // The session is a sheet inside the tabs, not a route (M-020): abandoning or
-// deleting only changes the store — the sheet goes away with the workout.
+// deleting only changes the store — the sheet leaves the screen (`discard`)
+// and goes away with the workout.
 // There is nothing to dismiss, and `router.dismissAll()` from here was an
 // action no navigator handled (or one that popped the tab underneath).
 
@@ -20,6 +21,7 @@ import { useActiveWorkout } from '@/store/active-workout';
 import { showToast } from '@/store/toast';
 import { db } from '@/db/client';
 import { deleteWorkout } from '@/db/repo/workouts';
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { StartTimeSheet } from '@/components/logger/StartTimeSheet';
 import { WorkoutSettingsSheet } from '@/components/logger/WorkoutSettingsSheet';
 import type { SheetHandle } from '@/components/ui/Sheet';
@@ -31,6 +33,7 @@ export function WorkoutMenu() {
   const { c } = useTheme();
   const router = useRouter();
   const abandon = useActiveWorkout((s) => s.abandon);
+  const { discard } = useWorkoutPresentation();
   const mode = useActiveWorkout((s) => s.mode);
   const editWorkoutId = useActiveWorkout((s) => s.editWorkoutId);
   const draft = useActiveWorkout((s) => s.workout);
@@ -75,7 +78,8 @@ export function WorkoutMenu() {
       case 'abandon':
         void (async () => {
           const ok = await confirm({ title: t('workout.abandonDialog.title'), body: t('workout.abandonDialog.body'), confirmLabel: t('workout.abandonDialog.confirm'), cancelLabel: t('workout.abandonDialog.cancel'), destructive: true });
-          if (ok === true) await abandon();
+          // The sheet slides away with the workout still in it; then the store is emptied.
+          if (ok === true) await discard(abandon);
         })();
         break;
     }

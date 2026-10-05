@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { IconCheck } from '@/components/ui/icons';
+import { RecordBadge } from '@/components/records/RecordBadge';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space, withAlpha } from '@/theme/tokens';
 
@@ -16,8 +17,9 @@ const ROWS: MockRow[] = [
 ];
 
 /** Slide-1 mock (board 0.2): a mini set-table card on a 30·flex·54·48·46
- * grid. Rows 1–2 completed (success 8 % tint, green ✓ disc 28), row 2 with
- * the record trophy; row 3 pending (dimmed values, empty 30-pt ring). */
+ * grid. Rows 1–2 completed (success 8 % tint, green ✓ box 30), row 2 with
+ * the record badge beside its previous value; row 3 pending (dimmed values,
+ * empty 30-pt box) — the logger's set row in small. */
 export function IntroMockSetTable() {
   const { c } = useTheme();
   return (
@@ -50,6 +52,7 @@ export function IntroMockSetTable() {
           </View>
           <View style={styles.prevCell}>
             <Text style={[styles.prevText, { color: c.t2 }]}>{row.prev}</Text>
+            {row.record ? <RecordBadge size={16} /> : null}
           </View>
           <View style={[styles.kgCell, styles.field, { backgroundColor: c.s1 }]}>
             <Text style={[styles.fieldText, { color: row.done ? c.t1 : c.t3 }]}>{row.kg}</Text>
@@ -58,7 +61,6 @@ export function IntroMockSetTable() {
             <Text style={[styles.fieldText, { color: row.done ? c.t1 : c.t3 }]}>{row.reps}</Text>
           </View>
           <View style={styles.checkCell}>
-            {row.record ? <Text style={styles.trophy}>🏆</Text> : null}
             {row.done ? (
               <View style={[styles.checkDisc, { backgroundColor: c.success }]}>
                 <IconCheck size={20} color={c.ink} />
@@ -79,7 +81,7 @@ const styles = StyleSheet.create({
   bodyRow: { borderRadius: radius.sm, paddingVertical: 5, paddingHorizontal: 2 },
   header: { fontFamily: fonts.sansBold, fontSize: 9, letterSpacing: 0.54, textTransform: 'uppercase' },
   indexCell: { width: 30, alignItems: 'center', justifyContent: 'center' },
-  prevCell: { flex: 1, justifyContent: 'center' },
+  prevCell: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   kgCell: { width: 54, alignItems: 'center', justifyContent: 'center' },
   repsCell: { width: 48, alignItems: 'center', justifyContent: 'center' },
   checkCell: { width: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: space.s6 },
@@ -88,7 +90,6 @@ const styles = StyleSheet.create({
   prevText: { fontSize: 11, fontVariant: ['tabular-nums'] },
   field: { height: 38, borderRadius: radius.row },
   fieldText: { fontFamily: fonts.sansSemiBold, fontSize: 16, fontVariant: ['tabular-nums'] },
-  checkDisc: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  checkDisc: { width: 30, height: 30, borderRadius: radius.row, alignItems: 'center', justifyContent: 'center' },
   emptyRing: { width: 30, height: 30, borderRadius: radius.row, borderWidth: 1.5 },
-  trophy: { fontSize: 11 },
 });

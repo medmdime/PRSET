@@ -1,76 +1,56 @@
 import { describe, expect, test } from 'bun:test'
-import { ensureCacheBudget, fedbBaseUrl, initials, isFedbKey, mediaFrames, mediaUrl } from './media'
+import { ensureCacheBudget, illustrationSlug, initials, mediaUrl, prefetchMediaKey } from './media'
+
+describe('illustrationSlug', () => {
+  test('wg: keys name a bundled illustration', () => {
+    expect(illustrationSlug('wg:bench-press')).toBe('bench-press')
+    expect(illustrationSlug('wg:t-bar-row')).toBe('t-bar-row')
+  })
+  test('null, blank and malformed keys name none', () => {
+    expect(illustrationSlug(null)).toBeNull()
+    expect(illustrationSlug('')).toBeNull()
+    expect(illustrationSlug('wg:')).toBeNull()
+    expect(illustrationSlug('wg:Bench Press')).toBeNull()
+    expect(illustrationSlug('wg:../secret')).toBeNull()
+    expect(illustrationSlug('bench-press')).toBeNull()
+  })
+  test('user photos and retired key families name none', () => {
+    expect(illustrationSlug('file:///photo.jpg')).toBeNull()
+    expect(illustrationSlug('gv:0128-RJa4tCo')).toBeNull()
+    expect(illustrationSlug('fedb:Barbell_Squat')).toBeNull()
+  })
+})
 
 describe('mediaUrl', () => {
-  test('null key', () => {
+  test('null and blank keys', () => {
     expect(mediaUrl(null)).toBeNull()
-  })
-  test('local uri passthrough', () => {
-    expect(mediaUrl('file:///a.jpg')).toBe('file:///a.jpg')
-    expect(mediaUrl('https://a.com/b.jpg')).toBe('https://a.com/b.jpg')
-  })
-  test('thumb vs gif', () => {
-    expect(mediaUrl('abc', 'thumb')).toBe('https://media.prset.app/exercises/abc-thumb.jpg')
-    expect(mediaUrl('abc', 'gif')).toBe('https://media.prset.app/exercises/abc.gif')
-  })
-  test('gv: keys resolve to the exercises-dataset raw files', () => {
-    expect(mediaUrl('gv:0128-RJa4tCo', 'gif')).toBe(
-      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0128-RJa4tCo.gif',
-    )
-    expect(mediaUrl('gv:0128-RJa4tCo', 'thumb')).toBe(
-      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/0128-RJa4tCo.jpg',
-    )
-  })
-  test('gv: with an empty id', () => {
-    expect(mediaUrl('gv:')).toBeNull()
-  })
-})
-
-describe('mediaUrl robustness (I-007)', () => {
-  test('gv:0001-abcd resolves to the exact raw GitHub files', () => {
-    expect(mediaUrl('gv:0001-abcd', 'gif')).toBe(
-      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/0001-abcd.gif',
-    )
-    expect(mediaUrl('gv:0001-abcd', 'thumb')).toBe(
-      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/0001-abcd.jpg',
-    )
-  })
-  test('unknown keys resolve to null', () => {
-    expect(mediaUrl('xyz:123')).toBeNull()
-    expect(mediaUrl('gv:')).toBeNull()
-    expect(mediaUrl('   ')).toBeNull()
     expect(mediaUrl('')).toBeNull()
+    expect(mediaUrl('   ')).toBeNull()
   })
-  test('gv: keys with spaces are percent-encoded, case is preserved', () => {
-    expect(mediaUrl('gv:Ab C-12', 'gif')).toBe(
-      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/Ab%20C-12.gif',
-    )
-    expect(mediaUrl('gv:Ab C-12', 'thumb')).toBe(
-      'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/Ab%20C-12.jpg',
-    )
+  test('user photos pass through, whatever the kind', () => {
+    expect(mediaUrl('file:///a.jpg')).toBe('file:///a.jpg')
+    expect(mediaUrl('file:///a.jpg', 'thumb')).toBe('file:///a.jpg')
+    expect(mediaUrl('https://a.com/b.jpg')).toBe('https://a.com/b.jpg')
+    expect(mediaUrl('http://a.com/b.jpg', 'thumb')).toBe('http://a.com/b.jpg')
+  })
+  test('bundled illustrations are not URLs', () => {
+    expect(mediaUrl('wg:bench-press')).toBeNull()
+    expect(mediaUrl('wg:bench-press', 'thumb')).toBeNull()
+  })
+  test('no key ever resolves to a remote host of ours: retired and unknown families give null', () => {
+    expect(mediaUrl('gv:0128-RJa4tCo', 'gif')).toBeNull()
+    expect(mediaUrl('gv:0128-RJa4tCo', 'thumb')).toBeNull()
+    expect(mediaUrl('fedb:Barbell_Squat')).toBeNull()
+    expect(mediaUrl('xyz:123')).toBeNull()
+    expect(mediaUrl('abc')).toBeNull()
   })
 })
 
-describe('fedb keys (H-005)', () => {
-  test('isFedbKey', () => {
-    expect(isFedbKey('fedb:Barbell_Squat')).toBe(true)
-    expect(isFedbKey('abc')).toBe(false)
-    expect(isFedbKey(null)).toBe(false)
-  })
-  test('mediaFrames resolves the two frame URLs', () => {
-    expect(mediaFrames('fedb:Barbell_Squat')).toEqual([
-      `${fedbBaseUrl()}/exercises/Barbell_Squat/0.jpg`,
-      `${fedbBaseUrl()}/exercises/Barbell_Squat/1.jpg`,
-    ])
-  })
-  test('mediaFrames null for non-fedb keys', () => {
-    expect(mediaFrames(null)).toBeNull()
-    expect(mediaFrames('abc')).toBeNull()
-    expect(mediaFrames('fedb:')).toBeNull()
-  })
-  test('mediaUrl maps thumb/gif to frame 0/1', () => {
-    expect(mediaUrl('fedb:Barbell_Squat', 'thumb')).toBe(`${fedbBaseUrl()}/exercises/Barbell_Squat/0.jpg`)
-    expect(mediaUrl('fedb:Barbell_Squat', 'gif')).toBe(`${fedbBaseUrl()}/exercises/Barbell_Squat/1.jpg`)
+describe('prefetchMediaKey', () => {
+  test('resolves without fetching for bundled, local and missing media', async () => {
+    await expect(prefetchMediaKey('wg:bench-press', true)).resolves.toBeUndefined()
+    await expect(prefetchMediaKey('file:///a.jpg')).resolves.toBeUndefined()
+    await expect(prefetchMediaKey(null)).resolves.toBeUndefined()
   })
 })
 

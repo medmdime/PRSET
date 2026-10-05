@@ -44,6 +44,8 @@ export const DARK = {
   warm: '#FFAE00', // warm-up (excluded from volume — rule 03.13)
   fail: '#FF5A5F', // failure
   drop: '#7B8FE8', // drop set
+  /** A personal record: the trophy glyph and (thinned with `withAlpha`) the ground of its badge. Owner request 2026-10-05. */
+  record: '#F2C14E',
 
   tabBar: 'rgba(18,18,20,0.9)',
 
@@ -102,6 +104,7 @@ export const LIGHT = {
   warm: '#7A5200',
   fail: '#D91F26',
   drop: '#001666',
+  record: '#8A6100',
 
   tabBar: 'rgba(255,255,255,0.9)',
 

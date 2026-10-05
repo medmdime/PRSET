@@ -5,9 +5,10 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, screenMargin, shadows, space } from '@/theme/tokens';
+import { screenMargin, space } from '@/theme/tokens';
 
-const FADE_PT = 48;
+/** Height over which the page dissolves into the dock's ground. */
+const FADE_PT = space.xl;
 
 interface ExerciseCtaDockProps {
   title: string;
@@ -16,17 +17,21 @@ interface ExerciseCtaDockProps {
 }
 
 /**
- * Floating bottom CTA of the exercise page (I-005): `space.lg` above the
- * bottom safe inset, full width minus the screen margins, pill, raised.
- * A 48-pt fade from transparent to `c.bg` sits under the button so scrolled
- * content dissolves instead of clipping. Touches pass through everywhere
- * except on the button itself.
+ * Bottom action of the exercise page: the kit's primary large `Button` (the
+ * same rounded rectangle as « Démarrer une séance vide » on the Séance tab),
+ * full width inside the screen margins, `space.lg` above the bottom safe
+ * inset (I-005).
+ *
+ * It stands on an opaque `c.bg` ground that runs to the bottom edge, with a
+ * short fade above it, so the page never shows through or around the button
+ * (the tab bar's treatment). Touches pass through everywhere except on the
+ * button itself.
  */
 export function ExerciseCtaDock({ title, accessibilityLabel, onPress }: ExerciseCtaDockProps) {
-  const { c, scheme } = useTheme();
+  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.dock, { bottom: insets.bottom + space.lg }]} pointerEvents="box-none">
+    <View style={styles.dock} pointerEvents="box-none">
       <View style={styles.fade} pointerEvents="none">
         <Svg width="100%" height={FADE_PT}>
           <Defs>
@@ -38,20 +43,15 @@ export function ExerciseCtaDock({ title, accessibilityLabel, onPress }: Exercise
           <Rect x={0} y={0} width="100%" height={FADE_PT} fill="url(#exerciseCtaFade)" />
         </Svg>
       </View>
-      <Button
-        title={title}
-        accessibilityLabel={accessibilityLabel}
-        variant="primary"
-        size="lg"
-        onPress={onPress}
-        style={[styles.cta, scheme === 'dark' ? { boxShadow: shadows.tabDisc } : null]}
-      />
+      <View style={[styles.ground, { backgroundColor: c.bg, paddingBottom: insets.bottom + space.lg }]} pointerEvents="box-none">
+        <Button title={title} accessibilityLabel={accessibilityLabel} variant="primary" size="lg" onPress={onPress} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  dock: { position: 'absolute', left: screenMargin, right: screenMargin, zIndex: 10 },
+  dock: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 10 },
   fade: { height: FADE_PT },
-  cta: { borderRadius: radius.pill },
+  ground: { paddingHorizontal: screenMargin },
 });

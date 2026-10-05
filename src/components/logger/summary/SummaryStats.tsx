@@ -4,11 +4,14 @@ import { useTranslation } from 'react-i18next';
 
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
+import { IconTrophy } from '@/components/ui/icons';
 import { formatChrono, formatWeight, type WeightUnit } from '@/domain/calc';
+import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
 export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durationS: number; volumeKg: number; recordCount: number; unit: WeightUnit }) {
   const { t } = useTranslation();
+  const { c } = useTheme();
   return (
     <Card material="chrome" style={styles.stats}>
       <View style={styles.col}>
@@ -31,9 +34,12 @@ export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durat
         </Text>
       </View>
       <View style={styles.col}>
-        <Text variant="numLg" tabular numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={styles.value}>
-          🏆 {recordCount}
-        </Text>
+        <View style={styles.records}>
+          <IconTrophy size={24} color={c.record} />
+          <Text variant="numLg" tabular numberOfLines={1} style={styles.value}>
+            {recordCount}
+          </Text>
+        </View>
         <Text variant="micro" tone="t3" style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {t('workout.summary.records')}
         </Text>
@@ -46,5 +52,6 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', justifyContent: 'space-around', padding: space.lg, gap: space.sm },
   col: { flex: 1, alignItems: 'center', gap: space.xs },
   value: { textAlign: 'center' },
+  records: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s6 },
   label: { textAlign: 'center' },
 });

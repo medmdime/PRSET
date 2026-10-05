@@ -58,7 +58,7 @@ bun run ios                 # dev build on the simulator (native modules ⇒ not
   in `en.json`. The dictionary is complete up front (`docs/SCREENS.md`): reuse the key the screen spec
   names; `bun test src/i18n` fails when FR/EN diverge.
 - Every screen answers: where am I / where can I go / how do I get out (spec 11.6 wayfinding).
-- No ads, ever. No analytics or tracking SDKs. The only network calls are Drive backup, Strava, RevenueCat and the media CDN.
+- No ads, ever. No analytics or tracking SDKs. The only network calls are Drive backup, Strava and RevenueCat (exercise illustrations are bundled).
 
 ## Git
 

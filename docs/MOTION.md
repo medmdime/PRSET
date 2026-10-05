@@ -20,20 +20,22 @@ How the numbers were obtained: the top edge of a fixed element of the sheet was 
 
 ## 2. The sheet (start, minimise, expand)
 
-One value, `progress` (0 = docked bar, 1 = full), drives everything.
+One value, `progress` (0 = docked bar, 1 = full, and a negative value — `hiddenProgress` — for a sheet that is below the
+screen), drives everything.
 
 | What | Strong (measured) | PRSET target |
 |---|---|---|
 | Sheet movement | pure vertical translation, 1:1 with the finger; no scale, no morph into a floating card | `translateY` only |
-| Start a workout | the sheet leaves from the docked position and rises to rest in ≈ 380 ms (99 % at 350 ms, pixel-settled at 500 ms); **no overshoot** | `SESSION_SHEET_SPRING` (below) |
+| Start a workout | the sheet leaves from the docked position and rises to rest in ≈ 380 ms (99 % at 350 ms, pixel-settled at 500 ms); **no overshoot** | `SESSION_SHEET_SPRING` (below); the sheet starts below the screen (`hiddenProgress`) and rises in one movement, to full — or to the dock when nothing opens it (a workout found at launch). The movement starts once the sheet is mounted and laid out, see §2.2 |
 | Curve | critically damped: remaining distance 36 % at 100 ms, 9 % at 200 ms, 2 % at 300 ms | `withSpring`, damping ratio 1 |
 | Expand from the bar (tap) | same curve; remaining distance shrinks ×0.63 every 33 ms in the tail | same spring |
 | Tab bar | translates down by its own height while the sheet rises, gone after roughly the first third of the travel; returns the same way on minimise | see §2.1 |
 | Backdrop | dim fades in with progress, out on minimise | opacity = progress × scrim alpha |
-| Header content | finish button and timer button fade out towards the bar; the centred title + elapsed fade in | cross-fade on progress (0 → 0.35); the docked title sits at the header title's place, so it holds still |
-| Where the drag starts | anywhere on the header; and on the list when it is scrolled to its top and the finger moves down | pan simultaneous with the list's scroll, active only when `scrollY ≤ 0` |
+| Header content | finish button and timer button fade out towards the bar; the centred title + elapsed fade in | the docked bar is opaque and lies over the header: it fades out on progress (0 → 0.35) and the header shows through. The session content itself is never faded; the docked title sits at the header title's place, so it holds still |
+| Where the drag starts | anywhere on the header; and on the list when it is scrolled to its top and the finger moves down | **the top zone only** (owner, 2026-10-05): the grabber and the session header, or the docked bar (`dragZoneHeight`, the pan's hit area). A drag that starts on the list never moves the sheet: the list scrolls like any list, with its own bounce, and the two gestures have no relation |
 | Release | direction and speed of the finger decide, not the half-way point; the settle starts with the finger's velocity | `projectToAnchor` + spring with `velocity` |
-| Interrupt | touching the sheet mid-flight takes it where it is | cancel the spring in `onBegin` |
+| Interrupt | touching the sheet mid-flight takes it where it is | dragging its top zone mid-flight takes it where it is (the spring is cancelled when the drag is certain, not on touch-down: a tap must not stop the sheet half way) |
+| Discard the workout | — | the sheet slides down to below the screen and fades on the way (`exitOpacity`), 340 ms from full, 240 ms from the dock, `EASE_EXIT`; the workout stays drawn in it and the store is emptied when it has left (`discard()` in `WorkoutPresentationProvider`) |
 
 The spring (implemented in M-020, `SESSION_SHEET_SPRING` in `src/theme/tokens.ts`):
 
@@ -46,7 +48,8 @@ It is given physically on purpose. A critically damped spring leaves `(1 + ωt)�
 with ω = 21 rad/s that is 38 % at 100 ms, 8 % at 200 ms and 1 % at 300 ms — the measured curve. A duration-based
 preset (`{ dampingRatio: 1, duration: 380 }`) was tried first and came out about twice as fast: the animation library
 turns a duration into a much stiffer spring. The release velocity of the finger is passed to the spring, so a flick
-continues instead of restarting from rest. Reduce motion: a 200 ms plain movement, no spring.
+continues instead of restarting from rest. Reduce motion: a 200 ms plain movement, no spring — for the rise, the dock and
+the exit alike.
 
 All the rules of this section are pure functions in `src/domain/session-sheet.ts`, with tests.
 
@@ -66,6 +69,24 @@ activated.
 
 (With the platform's tab bar, M-011 to M-026, the bar could not be moved: the sheet was drawn above it through a clip
 that opened downwards. That is gone.)
+
+### 2.2 Nothing else happens during the movement
+
+Measured on the simulator, frame by frame (2026-10-05). Three things used to break the movement, and the rules that
+replace them:
+
+- **The spring started before the sheet existed.** Starting a workout mounted the sheet and started the spring in the
+  same tick; the first frame of the sheet was drawn more than half way up. Now the provider waits for the sheet's
+  `onLayout`, then for the app to be idle (120 ms at most), and only then starts the spring.
+- **React re-rendered half way.** Which half the sheet was in was React state, flipped at `progress` 0.5 — the fastest
+  moment — and cost several frames. Now who receives touches changes on the UI thread (`contentTakesTouches`,
+  `tabBarTakesTouches`, animated props), and React learns that the sheet is open or docked when it arrives
+  (`arrivedAt`). The session content is memoised.
+- **A long routine mounted while the sheet rose.** The list mounts the blocks that fill the screen; the rest follows
+  when the sheet has arrived.
+
+The content of the sheet is never faded as a whole (no group opacity over the list and its blurred header) except while
+a discarded session leaves.
 
 ## 3. Inside the session
 
@@ -103,7 +124,8 @@ in the centre and one action on the right — but presents it with the platform'
 ## 5. Checklist (ticked by the tickets that implement them)
 
 - [x] §2 sheet translation, spring, backdrop, header cross-fade (M-020)
-- [x] §2 drag from header and from the list at top, velocity release, interruptible (M-020)
+- [x] §2 drag from the top zone only (the list scrolls freely), velocity release, interruptible (M-020, changed 2026-10-05)
+- [x] §2 rise from below the screen, discard exit, no re-render during the movement (§2.2, 2026-10-05)
 - [x] §2.1 tab bar hidden while full (M-020)
 - [ ] §3 validate / un-validate (M-021)
 - [ ] §3 add / delete set (M-021)

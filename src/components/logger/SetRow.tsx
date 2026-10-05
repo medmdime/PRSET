@@ -6,6 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useTranslation } from 'react-i18next';
 import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/community/menu';
 
+import { RecordBadge } from '@/components/records/RecordBadge';
 import { NumberDisplayField } from '@/components/ui/Field';
 import { Text } from '@/components/ui/Text';
 import { IconCheck, IconTrash } from '@/components/ui/icons';
@@ -45,6 +46,11 @@ const swipedAway = new Set<string>();
 
 /** While `present` is 1 the row is not constrained: it takes the height of its content. */
 const UNCONSTRAINED = 10000;
+
+/** Side of the check box: the height of the value cells of the row. */
+const CHECK_SIZE = 40;
+/** The box is 40 pt; with this it answers on 48 pt (the logger's touch target) without reaching into the cell on its left. */
+const CHECK_HIT_SLOP = { top: 4, bottom: 4, left: 4, right: 8 } as const;
 
 /** The record badge pops in once, when the set becomes a record. Built once (layout-animation builders are not cheap). */
 const BADGE_IN = ZoomIn.duration(duration.base).easing(EASE_OUT);
@@ -465,17 +471,24 @@ export const SetRow = React.memo(function SetRow({
             </View>
           </MenuView>
           <Pressable onPress={handlePreviousTap} style={styles.prevCell}>
-            <Text variant="caption" tone="t3" numberOfLines={1}>
+            <Text variant="caption" tone="t3" numberOfLines={1} style={styles.prevText}>
               {previousText}
             </Text>
+            {/* The record mark sits with the value it beat: clear of the check
+                box, and no column moves when it appears. */}
+            {isRecord ? (
+              <Animated.View entering={BADGE_IN}>
+                <RecordBadge size={20} />
+              </Animated.View>
+            ) : null}
           </Pressable>
           {renderFields()}
           {showRpe ? (
             <NumberDisplayField value={rpeVal} placeholder={rpePlace ?? undefined} focused={isFocused('rpe')} onPress={() => onFocus(setId, 'rpe')} width={44} flat={completed} />
           ) : null}
-          {/* K-007: ✓ is 36 pt inside a 40-pt cell (board grid tightened to
-              fit 393 pt); the PR flag is an absolute corner so nothing
-              renders past the card padding. */}
+          {/* The check is a box of the kit, the same height, radius and
+              hairline as the value cells beside it; it fills with `success`
+              when the set is validated. */}
           <View style={styles.checkCell}>
             <Pressable
               accessibilityRole="button"
@@ -486,22 +499,15 @@ export const SetRow = React.memo(function SetRow({
               onPressIn={handlePressIn}
               onPress={handlePress}
               onPressOut={handlePressOut}
-              hitSlop={10}
+              hitSlop={CHECK_HIT_SLOP}
             >
-              <Animated.View style={[styles.check, { borderColor: c.line }, animatedCheck]}>
-                <IconCheck size={16} color={c.t1} />
+              <Animated.View style={[styles.check, { borderColor: c.line, backgroundColor: c.s2 }, animatedCheck]}>
+                <IconCheck size={18} color={c.t3} />
                 <Animated.View style={[styles.checkFill, { backgroundColor: c.success }, animatedCheckFill]}>
-                  <IconCheck size={16} color={c.ink} />
+                  <IconCheck size={18} color={c.ink} />
                 </Animated.View>
               </Animated.View>
             </Pressable>
-            {isRecord ? (
-              <Animated.View entering={BADGE_IN} style={[styles.badge, { backgroundColor: c.primary }]}>
-                <Text variant="caption" tone="ink">
-                  🏆
-                </Text>
-              </Animated.View>
-            ) : null}
           </View>
         </Animated.View>
       </GestureDetector>
@@ -534,10 +540,20 @@ const styles = StyleSheet.create({
   // K-007: PRÉCÉDENT is the flexible column — it takes whatever the fixed
   // columns leave of the measured row width (one Yoga pass, no JS remeasure),
   // so the ✓ never leaves the card on a 393-pt phone.
-  prevCell: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  check: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  // Covers the ring, border included, when the set is validated.
-  checkFill: { position: 'absolute', top: -1.5, left: -1.5, right: -1.5, bottom: -1.5, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  checkCell: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: 0, right: 0, width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  prevCell: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs },
+  prevText: { flexShrink: 1 },
+  // Same box as a value cell (`NumberDisplayField`: 40 high, `radius.md`, `s2` + hairline).
+  check: { width: CHECK_SIZE, height: CHECK_SIZE, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  // Covers the box, hairline included, when the set is validated.
+  checkFill: {
+    position: 'absolute',
+    top: -StyleSheet.hairlineWidth,
+    left: -StyleSheet.hairlineWidth,
+    right: -StyleSheet.hairlineWidth,
+    bottom: -StyleSheet.hairlineWidth,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkCell: { width: CHECK_SIZE, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

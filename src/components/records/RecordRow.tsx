@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
+import { RecordBadge } from '@/components/records/RecordBadge';
 import { PressableScale } from '@/components/ui/PressableScale';
 import type { PersonalRecord } from '@/db/schema';
 import { formatWeight } from '@/domain/calc';
 import { useLocale } from '@/lib/locale';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 
 import { formatRecordDelta, formatRecordValue } from './format';
 
@@ -43,11 +44,7 @@ export function RecordRow({ record, exerciseName, onPress }: Props) {
       onPress={onPress}
       style={[styles.row, { borderBottomColor: c.line }]}
     >
-      <View style={[styles.pill, { backgroundColor: c.primary }]}>
-        <Text variant="bodySm" tone="ink">
-          🏆
-        </Text>
-      </View>
+      <RecordBadge size={32} />
       <View style={styles.main}>
         <Text variant="headline" numberOfLines={1}>
           {exerciseName}
@@ -85,13 +82,6 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingVertical: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  pill: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   main: { flex: 1, gap: space.xxs },
   right: { alignItems: 'flex-end', gap: space.xxs },

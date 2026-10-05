@@ -47,3 +47,4 @@ Switch the media source to https://github.com/hasaneyldrm/exercises-dataset (MIT
 - // TODO(visual): on device, check a `gv:` row plays the GIF on thumbnail tap, the exercise
   header loops it centred on the veil, and it stays still under reduceMotion (verified by
   typecheck/lint/tests only — `bun run check`: tsc + eslint 0 warnings, 629 pass / 0 fail).
+- Superseded 2026-10-05 (M-035, owner decision): the remote `gv:` / `fedb:` media and their URL resolver were removed. Exercise pictures are now bundled SVG illustrations (bryllim/workout-guide, CC BY-SA 4.0), keys `wg:<slug>` — see `docs/STACK.md` §2 "Exercise media". The translated steps of H-011 are kept in `src/catalog/source/i18n-steps.json`.

@@ -15,3 +15,10 @@ declare module '*.jpg' {
   const source: number;
   export default source;
 }
+
+// Exercise illustrations (assets/exercises, CC BY-SA 4.0): bundled by Metro as
+// numeric asset ids, drawn and tinted by expo-image.
+declare module '*.svg' {
+  const source: number;
+  export default source;
+}

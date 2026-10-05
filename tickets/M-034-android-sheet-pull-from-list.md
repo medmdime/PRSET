@@ -35,3 +35,10 @@ the touch slop, whether or not it can scroll, and that cancels the pan.
 - [ ] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
+
+- 2026-10-05 — **Superseded, not implemented.** The owner asked for the opposite on both platforms: the sheet is dragged
+  by its top zone only (grabber + header, or the docked bar) and a drag that starts on the list never moves it. The pan
+  now has that zone as its hit area and no relation with the list's scroll (`SessionSheet.tsx`, `dragZoneHeight`;
+  `listDragMovesSheet` and the `Gesture.Native()` around the list are gone), so what this ticket describes as the
+  Android defect is now the intended behaviour everywhere. See `docs/MOTION.md` §2. Checked on the iOS simulator only;
+  Android was not run for this change.

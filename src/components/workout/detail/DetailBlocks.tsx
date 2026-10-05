@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
 import { SyncedImage } from '@/components/ui/SyncedImage'
 import { Text } from '@/components/ui/Text'
-import { IconChevronRight } from '@/components/ui/icons'
+import { IconChevronRight, IconTrophy } from '@/components/ui/icons'
+import { RecordBadge } from '@/components/records/RecordBadge'
 import { Silhouette } from '@/components/silhouette/Silhouette'
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb'
 import { db } from '@/db/client'
@@ -123,9 +124,12 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
           </Text>
         </View>
         <View style={styles.stat}>
-          <Text variant="numLg" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-            🏆 {workout.prCount}
-          </Text>
+          <View style={styles.statRecords}>
+            <IconTrophy size={22} color={c.record} />
+            <Text variant="numLg" align="center" numberOfLines={1}>
+              {workout.prCount}
+            </Text>
+          </View>
           <Text variant="micro" tone="t3" align="center" numberOfLines={1}>
             {t('workout.summary.records')}
           </Text>
@@ -243,7 +247,7 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
                 <Text variant="caption" tabular tone="t3" numberOfLines={1} style={styles.colRpe}>
                   {s.rpe != null ? String(s.rpe) : '—'}
                 </Text>
-                <View style={styles.colTrophy}>{s.prFlags && (s.prFlags as unknown as string[]).length > 0 ? <Text>🏆</Text> : null}</View>
+                <View style={styles.colTrophy}>{s.prFlags && (s.prFlags as unknown as string[]).length > 0 ? <RecordBadge size={22} /> : null}</View>
               </View>
             ))}
           </Card>
@@ -257,6 +261,7 @@ const styles = StyleSheet.create({
   container: { gap: space.md },
   stats: { flexDirection: 'row', justifyContent: 'space-around', gap: space.sm },
   stat: { flex: 1, alignItems: 'stretch', gap: space.xs },
+  statRecords: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs },
   muscles: { gap: space.sm },
   description: { gap: space.xs },
   exercise: { gap: space.sm },

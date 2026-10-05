@@ -43,15 +43,34 @@ export function installedLicense(root: string, name: string): string | null {
   }
 }
 
+/**
+ * Bundled content that is not an npm dependency: the exercise illustrations
+ * (assets/exercises — see ATTRIBUTION.md there; PRSET's changes are stated in
+ * the licences screen and in the README) and the translated instructions.
+ * Names only: the sentence around them is translated (`about.mediaAttribution`).
+ */
+export const CONTENT_ROWS: LicenseRow[] = [
+  {
+    name: 'Workout Guide (Bryl Lim)',
+    version: 'github.com/bryllim/workout-guide',
+    license: 'CC BY-SA 4.0',
+  },
+  {
+    name: 'Everkinetic',
+    version: 'github.com/everkinetic/data',
+    license: 'CC BY-SA 4.0',
+  },
+  {
+    name: 'exercises-dataset',
+    version: 'github.com/hasaneyldrm/exercises-dataset',
+    license: 'MIT',
+  },
+];
+
 if (import.meta.main) {
   const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { dependencies?: Record<string, string> };
   const rows = toLicenseRows(manifest.dependencies ?? {}, (name) => installedLicense(ROOT, name));
-  // H-005: the exercise photos are public domain (not a dependency).
-  rows.push({
-    name: 'free-exercise-db',
-    version: 'github:yuhonas/free-exercise-db#main',
-    license: 'Unlicense (public domain), photos of the exercise catalogue',
-  });
+  rows.push(...CONTENT_ROWS);
   rows.sort((a, b) => a.name.localeCompare(b.name));
   mkdirSync(join(ROOT, 'src/data'), { recursive: true });
   writeFileSync(OUT, `${JSON.stringify(rows, null, 2)}\n`);

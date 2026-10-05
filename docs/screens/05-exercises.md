@@ -8,7 +8,8 @@
 >
 > Shared rules: the list is the unified index (catalogue ∪ custom, `buildIndex` + `searchIndex`);
 > a custom exercise ranks before a catalogue homonym and wears the "Perso" badge. Media: thumbnail
-> 40 pt from `mediaUrl(key)` (T-045) or the placeholder tile (initials on `c.s2`). No limits on
+> on the `c.s2` tile — the bundled line illustration tinted `c.t1` (`wg:` key, `ExerciseThumb`), the user's
+> photo for a custom exercise, or the initials. No limits on
 > custom exercises, no locked chart periods (everything is free).
 
 ---
@@ -47,7 +48,7 @@
 | Filters | Chip | Muscle (exercises.filters.muscle) · Matériel (exercises.filters.equipment) | open Filter sheet (below); filled when ≥ 1 selected, label becomes "Muscle · 2" (exercises.filters.withCount) | — |
 | Filters | SegmentedControl | A→Z (exercises.sort.alpha) · Fréquents (exercises.sort.frequent) · Récents (exercises.sort.recent) | sort using `usageStats()`; persisted in MMKV `exercises.sort` | default A→Z |
 | Filters | Active chips row | `{{label}} ✕` | remove one filter; "Tout effacer" (exercises.filters.clearAll) at the end | hidden when none |
-| List | Row h 64 | name · `{{muscle}} · {{equipment}}` (muscles.*, equipment.*) | tap → `/exercise/[id]`; tap on thumbnail plays the GIF in place (spec 05.1) | Perso badge (exercises.custom); archived customs not listed |
+| List | Row h 64 | name · `{{muscle}} · {{equipment}}` (muscles.*, equipment.*) | tap → `/exercise/[id]`; tap on thumbnail plays the three frames of the illustration once, in place (spec 05.1) | Perso badge (exercises.custom); archived customs not listed |
 | List | Section header (A→Z only) | letter | sticky | — |
 
 **Filter sheet** (`ExerciseFilterSheet`, snap '70%'): title "Muscles" (exercises.filters.muscleTitle) /

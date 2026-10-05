@@ -27,7 +27,7 @@ a session without motion, and a finish flow that opened several summaries or not
 - [x] « Séance passée » sheet opens (simulator, from the calendar); kit sheets are opaque on iOS too.
 - [x] Screen margin 20 → 16.
 - [ ] Android pass of all of the above (not run).
-- [ ] Exercise media without a white background (needs an owner decision on the dataset and its licence, see Notes).
+- [x] Exercise media without a white background (owner decision 2026-10-05: workout-guide SVG illustrations, see Notes).
 - [ ] Exercise blocks add / remove / reorder motion (M-022, not started).
 - [x] `bun run check` passes with 0 warnings.
 
@@ -45,4 +45,22 @@ a session without motion, and a finish flow that opened several summaries or not
 - Media: the current GIFs are Gym Visual's, hot-linked from a third-party repository; their terms forbid redistribution
   and PRSET holds no licence. Candidates: RepDB Standard (paid, transparent animated WebP, private CDN only) or
   open-exercise-illustrations (CC0, dark background, two poses). Removing the white offline was tried: holes and halos.
+- Media, decided 2026-10-05: the Gym Visual hot-link is gone. The pictures are the open SVG set bryllim/workout-guide
+  (CC BY-SA 4.0, poses from Everkinetic), bundled in `assets/exercises` (175 drawings × 3 frames, 6.5 MB, cropped and
+  optimised by `scripts/build-media-map.ts`, now the first step of `catalog:build`) and drawn by expo-image with
+  `tintColor={c.t1}` on the `s2` / `s1` veils — transparent line art, no white tile, dark and light. 215 / 310 exercises
+  are illustrated: the match is strict (same movement and equipment, `source/media-overrides.json` for the reviewed
+  cases); the other 95 show the silhouette / initials rather than a wrong picture. Header: frames 1 → 2 → 3 → 2 loop on
+  the UI thread, static with reduce motion. Credits: README, `assets/exercises/ATTRIBUTION.md`, licences screen, About tab.
+  Verified in code and by rendering every bundled drawing to a contact sheet, not on a device.
+  // TODO(visual): thumbnail legibility at 40–44 pt (thin lines), the header loop (frame 2 is drawn with a thicker
+  line than frames 1 and 3 upstream), light theme, and an Android release build (SVG assets land in `res/raw`).
 - Animation guidance: Software Mansion's agent skill (`software-mansion-labs/skills`, react-native-best-practices).
+- Second pass (owner, same day): exercise art is now the bundled workout-guide SVGs (Bryl Lim, after Everkinetic,
+  CC BY-SA 4.0; 215 / 310 mapped, the rest fall back to the silhouette), credited in the README, the licences screen and
+  under each illustrated exercise. Session sheet: dragged from its top zone only, the list is a plain scroll view; it
+  rises from below the screen after layout and slides away on discard. Set check is a rounded box like the cells; the
+  record mark is the kit trophy in a `record` token (gold — contradicts H-002 "no warm accent", owner to confirm);
+  rest ±15 s write the state before rescheduling the notification; the exercise page CTA is the kit button.
+  Seen on the iOS simulator: list and page art, check boxes, rest banner and +15, list scroll, discard.
+  // TODO(visual): record badge on a validated row, thumbnail legibility at 40 pt, frame 2 line weight in the loop.

@@ -13,7 +13,7 @@ import {radius, space} from '@/theme/tokens';
 
 export function InProgressCard() {
   const { t } = useTranslation();
-  const { present } = useWorkoutPresentation();
+  const { present, discard } = useWorkoutPresentation();
   const { c } = useTheme();
   const workout = useActiveWorkout((s) => s.workout);
   const abandon = useActiveWorkout((s) => s.abandon);
@@ -35,7 +35,8 @@ export function InProgressCard() {
           variant="ghost"
           onPress={async () => {
             const ok = await confirm({ title: t('workout.abandonDialog.title'), body: t('workout.abandonDialog.body'), confirmLabel: t('workout.abandonDialog.confirm'), cancelLabel: t('workout.abandonDialog.cancel'), destructive: true });
-            if (ok) await abandon();
+            // The docked bar sinks away first, then the workout is discarded.
+            if (ok) await discard(abandon);
           }}
         />
       </View>

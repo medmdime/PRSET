@@ -21,8 +21,8 @@ dialogues, états vides, bandeau hors ligne, erreurs).
        Soutenir PRSET (type.h, t1, centred)
   PRSET est gratuit, sans publicité et open source. Si
   l'app t'aide, choisis le soutien qui te convient : il
-  paie les licences des GIF, les comptes développeur et
-  le temps de développement. (bodySm t2, centred, 65 ch)
+  paie les comptes développeur et le temps de
+  développement. (bodySm t2, centred, 65 ch)
 ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
    CHOISIS TON SOUTIEN (micro t3, 24 top)
 ┌──────────┐ ┌──────────┐ ┌──────────┐   3 cards, gap 8, h 120, r16, lvl1 ; selected = border 2 c.edge

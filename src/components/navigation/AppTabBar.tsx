@@ -1,12 +1,12 @@
 import type { Tabs } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
-import { tabBarOffset } from '@/domain/session-sheet';
+import { tabBarOffset, tabBarTakesTouches } from '@/domain/session-sheet';
 import { haptics } from '@/lib/haptics';
 import { useUiStore } from '@/store/ui';
 import { ids } from '@/testing/ids';
@@ -58,16 +58,20 @@ export function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
   const { progress } = useWorkoutPresentation();
   // A workout is in progress: the docked session bar sits on this bar.
   const underSession = useUiStore((s) => s.bannerHeight > 0);
-  // The sheet is open: the bar is off screen, and must not be reachable either.
+  // The sheet is open: the bar is off screen, and must not be reachable by
+  // assistive technologies either. (React learns it when the sheet arrives.)
   const covered = useUiStore((s) => s.sessionOpen);
   const height = TAB_BAR_HEIGHT + insets.bottom;
   const solid = underSession || a11y.reduceTransparency;
 
+  // Touches follow the bar itself, on the UI thread: it answers as soon as it
+  // is back, without waiting for the sheet to come to rest.
+  const touch = useAnimatedProps(() => ({ pointerEvents: tabBarTakesTouches(progress.get()) ? ('box-none' as const) : ('none' as const) }));
   const slide = useAnimatedStyle(() => ({ transform: [{ translateY: tabBarOffset(progress.get(), height + FADE_ABOVE) }] }));
 
   return (
     <Animated.View
-      pointerEvents={covered ? 'none' : 'box-none'}
+      animatedProps={touch}
       accessibilityElementsHidden={covered}
       importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
       style={[styles.container, { height, backgroundColor: solid ? tabBarSolidColor(c) : 'transparent', borderTopColor: 'transparent' }, slide]}

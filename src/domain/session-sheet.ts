@@ -71,16 +71,76 @@ export function tabBarOffset(progress: number, distance: number): number {
   return distance * clamp01(progress / TAB_BAR_GONE_AT);
 }
 
-/** Opacity of the docked label (title and elapsed time): 1 docked, 0 from `HEADER_FADE_END` on. */
+/** Whether the tab bar can be touched: as long as some of it is on screen. */
+export function tabBarTakesTouches(progress: number): boolean {
+  'worklet';
+  return progress < TAB_BAR_GONE_AT;
+}
+
+/**
+ * Opacity of the docked bar (title and elapsed time), which lies over the
+ * session header: 1 docked, 0 from `HEADER_FADE_END` on. It is opaque, so as
+ * it fades the header under it shows through — a cross-fade with no dip, and
+ * the session content itself never has to be faded.
+ */
 export function dockedOpacity(progress: number): number {
   'worklet';
   return 1 - clamp01(progress / HEADER_FADE_END);
 }
 
-/** Opacity of the session content and its header: the mirror of `dockedOpacity`. */
-export function contentOpacity(progress: number): number {
+/**
+ * Where the sheet is when it is not on screen at all: below the docked
+ * position by the docked bar and the tab bar, so its top edge is at the
+ * bottom of the window. A workout that starts rises from there; a workout
+ * that is discarded sinks to there. Negative: `progress` 0 is docked.
+ */
+export function hiddenProgress(g: SessionSheetGeometry): number {
   'worklet';
-  return clamp01(progress / HEADER_FADE_END);
+  return -(SESSION_BAR_HEIGHT + g.tabBarHeight) / sheetTravel(g);
+}
+
+/**
+ * Opacity of the whole sheet while it leaves (a discarded workout): it fades
+ * as it sinks, from 1 where the exit began (`from`) to 0 at `hidden`.
+ */
+export function exitOpacity(progress: number, from: number, hidden: number): number {
+  'worklet';
+  if (from <= hidden) return 0;
+  return clamp01((progress - hidden) / (from - hidden));
+}
+
+/** How close to an end the sheet has to be to count as arrived there. */
+const ARRIVED_WITHIN = 0.005;
+
+/**
+ * Which end the sheet has arrived at: 1 = full, 0 = docked (or below), and
+ * `null` while it is on its way. What React has to know about the sheet
+ * (what is hidden from assistive technologies, the keyboard to put away)
+ * changes on arrival only, so that nothing re-renders in the middle of the
+ * movement. Who receives touches is decided separately, half way
+ * (`takesTouches`), on the UI thread.
+ */
+export function arrivedAt(progress: number): 0 | 1 | null {
+  'worklet';
+  if (progress >= 1 - ARRIVED_WITHIN) return 1;
+  if (progress <= ARRIVED_WITHIN) return 0;
+  return null;
+}
+
+/** Whether the session content receives touches (true) or the docked bar does (false). */
+export function contentTakesTouches(progress: number): boolean {
+  'worklet';
+  return progress >= 0.5;
+}
+
+/**
+ * Height of the zone, from the top edge of the sheet, where a drag moves the
+ * sheet: the grabber and the session header, and never less than the docked
+ * bar. A drag that starts anywhere below belongs to the list.
+ */
+export function dragZoneHeight(headerHeight: number): number {
+  'worklet';
+  return Math.max(SESSION_BAR_HEIGHT, headerHeight);
 }
 
 /**
@@ -111,16 +171,4 @@ export function releaseTarget(progress: number, velocityY: number, travel: numbe
   'worklet';
   const projected = progress + velocityInProgress(velocityY, travel) * PROJECTION_TIME_S;
   return projected >= 0.5 ? 1 : 0;
-}
-
-/**
- * Whether a drag that began on the list should move the sheet instead of
- * scrolling the list. Only when the sheet is full and at rest does the list
- * get a say: it keeps the touch unless it is scrolled to its top and the
- * finger moves down. A sheet that is anywhere else always follows the finger.
- */
-export function listDragMovesSheet(startProgress: number, scrollY: number, translationY: number): boolean {
-  'worklet';
-  if (startProgress < 1) return true;
-  return scrollY <= 0 && translationY > 0;
 }

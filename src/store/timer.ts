@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { create } from 'zustand';
 
 import { db } from '@/db/client';
 import { getExercisePrefs, listCustomExercises } from '@/db/repo/exercises';
 import { resolveExercise } from '@/catalog/index';
 import { resolveRestDuration } from '@/domain/rest-duration';
+import { adjustRest, remainingSeconds } from '@/domain/timer-ring';
 import i18n from '@/i18n';
 import { kv, kvGetJSON, kvSetJSON } from '@/lib/mmkv';
 import { registerWipeHook } from '@/lib/wipe-hooks';
@@ -80,6 +81,62 @@ function notificationBody(exerciseName: string, setNumber: number): string {
   return i18n.t('workout.timer.notificationBody', { exercise: exerciseName, n: setNumber });
 }
 
+/** Last exercise name resolved for a notification: ±15 s on the same rest does not query it again. */
+let nameCache: { exerciseId: string; name: string } | null = null;
+
+function timerExerciseName(exerciseId: string): string {
+  if (nameCache?.exerciseId !== exerciseId) nameCache = { exerciseId, name: resolveTimerExerciseName(exerciseId) };
+  return nameCache.name;
+}
+
+/** The end-of-rest notification the system holds right now, and the rest it was scheduled for. */
+let held: { id: string | null; endsAt: number; startedAt: number } | null = null;
+let notificationQueue: Promise<void> = Promise.resolve();
+
+/**
+ * Brings the system notification in line with the store: cancels the one held
+ * and schedules one for the current end time. Always called AFTER the state
+ * has changed, never before — the interface does not wait for it.
+ *
+ * The calls run one after the other, and each reads the store when its turn
+ * comes: five quick taps on +15 s cancel and schedule once, for the last end time.
+ */
+function syncEndNotification(): Promise<void> {
+  notificationQueue = notificationQueue.then(async () => {
+    const active = useTimer.getState().active;
+    if (held && active && held.endsAt === active.endsAt && held.startedAt === active.startedAt) return;
+    const previous = held?.id ?? null;
+    held = null;
+    if (previous) await cancel(previous);
+    if (!active) return;
+    const settings = getSettings();
+    // G-068: a native-module failure (e.g. the RN PushNotificationIOS getter
+    // throwing inside metroRequire) must never take the logger down — the
+    // in-app timer runs on without the system notification.
+    let id: string | null = null;
+    try {
+      id = await scheduleTimerEnd({
+        fireAt: active.endsAt,
+        title: i18n.t('workout.timer.notificationTitle'),
+        body: notificationBody(timerExerciseName(active.exerciseId), active.setNumber),
+        sound: settings.timerSound,
+        vibrate: settings.timerVibration,
+      });
+    } catch {
+      id = null;
+    }
+    held = { id, endsAt: active.endsAt, startedAt: active.startedAt };
+    // Still the same rest (moved or not): it remembers the notification that is scheduled for it.
+    const current = useTimer.getState().active;
+    if (current && current.startedAt === active.startedAt && current.notifId !== id) {
+      const next: TimerActive = { ...current, notifId: id };
+      save(next);
+      useTimer.setState({ active: next });
+    }
+  });
+  return notificationQueue;
+}
+
 export const useTimer = create<TimerState>((set, get) => ({
   active: load(),
   hydrate: () => {
@@ -90,76 +147,47 @@ export const useTimer = create<TimerState>((set, get) => ({
     }
     if (active.endsAt <= Date.now()) {
       if (active.notifId) void cancel(active.notifId);
+      held = null;
       save(null);
       set({ active: null });
       return;
     }
+    // The notification of a previous launch is still scheduled: it is the one held.
+    if (!held && active.notifId) held = { id: active.notifId, endsAt: active.endsAt, startedAt: active.startedAt };
     set({ active });
+    // Killed before its notification was scheduled: schedule it now.
+    if (!held) void syncEndNotification();
   },
   start: async ({ workoutExerciseId, exerciseId, setNumber, totalS, exerciseName }) => {
     // Past mode (T-055, spec 03.12): rest timer disabled, like edit mode.
     if (useActiveWorkout.getState().mode !== 'live') return;
-    const { active } = get();
-    if (active?.notifId) await cancel(active.notifId);
     const now = Date.now();
-    const endsAt = now + totalS * 1000;
-    const settings = getSettings();
-    const name = exerciseName ?? resolveTimerExerciseName(exerciseId);
-    // G-068: a native-module failure (e.g. the RN PushNotificationIOS getter
-    // throwing inside metroRequire) must never take the logger down — the
-    // in-app timer runs on without the system notification.
-    let notifId: string | null = null;
-    try {
-      notifId = await scheduleTimerEnd({
-        fireAt: endsAt,
-        title: i18n.t('workout.timer.notificationTitle'),
-        body: notificationBody(name, setNumber),
-        sound: settings.timerSound,
-        vibrate: settings.timerVibration,
-      });
-    } catch {
-      notifId = null;
-    }
-    const next: TimerActive = { endsAt, totalS, workoutExerciseId, exerciseId, setNumber, notifId, startedAt: now };
+    // The state first, on the tick of the press: the banner is there on the
+    // next frame. The system notification follows (`syncEndNotification`).
+    const next: TimerActive = { endsAt: now + totalS * 1000, totalS, workoutExerciseId, exerciseId, setNumber, notifId: null, startedAt: now };
+    if (exerciseName) nameCache = { exerciseId, name: exerciseName };
     save(next);
     set({ active: next });
+    await syncEndNotification();
   },
   adjust: async (deltaS) => {
     const { active } = get();
     if (!active) return;
-    const now = Date.now();
-    const remaining = (active.endsAt - now) / 1000;
-    // Spec 13.5: never below 15 s.
-    const newRemaining = Math.max(15, Math.min(600, remaining + deltaS));
-    const elapsed = active.totalS - remaining;
-    const newTotal = Math.max(15, Math.min(600, elapsed + newRemaining));
-    const endsAt = now + newRemaining * 1000;
-    if (active.notifId) await cancel(active.notifId);
-    const settings = getSettings();
-    const exerciseName = resolveTimerExerciseName(active.exerciseId);
-    // G-068: same guard as start() — adjusting never throws.
-    let notifId: string | null = null;
-    try {
-      notifId = await scheduleTimerEnd({
-        fireAt: endsAt,
-        title: i18n.t('workout.timer.notificationTitle'),
-        body: notificationBody(exerciseName, active.setNumber),
-        sound: settings.timerSound,
-        vibrate: settings.timerVibration,
-      });
-    } catch {
-      notifId = null;
-    }
-    const next: TimerActive = { ...active, endsAt, totalS: newTotal, notifId };
+    // Pure and synchronous (`adjustRest`): label and ring move on the frame of
+    // the press. Re-scheduling the notification is two native round trips and
+    // must not stand between the press and the state.
+    const moved = adjustRest(active, deltaS, Date.now());
+    if (moved === active) return;
+    const next: TimerActive = { ...active, endsAt: moved.endsAt, totalS: moved.totalS };
     save(next);
     set({ active: next });
+    await syncEndNotification();
   },
   skip: async () => {
-    const { active } = get();
-    if (!active) return;
-    if (active.notifId) await cancel(active.notifId);
+    if (!get().active) return;
     save(null);
     set({ active: null });
+    await syncEndNotification();
   },
   onSetCompleted: async (workoutExerciseId, setNumber) => {
     const settings = getSettings();
@@ -188,28 +216,41 @@ export const useTimer = create<TimerState>((set, get) => ({
     await get().start({ workoutExerciseId, exerciseId: we.exerciseId, setNumber, totalS, exerciseName: resolveTimerExerciseName(we.exerciseId) });
   },
   onEnded: async () => {
-    const { active } = get();
-    if (!active) return;
-    if (active.notifId) await cancel(active.notifId);
+    if (!get().active) return;
     save(null);
     set({ active: null });
+    await syncEndNotification();
   },
 }));
 
+/**
+ * Seconds left on the running rest (null when none), for a label.
+ *
+ * Read from `endsAt`, never counted: the value is recomputed the moment the
+ * timer changes (±15 s shows at once, not at the next tick), and the wake-ups
+ * are aligned on the changes of the displayed second. Only the component that
+ * calls this re-renders, once per second.
+ */
 export function useTimerRemaining(): number | null {
-  const active = useTimer((s) => s.active);
-  // From `endsAt`, so a banner mounted mid-rest does not show the full duration for a second.
-  const [remaining, setRemaining] = useState<number | null>(() => (active ? Math.max(0, Math.ceil((active.endsAt - Date.now()) / 1000)) : null));
-  useEffect(() => {
-    if (!active) return;
-    // G-057: the display is second-granular — tick once per second, no sub-second re-render.
-    const id = setInterval(() => {
-      setRemaining(Math.max(0, Math.ceil((active.endsAt - Date.now()) / 1000)));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [active]);
-  if (!active) return null;
-  return remaining;
+  const endsAt = useTimer((s) => s.active?.endsAt ?? null);
+  const [shown, setShown] = useState<{ endsAt: number; remaining: number } | null>(() =>
+    endsAt == null ? null : { endsAt, remaining: remainingSeconds(endsAt, Date.now()) },
+  );
+  // Layout effect: a change of `endsAt` is on screen in the same frame as the press that caused it.
+  useLayoutEffect(() => {
+    if (endsAt == null) return;
+    let id: ReturnType<typeof setTimeout> | undefined;
+    const show = () => {
+      const left = endsAt - Date.now();
+      setShown({ endsAt, remaining: remainingSeconds(endsAt, Date.now()) });
+      // Next wake-up when the displayed second changes (a timer that is due while the app was away fires on return).
+      if (left > 0) id = setTimeout(show, left % 1000 || 1000);
+    };
+    show();
+    return () => clearTimeout(id);
+  }, [endsAt]);
+  // Between a change of `endsAt` and the layout effect above, `shown` is one render old; that render is never painted.
+  return endsAt == null || !shown ? null : shown.remaining;
 }
 
 // H-022: « Effacer mes données » ends a running rest timer with its row.

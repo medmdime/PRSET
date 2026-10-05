@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { Silhouette } from '@/components/silhouette/Silhouette';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
+import { illustrationSlug } from '@/lib/media';
 import { getCatalogExercise, localizedSteps } from '@/catalog/index';
 import type { CatalogExercise, ExerciseView } from '@/catalog/types';
 import type { Muscle } from '@/domain/enums';
@@ -98,7 +99,8 @@ export function AboutTab({ view, raw, hasMedia }: { view: ExerciseView; raw: Cat
           {t('exercises.page.defaultBar', { kg: view.barKg })}
         </Text>
       ) : null}
-      {hasMedia ? (
+      {/* Credit of the bundled illustration (CC BY-SA 4.0) — not for a user's own photo. */}
+      {illustrationSlug(view.media) != null ? (
         <Text variant="caption" tone="t3" align="center">
           {t('exercises.page.mediaCredit')}
         </Text>

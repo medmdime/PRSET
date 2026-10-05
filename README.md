@@ -68,7 +68,8 @@ There is **no backend**. The complete list with usage rules is [`docs/STACK.md`]
 | `specs/` | the product specification (French, 17 files) — the "why" and the pixel-level "what" |
 | `design/` | the design board (`PRSET-Planche.dc.html`, open it in a browser) and design-system sources |
 | `tickets/` | the work queue: one Markdown file per unit of work, ordered in `INDEX.md` |
-| `scripts/` | catalogue build, i18n merge |
+| `assets/exercises/` | the bundled exercise illustrations (CC BY-SA 4.0 — see [Credits](#exercise-illustrations)) |
+| `scripts/` | catalogue build (exercises + illustrations), i18n merge |
 | `CLAUDE.md` | instructions for an AI coding agent working through the tickets |
 
 ## Run it locally
@@ -107,12 +108,42 @@ subscription, no paywalled feature.
 
 ## Credits
 
-- Exercise photos and English instructions may be sourced from
-  [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain).
-- Animated exercise media are not part of this repository; they are licensed separately.
+### Exercise illustrations
+
+The line drawings that illustrate the exercises (`assets/exercises/`) come from
+**[Workout Guide](https://github.com/bryllim/workout-guide)** by
+**[Bryl Lim](https://bryllim.com)**, which builds on the pose artwork of
+**[Everkinetic](https://github.com/everkinetic/data)**. Both are licensed under the
+[Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
+Thank you both — an open, consistent set of exercise drawings is rare, and it is what lets PRSET
+ship its pictures inside the app, offline, with no media server.
+
+- **Changes.** The drawings were modified by PRSET: only the exercises the catalogue maps are
+  kept, the three frames of each exercise are cropped to a common square around the figure, the
+  path data is optimised (coordinates rounded, same drawing), and the app recolours them on screen
+  (they are tinted with the theme's text colour). Nothing else was changed.
+- **Licence of the drawings.** The illustrations, including PRSET's modified versions, stay under
+  **CC BY-SA 4.0** — not under the GPL. If you reuse or adapt them, credit Bryl Lim / Workout Guide
+  and Everkinetic, link to the licence, say what you changed, and share your version under the
+  same licence. PRSET's **code** is GPL-3.0 (below).
+- **Details.** [`assets/exercises/ATTRIBUTION.md`](assets/exercises/ATTRIBUTION.md) lists the
+  upstream commit, the changes, and the Everkinetic source file of each derived frame. The same
+  credit is shown in the app (Settings › About › Open-source licences, and under each illustrated
+  exercise). Bryl Lim and Everkinetic do not endorse PRSET.
+
+The mapping from the catalogue to the drawings is strict (same movement, same equipment); an
+exercise without a fitting drawing shows the muscle silhouette instead. To improve it, edit
+`src/catalog/source/media-overrides.json` and run `bun run catalog:build`.
+
+### Other credits
+
+- The translated exercise instructions (Spanish, Italian, Turkish, Russian, Chinese, Hindi, Polish,
+  Korean) come from [exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset) (MIT).
+  Its exercise media are **not** used.
 - The "Connect with Strava" button and "Powered by Strava" mark belong to Strava and are used
   under its brand guidelines.
 
 ## Licence
 
-GPL-3.0. See [`LICENSE`](LICENSE).
+The code is GPL-3.0. See [`LICENSE`](LICENSE). The exercise illustrations in `assets/exercises/`
+are CC BY-SA 4.0 — see [Credits](#exercise-illustrations).
