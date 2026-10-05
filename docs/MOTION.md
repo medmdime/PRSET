@@ -12,8 +12,8 @@ How the numbers were obtained: the top edge of a fixed element of the sheet was 
 
 | Element | Strong (measured) | PRSET target |
 |---|---|---|
-| Tab bar | 83 pt including the home indicator | native tab bar (M-011), whatever the system gives |
-| Docked session bar (minimised) | 64 pt, full width, sits directly on the tab bar; grabber 36 × 5 centred at the top; title + elapsed time centred on two lines; hairline + soft shadow on its top edge | same anatomy, `c.bg` + `c.line`, `type` tokens |
+| Tab bar | 83 pt including the home indicator | the app's own bar: 50 pt + the bottom safe area |
+| Docked session bar (minimised) | 64 pt, full width, sits directly on the tab bar; grabber 36 × 5 centred at the top; title + elapsed time centred on two lines; hairline + soft shadow on its top edge | same anatomy, except that title and time are on the left, where the header shows them (the centre of the bar's lower edge belongs to the tab bar's disc); `c.bg` + `c.line`, `type` tokens |
 | Full sheet | full width, top edge 1 pt under the safe-area top, top corners rounded (~10 pt), grabber visible | `radius.sheet`, top = `insets.top` |
 | Backdrop behind the full sheet | page stays in place (no scale), dimmed with black ≈ 0.54 | `c.scrim` driven by progress |
 | Header (full) | left: rest-timer button · centre: elapsed time once the title has scrolled away · right: green "finish" button | same slots |
@@ -30,7 +30,7 @@ One value, `progress` (0 = docked bar, 1 = full), drives everything.
 | Expand from the bar (tap) | same curve; remaining distance shrinks ×0.63 every 33 ms in the tail | same spring |
 | Tab bar | translates down by its own height while the sheet rises, gone after roughly the first third of the travel; returns the same way on minimise | see §2.1 |
 | Backdrop | dim fades in with progress, out on minimise | opacity = progress × scrim alpha |
-| Header content | finish button and timer button fade out towards the bar; the centred title + elapsed fade in | cross-fade on progress (0 → 0.35) |
+| Header content | finish button and timer button fade out towards the bar; the centred title + elapsed fade in | cross-fade on progress (0 → 0.35); the docked title sits at the header title's place, so it holds still |
 | Where the drag starts | anywhere on the header; and on the list when it is scrolled to its top and the finger moves down | pan simultaneous with the list's scroll, active only when `scrollY ≤ 0` |
 | Release | direction and speed of the finger decide, not the half-way point; the settle starts with the finger's velocity | `projectToAnchor` + spring with `velocity` |
 | Interrupt | touching the sheet mid-flight takes it where it is | cancel the spring in `onBegin` |
@@ -50,15 +50,22 @@ continues instead of restarting from rest. Reduce motion: a 200 ms plain movemen
 
 All the rules of this section are pure functions in `src/domain/session-sheet.ts`, with tests.
 
-### 2.1 Tab bar with native tabs
+### 2.1 Tab bar
 
-A native tab bar cannot be moved by an animated value, so it is covered instead of slid away. The sheet is seen
-through a clip that ends at the top of the tab bar while the sheet is docked; as the sheet rises its lower edge comes
-down over the bar at the same speed as the finger, so the bar is covered within the first points of travel (its own
-height) and uncovered the same way when the sheet docks. The clip and the sheet are both moved with transforms; nothing
-is resized.
+The tab bar is the app's own view (`AppTabBar`, M-027), so it does what the reference does: it slides down out of the
+screen as the sheet rises and is gone once the sheet has done a third of its way (`tabBarOffset`,
+`TAB_BAR_GONE_AT`); it comes back the same way when the sheet docks. Its offset is a function of `progress` only,
+applied as a transform on the UI thread.
 
-While the sheet is open the tabs under it are hidden from assistive technologies and cannot be activated.
+Layers, back to front: the tab screens, the dim, the session sheet, the tab bar. The sheet is one tall view: docked,
+only its top bar shows above the tab bar, the rest is behind the bar and below the screen. While a workout is in
+progress the bar is opaque, so nothing of the sheet shows through it.
+
+While the sheet is open the bar and the screens under the sheet are hidden from assistive technologies and cannot be
+activated.
+
+(With the platform's tab bar, M-011 to M-026, the bar could not be moved: the sheet was drawn above it through a clip
+that opened downwards. That is gone.)
 
 ## 3. Inside the session
 

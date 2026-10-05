@@ -45,7 +45,14 @@ SplashScreen.preventAutoHideAsync();
 // for push; on a simulator expo-notifications still tries to read a push
 // registration at start and logs an error, which LogBox shows as a banner
 // over the tab bar on every launch. Nothing is hidden in a release build.
-if (__DEV__) LogBox.ignoreLogs(['[expo-notifications] Error reading persisted server registration info']);
+//
+// The second one comes from React Native itself: the tab navigator keeps one
+// natively driven value per tab, and the native side reports their updates
+// before JavaScript listens to them. It is logged once per tab at launch and
+// would cover the tab bar with the same banner.
+if (__DEV__) {
+  LogBox.ignoreLogs(['[expo-notifications] Error reading persisted server registration info', 'Sending `onAnimatedValueUpdate` with no listeners registered']);
+}
 
 function BootGate({ children, fontsReady }: { children: React.ReactNode; fontsReady: boolean }) {
   // Single migration source: only BootGate runs migrations (namespace import keeps

@@ -23,7 +23,7 @@
 | Language | TypeScript 6, `strict` | No `any`, no `!` outside tests. |
 | Package manager & tests | **bun 1.3** | `bun install`, `bun test`, `bun run check`. |
 | Routing | **expo-router 57** (`src/app`) | File routes, typed routes on, `docs/ROUTES.md` is the map. |
-| Tabs | **`NativeTabs`** (`expo-router/unstable-native-tabs`, on `react-native-screens` tabs) | The platform's tab bar on both systems. Icons: SF Symbols on iOS, Material names (`md`) on Android. No custom tab bar component. The API is marked unstable upstream: check `node_modules/expo-router/build/native-tabs/types.d.ts` after an SDK bump. |
+| Tabs | **`Tabs`** from `expo-router` (the JavaScript tab navigator it ships) with the app's own bar, `AppTabBar` | The bar is a kit component (drawn icons, centre disc, fade above) so it can slide away with the session sheet. `NativeTabs` (`expo-router/unstable-native-tabs`) was used in M-011 and dropped in M-027 at the owner's request; no extra dependency either way. |
 | Env | `EXPO_PUBLIC_*` in `.env` (public, inlined) · `STRAVA_CLIENT_SECRET` build-time via `app.config.js` | `.env.example` lists everything. |
 
 ## 2. Data

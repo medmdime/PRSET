@@ -8,8 +8,9 @@ as modals over the current place, the settings tree, and the feature list.
 **What is not copied:** colours, typography, icons, illustrations, wording, exercise media. Those are PRSET's own
 (`docs/DESIGN.md`, `src/theme/tokens.ts`, `src/i18n`). Nothing in PRSET is paywalled, there is no account, and
 there is no store — the fifth tab is the support screen.
-**Native first:** where Strong draws a custom control, PRSET uses the platform's (native tab bar, native sheets,
-native menus, native segmented control, native switches). When the native component cannot do the job, the kit
+**Native first:** where Strong draws a custom control, PRSET uses the platform's (native sheets, native menus,
+native segmented control, native switches). The tab bar is the exception: the platform's bar was tried (M-011) and
+the owner preferred the app's own, with its icons (M-027). When the native component cannot do the job, the kit
 component is used and the ticket's Notes say why. The app must stay functional on both platforms either way.
 
 Legend — **Have**: exists in PRSET today · **Move**: exists, lives elsewhere · **Add**: missing · **Skip**: not for 1.0.

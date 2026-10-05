@@ -6,9 +6,10 @@ This table lists every route file — if you add or delete one, update it here (
 
 ## Tabs
 
-Five tabs, in this order, drawn by the platform's own tab bar (`NativeTabs` from
-`expo-router/unstable-native-tabs`: `UITabBarController` on iOS — Liquid Glass from iOS 26 — and Material
-bottom navigation on Android): **Profil · Historique · Séance · Exercices · Soutenir**. The app opens on Séance.
+Five tabs, in this order: **Profil · Historique · Séance · Exercices · Soutenir**. The app opens on Séance.
+The navigator is `Tabs` from `expo-router`; the bar is the app's own (`AppTabBar`, M-027 — the platform's bar was
+tried in M-011 and the owner preferred ours). The tab layout also hosts the session sheet, drawn between the tab
+screens and the bar.
 
 Each tab is a group hosting its own native `Stack`, so the tab root gets a large native title and pushes keep
 native headers. Group names vanish from URLs: `(tabs)/(workout)/workout.tsx` is `/(tabs)/workout`. Shared header
@@ -19,7 +20,7 @@ and mounts the session overlay above it. Tab screens are transparent so the app-
 | Route | File | Ticket |
 |---|---|---|
 | `/` | `index.tsx` — splash gate: onboarding or tabs | T-070 |
-| `/(tabs)` | `(tabs)/_layout.tsx` — the five native tabs | M-011 |
+| `/(tabs)` | `(tabs)/_layout.tsx` — the five tabs, the session sheet and the tab bar | M-011, M-027 |
 | `/(tabs)/profile` Profil | `(tabs)/(profile)/profile.tsx` (+ `_layout.tsx` Stack) | T-053, M-013 |
 | `/(tabs)/history` Historique (the journal of workouts) | `(tabs)/(history)/history.tsx` (+ `_layout.tsx` Stack) | T-050, M-014 |
 | `/(tabs)/workout` Séance | `(tabs)/(workout)/workout.tsx` (+ `_layout.tsx` Stack) | T-011, M-015 |

@@ -11,7 +11,8 @@ import {
   sheetHeight,
   sheetOffset,
   sheetTravel,
-  tabBarCover,
+  TAB_BAR_GONE_AT,
+  tabBarOffset,
   velocityInProgress,
 } from './session-sheet';
 
@@ -42,22 +43,30 @@ describe('geometry', () => {
   });
 });
 
-describe('tab bar cover', () => {
-  const travel = sheetTravel(phone);
+describe('tab bar slide', () => {
+  // What it takes to hide the bar: its height (84 with the home indicator) and the disc above it.
+  const distance = 84 + 40;
 
-  test('docked, the tab bar is fully visible', () => {
-    expect(tabBarCover(0, travel, 84)).toBe(0);
+  test('docked, the tab bar is in place', () => {
+    expect(tabBarOffset(0, distance)).toBe(0);
   });
 
-  test('the sheet covers the bar point for point as it rises, then stays over it', () => {
-    expect(tabBarCover(42 / travel, travel, 84)).toBeCloseTo(42, 6);
-    expect(tabBarCover(84 / travel, travel, 84)).toBeCloseTo(84, 6);
-    expect(tabBarCover(0.5, travel, 84)).toBe(84);
-    expect(tabBarCover(1, travel, 84)).toBe(84);
+  test('it slides out as the sheet rises and is gone a third of the way up', () => {
+    expect(tabBarOffset(TAB_BAR_GONE_AT / 2, distance)).toBeCloseTo(distance / 2, 6);
+    expect(tabBarOffset(TAB_BAR_GONE_AT, distance)).toBeCloseTo(distance, 6);
+    expect(tabBarOffset(0.5, distance)).toBe(distance);
+    expect(tabBarOffset(1, distance)).toBe(distance);
   });
 
-  test('an overshoot below docked never uncovers more than the bar', () => {
-    expect(tabBarCover(-0.05, travel, 84)).toBe(0);
+  test('it comes back the same way: the offset only depends on where the sheet is', () => {
+    const up = [0, 0.1, 0.2, 0.3].map((p) => tabBarOffset(p, distance));
+    const down = [0.3, 0.2, 0.1, 0].map((p) => tabBarOffset(p, distance)).reverse();
+    expect(down).toEqual(up);
+  });
+
+  test('a sheet dragged past either end never moves the bar past its ends', () => {
+    expect(tabBarOffset(-0.05, distance)).toBe(0);
+    expect(tabBarOffset(1.04, distance)).toBe(distance);
   });
 });
 

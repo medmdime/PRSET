@@ -4,7 +4,7 @@ Zone-by-zone written wireframes for every screen (same style as `specs/13-maquet
 layout top to bottom with sizes from `src/theme/tokens.ts`, every tappable element with its French
 label, its i18n key and its behaviour, states (empty / loading / offline / error), accessibility.
 
-**Tabs (M-011):** Profil · Historique · Séance · Exercices · Soutenir, on the native tab bar. The routines list is no
+**Tabs (M-011, M-027):** Profil · Historique · Séance · Exercices · Soutenir, on the app's own tab bar. The routines list is no
 longer a tab: it is pushed from Séance and will be merged into it (M-015). `docs/STRONG-PARITY.md` maps each
 screen to its target.
 

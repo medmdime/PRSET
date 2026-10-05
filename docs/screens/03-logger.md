@@ -230,18 +230,18 @@ full                                    docked
 │    34:40                    │
 │ … exercise list …           │
 │                             │           ┌──────────── ▬ ────────────┐
-│ Ajouter un exercice         │           │ ●          Push          ◔ │  h 64, on the tab bar
-│ Annuler la séance           │           │            36:12           │
+│ Ajouter un exercice         │           │ ●  Push                  ◔ │  h 64, on the tab bar
+│ Annuler la séance           │           │    36:12      ( + )        │  the disc of the tab bar rises into it
 └─────────────────────────────┘           └────────────────────────────┘
-                                           [ Profil  Historique  Séance  Exercices  Soutenir ]
+        (tab bar off screen)               [ Profil  Historique  Séance  Exercices  Soutenir ]
 ```
 
 | Element | Label FR (key) | Behaviour |
 |---|---|---|
-| Docked bar, h 64, full width, top corners `radius.sheet`, grabber 36 × 5 | ● · {{title}} · chrono under it, centred · rest ring on the right while a rest timer runs (a11y workout.banner.a11y "Séance en cours {{title}}, {{time}}, toucher pour reprendre") | tap → opens; drag up → the sheet follows the finger |
+| Docked bar, h 64, full width, top corners `radius.sheet`, grabber 36 × 5 | ● · {{title}} · chrono under it, on the left at the header title's place · rest ring on the right while a rest timer runs (a11y workout.banner.a11y "Séance en cours {{title}}, {{time}}, toucher pour reprendre") | tap → opens; drag up → the sheet follows the finger |
 | Full sheet, top edge under the status bar | header: ✕ (workout.minimizeA11y) · title · chrono · Terminer · ⋯ | drag the header down, or the list when it is at its top → the sheet follows the finger; ✕ and the Android back button dock it |
 | Release | — | direction and speed of the finger decide between docked and full; the settle continues the finger's velocity |
-| Behind the sheet | — | the screen dims with the sheet (`scrim`); the tab bar is covered as the sheet rises; while open, what is under the sheet is hidden from assistive technologies |
+| Behind the sheet | — | the screen dims with the sheet (`scrim`); the tab bar slides down out of the screen as the sheet rises and returns as it docks; while open, the bar and what is under the sheet are hidden from assistive technologies |
 | End of the list | Ajouter un exercice (workout.addExercise) · Annuler la séance (workout.cancelWorkout, destructive, confirmation) | the cancel button is the last element of the list — never in a bar at the bottom, where the tab bar is |
 
 Screens under the docked bar leave 64 pt more at the end of their lists (`useBottomInset`).

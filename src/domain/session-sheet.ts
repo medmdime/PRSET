@@ -1,8 +1,8 @@
 // The session sheet: geometry and motion rules, as pure functions.
 //
 // The sheet is one view. `progress` says where it is: 0 = docked (only its
-// top bar shows, sitting on the tab bar), 1 = full (its top edge under the
-// status bar). Between the two it only translates vertically, 1:1 with the
+// top bar shows, sitting on the tab bar; the rest is behind the tab bar and
+// below the screen), 1 = full (its top edge under the status bar). Between the two it only translates vertically, 1:1 with the
 // finger — no scaling, no second card fading in. Measured reference:
 // docs/MOTION.md §1–2.
 //
@@ -13,6 +13,9 @@ export const SESSION_BAR_HEIGHT = 64;
 
 /** The header content has finished cross-fading once the sheet is this far open. */
 export const HEADER_FADE_END = 0.35;
+
+/** The tab bar has left the screen once the sheet is this far open (measured: about a third). */
+export const TAB_BAR_GONE_AT = 1 / 3;
 
 /** Resistance of the sheet when dragged past either end (0 = stuck, 1 = free). */
 const RUBBER_BAND = 0.25;
@@ -57,15 +60,15 @@ export function sheetOffset(progress: number, travel: number): number {
 }
 
 /**
- * How much of the tab bar the sheet covers. Docked, the sheet stops at the top
- * of the tab bar; as it rises, its lower edge comes down over the bar at the
- * same speed, so the bar is covered within the first `tabBarHeight` points of
- * travel and stays covered until the sheet is docked again.
+ * How far the tab bar has slid down, out of the screen. It leaves as the sheet
+ * rises and is gone once the sheet has done `TAB_BAR_GONE_AT` of its way; it
+ * comes back the same way when the sheet docks (docs/MOTION.md §2).
+ * `distance` is what it takes to hide the bar entirely: its height and
+ * whatever stands above its top edge.
  */
-export function tabBarCover(progress: number, travel: number, tabBarHeight: number): number {
+export function tabBarOffset(progress: number, distance: number): number {
   'worklet';
-  const risen = progress * travel;
-  return risen <= 0 ? 0 : risen >= tabBarHeight ? tabBarHeight : risen;
+  return distance * clamp01(progress / TAB_BAR_GONE_AT);
 }
 
 /** Opacity of the docked label (title and elapsed time): 1 docked, 0 from `HEADER_FADE_END` on. */

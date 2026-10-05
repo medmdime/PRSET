@@ -29,7 +29,6 @@ import {
   sheetHeight,
   sheetOffset,
   sheetTravel,
-  tabBarCover,
   velocityInProgress,
 } from '@/domain/session-sheet';
 import { haptics } from '@/lib/haptics';
@@ -50,14 +49,14 @@ const REDUCED_MOTION_MS = 200;
  *
  * Docked, only its top bar shows, resting on the tab bar. Dragged or tapped,
  * the same sheet rises under the finger until its top edge is below the
- * status bar; the tab bar is covered on the way and the screen behind dims.
+ * status bar; the tab bar slides away on the way and the screen behind dims.
  * It is never resized and nothing is swapped for something else: every visual is
  * a function of `progress` (see `src/domain/session-sheet.ts`), animated with
  * transforms and opacity only so the gesture never leaves the UI thread.
  *
- * Layers, back to front: the dim, a clip that ends at the tab bar while the
- * sheet is docked, and inside it the sheet with the session content and the
- * docked bar cross-fading on top of each other.
+ * Layers, back to front: the dim, then the sheet with the session content and
+ * the docked bar cross-fading on top of each other. The tab bar is drawn above
+ * the sheet by the tab layout.
  */
 export function SessionSheet() {
   const { c } = useTheme();
@@ -104,18 +103,9 @@ export function SessionSheet() {
 
   // The dim behind the sheet is the scrim token, faded in with the sheet.
   const backdropStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, progress.get())) }));
-  // The clip is the window the sheet is seen through. Docked, it ends at the
-  // top of the tab bar; it opens downwards as the sheet rises. It is moved, not
-  // resized, and the sheet inside is moved back by the same amount.
-  const clipStyle = useAnimatedStyle(() => {
-    const hidden = tabBar - tabBarCover(progress.get(), travel, tabBar);
-    return { transform: [{ translateY: -hidden }] };
-  });
-  const sheetStyle = useAnimatedStyle(() => {
-    const p = progress.get();
-    const hidden = tabBar - tabBarCover(p, travel, tabBar);
-    return { transform: [{ translateY: sheetOffset(p, travel) + hidden }] };
-  });
+  // The sheet only moves. Docked, all but its top bar is behind the tab bar
+  // and below the screen; the tab bar, drawn above it, slides away as it rises.
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: sheetOffset(progress.get(), travel) }] }));
   const contentStyle = useAnimatedStyle(() => ({ opacity: contentOpacity(progress.get()) }));
   const dockedStyle = useAnimatedStyle(() => ({ opacity: dockedOpacity(progress.get()) }));
 
@@ -168,27 +158,25 @@ export function SessionSheet() {
   return (
     <View pointerEvents="box-none" style={styles.host}>
       <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[styles.backdrop, { backgroundColor: c.scrim }, backdropStyle]} />
-      <Animated.View pointerEvents="box-none" style={[styles.clip, clipStyle]}>
-        <GestureDetector gesture={pan}>
-          <Animated.View
-            testID={ids.session.sheet}
-            accessibilityViewIsModal={open}
-            style={[styles.sheet, { top: insets.top, height, backgroundColor: c.bg, borderColor: c.line }, sheetStyle]}
-          >
-            <AppBackground />
-            <Animated.View collapsable={false} pointerEvents={open ? 'auto' : 'none'} style={[styles.fill, contentStyle]}>
-              <LoggerScreenContent />
-            </Animated.View>
-            <Animated.View collapsable={false} pointerEvents={open ? 'none' : 'auto'} style={[styles.docked, { backgroundColor: c.bg }, dockedStyle]}>
-              <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.s2 }]} />
-              <DockedSessionBar onPress={present} />
-            </Animated.View>
-            <View pointerEvents="none" style={styles.grabberRow}>
-              <View style={[styles.grabber, { backgroundColor: c.t4 }]} />
-            </View>
+      <GestureDetector gesture={pan}>
+        <Animated.View
+          testID={ids.session.sheet}
+          accessibilityViewIsModal={open}
+          style={[styles.sheet, { top: insets.top, height, backgroundColor: c.bg, borderColor: c.line }, sheetStyle]}
+        >
+          <AppBackground />
+          <Animated.View collapsable={false} pointerEvents={open ? 'auto' : 'none'} style={[styles.fill, contentStyle]}>
+            <LoggerScreenContent />
           </Animated.View>
-        </GestureDetector>
-      </Animated.View>
+          <Animated.View collapsable={false} pointerEvents={open ? 'none' : 'auto'} style={[styles.docked, { backgroundColor: c.bg }, dockedStyle]}>
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.s2 }]} />
+            <DockedSessionBar onPress={present} />
+          </Animated.View>
+          <View pointerEvents="none" style={styles.grabberRow}>
+            <View style={[styles.grabber, { backgroundColor: c.t4 }]} />
+          </View>
+        </Animated.View>
+      </GestureDetector>
     </View>
   );
 }
@@ -196,7 +184,6 @@ export function SessionSheet() {
 const styles = StyleSheet.create({
   host: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 10 },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  clip: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' },
   sheet: {
     position: 'absolute',
     left: 0,

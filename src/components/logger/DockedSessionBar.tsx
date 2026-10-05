@@ -13,8 +13,10 @@ import { radius, space } from '@/theme/tokens';
 
 /**
  * What the session sheet shows while it is docked on the tab bar: the workout
- * title and its elapsed time, centred, and the rest ring while a rest timer
- * runs. Tapping it opens the sheet; dragging it is handled by the sheet.
+ * title over its elapsed time on the left, and the rest ring on the right
+ * while a rest timer runs. The middle of its lower edge stays empty: the
+ * centre disc of the tab bar rises into it. Tapping the bar opens the sheet;
+ * dragging it is handled by the sheet.
  */
 export function DockedSessionBar({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
@@ -41,10 +43,10 @@ export function DockedSessionBar({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       style={styles.bar}
     >
-      <View style={styles.side}>
+      <View style={styles.lead}>
         <View style={[styles.dot, { backgroundColor: c.success }]} />
       </View>
-      <View style={styles.centre}>
+      <View style={styles.label}>
         <Text variant="headline" numberOfLines={1}>
           {title}
         </Text>
@@ -52,17 +54,16 @@ export function DockedSessionBar({ onPress }: { onPress: () => void }) {
           {chrono}
         </Text>
       </View>
-      <View style={[styles.side, styles.sideRight]}>
-        {remainingS != null && rest ? <TimerRing remainingS={remainingS} totalS={rest.totalS} size={28} /> : null}
-      </View>
+      {remainingS != null && rest ? <TimerRing remainingS={remainingS} totalS={rest.totalS} size={28} /> : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { height: SESSION_BAR_HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingTop: space.sm },
-  side: { width: 40, alignItems: 'flex-start', justifyContent: 'center' },
-  sideRight: { alignItems: 'flex-end' },
-  centre: { flex: 1, alignItems: 'center', minWidth: 0 },
+  // Same columns as the session header (✕ 40 · gap 10 · title): the title
+  // holds its place while the docked bar and the header cross-fade.
+  bar: { height: SESSION_BAR_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: space.s10, paddingHorizontal: space.lg, paddingTop: space.lg },
+  lead: { width: 40, alignItems: 'center' },
+  label: { flex: 1, minWidth: 0 },
   dot: { width: 8, height: 8, borderRadius: radius.pill },
 });

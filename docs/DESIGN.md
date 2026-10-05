@@ -57,8 +57,10 @@ built from the design system whose sources are in `design/ds-*.mjs` and whose ca
   modal routes and the `WorkoutOverlay` full state carry their own
   `<AppBackground />` copy. Cards keep their `s1`/`s2` veils (frosted over
   the wash); the celebration keeps its black ground.
-- The tab bar is the platform's own (M-011): Liquid Glass on iOS 26, system material before, Material bottom
-  navigation on Android. It takes two colours from the tokens (`t1` selected, `t3` idle) and nothing else.
+- The tab bar is the app's own (`AppTabBar`, M-027): no material — content fades into `bg` over the 40 pt above
+  it — drawn icons, and a centre disc for Séance. While a workout is in progress the docked session bar rests on it and
+  it is plain `bg` with a top hairline. It slides down out of the screen as the session sheet rises
+  (`docs/MOTION.md` §2.1).
 - Stack headers: transparent over the content with the system scroll-edge effect on iOS; a plain `bg` bar on Android,
   which has no automatic inset under a transparent header (`HEADER_OVERLAYS_CONTENT` in `native-header.ts`).
 - The logger app bar is translucent blurred chrome
@@ -92,7 +94,7 @@ periods are free. The profile header's Abonnés/Abonnements counters are **gone*
 - **Rest timer banner** h 64: ring 40 pt left, remaining time `num` tabular, −15 s · +15 s · Passer.
 - **Numeric keyboard**: non-modal sheet h ≈ 280; toolbar 44 (🧮 · W/F/D · RPE · Suivant→✓);
   stepper row (− value +); keys 7 8 9 / 4 5 6 / 1 2 3 / , 0 ⌫.
-- **Docked session bar** h 64 on the tab bar: ● · title over chrono, centred · rest ring. It is the top of the session sheet, not a separate card (`docs/MOTION.md` §1–2).
+- **Docked session bar** h 64 on the tab bar: ● · title over chrono on the left · rest ring on the right. It is the top of the session sheet, not a separate card (`docs/MOTION.md` §1–2).
 - **Summary**: stats row `numLg` (Durée · Volume · Records), records list, silhouette, description,
   photos (≤ 3), visibility segmented, "Enregistrer la séance".
 - **Celebration**: black, pink nappe, gold disc slam ≤ 1.5 s, exercise + value + delta since date,
@@ -113,12 +115,12 @@ older paragraph of this file, this table wins; fix the token.**
 | Small button | h36, radius 12, 15 / 600 |
 | Card | veil, hairline, radius 12, padding 16; title 18 / 600 |
 | Section label | 11 caps, tracking 6 %, 700, `t3` |
-| Tab bar | native (M-011) — five items, SF Symbols / Material icons, selected `t1`, idle `t3`; the board's custom bar and its raised centre disc are retired |
+| Tab bar | h50 + bottom inset, `bg` fading in over the 40 pt above (solid with Reduce Transparency or under the docked session bar); five items: icons 24 stroke 1.9, labels 10 / 600 sentence case, `t3` / `nav` active; centre item = `primary` disc 56 with a 26 pt plus in `ink`, rising 13 pt above the bar, label under it |
 | Logger app bar | one row on blurred `chrome`: ✕ 40 · title 17 / 600 over chrono 18 / 600 tabular `t3` · Terminer h36 radius 12 `success` · ⋯ 44; no bottom rule, 24-pt gradient scroll edge |
 | Rest banner | card inside the list: margin 0 12 4, padding 10 12, radius 12, `s2` + hairline; ring 40; label 10 caps `t3`; time 22 / 700 tabular; −15 s / +15 s / Passer h32 radius 9 `s1` 12 / 700 |
 | Set table | inside the exercise card: header 11 caps `t2`; row h48 radius 10; grid 40 · 96 · 64 · 64 · 48 gap 8; KG/REPS fields h40 radius 12 `s2` + hairline, Number 18; pill 28; ✓ 32 ring 1.5 pt; completed row tint `success` 8 % |
 | Numeric keyboard | 358 wide (full width − 2×16), toolbar 44, stepper row 48, keys h56 radius 12 veil 7 %, gap 8 |
-| Docked session bar | h64 on the tab bar, full width, top corners `radius.sheet`: ● `success` 8 · title 17 / 600 centred over chrono caption tabular `t3` · rest ring 28 |
+| Docked session bar | h64 on the tab bar, full width, top corners `radius.sheet`: ● `success` 8 where the header has its ✕ · title 17 / 600 over chrono caption tabular `t3`, left, at the header title's place · rest ring 28 on the right. The middle of its lower edge stays empty for the centre disc |
 | Sheets | radius 24 top, `s2`, handle 36 × 4 `t4`, hairline |
 | Toast | `Card level={2}`, radius 14, bottom inset + 88 |
 
