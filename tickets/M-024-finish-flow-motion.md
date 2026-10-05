@@ -14,6 +14,8 @@
 3. Abandon: the sheet drops, no celebration, tab bar returns.
 4. `summary.tsx` is 277 lines: extract to components while here (route ≤ 150 lines, CLAUDE.md).
 5. Reduce motion: cross-fades only.
+6. Seen in M-026: `type.numXl` (48 pt glyphs, 43 pt line box) is cut at the top on iOS; `celebration.tsx` uses it —
+   check the number there and give it a line box it fits in. `SummaryStats.tsx` uses the unreliable `adjustsFontSizeToFit`.
 
 ## Acceptance criteria
 

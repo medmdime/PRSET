@@ -9,6 +9,7 @@ import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/comm
 import { NumberDisplayField } from '@/components/ui/Field';
 import { Text } from '@/components/ui/Text';
 import { IconCheck, IconTrash } from '@/components/ui/icons';
+import { draftDisplay } from '@/domain/keypad';
 import { placeholderFor, repsLabelFor } from '@/domain/placeholders';
 import { haptics } from '@/lib/haptics';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
@@ -91,6 +92,9 @@ export const SetRow = React.memo(function SetRow({
   // G-058: per-row focus slice — rows whose set is not focused get null on
   // every focus change and therefore do not re-render.
   const focused = useLoggerUi((s) => (s.focusedField?.setId === setId ? s.focusedField : null));
+  // The focused cell shows what is being typed, key by key. Only the row that
+  // holds the focus reads the draft, so a key press re-renders one row.
+  const draft = useLoggerUi((s) => (s.focusedField?.setId === setId ? s.draft : null));
   const weightUnit = useSettings((s) => s.weightUnit);
   const previousAsPlaceholder = useSettings((s) => s.previousAsPlaceholder);
   const locale = useLocale();
@@ -158,11 +162,12 @@ export const SetRow = React.memo(function SetRow({
 
   // G-067: values, placeholders and previous cells show at most 1 decimal
   // in the user's locale — never a raw or 2-decimal conversion.
-  const weightVal = weightKg != null ? formatNumber(kgToUnit(weightKg, weightUnit), locale, 1) : null;
-  const repsVal = reps != null ? String(reps) : null;
-  const durationVal = durationS != null ? formatChrono(durationS) : null;
-  const distanceVal = distanceM != null ? formatNumber(distanceM / 1000, locale, 1) : null;
-  const rpeVal = rpe != null ? String(rpe).replace('.', ',') : null;
+  const shown = (field: SetRowField, saved: string | null) => (draft != null && focused?.field === field ? draftDisplay(field, draft) : saved);
+  const weightVal = shown('weight', weightKg != null ? formatNumber(kgToUnit(weightKg, weightUnit), locale, 1) : null);
+  const repsVal = shown('reps', reps != null ? String(reps) : null);
+  const durationVal = shown('duration', durationS != null ? formatChrono(durationS) : null);
+  const distanceVal = shown('distance', distanceM != null ? formatNumber(distanceM / 1000, locale, 1) : null);
+  const rpeVal = shown('rpe', rpe != null ? String(rpe).replace('.', ',') : null);
 
   const weightPlace = weightPlaceholder != null ? formatNumber(kgToUnit(weightPlaceholder, weightUnit), locale, 1) : null;
   const repsLabel = repsLabelFor(targetLike);

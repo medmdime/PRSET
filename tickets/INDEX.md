@@ -333,6 +333,8 @@ final screens, clarity and documentation, release. Tickets marked 👤 need a hu
 | [M-003](M-003-workflow-tests.md) | Workflow tests: 11 user journeys at store + repository level, coverage threshold | M-002 | L | done |
 | [M-011](M-011-native-tabs-and-structure.md) | Five tabs in Strong's order (Profil · Historique · Séance · Exercices · Soutenir) on the native tab bar | M-003, M-010 | L | done |
 | [M-012](M-012-native-sheets.md) | Details and editors open as native sheets (exercise, routine preview, workout, settings, profile, calendar, body) | M-011 | L | done |
+| [M-026](M-026-keyboard-crash-and-entry.md) | Numeric keyboard: no crash on "Suivant", value not cropped, typing replaces (owner request) | M-020 | M | done |
+| [M-027](M-027-custom-tab-bar.md) | Tab bar: back to the custom bar with our icons, sliding away under the session sheet (owner request) | M-020 | M | todo |
 | [M-013](M-013-profile-tab.md) | Profil tab: header row, dashboard widgets, measurements entry | M-012 | M | todo |
 | [M-014](M-014-history-tab.md) | Historique tab: months, workout cards, calendar and detail sheets | M-012 | M | todo |
 | [M-015](M-015-workout-tab.md) | Séance tab: quick start, routines as templates in folders, preview sheet (Routines tab merged) | M-012 | L | todo |

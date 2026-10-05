@@ -30,6 +30,17 @@ function isDev(): boolean {
 
 type ExerciseItem = WorkoutTree['exercises'][number];
 
+/** Where the focused row is brought, as a fraction of what stays visible above the keyboard. */
+const FOCUSED_ROW_AT = 1 / 3;
+/**
+ * Where a set row sits inside its block: the first row comes after the card
+ * padding, the title row and the column labels; rows follow every 52 pt. An
+ * estimate (a note or a superset chip adds a little) — enough to land the
+ * row well inside the visible part.
+ */
+const FIRST_ROW_OFFSET = 90;
+const ROW_PITCH = 52;
+
 export function LoggerExerciseList({
   workout,
   custom,
@@ -131,23 +142,38 @@ export function LoggerExerciseList({
     [onAddExercise, onCancelWorkout, isEdit, t],
   );
 
+  // The row being typed in stays in view above the keyboard: when the focus
+  // reaches another set, that row is brought to a third of the way down the
+  // part of the list the keyboard leaves visible. Moving between the fields
+  // of one row does not scroll. Keyed by the set, not by the workout, so a
+  // value saved while typing never moves the list.
+  const listHeight = useRef(0);
+  const focusedSetId = focusedField?.setId ?? null;
   useEffect(() => {
-    if (!focusedField) return;
-    const idx = workout.exercises.findIndex((we) => we.sets.some((s) => s.id === focusedField.setId));
-    if (idx === -1) return;
+    if (!focusedSetId) return;
+    const blocks = useActiveWorkout.getState().workout?.exercises ?? [];
+    const blockIndex = blocks.findIndex((we) => we.sets.some((s) => s.id === focusedSetId));
+    if (blockIndex === -1) return;
+    const setIndex = blocks[blockIndex]!.sets.findIndex((s) => s.id === focusedSetId);
+    const visible = Math.max(0, listHeight.current - panelHeight);
+    const viewOffset = visible * FOCUSED_ROW_AT - (FIRST_ROW_OFFSET + setIndex * ROW_PITCH);
+    // After the list has taken its keyboard padding, so the target is reachable.
     const timer = setTimeout(() => {
       try {
-        listRef.current?.scrollToIndex({ index: idx, animated: true, viewPosition: 0.2 });
+        listRef.current?.scrollToIndex({ index: blockIndex, animated: true, viewPosition: 0, viewOffset });
       } catch {}
     }, 100);
     return () => clearTimeout(timer);
-  }, [focusedField, workout]);
+  }, [focusedSetId, panelHeight]);
 
   return (
     <GestureDetector gesture={listGesture}>
     <Animated.FlatList
       ref={listRef}
       data={workout.exercises}
+      onLayout={(e) => {
+        listHeight.current = e.nativeEvent.layout.height;
+      }}
       onScroll={onScroll}
       scrollEventThrottle={16}
       animatedProps={scrollProps}

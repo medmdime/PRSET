@@ -85,7 +85,7 @@ export async function resetWorld(): Promise<void> {
     finishOptions: null,
     lastRemovedExerciseId: null,
   });
-  useLoggerUi.setState({ focusedField: null, draft: '', supersetPick: null });
+  useLoggerUi.setState({ focusedField: null, draft: '', pristine: false, supersetPick: null });
   useTimer.setState({ active: null });
   at(T0);
 }

@@ -19,6 +19,7 @@ import { pullWeightIfNeeded } from '@/integrations/health/sync';
 import { importStravaActivities } from '@/integrations/strava/import';
 import { processQueue } from '@/integrations/strava/queue';
 import { useLiveActivity } from '@/integrations/live-activity/use-live-activity';
+import { useSaveOnBackground } from '@/hooks/use-save-on-background';
 import { useWidgetActions } from '@/integrations/live-activity/use-widget-actions';
 import { configureHandler } from '@/lib/notifications';
 import { useDeepLinks } from '@/lib/use-deep-links';
@@ -80,6 +81,7 @@ function Root() {
   useSyncTriggers();
   useLiveActivity();
   useWidgetActions();
+  useSaveOnBackground();
   useEffect(() => {
     configureHandler();
     // Google Sign-In warm-up (T-080): configure once, then silent re-auth in

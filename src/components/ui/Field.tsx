@@ -1,11 +1,12 @@
 import { BottomSheetTextInput } from '@expo/ui/community/bottom-sheet';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, TextInput, useWindowDimensions, View, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, type } from '@/theme/tokens';
 
-import { Text } from './Text';
+import { fitScale } from './fit-text';
+import { MAX_FONT_SCALE, Text } from './Text';
 
 export interface FieldProps extends Omit<TextInputProps, 'value' | 'onChangeText'> {
   label?: string;
@@ -117,7 +118,12 @@ export interface NumberDisplayFieldProps {
 }
 
 export function NumberDisplayField({ value, placeholder, focused, onPress, width = 64, align = 'center', testID }: NumberDisplayFieldProps) {
-  const { c } = useTheme();
+  const { c, type: scale } = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const shown = value ?? placeholder ?? '—';
+  // The size is computed, never left to the platform's shrink-to-fit (see `fitScale`).
+  const drawnSize = scale.num.fontSize * Math.min(fontScale, MAX_FONT_SCALE);
+  const fontSize = scale.num.fontSize * fitScale(shown, width - 2 * space.xs - 2, drawnSize);
   return (
     <Pressable
       testID={testID}
@@ -135,13 +141,13 @@ export function NumberDisplayField({ value, placeholder, focused, onPress, width
           borderRadius: radius.md,
           justifyContent: 'center',
           alignItems: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start',
-          // G-067: values shrink instead of clipping ("154,3" cut off) — padding stays ≤ 4.
+          // G-067: long values shrink instead of clipping ("154,3" cut off) — padding stays ≤ 4.
           paddingHorizontal: space.xs,
         },
       ]}
     >
-      <Text variant="num" tone={value == null ? 't3' : 't1'} style={{ textAlign: align }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-        {value ?? placeholder ?? '—'}
+      <Text variant="num" tone={value == null ? 't3' : 't1'} style={{ textAlign: align, fontSize }} numberOfLines={1}>
+        {shown}
       </Text>
     </Pressable>
   );

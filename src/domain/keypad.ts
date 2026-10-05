@@ -2,14 +2,24 @@ import { roundToStep } from '@/domain/calc';
 
 export type Key = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | ',' | 'back';
 
-export function applyKey(draft: string, key: Key, opts: { decimal: boolean; maxDecimals?: number }): string {
+/**
+ * The draft after one key.
+ *
+ * `replace` is true for a field that was just focused and still shows the
+ * value it had: it behaves like selected text, so the first key replaces the
+ * value (a digit starts a new number, backspace empties the field) instead of
+ * being appended to it — tapping "8" and typing "12" gives 12, not 812.
+ */
+export function applyKey(draftBefore: string, key: Key, opts: { decimal: boolean; maxDecimals?: number; replace?: boolean }): string {
   const maxDecimals = opts.maxDecimals ?? 2;
+  const draft = opts.replace ? '' : draftBefore;
   if (key === 'back') {
     if (!draft) return '';
     return draft.slice(0, -1);
   }
   if (key === ',') {
-    if (!opts.decimal) return draft;
+    // A key the field does not accept changes nothing, not even a selected value.
+    if (!opts.decimal) return draftBefore;
     if (draft.includes(',')) return draft;
     if (draft === '' || draft === '0') return '0,';
     return `${draft},`;
@@ -29,6 +39,28 @@ export function applyKey(draft: string, key: Key, opts: { decimal: boolean; maxD
   }
   if (draft === '' && key === '0') return '0';
   return `${draft}${key}`;
+}
+
+/**
+ * The draft of a duration field after one key. Durations are typed as digits
+ * that shift in from the right ("1", "3", "0" reads 1:30), four digits at most.
+ * `replace`: see `applyKey`.
+ */
+export function applyDurationKey(draftBefore: string, key: Key, opts: { replace?: boolean } = {}): string {
+  if (key === ',') return draftBefore;
+  const draft = opts.replace ? '' : draftBefore;
+  if (key === 'back') return draft.slice(0, -1) || '0';
+  const next = draft === '' || draft === '0' ? key : `${draft}${key}`;
+  return next.slice(-4);
+}
+
+/**
+ * What a cell shows for the draft being typed in it, or null when the draft is
+ * empty (the cell then shows its placeholder).
+ */
+export function draftDisplay(field: string, draft: string): string | null {
+  if (draft === '') return null;
+  return field === 'duration' ? formatDigitsToMSS(draft) : draft;
 }
 
 export function parseDraft(draft: string): number | null {

@@ -11,7 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { resolveExercise } from '@/catalog/index';
 import { prefetchMediaKey } from '@/lib/media';
 import { LoggerHeader, LoggerScrollEdge } from '@/components/logger/LoggerHeader';
-import { NumericKeyboard } from '@/components/logger/NumericKeyboard';
+import { NUMERIC_KEYBOARD_PANEL, NumericKeyboard } from '@/components/logger/NumericKeyboard';
 import { shouldPromptStaleWorkout } from '@/domain/stale-workout';
 import { LoggerExerciseList } from '@/components/logger/LoggerExerciseList';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
@@ -168,7 +168,8 @@ export function LoggerScreenContent() {
 
   const customs = (custom as unknown as typeof exercises.$inferSelect[]) ?? [];
   const keyboardVisible = focusedField != null;
-  const panelHeight = 280 + insets.bottom;
+  // The list ends above the keyboard: its padding is the keyboard's real height.
+  const panelHeight = NUMERIC_KEYBOARD_PANEL + insets.bottom;
 
   return (
     <View style={styles.container}>

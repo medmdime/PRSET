@@ -183,12 +183,12 @@
 | Toolbar left | IconButton 44 🧮 | — (workout.keyboard.plates "Calculatrice de plaques") | opens plate calculator (§3.6) over the keyboard | only for weight fields |
 | Toolbar | Button sm | W/F/D (workout.keyboard.setType) | set-type popover anchored to the button | — |
 | Toolbar | Button sm | RPE (workout.rpe) | RPE popover: 6 → 10 step 0,5, `@rn-primitives/toggle-group`, "Effacer" (common.clear) | only when `showRpe` |
-| Toolbar right | Button sm (primary when last field) | Suivant (common.next) → becomes ✓ (a11y workout.keyboard.validate "Valider la série") on the last field of the row | focus next field → next row; ✓ = validate the set without lifting the thumb | — |
-| Stepper row | − / + Buttons 48 + value type.numXl | − (workout.keyboard.decrement a11y) · + (workout.keyboard.increment a11y) | ± `settings.weightIncrement` (1 rep for reps, 5 s for time, 0,1 km for distance); long-press = accelerating repeat; selection haptic per tick | — |
-| Keys | 12 keys 72 × 56, type.num 22 | 7 8 9 / 4 5 6 / 1 2 3 / , 0 ⌫ (a11y workout.keyboard.decimal "virgule", workout.keyboard.backspace "effacer") | edits the focused field's draft; `,` only for weight/distance | lb unit → same keys |
+| Toolbar right | Button sm (primary when last field) | Suivant (common.next) → becomes ✓ (a11y workout.keyboard.validate "Valider la série") on the last field of the row | focus next field → next row; ✓ = validate the set without lifting the thumb | set already validated → stays "Suivant": it saves the value and moves on, it never un-validates (M-026) |
+| Stepper row | − / + Buttons 48 + value type.numLg (numXl does not fit a 48 pt row: its line box is shorter than its glyphs, M-026) | − (workout.keyboard.decrement a11y) · + (workout.keyboard.increment a11y) | ± `settings.weightIncrement` (1 rep for reps, 5 s for time, 0,1 km for distance); long-press = accelerating repeat; selection haptic per tick | — |
+| Keys | 12 keys 72 × 56, type.num 22 | 7 8 9 / 4 5 6 / 1 2 3 / , 0 ⌫ (a11y workout.keyboard.decimal "virgule", workout.keyboard.backspace "effacer") | edits the focused field's draft; `,` only for weight/distance. A field that already holds a value behaves like selected text: the first key replaces it, ⌫ empties it, − / + step from it (M-026). The focused cell of the row shows the draft as it is typed | lb unit → same keys |
 | Handle | 36 × 4 | — | drag down to dismiss (catchable) | — |
 
-**States.** Non-modal (no scrim): the list scrolls, ✓ of other rows still work. Reduced motion: no spring on open. **Spec refs.** 03 §3.5, 13 §13.4.
+**States.** Non-modal (no scrim): the list scrolls, ✓ of other rows still work. Reduced motion: no spring on open. The list pads its end by the keyboard's height and brings the row that takes the focus to a third of the way down what stays visible; moving between the fields of one row does not scroll. **Spec refs.** 03 §3.5, 13 §13.4.
 
 ---
 

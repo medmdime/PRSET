@@ -40,6 +40,10 @@ export const ids = {
     root: 'keyboard',
     dismiss: 'keyboard-dismiss',
     next: 'keyboard-next',
+    /** The value being typed, between − and +. */
+    value: 'keyboard-value',
+    /** One key: a digit, `comma` or `back`. */
+    key: (key: string) => `keyboard-key-${key === ',' ? 'comma' : key}`,
   },
   session: {
     sheet: 'session-sheet',

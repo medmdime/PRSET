@@ -24,6 +24,10 @@ and motion work (M-011 → M-025), against the final screens.
 9. `restore` — `stopApp` mid-workout → `launchApp` → same sets, chrono running.
 10. `past-log` — log a past workout from the calendar; edit a saved workout.
 
+Before writing the flows: the ids `ids.setRow(b, s).*`, `ids.block(i).*` and `ids.session.finish` are in the registry but
+not applied to the views yet (found in M-026) — wire them first. Keyboard ids exist (`keyboard-key-*`, `keyboard-value`,
+`keyboard-next`). Never tap by text + index a cell that may be scrolled under the header: the tap lands on what covers it.
+
 ## Acceptance criteria
 
 - [ ] 10 flows pass on iOS; a coverage table in `docs/TESTING.md` maps each section of `03-logger.md` to a flow.

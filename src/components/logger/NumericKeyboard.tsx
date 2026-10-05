@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { SafeBlurView } from '@/components/ui/SafeBlurView';
 import { Text } from '@/components/ui/Text';
 import { IconBackspace, IconChevronDown } from '@/components/ui/icons';
-import { applyKey, digitsFromDuration, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue } from '@/domain/keypad';
+import { applyDurationKey, applyKey, digitsFromDuration, draftDisplay, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue, type Key } from '@/domain/keypad';
 import { placeholderFor } from '@/domain/placeholders';
 import { formatNumber, kgToUnit } from '@/domain/calc';
 import { resolveExercise } from '@/catalog/index';
@@ -38,10 +38,8 @@ const KEY_H = 56;
 const KEY_GAP = 8;
 // G-068: the panel wraps its content exactly — handle 20 + toolbar 44 +
 // stepper 48 + keys (top pad xs 4 + 4 × 56 + 3 × 8 gaps + bottom pad md 12).
-// The old 280 clipped the `,` `0` `⌫` row below the screen edge.
-// NOTE: src/app/logger/index.tsx duplicates this as `280 + insets.bottom`
-// for the list's bottom padding — it must follow this constant (out of scope
-// for this ticket, see Notes).
+// The list of the session pads its end by this height while the keyboard is
+// open (`LoggerScreenContent`), so a focused row is never behind it.
 export const NUMERIC_KEYBOARD_PANEL = 20 + TOOLBAR_H + STEPPER_H + space.xs + 4 * KEY_H + 3 * KEY_GAP + space.md;
 
 // K-006: the blurred board surface hoisted out of the per-keystroke render
@@ -68,6 +66,8 @@ export function NumericKeyboard() {
   const insets = useSafeAreaInsets();
   const focusedField = useLoggerUi((s) => s.focusedField);
   const draft = useLoggerUi((s) => s.draft);
+  // The field was just focused and still shows its value: the next key replaces it.
+  const pristine = useLoggerUi((s) => s.pristine);
   const setDraft = useLoggerUi((s) => s.setDraft);
   const blur = useLoggerUi((s) => s.blur);
   const workout = useActiveWorkout((s) => s.workout);
@@ -168,14 +168,13 @@ export function NumericKeyboard() {
     if (!focusedField) return false;
     return nextFocus(columns, focusedField.field) === 'validate';
   }, [columns, focusedField]);
+  // The key validates only a set that is not validated yet; otherwise it is "Suivant".
+  const validates = isLastField && focusedSet?.set.completed !== true;
 
   const displayValue = useMemo(() => {
     if (!focusedField) return '';
-    if (draft) {
-      if (focusedField.field === 'duration') return formatDigitsToMSS(draft);
-      if (focusedField.field === 'distance' && draft) return draft;
-      return draft;
-    }
+    const typed = draftDisplay(focusedField.field, draft);
+    if (typed != null) return typed;
     if (placeholder == null) return '—';
     // G-067: a focused field with only a placeholder shows the formatted
     // placeholder in the display unit (at most 1 decimal), never a raw float.
@@ -185,12 +184,6 @@ export function NumericKeyboard() {
     return String(placeholder);
   }, [draft, placeholder, focusedField, weightUnit, locale]);
 
-  const placeholderDisplay = useMemo(() => {
-    if (draft) return null;
-    if (placeholder == null) return null;
-    return displayValue;
-  }, [draft, placeholder, displayValue]);
-
   const commitDraft = (nextDraft: string) => {
     // G-058: keystrokes only touch the logger-ui draft (this panel is its
     // only subscriber). The parsed value reaches the workout store via
@@ -198,24 +191,15 @@ export function NumericKeyboard() {
     setDraft(nextDraft);
   };
 
-  const handleKey = (k: '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | ',' | 'back') => {
+  const handleKey = (k: Key) => {
     if (!focusedField) return;
     haptics.selection();
     if (focusedField.field === 'duration') {
-      if (k === 'back') {
-        const next = draft.slice(0, -1) || '0';
-        commitDraft(next);
-        return;
-      }
-      if (k === ',') return;
-      const next = draft === '0' ? k : `${draft}${k}`;
-      const limited = next.slice(-4);
-      commitDraft(limited);
+      if (k !== ',') commitDraft(applyDurationKey(draft, k, { replace: pristine }));
       return;
     }
     const decimal = focusedField.field === 'weight' || focusedField.field === 'distance' || focusedField.field === 'rpe';
-    const next = applyKey(draft, k as unknown as import('@/domain/keypad').Key, { decimal, maxDecimals: focusedField.field === 'rpe' ? 1 : 2 });
-    commitDraft(next);
+    commitDraft(applyKey(draft, k, { decimal, maxDecimals: focusedField.field === 'rpe' ? 1 : 2, replace: pristine }));
   };
 
   const stepDir = (dir: 1 | -1) => {
@@ -281,6 +265,7 @@ export function NumericKeyboard() {
     haptics.light();
     const setId = focusedField.setId;
     const weId = focusedSet.we.id;
+    const alreadyValidated = focusedSet.set.completed;
     const idx = focusedSet.we.sets.findIndex((s) => s.id === setId);
     const tarList = targets[weId] ?? [];
     const tar = tarList[idx] ?? null;
@@ -289,6 +274,23 @@ export function NumericKeyboard() {
     const flat = workout.exercises.flatMap((e) => e.sets.map((s) => ({ weId: e.id, s })));
     const nextFlat = flat[setIdx + 1];
     const setNumber = idx + 1;
+    const focusNextSet = () => {
+      if (!nextFlat) {
+        blur();
+        return;
+      }
+      const nextWorkout = useActiveWorkout.getState().workout;
+      const nextView = resolveExercise(nextWorkout?.exercises.find((e) => e.id === nextFlat.weId)?.exerciseId ?? '', (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
+      const mt = nextView?.measureType ?? 'weight_reps';
+      const first: NonNullable<FocusedField>['field'] = mt === 'duration' ? 'duration' : mt === 'cardio' ? 'distance' : 'weight';
+      useLoggerUi.getState().setFocus({ setId: nextFlat.s.id, field: first });
+    };
+    // A set that is already validated stays validated: the key saves what was
+    // typed and moves on. Toggling here would un-validate it.
+    if (alreadyValidated) {
+      focusNextSet();
+      return;
+    }
     void (async () => {
       // Commit the keystrokes, then re-read the fresh set so placeholder
       // fill only touches fields that are still null after the flush.
@@ -305,15 +307,7 @@ export function NumericKeyboard() {
       if ((fresh?.durationS ?? null) == null && duPh != null) patch.durationS = duPh as number;
       toggleSet(setId, patch as unknown as Partial<import('@/db/schema').WorkoutSet>).then((res) => {
         if (res === 'completed') void useTimer.getState().onSetCompleted(weId, setNumber);
-        if (nextFlat) {
-          const nextWorkout = useActiveWorkout.getState().workout;
-          const nextView = resolveExercise(nextWorkout?.exercises.find((e) => e.id === nextFlat.weId)?.exerciseId ?? '', (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
-          const mt = nextView?.measureType ?? 'weight_reps';
-          const nextCols: NonNullable<FocusedField>['field'][] = mt === 'duration' ? ['duration'] : mt === 'cardio' ? ['distance'] : ['weight'];
-          useLoggerUi.getState().setFocus({ setId: nextFlat.s.id, field: nextCols[0] ?? 'weight' });
-        } else {
-          blur();
-        }
+        focusNextSet();
       });
     })();
   };
@@ -390,7 +384,7 @@ export function NumericKeyboard() {
           </PopoverPrimitive.Root>
         ) : null}
         <View style={{ flex: 1 }} />
-        <Button title={isLastField ? t('workout.keyboard.validate') : t('common.next')} variant={isLastField ? 'success' : 'secondary'} size="sm" onPress={handleNext} accessibilityLabel={isLastField ? t('workout.keyboard.validate') : t('common.next')} />
+        <Button title={validates ? t('workout.keyboard.validate') : t('common.next')} variant={validates ? 'success' : 'secondary'} size="sm" onPress={handleNext} accessibilityLabel={validates ? t('workout.keyboard.validate') : t('common.next')} testID={ids.keyboard.next} />
         {/* K-006: explicit dismiss key, top-right of the toolbar — blur() flushes the draft. */}
         <Pressable
           onPress={() => {
@@ -411,11 +405,12 @@ export function NumericKeyboard() {
           <Text variant="headline">−</Text>
         </Pressable>
         <View style={styles.stepValue}>
-          {/* T-111: shrinks to fit instead of truncating at 130 % font scale. */}
-          <Text variant="numXl" style={{ textAlign: 'center' }} tone={draft ? 't1' : 't3'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          {/* `numLg`, not `numXl`: the line box of `numXl` (43) is shorter than its glyphs (48) and
+              the top of the digits was cut off. The longest value fits this slot even at the largest
+              font scale, so the platform's shrink-to-fit is not used (see `fitScale`). */}
+          <Text testID={ids.keyboard.value} variant="numLg" style={styles.stepText} tone={draft ? 't1' : 't3'} numberOfLines={1}>
             {displayValue}
           </Text>
-          {placeholderDisplay && draft ? null : null}
         </View>
         <Pressable onPressIn={() => startLong(1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('workout.keyboard.increment')}>
           <Text variant="headline">+</Text>
@@ -436,6 +431,7 @@ export function NumericKeyboard() {
               return (
                 <Pressable
                   key={k}
+                  testID={ids.keyboard.key(k)}
                   disabled={disabled}
                   accessibilityRole="button"
                   onPressIn={() => {
@@ -450,8 +446,8 @@ export function NumericKeyboard() {
                   {k === 'back' ? (
                     <IconBackspace size={22} />
                   ) : (
-                    // T-111: keys stay 72 × 56; the digit shrinks to fit at 130 % instead of clipping.
-                    <Text variant="timer" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                    // One character in a key at least 72 pt wide: it fits at every font scale (T-111).
+                    <Text variant="timer" numberOfLines={1}>
                       {k}
                     </Text>
                   )}
@@ -479,6 +475,7 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48, paddingHorizontal: space.lg, gap: space.md },
   stepBtn: { width: 48, height: 48, borderWidth: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   stepValue: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  stepText: { textAlign: 'center' },
   keys: { gap: space.sm, padding: space.md, paddingTop: space.xs },
   keyRow: { flexDirection: 'row', gap: space.sm },
   key: { flex: 1, height: 56, minWidth: 72, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },

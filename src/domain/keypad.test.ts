@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { applyKey, digitsFromDuration, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue } from './keypad';
+import { applyDurationKey, applyKey, digitsFromDuration, draftDisplay, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue } from './keypad';
 
 describe('applyKey', () => {
   test('typing 8,2, comma, 5', () => {
@@ -94,5 +94,65 @@ describe('nextFocus', () => {
   test('cardio', () => {
     expect(nextFocus(['distance', 'duration'], 'distance')).toBe('duration');
     expect(nextFocus(['distance', 'duration'], 'duration')).toBe('validate');
+  });
+});
+
+// A field that was just focused and still shows its value behaves like
+// selected text (M-026): tapping "8" and typing "12" used to give 812.
+describe('applyKey on a field that was just focused (replace)', () => {
+  const replace = { decimal: true, replace: true };
+  test('the first digit replaces the value', () => {
+    expect(applyKey('8', '1', { decimal: false, replace: true })).toBe('1');
+    expect(applyKey('62,5', '7', replace)).toBe('7');
+    expect(applyKey('100', '0', replace)).toBe('0');
+  });
+  test('typing then continues from the new value', () => {
+    let d = applyKey('8', '1', { decimal: false, replace: true });
+    d = applyKey(d, '2', { decimal: false });
+    expect(d).toBe('12');
+  });
+  test('backspace empties the field', () => {
+    expect(applyKey('62,5', 'back', replace)).toBe('');
+  });
+  test('the comma starts a new decimal number', () => {
+    expect(applyKey('62,5', ',', replace)).toBe('0,');
+  });
+  test('a key the field does not accept leaves the value as it was', () => {
+    expect(applyKey('12', ',', { decimal: false, replace: true })).toBe('12');
+  });
+});
+
+describe('applyDurationKey', () => {
+  test('digits shift in from the right, four at most', () => {
+    let d = '';
+    for (const k of ['1', '3', '0'] as const) d = applyDurationKey(d, k);
+    expect(d).toBe('130');
+    expect(formatDigitsToMSS(d)).toBe('1:30');
+    expect(applyDurationKey('1234', '5')).toBe('2345');
+    expect(applyDurationKey('0', '7')).toBe('7');
+  });
+  test('backspace removes the last digit and never leaves the field blank', () => {
+    expect(applyDurationKey('130', 'back')).toBe('13');
+    expect(applyDurationKey('1', 'back')).toBe('0');
+  });
+  test('the comma does nothing', () => {
+    expect(applyDurationKey('130', ',')).toBe('130');
+    expect(applyDurationKey('130', ',', { replace: true })).toBe('130');
+  });
+  test('a field that was just focused: the first digit replaces, backspace resets', () => {
+    expect(applyDurationKey('130', '4', { replace: true })).toBe('4');
+    expect(applyDurationKey('130', 'back', { replace: true })).toBe('0');
+  });
+});
+
+describe('draftDisplay', () => {
+  test('an empty draft shows nothing, so the cell falls back to its placeholder', () => {
+    expect(draftDisplay('weight', '')).toBeNull();
+    expect(draftDisplay('duration', '')).toBeNull();
+  });
+  test('numbers are shown as typed, durations as minutes and seconds', () => {
+    expect(draftDisplay('weight', '62,')).toBe('62,');
+    expect(draftDisplay('reps', '12')).toBe('12');
+    expect(draftDisplay('duration', '130')).toBe('1:30');
   });
 });

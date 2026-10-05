@@ -36,6 +36,12 @@ module.exports = defineConfig([
             "JSXAttribute[name.name='testID'] > Literal, JSXAttribute[name.name='testID'] > JSXExpressionContainer > Literal, JSXAttribute[name.name='testID'] > JSXExpressionContainer > TemplateLiteral",
           message: 'Take the testID from src/testing/ids.ts instead of a string literal (see docs/TESTING.md).',
         },
+        {
+          // A lazy import of the whole package evaluates every one of its exports, including modules
+          // that are not in the app binary (push notifications): a fatal error on device (M-026).
+          selector: "ImportExpression[source.value='react-native']",
+          message: "Never `import('react-native')`: import what you need statically, in a file that tests do not load.",
+        },
       ],
     },
   },

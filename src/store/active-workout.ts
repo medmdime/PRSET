@@ -216,9 +216,12 @@ type SetPatch = Partial<
 >;
 const pendingSetPatches = new Map<string, SetPatch>();
 let pendingFlushTimer: ReturnType<typeof setTimeout> | null = null;
-let bgFlushInstalled = false;
 
-/** Persists every pending `updateSet` write (G-057). Safe to call when empty. */
+/**
+ * Persists every pending `updateSet` write (G-057). Safe to call when empty.
+ * The app root calls it when the app leaves the foreground
+ * (`useSaveOnBackground`); this store never touches `react-native` itself.
+ */
 export async function flushPendingSetWrites(): Promise<void> {
   if (pendingFlushTimer != null) {
     clearTimeout(pendingFlushTimer);
@@ -249,32 +252,9 @@ export async function flushPendingSetWrites(): Promise<void> {
   }
 }
 
-function ensureBackgroundFlush(): void {
-  if (bgFlushInstalled) return;
-  bgFlushInstalled = true;
-  // Dynamic import: no static `react-native` import in the store so bun tests
-  // stay pure-TS; the listener only exists on device.
-  try {
-    void import('react-native')
-      .then((rn) => {
-        try {
-          rn.AppState.addEventListener('change', (state) => {
-            if (state !== 'active') void flushPendingSetWrites();
-          });
-        } catch {
-          // listener unavailable — debounced + explicit flushes still apply
-        }
-      })
-      .catch(() => {});
-  } catch {
-    // ignore (bun test / non-RN runtime)
-  }
-}
-
 function queueSetWrite(setId: string, patch: SetPatch): void {
   const prev = pendingSetPatches.get(setId);
   pendingSetPatches.set(setId, { ...(prev ?? {}), ...patch });
-  ensureBackgroundFlush();
   if (pendingFlushTimer != null) clearTimeout(pendingFlushTimer);
   pendingFlushTimer = setTimeout(() => {
     flushPendingSetWrites();

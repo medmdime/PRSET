@@ -16,6 +16,8 @@
 4. ⋯ = native menu: edit, save as routine, repeat, share, delete (soft, with undo toast). All five exist (T-024).
 5. Card tap → `workout/[id]` sheet: date and time, stats, per exercise the sets with the estimated 1RM column,
    "Modifier" top-right (opens the session sheet in edit mode).
+5b. Seen in M-012 / M-026: the stat tiles of the workout detail collide; they use `adjustsFontSizeToFit`
+   (`DetailBlocks.tsx`), unreliable on iOS — size them with `fitScale` (`src/components/ui/fit-text.ts`) or a fixed size.
 6. The streak badge stays in the header area. The duplicate `profile/history` screen is removed; anything linking
    to it goes to this tab.
 7. Empty state unchanged (first-workout prompt). Update `docs/screens/02-home.md` (renamed section "Historique"); ids.

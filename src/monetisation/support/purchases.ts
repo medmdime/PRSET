@@ -5,7 +5,8 @@
 // bun (Flow syntax in react-native), and `purchases.test.ts` imports this
 // module. So every native access here is a lazy dynamic `import()` (never
 // executed by tests) plus `import type` (erased). Never add a static
-// `react-native*` import to this file.
+// `react-native*` import to this file, and never `import('react-native')`
+// either (see `configurePurchases`).
 
 import type { CustomerInfo, PurchasesPackage, PURCHASES_ERROR_CODE } from 'react-native-purchases';
 
@@ -54,8 +55,7 @@ let configureStarted = false;
 /**
  * Configure RevenueCat once (anonymous ids only — never logIn/logOut, STACK §0).
  * Returns false when no key is present (dev without keys); the support screen
- * then renders static prices with disabled buttons. The platform key is picked
- * asynchronously because `Platform` needs the native runtime.
+ * then renders static prices with disabled buttons.
  */
 export function configurePurchases(): boolean {
   if (configureStarted) return true;
@@ -64,8 +64,12 @@ export function configurePurchases(): boolean {
   configureStarted = true;
   void (async () => {
     try {
-      const [rc, { Platform }] = await Promise.all([import('react-native-purchases'), import('react-native')]);
-      const key = Platform.OS === 'ios' ? ios : Platform.OS === 'android' ? android : undefined;
+      const rc = await import('react-native-purchases');
+      // The platform comes from the bundler (`process.env.EXPO_OS` is inlined
+      // per platform), never from a lazy `import('react-native')`: that
+      // evaluates every export of the package and is a fatal error on device.
+      const os = process.env.EXPO_OS;
+      const key = os === 'ios' ? ios : os === 'android' ? android : undefined;
       if (key) rc.default.configure({ apiKey: key });
       else configureStarted = false;
     } catch {

@@ -20,6 +20,11 @@ const STALE_DISMISSED_KEY = 'logger.staleDismissedAt';
 interface LoggerUiState {
   focusedField: FocusedField;
   draft: string;
+  /**
+   * True from the moment a field holding a value is focused until its draft
+   * is edited: the next key replaces the value (see `applyKey`).
+   */
+  pristine: boolean;
   /** When the "still training" stale-workout action was last tapped (MMKV-persisted). */
   staleDismissedAt: number | null;
   /** In-place superset selection; null when not picking (spec 03 §3.9). */
@@ -105,28 +110,29 @@ function patchForDraft(field: NonNullable<FocusedField>['field'], draft: string)
 export const useLoggerUi = create<LoggerUiState>((set, get) => ({
   focusedField: null,
   draft: '',
+  pristine: false,
   staleDismissedAt: kvGetJSON<number | null>(STALE_DISMISSED_KEY, null),
   supersetPick: null,
   setFocus: (focusedField) => {
     // Commit the previous field's keystrokes before switching focus.
     if (get().focusedField) void get().flushDraft();
     if (!focusedField) {
-      set({ focusedField: null, draft: '' });
+      set({ focusedField: null, draft: '', pristine: false });
       return;
     }
     const workout = useActiveWorkout.getState().workout;
     const all = workout?.exercises.flatMap((e) => e.sets) ?? [];
     const target = all.find((s) => s.id === focusedField.setId) as unknown as DraftSet | undefined;
     const draft = target ? draftForField(target, focusedField) : '';
-    set({ focusedField, draft });
+    set({ focusedField, draft, pristine: draft !== '' });
   },
   blur: () => {
     // Covers the BackHandler, the validate-without-next path and the
     // pan-down dismiss (which calls blur through runOnJS).
     if (get().focusedField) void get().flushDraft();
-    set({ focusedField: null, draft: '' });
+    set({ focusedField: null, draft: '', pristine: false });
   },
-  setDraft: (draft) => set({ draft }),
+  setDraft: (draft) => set({ draft, pristine: false }),
   flushDraft: async () => {
     const { focusedField, draft } = get();
     if (!focusedField) return;
