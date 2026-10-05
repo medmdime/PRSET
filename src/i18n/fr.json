@@ -248,6 +248,7 @@
       "supersetLink": "Lier {{count}} exercices",
       "replace": "Remplacer l'exercice",
       "restTimer": "Timer de repos",
+      "rest": "Repos {{time}}",
       "barWeight": "Poids de la barre",
       "barOptions": {
         "b20": "20 kg (olympique)",
@@ -520,6 +521,17 @@
       "exerciseCount_other": "{{count}} exercices",
       "save": "Enregistrer dans mes routines",
       "saveAgain": "Ajouter à nouveau"
+    },
+    "summary": {
+      "warmups_one": "{{count}} échauffement",
+      "warmups_other": "{{count}} échauffements",
+      "sets_one": "{{count}} série",
+      "sets_other": "{{count}} séries",
+      "warmupsPlusSets": "{{warmups}} + {{sets}}",
+      "reps": "{{value}} reps",
+      "setN": "Série {{n}}",
+      "more": "+{{count}}",
+      "noTarget": "Cible libre"
     },
     "share": {
       "importTitle": "Ajouter à mes routines",
@@ -1464,7 +1476,11 @@
   },
   "silhouette": {
     "front": "Avant",
-    "back": "Arrière"
+    "back": "Arrière",
+    "primary": "Principal",
+    "secondary": "Secondaire",
+    "less": "Moins",
+    "more": "Plus"
   },
   "body": {
     "title": "Mesures",

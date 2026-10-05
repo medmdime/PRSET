@@ -337,6 +337,7 @@ final screens, clarity and documentation, release. Tickets marked 👤 need a hu
 | [M-027](M-027-custom-tab-bar.md) | Tab bar: back to the custom bar with our icons, sliding away under the session sheet (owner request) | M-020 | M | done |
 | [M-028](M-028-android-date-pickers.md) | Android: date and time fields open their dialog on demand, and "date + time" picks both (blocks the Android check of M-027) | M-012 | M | done |
 | [M-029](M-029-android-kit-sheets.md) | Android: the kit bottom sheet has no surface and sits at the top of the screen | M-012 | M | done |
+| [M-035](M-035-owner-feedback-round.md) | Owner feedback round: sonner toasts, native iOS header buttons, routines redesign, FlashList, session motion, finish flow (owner request) | M-020 | L | blocked |
 | [M-013](M-013-profile-tab.md) | Profil tab: header row, dashboard widgets, measurements entry | M-012 | M | todo |
 | [M-014](M-014-history-tab.md) | Historique tab: months, workout cards, calendar and detail sheets | M-012 | M | todo |
 | [M-015](M-015-workout-tab.md) | Séance tab: quick start, routines as templates in folders, preview sheet (Routines tab merged) | M-012 | L | todo |

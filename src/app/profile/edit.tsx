@@ -1,4 +1,5 @@
 import { ids } from '@/testing/ids';
+import { headerActions } from '@/components/navigation/header-actions';
 import { SheetBackground } from '@/components/navigation/sheet';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
@@ -65,8 +66,10 @@ export default function EditProfileScreen() {
     <Stack.Screen
       options={{
         title: t('profile.edit.title'),
-        headerLeft: () => <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} testID={ids.sheet.cancel} />,
-        headerRight: () => <Button title={t('common.save')} size="sm" disabled={!canSave} haptic="light" onPress={onSave} testID={ids.sheet.save} />,
+        ...headerActions({
+          left: [{ kind: 'text', label: t('common.cancel'), onPress: () => router.back(), testID: ids.sheet.cancel }],
+          right: [{ kind: 'text', role: 'confirm', label: t('common.save'), disabled: !canSave, onPress: onSave, testID: ids.sheet.save }],
+        }),
       }}
     />
     <Screen>

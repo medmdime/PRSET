@@ -8,7 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { SheetBackground, SheetCloseButton } from '@/components/navigation/sheet'
+import { sheetCloseHeader } from '@/components/navigation/header-actions'
+import { SheetBackground } from '@/components/navigation/sheet'
 import { Screen } from '@/components/ui/Screen'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Text } from '@/components/ui/Text'
@@ -54,7 +55,7 @@ export default function ExercisePage() {
   if (!id) {
     return (
       <>
-        <Stack.Screen options={{ title: t('common.error'), headerLeft: () => <SheetCloseButton /> }} />
+        <Stack.Screen options={{ title: t('common.error'), ...sheetCloseHeader() }} />
         <Screen>
           <EmptyState title={t('exercises.page.notFound')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
         </Screen>
@@ -65,7 +66,7 @@ export default function ExercisePage() {
   if (!isReady || !view) {
     return (
       <>
-        <Stack.Screen options={{ title: t('common.error'), headerLeft: () => <SheetCloseButton /> }} />
+        <Stack.Screen options={{ title: t('common.error'), ...sheetCloseHeader() }} />
         <Screen>
           <Text>{isReady ? t('exercises.page.notFound') : t('common.loading')}</Text>
           {isReady ? <Button title={t('common.back')} variant="ghost" onPress={() => router.back()} /> : null}
@@ -116,7 +117,7 @@ export default function ExercisePage() {
   return (
     <>
     {/* The exercise opens as a sheet from every entry point: name in the header, ✕ to close. */}
-    <Stack.Screen options={{ title: view.name, headerLeft: () => <SheetCloseButton /> }} />
+    <Stack.Screen options={{ title: view.name, ...sheetCloseHeader() }} />
     <View style={styles.fill}>
     <Screen
       stickyHeaderIndices={[2]}

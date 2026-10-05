@@ -23,10 +23,12 @@ import { listRecords } from '@/db/repo/records';
 import { compareRecordKinds } from '@/domain/records';
 import { useSettings } from '@/store/settings';
 import { useCelebrationRecord } from '@/hooks/use-celebration-record';
+import { useReturnToTabs } from '@/hooks/use-return-to-tabs';
 
 export default function CelebrationScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const returnToTabs = useReturnToTabs();
   const params = useLocalSearchParams<{ workoutId: string }>();
   // Param validation (G-063): a missing or malformed id renders the
   // not-found state instead of querying records with garbage.
@@ -84,12 +86,13 @@ export default function CelebrationScreen() {
   }));
 
   const handleLater = useCallback(() => {
-    // Leave the logger stack entirely before landing on the detail (G-063):
-    // dismiss the modal stack first so back never returns here.
-    router.dismissAll();
-    if (workoutId) router.replace({ pathname: '/workout/[id]', params: { id: workoutId } });
-    else router.replace('/(tabs)/(workout)/workout');
-  }, [router, workoutId]);
+    // Leave the logger stack entirely (G-063), back on the tabs, then open
+    // the saved workout over them — so closing it lands on the tabs.
+    returnToTabs(() => {
+      if (workoutId) router.push({ pathname: '/workout/[id]', params: { id: workoutId } });
+      else router.navigate('/(tabs)/(workout)/workout');
+    });
+  }, [router, returnToTabs, workoutId]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -108,8 +111,7 @@ export default function CelebrationScreen() {
           cta={{
             title: t('tabs.workout'),
             onPress: () => {
-              router.dismissAll();
-              router.replace('/(tabs)/(workout)/workout');
+              returnToTabs(() => router.navigate('/(tabs)/(workout)/workout'));
             },
           }}
         />

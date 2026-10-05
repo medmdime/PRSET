@@ -12,8 +12,8 @@ export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durat
   return (
     <Card material="chrome" style={styles.stats}>
       <View style={styles.col}>
-        {/* T-111: values wrap to two lines at 130 % font scale, never truncate. */}
-        <Text variant="numLg" tabular numberOfLines={2} style={styles.value}>
+        {/* One line, shrinking to fit: a 3 h session (« 3:28:13 ») used to break in the middle of the seconds. */}
+        <Text variant="numLg" tabular numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={styles.value}>
           {formatChrono(durationS)}
         </Text>
         {/* G-068: labels stay on one line (autoshrink) so "RECORDS BATTUS"
@@ -23,7 +23,7 @@ export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durat
         </Text>
       </View>
       <View style={styles.col}>
-        <Text variant="numLg" tabular numberOfLines={2} style={styles.value}>
+        <Text variant="numLg" tabular numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={styles.value}>
           {formatWeight(volumeKg, unit, { tonnes: true })}
         </Text>
         <Text variant="micro" tone="t3" style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
@@ -31,7 +31,7 @@ export function SummaryStats({ durationS, volumeKg, recordCount, unit }: { durat
         </Text>
       </View>
       <View style={styles.col}>
-        <Text variant="numLg" tabular numberOfLines={2} style={styles.value}>
+        <Text variant="numLg" tabular numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={styles.value}>
           🏆 {recordCount}
         </Text>
         <Text variant="micro" tone="t3" style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>

@@ -7,6 +7,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { headerActions } from '@/components/navigation/header-actions';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Field } from '@/components/ui/Field';
@@ -106,8 +107,10 @@ export default function RoutineEditScreen() {
     <Stack.Screen
       options={{
         title: id ? t('routines.editor.editTitle') : t('routines.editor.newTitle'),
-        headerLeft: () => <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={onCancel} />,
-        headerRight: () => <Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />,
+        ...headerActions({
+          left: [{ kind: 'text', label: t('common.cancel'), onPress: onCancel }],
+          right: [{ kind: 'text', role: 'confirm', variant: 'success', label: t('common.save'), disabled: !canSave, onPress: onSave }],
+        }),
       }}
     />
     <Screen fixed>

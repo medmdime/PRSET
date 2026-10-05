@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { applyDurationKey, applyKey, digitsFromDuration, draftDisplay, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue } from './keypad';
+import { applyDurationKey, applyKey, digitsFromDuration, draftDisplay, durationFromDigits, formatDigitsToMSS, keypadDismisses, keypadDragOffset, nextFocus, parseDraft, stepValue } from './keypad';
 
 describe('applyKey', () => {
   test('typing 8,2, comma, 5', () => {
@@ -154,5 +154,28 @@ describe('draftDisplay', () => {
     expect(draftDisplay('weight', '62,')).toBe('62,');
     expect(draftDisplay('reps', '12')).toBe('12');
     expect(draftDisplay('duration', '130')).toBe('1:30');
+  });
+});
+
+describe('dragging the keypad away', () => {
+  const H = 376;
+  test('follows the finger down, never up, never past its height', () => {
+    expect(keypadDragOffset(40, H)).toBe(40);
+    expect(keypadDragOffset(-30, H)).toBe(0);
+    expect(keypadDragOffset(900, H)).toBe(H);
+  });
+  test('a slow release past a third of the height dismisses, before it comes back', () => {
+    expect(keypadDismisses(H / 3 + 1, 0, H)).toBe(true);
+    expect(keypadDismisses(H / 3 - 1, 0, H)).toBe(false);
+    expect(keypadDismisses(20, 0, H)).toBe(false);
+  });
+  test('a flick down dismisses from a short drag', () => {
+    expect(keypadDismisses(20, 900, H)).toBe(true);
+  });
+  test('a flick up keeps the keypad even after a long drag', () => {
+    expect(keypadDismisses(200, -900, H)).toBe(false);
+  });
+  test('no height, no dismissal', () => {
+    expect(keypadDismisses(50, 2000, 0)).toBe(false);
   });
 });

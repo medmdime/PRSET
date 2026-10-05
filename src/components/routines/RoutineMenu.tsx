@@ -5,6 +5,7 @@
 
 import { ids } from '@/testing/ids';
 import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/community/menu';
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -18,12 +19,19 @@ import { showToast } from '@/store/toast';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 
-export function RoutineMenu({ routineId, onMove, onShare, inHeader }: { routineId: string; onMove: (routineId: string) => void; onShare: (routineId: string) => void; inHeader?: boolean }) {
-  const { t } = useTranslation();
-  const { c } = useTheme();
-  const router = useRouter();
+interface RoutineMenuTarget {
+  routineId: string;
+  onMove: (routineId: string) => void;
+  onShare: (routineId: string) => void;
+}
 
-  const actions: MenuAction[] = [
+/**
+ * The actions of the routine ⋯ menu. Plain functions: the native header item
+ * on iOS (`HeaderActions`, kind `menu`) and the `RoutineMenu` trigger (cards,
+ * Android header) read the same list.
+ */
+export function routineMenuActions(t: TFunction): MenuAction[] {
+  return [
     { id: 'edit', title: t('common.edit'), image: 'pencil' },
     { id: 'duplicate', title: t('routines.menu.duplicate'), image: 'doc.on.doc' },
     { id: 'share', title: t('routines.menu.share'), image: 'square.and.arrow.up' },
@@ -31,10 +39,12 @@ export function RoutineMenu({ routineId, onMove, onShare, inHeader }: { routineI
     { id: 'archive', title: t('routines.menu.archive'), image: 'archivebox' },
     { id: 'delete', title: t('common.delete'), image: 'trash', attributes: { destructive: true } },
   ];
+}
 
-  const onPressAction = ({ nativeEvent }: NativeActionEvent) => {
+/** Runs one action of `routineMenuActions` on a routine. */
+export function runRoutineMenuAction(action: string, t: TFunction, router: ReturnType<typeof useRouter>, { routineId, onMove, onShare }: RoutineMenuTarget) {
     const id = routineId;
-    switch (nativeEvent.event) {
+    switch (action) {
       case 'edit':
         router.push({ pathname: '/routine/edit', params: { id } });
         break;
@@ -67,7 +77,14 @@ export function RoutineMenu({ routineId, onMove, onShare, inHeader }: { routineI
         break;
       }
     }
-  };
+}
+
+export function RoutineMenu({ routineId, onMove, onShare, inHeader }: RoutineMenuTarget & { inHeader?: boolean }) {
+  const { t } = useTranslation();
+  const { c } = useTheme();
+  const router = useRouter();
+  const actions = routineMenuActions(t);
+  const onPressAction = ({ nativeEvent }: NativeActionEvent) => runRoutineMenuAction(nativeEvent.event, t, router, { routineId, onMove, onShare });
 
   return (
     <MenuView actions={actions} onPressAction={onPressAction}>

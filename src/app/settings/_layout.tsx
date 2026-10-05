@@ -3,8 +3,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { headerActions, sheetCloseAction } from '@/components/navigation/header-actions';
 import { nativeHeaderOptions } from '@/components/navigation/native-header';
-import { SheetBackground, SheetCloseButton } from '@/components/navigation/sheet';
+import { SheetBackground } from '@/components/navigation/sheet';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /**
@@ -25,10 +26,10 @@ export default function SettingsLayout() {
         ...nativeHeaderOptions(c, scheme),
         headerLargeTitle: false,
         contentStyle: { backgroundColor: 'transparent' },
-        headerRight: () => <SheetCloseButton whole />,
+        ...headerActions({ right: [sheetCloseAction(true)] }),
       }}
     >
-      <Stack.Screen name="index" options={{ title: t('settings.title'), headerLeft: () => <SheetCloseButton />, headerRight: undefined }} />
+      <Stack.Screen name="index" options={{ title: t('settings.title'), ...headerActions({ left: [sheetCloseAction()], right: null }) }} />
       <Stack.Screen name="backup" options={{ title: t('settings.pages.backup.title') }} />
       <Stack.Screen name="backup/restore" options={{ title: t('backup.restoreTitle') }} />
       <Stack.Screen name="units" options={{ title: t('settings.units') }} />

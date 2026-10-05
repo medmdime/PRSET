@@ -143,10 +143,11 @@ export interface IconButtonProps {
   label: string;
   size?: 44 | 40 | 36;
   /**
-   * `header`: for `headerLeft`/`headerRight`. Always icon-only (no
-   * background, no border) on every platform and iOS version; on iOS ≥ 26
-   * the native header draws its own liquid-glass bubble around the button.
-   * Always a 36 pt box.
+   * `header`: the icon button of a native header on Android, drawn by
+   * `headerActions` (`@/components/navigation/header-actions`) — screens
+   * declare a header action, they never mount this variant themselves. iOS
+   * uses the system's bar button items instead. Always icon-only (no
+   * background, no border), always a 36 pt box.
    *
    * `glass`: a floating control outside the native header (onboarding back).
    * On iOS 26+ the glyph sits in a real Liquid Glass bubble
@@ -167,8 +168,7 @@ export function IconButton({ icon, onPress, onPressIn, onPressOut, label, size =
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   // J-007: the header variant is always a borderless glyph (no border, no
-  // background) on every platform and iOS version; the native glass bubble
-  // on iOS ≥ 26 appears by itself.
+  // background).
   const boxSize = variant === 'header' ? 36 : size;
   const glass = variant === 'glass' && hasLiquidGlass;
   const bg = variant === 'veil' ? c.s1 : 'transparent';

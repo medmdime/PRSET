@@ -3,14 +3,10 @@
 // to dismiss, the grabber, the detents and the dimmed screen behind are the
 // system's. One helper so every sheet route agrees; see docs/MOTION.md §4.
 
-import { useRouter } from 'expo-router';
-import React, { useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { AppBackground } from '@/components/ui/AppBackground';
-import { IconButton } from '@/components/ui/IconButton';
-import { ids } from '@/testing/ids';
 
 /**
  * - `detail`: a full-height sheet for one thing (an exercise, a workout, a routine, an editor, the calendar).
@@ -39,21 +35,8 @@ export function sheetOptions(kind: SheetKind) {
   };
 }
 
-/**
- * The ✕ of a sheet header. `whole` closes the sheet from any page of a
- * `stack` sheet; without it, it goes back one step (which closes a sheet
- * that has a single page).
- */
-export function SheetCloseButton({ whole = false }: { whole?: boolean }) {
-  const router = useRouter();
-  const { t } = useTranslation();
-  const onPress = useCallback(() => {
-    // Back to the first page of the sheet's own stack, then out of the sheet.
-    if (whole && router.canDismiss()) router.dismissAll();
-    router.back();
-  }, [router, whole]);
-  return <IconButton icon="close" label={t('common.close')} size={36} variant="header" onPress={onPress} testID={ids.sheet.close} />;
-}
+// The ✕ of a sheet header is a header action: `sheetCloseAction()` /
+// `sheetCloseHeader()` in `./header-actions`.
 
 /**
  * The app background, drawn behind the content of a sheet. A sheet is its own

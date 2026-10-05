@@ -2,6 +2,11 @@
 // Actions: adjust start time / reorder / workout settings / abandon or delete
 // (destructive, through confirm() as before). The start-time and settings
 // sheets are input sheets presented from the menu callbacks.
+//
+// The session is a sheet inside the tabs, not a route (M-020): abandoning or
+// deleting only changes the store — the sheet goes away with the workout.
+// There is nothing to dismiss, and `router.dismissAll()` from here was an
+// action no navigator handled (or one that popped the tab underneath).
 
 import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/community/menu';
 import React, { useRef } from 'react';
@@ -61,8 +66,7 @@ export function WorkoutMenu() {
           if (ok === true) {
             deleteWorkout(db, editWorkoutId);
             useActiveWorkout.getState().cancelEdit();
-            router.dismissAll();
-            router.replace('/(tabs)/(history)/history');
+            router.navigate('/(tabs)/(history)/history');
             showToast({ message: t('workout.delete.done') });
           }
         })();
@@ -71,10 +75,7 @@ export function WorkoutMenu() {
       case 'abandon':
         void (async () => {
           const ok = await confirm({ title: t('workout.abandonDialog.title'), body: t('workout.abandonDialog.body'), confirmLabel: t('workout.abandonDialog.confirm'), cancelLabel: t('workout.abandonDialog.cancel'), destructive: true });
-          if (ok) {
-            await abandon();
-            router.dismissAll();
-          }
+          if (ok === true) await abandon();
         })();
         break;
     }

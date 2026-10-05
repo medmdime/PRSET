@@ -1,6 +1,7 @@
-// One target row of the routine editor (spec 04.2): index (40) · pill +
-// set-type label (64) · target text (flex 1), tap → Target sheet,
-// swipe-left → delete (toast + undo in the caller).
+// One target row of the routine editor (spec 04.2), aligned on the block's
+// column headers: Série (48, the set number — or the warm-up mark — in a
+// pill) · Type (the set type spelled out) · Cible (the target in words).
+// Tap → Target sheet, swipe-left → delete (toast + undo in the caller).
 
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -16,17 +17,25 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
 import { radius, space } from '@/theme/tokens';
 
-const PILL_TONE = { W: 'warm', N: 't2', F: 'fail', D: 'drop' } as const;
+const TYPE_TONE = { W: 'warm', N: 't2', F: 'fail', D: 'drop' } as const;
+
+/** Column widths shared with the header row of `RoutineBlock`. */
+export const TARGET_COLUMNS = StyleSheet.create({
+  set: { width: 48, alignItems: 'center' },
+  type: { flex: 1 },
+  target: { flex: 1.6 },
+});
 
 export function TargetRow({
-  n,
+  label,
   setType,
   text,
   a11y,
   onPress,
   onDelete,
 }: {
-  n: number;
+  /** what the Série column shows: the set number, or the short warm-up mark */
+  label: string;
   setType: SetType;
   text: string;
   a11y: string;
@@ -35,7 +44,7 @@ export function TargetRow({
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
-  const tone: TextTone = PILL_TONE[setType] ?? 't2';
+  const tone: TextTone = TYPE_TONE[setType] ?? 't2';
   const translateX = useSharedValue(0);
   const engagedSv = useSharedValue(false);
 
@@ -72,20 +81,17 @@ export function TargetRow({
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }, animatedRow]}>
           <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={styles.press}>
-            <Text variant="bodySm" tabular style={styles.index}>
-              {n}
-            </Text>
-            <View style={styles.type}>
+            <View style={TARGET_COLUMNS.set}>
               <View style={[styles.pill, { backgroundColor: c.s2, borderColor: c.line }]}>
-                <Text variant="caption" tone={tone}>
-                  {setType}
+                <Text variant="caption" tone={setType === 'W' ? tone : 't1'} tabular>
+                  {label}
                 </Text>
               </View>
-              <Text variant="micro" tone="t3" numberOfLines={1} style={styles.typeLabel}>
-                {t(`setTypes.${setType}`)}
-              </Text>
             </View>
-            <Text variant="bodySm" tabular style={styles.target} numberOfLines={1}>
+            <Text variant="caption" tone={tone} numberOfLines={1} style={TARGET_COLUMNS.type}>
+              {t(`setTypes.${setType}`)}
+            </Text>
+            <Text variant="bodySm" tabular style={TARGET_COLUMNS.target} numberOfLines={1}>
               {text}
             </Text>
           </Pressable>
@@ -100,9 +106,5 @@ const styles = StyleSheet.create({
   deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: space.lg, borderRadius: radius.row },
   row: { height: 48, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.row },
   press: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
-  index: { width: 40, textAlign: 'center' },
-  type: { width: 64, flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  pill: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  typeLabel: { flex: 1 },
-  target: { flex: 1 },
+  pill: { minWidth: 28, height: 28, paddingHorizontal: space.xs, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
 });

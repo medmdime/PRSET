@@ -12,10 +12,10 @@ import { useTranslation } from 'react-i18next';
 import * as Linking from 'expo-linking';
 import * as Sharing from 'expo-sharing';
 
+import { headerActions } from '@/components/navigation/header-actions';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
@@ -151,7 +151,7 @@ export default function ShareScreen() {
         header row. */}
     <Stack.Screen
       options={{
-        headerLeft: () => <IconButton icon="close" label={t('common.close')} size={36} variant="header" onPress={() => router.back()} />,
+        ...headerActions({ left: [{ kind: 'icon', icon: 'close', label: t('common.close'), onPress: () => router.back() }] }),
       }}
     />
     <Screen>

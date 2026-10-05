@@ -17,9 +17,9 @@ export const HEADER_OVERLAYS_CONTENT = Platform.OS === 'ios';
 
 /**
  * First iOS major whose native header draws liquid-glass bubbles around
- * header buttons (I-009). `IconButton variant="header"` renders the icon
- * only there so the native bubble is the only chrome; below it keeps the
- * circle.
+ * header buttons (I-009), and the first with the `prominent` bar button
+ * style. Header buttons are the system's own items there: see
+ * `headerActions` in `./header-actions`.
  */
 export const HEADER_GLASS_IOS_MAJOR = 26;
 

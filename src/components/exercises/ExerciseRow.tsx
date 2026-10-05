@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -7,6 +7,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { IconChevronRight } from '@/components/ui/icons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
+import { EXERCISE_ROW_H } from '@/components/exercises/exercise-list-layout';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import { buildExerciseRowA11y } from '@/components/exercises/row-a11y';
 import { prefetchMediaKey } from '@/lib/media';
@@ -15,6 +16,11 @@ import type { ExerciseView } from '@/catalog/types';
 /** Media keys already warmed this session (H-005 §5: prefetch once). */
 const prefetched = new Set<string>();
 
+/**
+ * One exercise row, fixed height. Memoised: give it a stable `onPress` (it
+ * receives the exercise id) and the row re-renders only when its own exercise
+ * or selection order changes — which is what lets the list recycle cheaply.
+ */
 export const ExerciseRow = React.memo(function ExerciseRow({
   view,
   selectedOrder,
@@ -25,11 +31,14 @@ export const ExerciseRow = React.memo(function ExerciseRow({
   selectedOrder?: number | null;
   /** Selection mode (picker): shows the order square; otherwise a chevron (F-012). */
   selectable?: boolean;
-  onPress: () => void;
+  /** Called with the exercise id, so one stable callback serves every row. */
+  onPress: (id: string) => void;
 }) {
   const { c } = useTheme();
   const { t } = useTranslation();
   const selected = selectedOrder != null;
+  const id = view.id;
+  const handlePress = useCallback(() => onPress(id), [onPress, id]);
   // H-005 §5: warm the disk cache with frame 0 when the row mounts (the
   // library list only mounts visible rows). Silent, never blocks the UI.
   useEffect(() => {
@@ -50,7 +59,7 @@ export const ExerciseRow = React.memo(function ExerciseRow({
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      onPress={onPress}
+      onPress={handlePress}
       style={[styles.row, { backgroundColor: c.s1, borderColor: c.line }]}
     >
       <ExerciseThumb name={view.name} mediaKey={view.media} size={44} playOnPress />
@@ -97,8 +106,7 @@ export const ExerciseRow = React.memo(function ExerciseRow({
 });
 
 const styles = StyleSheet.create({
-  row: { height: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderWidth: 1, borderRadius: radius.md },
-  thumb: { width: 40, height: 40 },
+  row: { height: EXERCISE_ROW_H, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderWidth: 1, borderRadius: radius.md },
   texts: { flex: 1, gap: space.xxs },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.s6 },
   name: { flexShrink: 1 },

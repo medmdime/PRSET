@@ -64,6 +64,15 @@ export const DRAG_HYSTERESIS_PT = 10;
 /** Swipe-to-delete engages beyond this offset (spec 13.3). */
 export const SWIPE_DELETE_THRESHOLD_PT = 96;
 
+/** A leftward flick faster than this (pt/s) deletes without reaching the threshold. */
+export const SWIPE_DELETE_FLICK_PT_S = 800;
+
+/** Past the threshold the row keeps following the finger, at this fraction of its travel. */
+export const SWIPE_OVERSHOOT_FRICTION = 0.55;
+
+/** A swiped-away set row starts closing its height this long after it starts leaving (ms). */
+export const SET_ROW_COLLAPSE_DELAY_MS = 90;
+
 /** Exponential decay rate used to project a fling's resting position (spec 11.7). */
 export const DECELERATION_RATE = 0.998;
 

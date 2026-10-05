@@ -36,6 +36,9 @@ export default function LoggerLayout() {
             presentation: 'modal',
             animation: 'slide_from_bottom',
             gestureEnabled: true,
+            // Like every other sheet: a compact title. The large one stayed
+            // drawn over the content while the summary scrolled.
+            headerLargeTitle: false,
           }}
         />
         <Stack.Screen name="share" options={{ headerLargeTitle: false, title: t('workout.share.title') }} />

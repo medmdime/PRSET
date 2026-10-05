@@ -118,3 +118,36 @@ export function nextFocus(columns: ({ key: string } | string)[], current: string
   if (idx < keys.length - 1) return keys[idx + 1]!;
   return 'validate';
 }
+
+// ── Dragging the keypad away ─────────────────────────────────────────
+// The keypad follows the finger downwards and is let go: it leaves or comes
+// back. Both rules run on the UI thread during the gesture, hence 'worklet'.
+
+/** Share of the keypad's height the release has to reach, projected, for it to leave. */
+export const KEYPAD_DISMISS_FRACTION = 1 / 3;
+
+/** How far ahead of the finger the release looks, in seconds. */
+const KEYPAD_PROJECTION_S = 0.2;
+
+/**
+ * Offset of the keypad while the finger drags it (`translationY` is positive
+ * downwards): point for point on the way down, never above its resting place
+ * and never further than its own height.
+ */
+export function keypadDragOffset(translationY: number, height: number): number {
+  'worklet';
+  if (translationY <= 0) return 0;
+  return translationY > height ? height : translationY;
+}
+
+/**
+ * Whether the keypad leaves when the finger lets go. The position is projected
+ * ahead by the release velocity (points per second, positive downwards), so a
+ * short flick down dismisses it and a long drag ended by a flick up keeps it.
+ */
+export function keypadDismisses(translationY: number, velocityY: number, height: number): boolean {
+  'worklet';
+  if (height <= 0) return false;
+  const projected = translationY + velocityY * KEYPAD_PROJECTION_S;
+  return projected > height * KEYPAD_DISMISS_FRACTION;
+}

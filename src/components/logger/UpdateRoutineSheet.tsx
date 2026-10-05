@@ -14,12 +14,27 @@ export interface DiffRow {
   to: string;
 }
 
+const SNAP_POINTS = ['50%'];
+
+/**
+ * « Mettre à jour {{routine}} ? » (spec 03 §3.10c), after a save.
+ *
+ * Render it for the whole life of the screen and drive it with `open`: a
+ * native sheet asked to open in the commit that mounts it does not open, so
+ * it must already be there when the diff arrives.
+ *
+ * The answer is passed on once the sheet has left the screen (`onDismiss`):
+ * what follows is a navigation, and a screen presented while a sheet is still
+ * going away is refused by the system. Swiping the sheet away keeps the targets.
+ */
 export function UpdateRoutineSheet({
+  open,
   routineName,
   diffs,
   onConfirm,
   onCancel,
 }: {
+  open: boolean;
   routineName: string;
   diffs: DiffRow[];
   onConfirm: () => void;
@@ -27,11 +42,22 @@ export function UpdateRoutineSheet({
 }) {
   const { t } = useTranslation();
   const ref = useRef<SheetHandle>(null);
+  const answer = useRef<'confirm' | 'keep'>('keep');
   React.useEffect(() => {
+    if (!open) return;
+    answer.current = 'keep';
     ref.current?.present();
-  }, []);
+  }, [open]);
+  const close = (choice: 'confirm' | 'keep') => {
+    answer.current = choice;
+    ref.current?.dismiss();
+  };
+  const onDismissed = () => {
+    if (answer.current === 'confirm') onConfirm();
+    else onCancel();
+  };
   return (
-    <Sheet ref={ref} snapPoints={['50%']} onDismiss={onCancel}>
+    <Sheet ref={ref} snapPoints={SNAP_POINTS} onDismiss={onDismissed}>
       <View style={styles.content}>
         <Text variant="headline">{t('workout.updateRoutine.title', { routine: routineName })}</Text>
         <Text variant="bodySm" tone="t2">
@@ -42,8 +68,8 @@ export function UpdateRoutineSheet({
             {t('workout.updateRoutine.row', { exercise: d.name, from: d.from, to: d.to })}
           </Text>
         ))}
-        <Button title={t('workout.updateRoutine.confirm')} variant="primary" size="md" haptic="light" onPress={onConfirm} />
-        <Button title={t('workout.updateRoutine.keep')} variant="ghost" size="md" onPress={onCancel} />
+        <Button title={t('workout.updateRoutine.confirm')} variant="primary" size="md" haptic="light" onPress={() => close('confirm')} />
+        <Button title={t('workout.updateRoutine.keep')} variant="ghost" size="md" onPress={() => close('keep')} />
       </View>
     </Sheet>
   );

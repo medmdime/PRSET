@@ -50,7 +50,8 @@ function save(active: TimerActive | null): void {
   }
 }
 
-function resolveTotalFor(exerciseId: string, workoutExerciseId: string): number {
+/** Rest (seconds) a block gets right now: session override, then the block's own, then the exercise preference, then the global default. */
+export function resolveTotalFor(exerciseId: string, workoutExerciseId: string): number {
   const settings = getSettings();
   const workout = useActiveWorkout.getState().workout;
   const restOverrides = useActiveWorkout.getState().restOverrides;
@@ -197,7 +198,8 @@ export const useTimer = create<TimerState>((set, get) => ({
 
 export function useTimerRemaining(): number | null {
   const active = useTimer((s) => s.active);
-  const [remaining, setRemaining] = useState<number | null>(() => (active ? active.totalS : null));
+  // From `endsAt`, so a banner mounted mid-rest does not show the full duration for a second.
+  const [remaining, setRemaining] = useState<number | null>(() => (active ? Math.max(0, Math.ceil((active.endsAt - Date.now()) / 1000)) : null));
   useEffect(() => {
     if (!active) return;
     // G-057: the display is second-granular — tick once per second, no sub-second re-render.

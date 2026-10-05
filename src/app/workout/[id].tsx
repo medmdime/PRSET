@@ -8,11 +8,12 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { DetailActions } from '@/components/workout/detail/DetailActions'
 import { DetailBlocks } from '@/components/workout/detail/DetailBlocks'
-import { DetailHeader, DetailMenuButton } from '@/components/workout/detail/DetailHeader'
+import { DetailHeader, DetailMenuButton, detailMenuActions, runDetailMenuAction } from '@/components/workout/detail/DetailHeader'
 import { PhotoViewer } from '@/components/workout/detail/PhotoViewer'
 import { SaveRoutineSheet, type SaveRoutineSheetHandle } from '@/components/workout/SaveRoutineSheet'
 import { useBottomInset } from '@/components/navigation/BannerSlot'
-import { SheetBackground, SheetCloseButton } from '@/components/navigation/sheet'
+import { HeaderActions, sheetCloseAction, sheetCloseHeader } from '@/components/navigation/header-actions'
+import { SheetBackground } from '@/components/navigation/sheet'
 import { db } from '@/db/client'
 import { getWorkout } from '@/db/repo/workouts'
 import { useWorkoutActions } from '@/hooks/use-workout-actions'
@@ -79,7 +80,7 @@ export default function WorkoutDetailScreen() {
   if (!workout) {
     return (
       <>
-        <Stack.Screen options={{ title: t('workoutDetail.notFoundTitle'), headerLeft: () => <SheetCloseButton /> }} />
+        <Stack.Screen options={{ title: t('workoutDetail.notFoundTitle'), ...sheetCloseHeader() }} />
         <Screen>
           <EmptyState title={t('workoutDetail.notFoundTitle')} cta={{ title: t('common.back'), onPress: () => router.back() }} />
         </Screen>
@@ -111,15 +112,19 @@ export default function WorkoutDetailScreen() {
 
   // The Répéter CTA is docked below the scroll (DetailActions), so the
   // scroll content reserves its height (G-066).
+  const menuHandlers = { onEdit, onSaveRoutine, onShare: () => router.push({ pathname: '/logger/share', params: { workoutId: id } }), onDelete: () => void onDelete() }
+
   return (
     <View style={styles.root}>
       {/* The workout opens as a sheet: title, ✕, and the ⋯ menu on the right. */}
       <Stack.Screen
         options={{
           title: workout.title,
-          headerLeft: () => <SheetCloseButton />,
-          headerRight: () => <DetailMenuButton onEdit={onEdit} onSaveRoutine={onSaveRoutine} onShare={() => router.push({ pathname: '/logger/share', params: { workoutId: id } })} onDelete={() => void onDelete()} />,
         }}
+      />
+      <HeaderActions
+        left={[sheetCloseAction()]}
+        right={[{ kind: 'menu', label: t('common.moreActions'), actions: detailMenuActions(t), onAction: (action) => runDetailMenuAction(action, menuHandlers), android: <DetailMenuButton {...menuHandlers} /> }]}
       />
       <Screen
         contentContainerStyle={{ paddingBottom: bottomInset + DOCK_RESERVE }}

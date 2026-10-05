@@ -2,12 +2,12 @@ import { create } from 'zustand';
 import { useEffect, useState } from 'react';
 
 import * as workoutsRepo from '@/db/repo/workouts';
-import { setExercisePrefs } from '@/db/repo/exercises';
+import { measureTypeOf, setExercisePrefs } from '@/db/repo/exercises';
 import type { WorkoutTargetSet, WorkoutTree } from '@/db/repo/workouts';
 import type { AppDb } from '@/db/types';
 import { formatChrono, pastChronoLabel } from '@/domain/calc';
 import { defaultTitleKey } from '@/domain/workout-title';
-import { fillFromPlaceholders, type SetValues } from '@/domain/placeholders';
+import { fillFromPlaceholders, hasLoggableValues, type SetValues } from '@/domain/placeholders';
 import { countSets, nextSupersetGroup } from '@/domain/active-workout-helpers';
 import { deviceId } from '@/lib/device';
 import { newId, now } from '@/lib/ids';
@@ -83,11 +83,30 @@ interface ActiveWorkoutState {
   frozenDurationS: number;
   targets: Record<string, TargetSet[]>;
   restOverrides: Record<string, number>;
+  /** Rest duration (seconds) of one block for this workout: the first term of `resolveRestDuration`. */
+  setRestOverride: (workoutExerciseId: string, seconds: number) => void;
   summaryDraft: SummaryDraft | null;
   finishOptions: { completeAll?: boolean; dropUncompleted?: boolean } | null;
   setFinishOptions: (opts: { completeAll?: boolean; dropUncompleted?: boolean } | null) => void;
   setSummaryDraft: (patch: Partial<SummaryDraft>) => void;
   prepareSummary: () => void;
+  /**
+   * How many unvalidated sets "validate all" would save: those with typed
+   * values or a placeholder to take them from. A blank row is not one of them.
+   */
+  countUnvalidated: () => Promise<number>;
+  /**
+   * "Validate all" (spec 03 §3.10a), done before the summary so that it shows
+   * what will be saved: every unvalidated set takes its placeholder values;
+   * a row with nothing to log is removed. Returns the number of sets validated.
+   */
+  validateAll: () => Promise<number>;
+  /**
+   * "Remove them" (spec 03 §3.10a). Live workout: the unvalidated sets are
+   * dropped when the workout is saved, so going back from the summary still
+   * shows them. Edit draft: they leave the in-memory draft.
+   */
+  dropUnvalidated: () => Promise<void>;
   finish: (opts?: { title?: string; description?: string | null; visibility?: import('@/domain/enums').Visibility; startedAt?: number; endedAt?: number; dropUncompleted?: boolean; completeAll?: boolean }) => Promise<{ workout: import('@/db/schema').Workout; records: unknown[] }>;
   hydrate: () => Promise<void>;
   startEmpty: () => Promise<WorkoutTree>;
@@ -327,6 +346,24 @@ function placeholderFill(db: AppDb, workout: WorkoutTree, targets: Record<string
   return fill;
 }
 
+/** The values an unvalidated set would be saved with: its own, then its placeholders. */
+function filledValues(s: TreeSet, fill: Partial<SetValues> | undefined): SetValues {
+  return {
+    weightKg: s.weightKg ?? fill?.weightKg ?? null,
+    reps: s.reps ?? fill?.reps ?? null,
+    durationS: s.durationS ?? fill?.durationS ?? null,
+    distanceM: s.distanceM ?? fill?.distanceM ?? null,
+  };
+}
+
+type FinishResult = { workout: import('@/db/schema').Workout; records: unknown[] };
+/**
+ * The save in progress, if any. `finish` is idempotent: a second call while
+ * the first one runs (double tap, header button and dock button together)
+ * gets the same promise, so a workout is never completed twice.
+ */
+let finishInFlight: Promise<FinishResult> | null = null;
+
 export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   workout: null,
   hydrated: false,
@@ -349,7 +386,14 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     const settings = getSettings();
     // Edit mode: the summary works on the in-memory draft; the end time is
     // the stored one (frozen chrono), not now.
-    const endedAt = mode === 'edit' ? (workout.endedAt ?? workout.startedAt) : Date.now();
+    // A workout logged afterwards (past mode) has no "now": it starts as one
+    // hour long, never ending in the future; the summary lets it be changed.
+    const endedAt =
+      mode === 'edit'
+        ? (workout.endedAt ?? workout.startedAt)
+        : mode === 'past'
+          ? Math.min(Date.now(), workout.startedAt + 3_600_000)
+          : Date.now();
     const visibility = workout.visibility ?? settings.defaultVisibility;
     const draft: SummaryDraft = {
       title: workout.title,
@@ -364,7 +408,78 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     };
     set({ summaryDraft: draft });
   },
-  finish: async (opts) => {
+  countUnvalidated: async () => {
+    const db = await settledDb();
+    const { workout, targets } = get();
+    if (!workout) return 0;
+    const fill = placeholderFill(db, workout, targets);
+    let count = 0;
+    for (const we of workout.exercises) {
+      if (we.sets.every((s) => s.completed)) continue;
+      const measureType = measureTypeOf(db, we.exerciseId);
+      for (const s of we.sets) {
+        if (!s.completed && hasLoggableValues(filledValues(s, fill[s.id]), measureType)) count += 1;
+      }
+    }
+    return count;
+  },
+  validateAll: async () => {
+    const db = await settledDb();
+    const { workout, targets, mode } = get();
+    if (!workout) return 0;
+    const fill = placeholderFill(db, workout, targets);
+    const pending = workout.exercises.flatMap((we) => we.sets.filter((s) => !s.completed).map((s) => s.id));
+    if (pending.length === 0) {
+      set({ finishOptions: null });
+      return 0;
+    }
+    let completed = 0;
+    let next: WorkoutTree | null;
+    if (mode === 'edit') {
+      // The edit draft lives in memory: same rule, nothing written yet.
+      const at = now();
+      next = {
+        ...workout,
+        exercises: workout.exercises.map((we) => {
+          if (we.sets.every((s) => s.completed)) return we;
+          const measureType = measureTypeOf(db, we.exerciseId);
+          const sets = we.sets.flatMap((s) => {
+            if (s.completed) return [s];
+            const values = filledValues(s, fill[s.id]);
+            if (!hasLoggableValues(values, measureType)) return [];
+            completed += 1;
+            return [{ ...s, ...values, completed: true, completedAt: at, prFlags: [] }];
+          });
+          return { ...we, sets };
+        }),
+      } as WorkoutTree;
+    } else {
+      completed = workoutsRepo.validateAllSets(db, workout.id, fill).completed;
+      next = workoutsRepo.getActiveWorkout(db);
+    }
+    set({ workout: next, finishOptions: null });
+    const alive = new Set((next?.exercises ?? []).flatMap((we) => we.sets.map((s) => s.id)));
+    await cleanupAfterRemoval(null, pending.filter((id) => !alive.has(id)));
+    return completed;
+  },
+  dropUnvalidated: async () => {
+    await flushPendingSetWrites();
+    const { workout, mode } = get();
+    if (!workout) return;
+    if (mode !== 'edit') {
+      set({ finishOptions: { dropUncompleted: true } });
+      return;
+    }
+    const removed = workout.exercises.flatMap((we) => we.sets.filter((s) => !s.completed).map((s) => s.id));
+    set({
+      workout: { ...workout, exercises: workout.exercises.map((we) => ({ ...we, sets: we.sets.filter((s) => s.completed) })) } as WorkoutTree,
+      finishOptions: null,
+    });
+    await cleanupAfterRemoval(null, removed);
+  },
+  finish: (opts) => {
+    if (finishInFlight) return finishInFlight;
+    const run = async (): Promise<FinishResult> => {
     // Pending keystroke writes land before the workout completes.
     await flushPendingSetWrites();
     const { workout, summaryDraft, finishOptions, mode } = get();
@@ -399,7 +514,12 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       await useTimer.getState().skip();
     } catch {}
     set({ workout: null, mode: 'live', editWorkoutId: null, targets: {}, restOverrides: {}, summaryDraft: null, finishOptions: null });
-    return res as unknown as { workout: import('@/db/schema').Workout; records: unknown[] };
+    return res as unknown as FinishResult;
+    };
+    finishInFlight = run().finally(() => {
+      finishInFlight = null;
+    });
+    return finishInFlight;
   },
   hydrate: async () => {
     // Never clobber an in-memory edit draft with the live row.
@@ -757,6 +877,13 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     const tree = workoutsRepo.getActiveWorkout(db);
     set({ workout: tree });
   },
+  setRestOverride: (workoutExerciseId, seconds) => {
+    const { workout, restOverrides } = get();
+    if (!workout || restOverrides[workoutExerciseId] === seconds) return;
+    const next = { ...restOverrides, [workoutExerciseId]: seconds };
+    saveRest(workout.id, next);
+    set({ restOverrides: next });
+  },
   setExerciseNote: async (workoutExerciseId, note) => {
     const { workout, mode } = get();
     if (!workout) return;
@@ -964,7 +1091,9 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       const { useTimer } = await import('@/store/timer');
       await useTimer.getState().skip();
     } catch {}
-    set({ workout: null, targets: {}, restOverrides: {} });
+    // Nothing of the discarded session survives in memory: the next workout
+    // starts live, with no summary draft and no finish option left over.
+    set({ workout: null, mode: 'live', editWorkoutId: null, frozenDurationS: 0, targets: {}, restOverrides: {}, summaryDraft: null, finishOptions: null });
   },
   clear: () => {
     const { workout, mode } = get();

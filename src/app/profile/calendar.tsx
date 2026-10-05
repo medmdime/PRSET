@@ -1,4 +1,5 @@
-import { SheetBackground, SheetCloseButton } from '@/components/navigation/sheet';
+import { sheetCloseHeader } from '@/components/navigation/header-actions';
+import { SheetBackground } from '@/components/navigation/sheet';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -71,7 +72,7 @@ export default function CalendarScreen() {
 
   return (
     <>
-    <Stack.Screen options={{ headerLeft: () => <SheetCloseButton /> }} />
+    <Stack.Screen options={{ ...sheetCloseHeader() }} />
     <Screen fixed>
       <View style={styles.topRow}>
         <Button title={t('common.today')} variant="ghost" size="sm" onPress={() => listRef.current?.scrollToIndex({ index: 0, animated: true })} />

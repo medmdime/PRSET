@@ -1,4 +1,5 @@
 import { ids } from '@/testing/ids';
+import type { TFunction } from 'i18next'
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -40,24 +41,34 @@ export function DetailHeader({ workout, locale }: HeaderProps) {
   )
 }
 
-/** ⋯ menu of the workout detail (edit · save routine · share · delete). Rendered in the `Screen` app-bar row via `accessory`. */
-export function DetailMenuButton({ onEdit, onSaveRoutine, onShare, onDelete }: MenuProps) {
-  const { t } = useTranslation()
-  const { c } = useTheme()
-
-  const actions: MenuAction[] = [
+/**
+ * The actions of the workout ⋯ menu (edit · save routine · share · delete).
+ * Plain functions: the native header item on iOS (`HeaderActions`, kind
+ * `menu`) and `DetailMenuButton` on Android read the same list.
+ */
+export function detailMenuActions(t: TFunction): MenuAction[] {
+  return [
     { id: 'edit', title: t('workout.actions.edit'), image: 'pencil' },
     { id: 'saveRoutine', title: t('workoutDetail.saveAsRoutine'), image: 'plus' },
     { id: 'share', title: t('home.menu.share'), image: 'square.and.arrow.up' },
     { id: 'delete', title: t('common.delete'), image: 'trash', attributes: { destructive: true } },
   ]
+}
 
-  const onPressAction = ({ nativeEvent }: NativeActionEvent) => {
-    if (nativeEvent.event === 'edit') onEdit()
-    else if (nativeEvent.event === 'saveRoutine') onSaveRoutine()
-    else if (nativeEvent.event === 'share') onShare()
-    else if (nativeEvent.event === 'delete') onDelete()
-  }
+/** Runs one action of `detailMenuActions`. */
+export function runDetailMenuAction(id: string, { onEdit, onSaveRoutine, onShare, onDelete }: MenuProps) {
+  if (id === 'edit') onEdit()
+  else if (id === 'saveRoutine') onSaveRoutine()
+  else if (id === 'share') onShare()
+  else if (id === 'delete') onDelete()
+}
+
+/** ⋯ menu of the workout detail, as a kit trigger: the header button on Android (iOS uses the native bar item, see `detailMenuActions`). */
+export function DetailMenuButton(props: MenuProps) {
+  const { t } = useTranslation()
+  const { c } = useTheme()
+  const actions = detailMenuActions(t)
+  const onPressAction = ({ nativeEvent }: NativeActionEvent) => runDetailMenuAction(nativeEvent.event, props)
 
   return (
     <MenuView actions={actions} onPressAction={onPressAction}>

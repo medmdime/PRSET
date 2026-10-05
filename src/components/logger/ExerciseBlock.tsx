@@ -12,6 +12,7 @@ import { IconCheck } from '@/components/ui/icons';
 import { Text } from '@/components/ui/Text';
 import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { ExerciseBlockMenu } from '@/components/logger/ExerciseMenu';
+import { ExerciseRestChip } from '@/components/logger/ExerciseRestChip';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -21,11 +22,8 @@ import type { WorkoutTargetSet } from '@/db/repo/workouts';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
 import { SetTable } from './SetTable';
-import { useTimer } from '@/store/timer';
-import { resolveRestDuration } from '@/domain/rest-duration';
-import { getExercisePrefs } from '@/db/repo/exercises';
-import { db } from '@/db/client';
-import { getSettings, useSettings } from '@/store/settings';
+import { resolveTotalFor, useTimer } from '@/store/timer';
+import { useSettings } from '@/store/settings';
 import { groupLabel } from '@/domain/supersets';
 
 /** Stable fallback so the per-exercise targets selector never returns a new ref. */
@@ -55,6 +53,8 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
   // props identical and React.memo skips it.
   const targetList = useActiveWorkout((s) => s.targets[workoutExerciseId] ?? EMPTY_TARGETS);
   const isEdit = useActiveWorkout((s) => s.mode === 'edit');
+  // The rest timer only exists in a live workout (not when editing or logging a past one).
+  const isLive = useActiveWorkout((s) => s.mode === 'live');
   const restAutoStart = useSettings((s) => s.restAutoStart);
   const pickSourceId = useLoggerUi((s) => s.supersetPick?.sourceId ?? null);
   const pickSelected = useLoggerUi((s) => s.supersetPick?.selected.includes(workoutExerciseId) ?? false);
@@ -70,18 +70,7 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
     noteRef.current?.present();
   };
   const handleManualTimer = () => {
-    const totalS = resolveRestDuration(
-      useActiveWorkout.getState().restOverrides[workoutExerciseId] ?? null,
-      null,
-      (() => {
-        try {
-          return getExercisePrefs(db, view?.id ?? '')?.restSeconds ?? null;
-        } catch {
-          return null;
-        }
-      })(),
-      getSettings().restDefaultS,
-    );
+    const totalS = resolveTotalFor(view?.id ?? '', workoutExerciseId);
     const name = view?.name ?? '';
     const lastSetNumber = sets.length;
     void useTimer.getState().start({ workoutExerciseId, exerciseId: view?.id ?? '', setNumber: lastSetNumber, totalS, exerciseName: name });
@@ -105,12 +94,12 @@ export const ExerciseBlock = React.memo(function ExerciseBlock({
           <Text variant="caption" tone="t3">
             {view ? `${t(`muscles.${view.primaryMuscle}`)} · ${t(`equipment.${view.equipment}`)}` : ''}
           </Text>
-          {supersetGroup != null ? (
-            <Chip
-              label={t('workout.superset.label', { letter: groupLabel(supersetGroup) })}
-              size="sm"
-              style={styles.supersetChip}
-            />
+          {supersetGroup != null || isLive ? (
+            <View style={styles.chips}>
+              {supersetGroup != null ? <Chip label={t('workout.superset.label', { letter: groupLabel(supersetGroup) })} size="sm" /> : null}
+              {/* Where the rest of this exercise is read and set. */}
+              {isLive ? <ExerciseRestChip workoutExerciseId={workoutExerciseId} exerciseId={view?.id ?? ''} /> : null}
+            </View>
           ) : null}
           {note ? (
             <Pressable accessibilityRole="button" accessibilityLabel={t('workout.block.note')} onPress={openNoteEditor}>
@@ -158,7 +147,7 @@ const styles = StyleSheet.create({
   card: { padding: space.lg, gap: space.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   headerTexts: { flex: 1, gap: space.xxs },
-  supersetChip: { alignSelf: 'flex-start' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm, marginTop: space.xs },
   pickHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   checkbox: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   addSet: { marginTop: space.xs },

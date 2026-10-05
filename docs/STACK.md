@@ -67,10 +67,12 @@ tokens as TypeScript objects are what worklets and Skia need.
 | Charts | **victory-native 42** (Skia + Reanimated) | `src/components/charts/*` wrappers (T-052). No other chart lib. |
 | Images | **expo-image 57** (`cachePolicy="disk"`) | Exercise media, photos, avatars. |
 | Blur / chrome | **expo-blur 57** | Tab bar, logger app bar, minimised banner (`c.chrome`). |
-| Liquid Glass | **expo-glass-effect 57** via `SafeGlassView` (`hasLiquidGlass`) | Floating controls outside the native header (`IconButton variant="glass"`: onboarding back). iOS 26+ only; falls back to the ghost hairline circle. Header buttons get the native bubble for free — never wrap them. |
+| Liquid Glass | **expo-glass-effect 57** via `SafeGlassView` (`hasLiquidGlass`) | Floating controls outside the native header (`IconButton variant="glass"`: onboarding back). iOS 26+ only; falls back to the ghost hairline circle. Header buttons are native bar items on iOS: declare them with `headerActions` / `<HeaderActions>` (`src/components/navigation/header-actions.tsx`), never pass a kit `Button` to `headerLeft`/`headerRight` — iOS 26 wraps it in a second glass capsule. |
 | Haptics | **expo-haptics** via `src/lib/haptics.ts` | Vocabulary in spec 11.8. |
 | Native system pickers | **@expo/ui** drop-ins: `@expo/ui/community/datetime-picker` (`onValueChange`; no `minuteInterval` — round to 5 min in code), `@expo/ui/community/menu` (`MenuView`, `onPressAction`, destructive + SF Symbols on iOS) | Only for date/time pickers and ⋯ context menus. A date or time shown in place (inside a screen or a sheet) goes through the kit's `DateTimeField` (`src/components/ui/`): on Android the drop-in is a dialog that is on screen for as long as it is rendered and picks a date *or* a time, so rendering it in place opens it by itself (M-028). |
-| Toast / Dialog / Sheet | ours (`src/components/ui`, T-002/F-003) | Toast, Dialog, Sheet are ours (T-002/F-003); `@rn-primitives/alert-dialog` may be used for ConfirmDialog. |
+| Toasts | **sonner-native 0.27** (JS only; owner decision 2026-10-05) | One `<Toaster />` in `src/app/_layout.tsx`, through the kit's `ToastHost` (`src/components/ui/Toast.tsx`): top of the screen, swipe up to dismiss, opaque `sheet` surface from the tokens, drawn in a window overlay on iOS so it is above the native page sheets. **Call `showToast()` from `src/store/toast.ts`, never `toast()` from the library**: one slot for the whole app (a repeat replaces the toast on screen), action button with `ids.toast.action`, and no React Native import in the pure test suites. |
+| Dialog / Sheet | ours (`src/components/ui`, T-002/F-003) | Dialog and Sheet are ours (T-002/F-003); `@rn-primitives/alert-dialog` may be used for ConfirmDialog. |
+| Long lists | **@shopify/flash-list 2.0.2** | Recycled lists for the long ones (the Exercises list). Check `node_modules/@shopify/flash-list` for the v2 API (no `estimatedItemSize`). Short lists stay `FlatList` / `ScrollView`. |
 | Fonts | **expo-font** — Inter (400–800) + Cabinet Grotesk Medium (T-001) | `src/theme/tokens.ts › fonts`. |
 | i18n | **i18next 26** + **react-i18next 17** + **expo-localization** | `src/i18n/fr.json` is the reference, `en.json` mirrors it. |
 
@@ -115,8 +117,11 @@ tokens as TypeScript objects are what worklets and Skia need.
 
 ## Amendments (2026-09-03 audit)
 
-- `sonner-native` was added overnight without an entry here; it is removed in F-003. Toast, Sheet and
+- `sonner-native` was added overnight without an entry here; it was removed in F-003. Sheet and
   ConfirmDialog are ours (T-002). `@rn-primitives/alert-dialog` may back ConfirmDialog.
+  **Amended 2026-10-05 (owner decision):** toasts use `sonner-native` again — the home-made toast
+  was translucent, sat under the native sheets and its animation glitched. It is listed in §3; the
+  app still calls `showToast()` (`src/store/toast.ts`), the surface is ours (tokens, opaque).
 - `bun` skips postinstall scripts: `package.json` carries `trustedDependencies` for
   `@shopify/react-native-skia` (F-001). Without it `pod install` fails.
 - Charts: `victory-native` 42 exports `CartesianChart`, `Line`, `Bar`, `Area`, `useChartPressState`,

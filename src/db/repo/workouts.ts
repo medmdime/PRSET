@@ -451,6 +451,53 @@ export function previousPerformance(
 
 // ── finishWorkout ────────────────────────────────────────────────────────
 
+/**
+ * "Validate all", for one unvalidated set: it takes its placeholder values
+ * where it is empty. A set that is still empty is a blank row, not a
+ * performance — it is removed (soft delete) instead of saved as completed.
+ * Returns true when the set was completed.
+ */
+function completeOrDropSet(
+  db: AppDb,
+  s: typeof workoutSets.$inferSelect,
+  measureType: import('@/domain/enums').MeasureType,
+  fill: Partial<SetValues> = {},
+): boolean {
+  const filled = {
+    weightKg: s.weightKg ?? fill.weightKg ?? null,
+    reps: s.reps ?? fill.reps ?? null,
+    durationS: s.durationS ?? fill.durationS ?? null,
+    distanceM: s.distanceM ?? fill.distanceM ?? null,
+  };
+  if (hasLoggableValues(filled, measureType)) {
+    completeSet(db, s.id, filled);
+    return true;
+  }
+  deleteSet(db, s.id);
+  return false;
+}
+
+/**
+ * "Validate all" before the summary (spec 03 §3.10a): every unvalidated set of
+ * the workout is completed with its placeholder values (`fill`, by set id) or,
+ * when it has nothing to log, soft-deleted. The workout stays active.
+ */
+export function validateAllSets(db: AppDb, workoutId: string, fill: Record<string, Partial<SetValues>> = {}): { completed: number; removed: number } {
+  return db.transaction((tx) => {
+    let completed = 0;
+    let removed = 0;
+    for (const we of nonDeletedExercises(tx, workoutId)) {
+      const measureType = measureTypeOf(tx, we.exerciseId);
+      for (const s of nonDeletedSets(tx, we.id)) {
+        if (s.completed) continue;
+        if (completeOrDropSet(tx, s, measureType, fill[s.id])) completed += 1;
+        else removed += 1;
+      }
+    }
+    return { completed, removed };
+  });
+}
+
 export function finishWorkout(
   db: AppDb,
   workoutId: string,
@@ -475,18 +522,7 @@ export function finishWorkout(
           if (opts.dropUncompleted) {
             deleteSet(tx, s.id);
           } else if (opts.completeAll) {
-            // "Validate all": the set takes its placeholder values where it
-            // is empty. A set that is still empty is a blank row, not a
-            // performance — it is removed instead of saved as completed.
-            const fill = opts.fill?.[s.id] ?? {};
-            const filled = {
-              weightKg: s.weightKg ?? fill.weightKg ?? null,
-              reps: s.reps ?? fill.reps ?? null,
-              durationS: s.durationS ?? fill.durationS ?? null,
-              distanceM: s.distanceM ?? fill.distanceM ?? null,
-            };
-            if (hasLoggableValues(filled, measureTypeOf(tx, we.exerciseId))) completeSet(tx, s.id, filled);
-            else deleteSet(tx, s.id);
+            completeOrDropSet(tx, s, measureTypeOf(tx, we.exerciseId), opts.fill?.[s.id]);
           }
         }
       }

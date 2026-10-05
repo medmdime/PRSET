@@ -63,10 +63,11 @@ export const Sheet = forwardRef<SheetHandle, SheetProps>(function Sheet(
 ) {
   const { c } = useTheme();
   const bottomSheetRef = useRef<BottomSheetMethods>(null);
-  // iOS draws the sheet on its own material, so the surface is the `s2` veil.
-  // Android draws exactly the colour it is given, with nothing behind it: a
-  // veil there is a see-through sheet with its content over the screen (M-029).
-  const surface = Platform.OS === 'android' ? c.sheet : c.s2;
+  // The opaque `sheet` colour on both platforms. Android draws exactly the
+  // colour it is given, with nothing behind it (M-029). iOS 26 draws a partial
+  // sheet on Liquid Glass: with the `s2` veil the screen behind showed through
+  // the fields (owner, 2026-10-05: "transparent"), so it gets the same colour.
+  const surface = c.sheet;
 
   useImperativeHandle(ref, () => ({
     present: () => bottomSheetRef.current?.present(),

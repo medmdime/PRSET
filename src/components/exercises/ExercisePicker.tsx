@@ -1,18 +1,19 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Keyboard, Pressable, StyleSheet, View, type NativeSyntheticEvent, type TextInputFocusEventData } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View, type NativeSyntheticEvent, type TextInputFocusEventData } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { useTranslation } from 'react-i18next';
+import { FlashList } from '@shopify/flash-list';
 import * as PopoverPrimitive from '@rn-primitives/popover';
 import type { TriggerRef } from '@rn-primitives/popover';
 
 import { applyFilters } from '@/catalog/filter';
 import { searchIndex } from '@/catalog/index';
+import { headerActions } from '@/components/navigation/header-actions';
 import { Button } from '@/components/ui/Button';
 import { AppBackground } from '@/components/ui/AppBackground';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { haptics } from '@/lib/haptics';
 import { useActiveWorkout } from '@/store/active-workout';
@@ -22,6 +23,8 @@ import { HEADER_OVERLAYS_CONTENT } from '@/components/navigation/native-header';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, screenMargin, space } from '@/theme/tokens';
 import { ExerciseRow } from './ExerciseRow';
+import { sortAlpha } from './exercise-list-data';
+import { exerciseCellHeight } from './exercise-list-layout';
 import { ExerciseFilterSheet, type ExerciseFilterSheetHandle } from './ExerciseFilterSheet';
 import type { Equipment, Muscle } from '@/domain/enums';
 
@@ -72,12 +75,8 @@ export function ExercisePicker({
     });
   }, []);
 
-  const filtered = useMemo(() => applyFilters(index, muscles, equipment), [index, muscles, equipment]);
-
-  const sorted = useMemo(() => {
-    if (sort === 'az') return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
-    return filtered;
-  }, [filtered, sort]);
+  // A→Z is sorted once per index (shared with the Exercices tab); filtering keeps the order.
+  const sorted = useMemo(() => applyFilters(sort === 'az' ? sortAlpha(index) : index, muscles, equipment), [index, sort, muscles, equipment]);
 
   const searched = useMemo(() => {
     const opts: { frequency?: Record<string, number>; recency?: Record<string, number> } = {};
@@ -127,12 +126,16 @@ export function ExercisePicker({
     Keyboard.dismiss();
   }, []);
 
+  // Position of each selected exercise. Rows are memoised and `toggle` is
+  // stable, so a tap re-renders only the rows whose order changed.
+  const orderById = useMemo(() => new Map(selected.map((id, i) => [id, i + 1])), [selected]);
   const renderRow = useCallback(
-    ({ item }: { item: (typeof searched)[number] }) => {
-      const order = selected.indexOf(item.id) >= 0 ? selected.indexOf(item.id) + 1 : null;
-      return <ExerciseRow view={item} selectable selectedOrder={order} onPress={() => toggle(item.id)} />;
-    },
-    [selected, toggle],
+    ({ item }: { item: (typeof searched)[number] }) => (
+      <View style={styles.cell}>
+        <ExerciseRow view={item} selectable selectedOrder={orderById.get(item.id) ?? null} onPress={toggle} />
+      </View>
+    ),
+    [orderById, toggle],
   );
 
   return (
@@ -143,8 +146,10 @@ export function ExercisePicker({
         options={{
           title: mode === 'replace' ? t('workout.block.replace') : t('workout.picker.title'),
           headerLargeTitle: false,
-          headerLeft: () => <IconButton icon="close" label={t('common.close')} variant="header" onPress={() => router.back()} />,
-          headerRight: () => <Button title={t('workout.picker.create')} variant="ghost" size="sm" onPress={() => router.push(createHref)} />,
+          ...headerActions({
+            left: [{ kind: 'icon', icon: 'close', label: t('common.close'), onPress: () => router.back() }],
+            right: [{ kind: 'text', label: t('workout.picker.create'), onPress: () => router.push(createHref) }],
+          }),
           headerSearchBarOptions: {
             placeholder: t('workout.picker.searchPlaceholder'),
             cancelButtonText: t('common.cancel'),
@@ -177,7 +182,7 @@ export function ExercisePicker({
           </PopoverPrimitive.Trigger>
           <PopoverPrimitive.Portal>
             <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill} />
-            <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line }}>
+            <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.sheet, borderColor: c.line }}>
               {SORT_OPTIONS.map((key) => (
                 <Pressable
                   key={key}
@@ -216,11 +221,11 @@ export function ExercisePicker({
           cta={{ title: t('exercises.emptySearch.cta', { query }), onPress: () => router.push(createHref) }}
         />
       ) : (
-        <FlatList
+        <FlashList
           data={searched}
-          keyExtractor={(item) => item.id}
+          keyExtractor={keyOf}
           renderItem={renderRow}
-          getItemLayout={(_, index) => ({ length: 64, offset: (64 + space.sm) * index, index })}
+          extraData={orderById}
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
         />
@@ -256,13 +261,17 @@ export function ExercisePicker({
   );
 }
 
+const keyOf = (item: { id: string }) => item.id;
+
 const styles = StyleSheet.create({
   container: { flex: 1, gap: space.md, paddingHorizontal: screenMargin },
   controlsRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   sortTrigger: { minHeight: 44, justifyContent: 'center', paddingRight: space.sm },
   popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 280 },
   sortRow: { flexDirection: 'row', alignItems: 'center', padding: space.sm, borderWidth: 1, borderRadius: radius.row },
-  list: { gap: space.sm, paddingBottom: space.lg },
+  // FlashList positions its cells itself: the gap lives inside each cell.
+  cell: { height: exerciseCellHeight('row', space.sm) },
+  list: { paddingBottom: space.lg },
   footer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginHorizontal: -screenMargin, paddingHorizontal: screenMargin, paddingVertical: space.sm },
   dockPrimary: { flex: 1 },
 });

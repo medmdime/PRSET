@@ -11,10 +11,10 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { headerActions } from '@/components/navigation/header-actions';
 import { Button } from '@/components/ui/Button';
 import { AppBackground } from '@/components/ui/AppBackground';
 import { Card } from '@/components/ui/Card';
-import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { db } from '@/db/client';
@@ -52,7 +52,7 @@ function ImportHeader() {
       options={{
         title: t('routines.share.importTitle'),
         headerLargeTitle: false,
-        headerLeft: () => <IconButton icon="close" label={t('common.close')} variant="header" onPress={() => router.back()} />,
+        ...headerActions({ left: [{ kind: 'icon', icon: 'close', label: t('common.close'), onPress: () => router.back() }] }),
       }}
     />
   );

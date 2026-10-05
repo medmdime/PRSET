@@ -79,7 +79,7 @@ export function PhotoViewer({
           <IconButton icon="more-horizontal" label={t('common.moreActions')} size={44} onPress={() => setMenuOpen((v) => !v)} />
         </View>
         {menuOpen ? (
-          <View style={[styles.menu, { backgroundColor: c.s2, borderColor: c.line }]}>
+          <View style={[styles.menu, { backgroundColor: c.sheet, borderColor: c.line }]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('photos.changePose')}

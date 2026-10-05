@@ -1,26 +1,29 @@
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import type { WorkoutTree } from '@/db/repo/workouts';
-import { useActiveWorkout } from '@/store/active-workout';
+import { confirmUnvalidated } from '@/components/logger/UnvalidatedSetsDialog';
+import { runFinishFlow } from '@/lib/finish-flow';
+import { showToast } from '@/store/toast';
 
-// F-010 §3: the finish flow (unvalidated-sets dialog + prepareSummary) shared
-// by the logger header "Terminer" and the footer, extracted from the route.
-export function useFinishWorkout(workout: WorkoutTree | null) {
+/**
+ * « Terminer » (spec 03 §3.10): the unvalidated-sets dialog, then the summary.
+ * The flow itself is `runFinishFlow` — re-entrant safe, and it opens the
+ * summary at most once however many times the button is pressed.
+ *
+ * The dialog is imported statically: loaded on demand, the first press waited
+ * for the module while nothing showed, and every extra press queued one more
+ * dialog and one more summary.
+ */
+export function useFinishWorkout() {
   const router = useRouter();
-  return useCallback(async () => {
-    if (!workout) return;
-    const uncompleted = workout.exercises.flatMap((we) => we.sets).filter((s) => !s.completed).length;
-    if (uncompleted > 0) {
-      const { confirmUnvalidated } = await import('@/components/logger/UnvalidatedSetsDialog');
-      const choice = await confirmUnvalidated(uncompleted);
-      if (choice === 'continue') return;
-      if (choice === 'validateAll') useActiveWorkout.getState().setFinishOptions({ completeAll: true });
-      if (choice === 'removeThem') useActiveWorkout.getState().setFinishOptions({ dropUncompleted: true });
-    } else {
-      useActiveWorkout.getState().setFinishOptions(null);
-    }
-    useActiveWorkout.getState().prepareSummary();
-    router.push('/logger/summary');
-  }, [workout, router]);
+  const { t } = useTranslation();
+  return useCallback(() => {
+    runFinishFlow({
+      ask: confirmUnvalidated,
+      openSummary: () => router.push('/logger/summary'),
+    }).catch(() => {
+      showToast({ message: t('common.error') });
+    });
+  }, [router, t]);
 }

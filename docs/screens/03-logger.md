@@ -188,7 +188,7 @@
 | Keys | 12 keys 72 × 56, type.num 22 | 7 8 9 / 4 5 6 / 1 2 3 / , 0 ⌫ (a11y workout.keyboard.decimal "virgule", workout.keyboard.backspace "effacer") | edits the focused field's draft; `,` only for weight/distance. A field that already holds a value behaves like selected text: the first key replaces it, ⌫ empties it, − / + step from it (M-026). The focused cell of the row shows the draft as it is typed | lb unit → same keys |
 | Handle | 36 × 4 | — | drag down to dismiss (catchable) | — |
 
-**States.** Non-modal (no scrim): the list scrolls, ✓ of other rows still work. Reduced motion: no spring on open. The list pads its end by the keyboard's height and brings the row that takes the focus to a third of the way down what stays visible; moving between the fields of one row does not scroll. **Spec refs.** 03 §3.5, 13 §13.4.
+**States.** Non-modal (no scrim): the list scrolls, ✓ of other rows still work. The panel is pulled down by its grabber or its toolbar (not by the keys, which act on touch-down): it follows the finger and leaves past a third of its height or on a flick, otherwise it springs back; docking the session sheet also puts it away. The set-type and RPE menus open above the toolbar on an opaque `c.sheet` surface, one row per type with its full label. Reduced motion: no spring on open. The list pads its end by the keyboard's height and brings the row that takes the focus to a third of the way down what stays visible; moving between the fields of one row does not scroll. **Spec refs.** 03 §3.5, 13 §13.4.
 
 ---
 
@@ -282,11 +282,14 @@ Screens under the docked bar leave 64 pt more at the end of their lists (`useBot
 
 | Element | Label FR (key) | Behaviour |
 |---|---|---|
-| Title | {{count}} série(s) non validée(s) (workout.unvalidated.title_one / _other) | — |
+| Title | {{count}} série(s) non validée(s) (workout.unvalidated.title_one / _other) | `count` = the unvalidated sets that have something to save: typed values, or a placeholder (target, previous performance) to take them from. A blank row is not counted; with only blank rows left there is no dialog and they are dropped at the save. |
 | Body | Elles ne seront pas comptées. (workout.unvalidated.body) | — |
-| primary | Tout valider (workout.unvalidated.validateAll) | `completeAll: true` → summary |
-| secondary | Les supprimer (workout.unvalidated.removeThem) | `dropUncompleted: true` → summary |
+| primary | Tout valider (workout.unvalidated.validateAll) | `validateAll()` now — each set takes its placeholder values, a row with nothing to log is removed — then the summary, which shows what will be saved |
+| secondary | Les supprimer (workout.unvalidated.removeThem) | `dropUncompleted: true` at the save → summary (going back still shows the rows) |
 | ghost | Continuer la séance (workout.unvalidated.continue) | dismiss |
+
+The whole flow is `runFinishFlow` (`src/lib/finish-flow.ts`), shared by « Terminer » and the "forgotten workout"
+sheet: a press while it is running, or while the summary is open, does nothing — one dialog, one summary.
 
 ### 3.10b Summary · route `/logger/summary` — spec 13 §13.7 + board "Résumé"
 

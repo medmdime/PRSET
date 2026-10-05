@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,10 +9,25 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { SafeBlurView } from '@/components/ui/SafeBlurView';
 import { Text } from '@/components/ui/Text';
-import { IconBackspace, IconChevronDown } from '@/components/ui/icons';
-import { applyDurationKey, applyKey, digitsFromDuration, draftDisplay, durationFromDigits, formatDigitsToMSS, nextFocus, parseDraft, stepValue, type Key } from '@/domain/keypad';
+import { RpePopover, SetTypePopover } from '@/components/logger/KeyboardPopovers';
+import { IconBackspace, IconCalculator, IconChevronDown } from '@/components/ui/icons';
+import {
+  applyDurationKey,
+  applyKey,
+  digitsFromDuration,
+  draftDisplay,
+  durationFromDigits,
+  formatDigitsToMSS,
+  keypadDismisses,
+  keypadDragOffset,
+  nextFocus,
+  parseDraft,
+  stepValue,
+  type Key,
+} from '@/domain/keypad';
 import { placeholderFor } from '@/domain/placeholders';
 import { formatNumber, kgToUnit } from '@/domain/calc';
+import type { SetType } from '@/domain/enums';
 import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
@@ -30,8 +45,8 @@ import { useTimer } from '@/store/timer';
 import { ids } from '@/testing/ids';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
-import * as PopoverPrimitive from '@rn-primitives/popover';
 
+const HANDLE_H = 20;
 const TOOLBAR_H = 44;
 const STEPPER_H = 48;
 const KEY_H = 56;
@@ -40,7 +55,15 @@ const KEY_GAP = 8;
 // stepper 48 + keys (top pad xs 4 + 4 × 56 + 3 × 8 gaps + bottom pad md 12).
 // The list of the session pads its end by this height while the keyboard is
 // open (`LoggerScreenContent`), so a focused row is never behind it.
-export const NUMERIC_KEYBOARD_PANEL = 20 + TOOLBAR_H + STEPPER_H + space.xs + 4 * KEY_H + 3 * KEY_GAP + space.md;
+export const NUMERIC_KEYBOARD_PANEL = HANDLE_H + TOOLBAR_H + STEPPER_H + space.xs + 4 * KEY_H + 3 * KEY_GAP + space.md;
+
+/**
+ * The keyboard's own drag (grabber and toolbar: pull down to put it away).
+ * The session sheet waits for it to fail before it takes a drag, otherwise the
+ * sheet — whose pan covers the keyboard too — wins the touch and the keyboard
+ * never moves. One keyboard exists at a time, hence a module-level ref.
+ */
+export const numericKeyboardPanRef: React.MutableRefObject<GestureType | undefined> = { current: undefined };
 
 // K-006: the blurred board surface hoisted out of the per-keystroke render
 // path — memoised so every draft change (each key) re-renders the keys only,
@@ -86,30 +109,56 @@ export function NumericKeyboard() {
   // tabs, so no tab-bar offset applies — only the device inset.
   const height = NUMERIC_KEYBOARD_PANEL + insets.bottom;
   const translateY = useSharedValue(visible ? 0 : height);
+  // The gesture reads the height from the UI thread, so it is built once and
+  // keeps its handler (the session sheet's pan refers to it).
+  const panelHeight = useSharedValue(height);
+  // Set when the finger has thrown the keyboard away: the spring that carries
+  // the finger's velocity is already running, the effect must not restart it.
+  const thrown = useSharedValue(false);
 
   useEffect(() => {
+    panelHeight.set(height);
+    if (!visible && thrown.get()) {
+      thrown.set(false);
+      return;
+    }
+    thrown.set(false);
     translateY.set(withSpring(visible ? 0 : height, spring('sheet')));
-  }, [visible, height, translateY]);
+  }, [visible, height, translateY, panelHeight, thrown]);
 
+  // Pull the keyboard down by its grabber or its toolbar: it follows the
+  // finger, then leaves or comes back (`keypadDismisses`). The keys and the
+  // − / + buttons are left out on purpose: they act on touch-down, so a drag
+  // that started on one would first type a digit or step the value.
   const pan = useMemo(
     () =>
       Gesture.Pan()
-        .activeOffsetY(10)
-        .failOffsetX([-10, 10])
+        .withRef(numericKeyboardPanRef)
+        .activeOffsetY(8)
+        .failOffsetY(-8)
+        .failOffsetX([-24, 24])
         .onUpdate((e) => {
-          const y = Math.max(0, e.translationY);
-          translateY.set(y);
+          'worklet';
+          translateY.set(keypadDragOffset(e.translationY, panelHeight.get()));
         })
         .onEnd((e) => {
-          if (e.translationY > 80 || e.velocityY > 600) {
-            translateY.set(withSpring(height, spring('sheet', { velocity: e.velocityY })));
-            // Pan-down dismiss clears focus so the panel is not stuck hidden.
+          'worklet';
+          const h = panelHeight.get();
+          if (keypadDismisses(e.translationY, e.velocityY, h)) {
+            thrown.set(true);
+            translateY.set(withSpring(h, spring('sheet', { velocity: e.velocityY, overshootClamping: true })));
+            // blur() commits the draft and gives the list its end padding back.
             scheduleOnRN(blur);
           } else {
             translateY.set(withSpring(0, spring('sheet', { velocity: e.velocityY })));
           }
+        })
+        .onFinalize((_e, success) => {
+          'worklet';
+          // Interrupted by the system (call, alert…): no release, so come back.
+          if (!success && !thrown.get()) translateY.set(withSpring(0, spring('sheet')));
         }),
-    [height, translateY, blur],
+    [translateY, panelHeight, thrown, blur],
   );
 
   // Derived during render (React Compiler memoizes): the focused set and block.
@@ -314,164 +363,138 @@ export function NumericKeyboard() {
 
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.get() }] }));
 
-  if (!visible) {
-    return (
-      <Animated.View pointerEvents="none" style={[styles.container, { height, borderColor: c.line }, animatedStyle, { paddingBottom: insets.bottom }]}>
-        <KeyboardBackdrop backgroundColor={c.keyboard} rounded={false} />
-        <View style={styles.handleWrap}>
-          <View style={[styles.handle, { backgroundColor: c.t4 }]} />
-        </View>
-      </Animated.View>
-    );
-  }
-
   const isIntegerField = focusedField?.field === 'reps' || focusedField?.field === 'duration';
 
   return (
     // G-067: opaque board surface (c.keyboard over a BlurView) so the list
-    // never shows through the keys; keys stay a t1 veil.
-    <Animated.View style={[styles.container, { height, borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }, animatedStyle, { paddingBottom: insets.bottom }]}>
+    // never shows through the keys; keys stay a t1 veil. One tree whether the
+    // keyboard is up or away: the drag handler below is never re-created.
+    <Animated.View
+      pointerEvents={visible ? 'auto' : 'none'}
+      accessibilityElementsHidden={!visible}
+      importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+      style={[styles.container, { height, borderTopColor: c.line }, animatedStyle, { paddingBottom: insets.bottom }]}
+    >
       <KeyboardBackdrop backgroundColor={c.keyboard} rounded />
       <GestureDetector gesture={pan}>
-        <View style={styles.handleWrap}>
-          <View style={[styles.handle, { backgroundColor: c.t4 }]} />
+        <View collapsable={false}>
+          <View style={styles.handleWrap}>
+            <View style={[styles.handle, { backgroundColor: c.t3 }]} />
+          </View>
+          <View style={[styles.toolbar, { borderBottomColor: c.line }]}>
+            {visible ? (
+              <>
+                {focusedField.field === 'weight' ? (
+                  <Pressable onPress={() => openPlate(focusedField.setId)} accessibilityRole="button" accessibilityLabel={t('workout.keyboard.plates')} style={styles.plateBtn} hitSlop={8}>
+                    <IconCalculator size={22} />
+                  </Pressable>
+                ) : null}
+                <SetTypePopover current={(focusedSet?.set.setType as SetType | undefined) ?? null} onSelect={(setType) => void updateSet(focusedField.setId, { setType })} />
+                {showRpe ? <RpePopover current={focusedSet?.set.rpe ?? null} onSelect={(rpe) => void updateSet(focusedField.setId, { rpe })} /> : null}
+                <View style={styles.spacer} />
+                <Button title={validates ? t('workout.keyboard.validate') : t('common.next')} variant={validates ? 'success' : 'secondary'} size="sm" onPress={handleNext} accessibilityLabel={validates ? t('workout.keyboard.validate') : t('common.next')} testID={ids.keyboard.next} />
+                {/* K-006: explicit dismiss key, top-right of the toolbar — blur() flushes the draft. */}
+                <Pressable
+                  onPress={() => {
+                    haptics.light();
+                    blur();
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('workout.keyboard.dismiss')}
+                  testID={ids.keyboard.dismiss}
+                  hitSlop={8}
+                  style={styles.dismissBtn}
+                >
+                  <IconChevronDown size={22} />
+                </Pressable>
+              </>
+            ) : null}
+          </View>
         </View>
       </GestureDetector>
-      <View style={[styles.toolbar, { height: TOOLBAR_H, borderBottomColor: c.line }]}>
-        {focusedField?.field === 'weight' ? (
-          <Pressable onPress={() => focusedField && openPlate(focusedField.setId)} accessibilityLabel={t('workout.keyboard.plates')} style={styles.plateBtn} hitSlop={8}>
-            <Text variant="caption">🧮</Text>
-          </Pressable>
-        ) : null}
-        <PopoverPrimitive.Root>
-          <PopoverPrimitive.Trigger asChild>
-            <Pressable style={[styles.chipBtn, { borderColor: c.line }]} hitSlop={8}>
-              <Text variant="caption">{t('workout.keyboard.setType')}</Text>
+      {visible ? (
+        <>
+          <View style={styles.stepper}>
+            <Pressable onPressIn={() => startLong(-1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('workout.keyboard.decrement')}>
+              <Text variant="headline">−</Text>
             </Pressable>
-          </PopoverPrimitive.Trigger>
-          <PopoverPrimitive.Portal>
-            <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill} />
-            <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line }}>
-              {(['W', 'N', 'F', 'D'] as const).map((k) => (
-                <Button key={k} title={`${k} — ${t(`workout.setTypes.${k}`)}`} variant={focusedSet?.set.setType === k ? 'primary' : 'ghost'} size="sm" onPress={() => focusedField && updateSet(focusedField.setId, { setType: k })} />
-              ))}
-            </PopoverPrimitive.Content>
-          </PopoverPrimitive.Portal>
-        </PopoverPrimitive.Root>
-        {showRpe ? (
-          <PopoverPrimitive.Root>
-            <PopoverPrimitive.Trigger asChild>
-              <Pressable style={[styles.chipBtn, { borderColor: c.line }]} hitSlop={8}>
-                <Text variant="caption">{t('workout.rpe')}</Text>
-              </Pressable>
-            </PopoverPrimitive.Trigger>
-            <PopoverPrimitive.Portal>
-              <PopoverPrimitive.Overlay style={StyleSheet.absoluteFill} />
-              <PopoverPrimitive.Content style={{ ...styles.popover, backgroundColor: c.s2, borderColor: c.line }}>
-                <Text variant="caption">{t('workout.keyboard.rpeTitle')}</Text>
-                <View style={styles.rpeRow}>
-                  {[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map((v) => (
-                    <Pressable key={v} onPress={() => focusedField && updateSet(focusedField.setId, { rpe: v })} hitSlop={8} style={[styles.rpeChip, { borderColor: c.line, backgroundColor: focusedSet?.set.rpe === v ? c.primary : 'transparent' }]}>
-                      <Text variant="caption" tone={focusedSet?.set.rpe === v ? 'ink' : 't1'}>
-                        {String(v).replace('.', ',')}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-                <Button title={t('common.clear')} variant="ghost" size="sm" onPress={() => focusedField && updateSet(focusedField.setId, { rpe: null })} />
-              </PopoverPrimitive.Content>
-            </PopoverPrimitive.Portal>
-          </PopoverPrimitive.Root>
-        ) : null}
-        <View style={{ flex: 1 }} />
-        <Button title={validates ? t('workout.keyboard.validate') : t('common.next')} variant={validates ? 'success' : 'secondary'} size="sm" onPress={handleNext} accessibilityLabel={validates ? t('workout.keyboard.validate') : t('common.next')} testID={ids.keyboard.next} />
-        {/* K-006: explicit dismiss key, top-right of the toolbar — blur() flushes the draft. */}
-        <Pressable
-          onPress={() => {
-            haptics.light();
-            blur();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={t('workout.keyboard.dismiss')}
-          testID={ids.keyboard.dismiss}
-          hitSlop={8}
-          style={styles.dismissBtn}
-        >
-          <IconChevronDown size={22} />
-        </Pressable>
-      </View>
-      <View style={styles.stepper}>
-        <Pressable onPressIn={() => startLong(-1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('workout.keyboard.decrement')}>
-          <Text variant="headline">−</Text>
-        </Pressable>
-        <View style={styles.stepValue}>
-          {/* `numLg`, not `numXl`: the line box of `numXl` (43) is shorter than its glyphs (48) and
-              the top of the digits was cut off. The longest value fits this slot even at the largest
-              font scale, so the platform's shrink-to-fit is not used (see `fitScale`). */}
-          <Text testID={ids.keyboard.value} variant="numLg" style={styles.stepText} tone={draft ? 't1' : 't3'} numberOfLines={1}>
-            {displayValue}
-          </Text>
-        </View>
-        <Pressable onPressIn={() => startLong(1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('workout.keyboard.increment')}>
-          <Text variant="headline">+</Text>
-        </Pressable>
-      </View>
-      <View style={styles.keys}>
-        {[
-          ['7', '8', '9'],
-          ['4', '5', '6'],
-          ['1', '2', '3'],
-          [',', '0', 'back'],
-        ].map((row, ri) => (
-          <View key={ri} style={styles.keyRow}>
-            {row.map((k) => {
-              const disabled = k === ',' && isIntegerField;
-              // G-067: digits are buttons labelled with the digit itself.
-              const a11y = k === ',' ? t('workout.keyboard.decimal') : k === 'back' ? t('workout.keyboard.backspace') : k;
-              return (
-                <Pressable
-                  key={k}
-                  testID={ids.keyboard.key(k)}
-                  disabled={disabled}
-                  accessibilityRole="button"
-                  onPressIn={() => {
-                    if (disabled) return;
-                    if (k === 'back') handleKey('back');
-                    else if (k === ',') handleKey(',');
-                    else handleKey(k as '0');
-                  }}
-                  style={[styles.key, { backgroundColor: withAlpha(c.t1, 0.07), opacity: disabled ? 0.3 : 1 }]}
-                  accessibilityLabel={a11y}
-                >
-                  {k === 'back' ? (
-                    <IconBackspace size={22} />
-                  ) : (
-                    // One character in a key at least 72 pt wide: it fits at every font scale (T-111).
-                    <Text variant="timer" numberOfLines={1}>
-                      {k}
-                    </Text>
-                  )}
-                </Pressable>
-              );
-            })}
+            <View style={styles.stepValue}>
+              {/* `numLg`, not `numXl`: the line box of `numXl` (43) is shorter than its glyphs (48) and
+                  the top of the digits was cut off. The longest value fits this slot even at the largest
+                  font scale, so the platform's shrink-to-fit is not used (see `fitScale`). */}
+              <Text testID={ids.keyboard.value} variant="numLg" style={styles.stepText} tone={draft ? 't1' : 't3'} numberOfLines={1}>
+                {displayValue}
+              </Text>
+            </View>
+            <Pressable onPressIn={() => startLong(1)} onPressOut={stopLong} style={[styles.stepBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('workout.keyboard.increment')}>
+              <Text variant="headline">+</Text>
+            </Pressable>
           </View>
-        ))}
-      </View>
+          <View style={styles.keys}>
+            {[
+              ['7', '8', '9'],
+              ['4', '5', '6'],
+              ['1', '2', '3'],
+              [',', '0', 'back'],
+            ].map((row, ri) => (
+              <View key={ri} style={styles.keyRow}>
+                {row.map((k) => {
+                  const disabled = k === ',' && isIntegerField;
+                  // G-067: digits are buttons labelled with the digit itself.
+                  const a11y = k === ',' ? t('workout.keyboard.decimal') : k === 'back' ? t('workout.keyboard.backspace') : k;
+                  return (
+                    <Pressable
+                      key={k}
+                      testID={ids.keyboard.key(k)}
+                      disabled={disabled}
+                      accessibilityRole="button"
+                      onPressIn={() => {
+                        if (disabled) return;
+                        if (k === 'back') handleKey('back');
+                        else if (k === ',') handleKey(',');
+                        else handleKey(k as '0');
+                      }}
+                      style={[styles.key, { backgroundColor: withAlpha(c.t1, 0.07), opacity: disabled ? 0.3 : 1 }]}
+                      accessibilityLabel={a11y}
+                    >
+                      {k === 'back' ? (
+                        <IconBackspace size={22} />
+                      ) : (
+                        // One character in a key at least 72 pt wide: it fits at every font scale (T-111).
+                        <Text variant="timer" numberOfLines={1}>
+                          {k}
+                        </Text>
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ))}
+          </View>
+        </>
+      ) : null}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden' },
-  handleWrap: { alignItems: 'center', paddingVertical: space.sm, height: 20 },
-  handle: { width: 36, height: 4, borderRadius: radius.pill },
-  toolbar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  container: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    overflow: 'hidden',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+  },
+  // Same grabber as the session sheet (36 × 5): the sign that the panel can be pulled.
+  handleWrap: { alignItems: 'center', justifyContent: 'center', height: HANDLE_H },
+  handle: { width: 36, height: 5, borderRadius: radius.pill, opacity: 0.6 },
+  toolbar: { height: TOOLBAR_H, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  spacer: { flex: 1 },
   plateBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   dismissBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  chipBtn: { paddingHorizontal: space.md, height: 32, borderWidth: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  popover: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.md, width: 260 },
-  rpeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s6 },
-  rpeChip: { width: 48, height: 36, borderWidth: 1, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48, paddingHorizontal: space.lg, gap: space.md },
   stepBtn: { width: 48, height: 48, borderWidth: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   stepValue: { flex: 1, alignItems: 'center', justifyContent: 'center' },

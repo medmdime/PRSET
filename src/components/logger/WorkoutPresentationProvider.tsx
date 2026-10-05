@@ -1,13 +1,18 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { Gesture, type GestureType } from 'react-native-gesture-handler';
 import { cancelAnimation, ReduceMotion, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
+import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet';
+import { useReturnToTabs } from '@/hooks/use-return-to-tabs';
 import { haptics } from '@/lib/haptics';
 import { useActiveWorkout } from '@/store/active-workout';
 import { sessionSheetSpring } from '@/theme/motion';
 
 export interface PresentOptions {
-  /** Past-log deep link (`?pastDate=1`): open the date sheet when there is no workout. */
+  /**
+   * "Log a past workout" (Historique's empty state, `?pastDate=1`): with no
+   * workout in progress, opens the date sheet instead of the session.
+   */
   past?: boolean;
 }
 
@@ -26,14 +31,24 @@ interface WorkoutPresentationContextValue {
   sheetHeaderHeight: SharedValue<number>;
   /** The list's native scroll gesture, so the sheet's pan can run alongside it. */
   listGesture: GestureType;
-  /** Open the sheet to full. */
+  /**
+   * Open the sheet to full. The session lives in the tabs, so whatever is
+   * open above them (a routine, a workout detail, the calendar) is closed
+   * first — it would cover the session it has just started.
+   */
   present: (opts?: PresentOptions) => void;
   /** Dock the sheet on the tab bar. */
   minimise: () => void;
   /** True while a workout is in progress: the sheet is on screen, docked or full. */
   isPresented: boolean;
-  /** Set by present({ past: true }) with no active workout; cleared after the sheet opens. */
+  /**
+   * @deprecated Always false. The date sheet of "log a past workout" used to
+   * be mounted on request by the session content and presented in the same
+   * commit, which the native sheet did not survive; it is now mounted once
+   * here and opened by `present({ past: true })`.
+   */
   pastRequest: boolean;
+  /** @deprecated No-op, see `pastRequest`. */
   clearPastRequest: () => void;
 }
 
@@ -56,7 +71,8 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
   const listGesture = useMemo(() => Gesture.Native(), []);
   const reduced = useReducedMotion();
   const hasWorkout = useActiveWorkout((s) => s.workout != null);
-  const [pastRequest, setPastRequest] = useState(false);
+  const pastSheetRef = useRef<LogPastWorkoutSheetHandle>(null);
+  const returnToTabs = useReturnToTabs();
 
   const moveTo = useCallback(
     (target: 0 | 1) => {
@@ -70,12 +86,17 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
 
   const present = useCallback(
     (opts?: PresentOptions) => {
-      if (opts?.past && !useActiveWorkout.getState().workout) setPastRequest(true);
+      if (opts?.past && !useActiveWorkout.getState().workout) {
+        // No session to show yet: the date sheet starts it (and then calls present()).
+        pastSheetRef.current?.open();
+        return;
+      }
+      returnToTabs();
       // The haptic marks a change of state, not a repeat of it.
       if (progress.get() < 0.5) haptics.light();
       moveTo(1);
     },
-    [moveTo, progress],
+    [moveTo, progress, returnToTabs],
   );
 
   const minimise = useCallback(() => {
@@ -83,7 +104,7 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
     moveTo(0);
   }, [moveTo, progress]);
 
-  const clearPastRequest = useCallback(() => setPastRequest(false), []);
+  const clearPastRequest = useCallback(() => {}, []);
 
   // A workout that starts appears docked; the start flow calls present()
   // right after and the sheet rises from the bar. When the workout ends the
@@ -96,7 +117,6 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
         progress.set(0);
         sheetDragging.set(false);
         listScrollY.set(0);
-        if (s.workout == null) setPastRequest(false);
       }),
     [progress, sheetDragging, listScrollY],
   );
@@ -111,13 +131,20 @@ export function WorkoutPresentationProvider({ children }: { children: React.Reac
       present,
       minimise,
       isPresented: hasWorkout,
-      pastRequest,
+      pastRequest: false,
       clearPastRequest,
     }),
-    [progress, listScrollY, sheetDragging, sheetHeaderHeight, listGesture, present, minimise, hasWorkout, pastRequest, clearPastRequest],
+    [progress, listScrollY, sheetDragging, sheetHeaderHeight, listGesture, present, minimise, hasWorkout, clearPastRequest],
   );
 
-  return <WorkoutPresentationContext.Provider value={value}>{children}</WorkoutPresentationContext.Provider>;
+  return (
+    <WorkoutPresentationContext.Provider value={value}>
+      {children}
+      {/* Mounted once, for the whole life of the app: a native sheet has to be
+          on screen before it is asked to open. */}
+      <LogPastWorkoutSheet ref={pastSheetRef} />
+    </WorkoutPresentationContext.Provider>
+  );
 }
 
 export function useWorkoutPresentation(): WorkoutPresentationContextValue {

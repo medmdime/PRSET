@@ -114,10 +114,13 @@ export interface NumberDisplayFieldProps {
   onPress: () => void;
   width?: number;
   align?: 'center' | 'left' | 'right';
+  /** No box while not focused: the cell takes the colour of the row behind it (validated set rows). */
+  flat?: boolean;
   testID?: string;
 }
 
-export function NumberDisplayField({ value, placeholder, focused, onPress, width = 64, align = 'center', testID }: NumberDisplayFieldProps) {
+export function NumberDisplayField({ value, placeholder, focused, onPress, width = 64, align = 'center', flat = false, testID }: NumberDisplayFieldProps) {
+  const bare = flat && !focused;
   const { c, type: scale } = useTheme();
   const { fontScale } = useWindowDimensions();
   const shown = value ?? placeholder ?? '—';
@@ -135,8 +138,8 @@ export function NumberDisplayField({ value, placeholder, focused, onPress, width
         {
           width,
           height: 40,
-          backgroundColor: c.s2,
-          borderColor: focused ? c.edge : c.line,
+          backgroundColor: bare ? 'transparent' : c.s2,
+          borderColor: focused ? c.edge : bare ? 'transparent' : c.line,
           borderWidth: focused ? 1 : StyleSheet.hairlineWidth,
           borderRadius: radius.md,
           justifyContent: 'center',

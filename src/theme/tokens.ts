@@ -39,6 +39,8 @@ export const DARK = {
 
   // Set semantics: a status, never a decoration.
   success: '#31C431', // validated set
+  /** Fill of a validated set row: `success` thinned so the whole row reads as done and the values stay at full contrast. */
+  successTint: withAlpha('#31C431', 0.22),
   warm: '#FFAE00', // warm-up (excluded from volume — rule 03.13)
   fail: '#FF5A5F', // failure
   drop: '#7B8FE8', // drop set
@@ -54,6 +56,19 @@ export const DARK = {
    * have no system material (M-029).
    */
   sheet: '#1F1F1F',
+
+  /**
+   * Anatomical silhouette (`Silhouette`): a neutral grey body, its muscles a
+   * shade apart with a visible separation line, and the muscles worked on a
+   * red scale — `heat1` (a little) to `heat4` (the most; primary muscles).
+   */
+  body: '#2C2C30',
+  muscle: '#47474D',
+  muscleLine: '#7C7C84',
+  heat1: '#6B2A2D',
+  heat2: '#A1363A',
+  heat3: '#D5464B',
+  heat4: '#FF5A5F',
 
   /** Modal scrim over content (dialogs). Built with withAlpha so no literal lives outside this file. */
   scrim: withAlpha('#000000', 0.6),
@@ -83,6 +98,7 @@ export const LIGHT = {
 
   // The MEANING does not change — only the lightness adapts to the ground.
   success: '#1A8F1A',
+  successTint: withAlpha('#1A8F1A', 0.16),
   warm: '#7A5200',
   fail: '#D91F26',
   drop: '#001666',
@@ -92,6 +108,15 @@ export const LIGHT = {
   /** Opaque board surface for the numeric keyboard panel (G-067): light equivalent of the dark veil. */
   keyboard: 'rgba(245,245,247,0.94)',
   sheet: '#F2F2F2',
+
+  /** Anatomical silhouette: grey body, muscles, separation line, red scale. */
+  body: '#E6E6EA',
+  muscle: '#D0D0D6',
+  muscleLine: '#8A8A92',
+  heat1: '#F3BCBE',
+  heat2: '#EA8B8F',
+  heat3: '#E05358',
+  heat4: '#D91F26',
 
   /** Modal scrim over content (dialogs). */
   scrim: withAlpha('#000000', 0.6),
@@ -176,7 +201,7 @@ export const radius = { xs: 4, sm: 8, md: 12, lg: 16, sheet: 24, pill: 999, cta:
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 40, xxs: 2, s6: 6, s10: 10, s20: 20, titleGap: 14, s60: 60, s96: 96 } as const;
 
 /** Screen margins — board: 20; logger list: 16 */
-export const screenMargin = 20;
+export const screenMargin = 16;
 
 /** Logger list margin (board 3.2) */
 export const loggerMargin = 16;

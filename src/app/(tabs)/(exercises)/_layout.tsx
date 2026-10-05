@@ -2,8 +2,8 @@ import { Stack, useRouter } from 'expo-router';
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { IconButton } from '@/components/ui/IconButton';
 import { useTheme } from '@/theme/ThemeProvider';
+import { headerActions } from '@/components/navigation/header-actions';
 import { nativeHeaderOptions } from '@/components/navigation/native-header';
 
 /**
@@ -25,7 +25,7 @@ export default function ExercisesTabLayout() {
         name="exercises"
         options={{
           title: t('exercises.title'),
-          headerRight: () => <IconButton icon="plus" label={t('exercises.create')} size={36} variant="header" onPress={onCreate} />,
+          ...headerActions({ right: [{ kind: 'icon', icon: 'plus', label: t('exercises.create'), onPress: onCreate }] }),
         }}
       />
     </Stack>

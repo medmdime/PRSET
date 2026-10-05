@@ -7,6 +7,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 
+import { HeaderActions } from '@/components/navigation/header-actions';
 import { GoalSheet, type GoalSheetHandle } from '@/components/body/GoalSheet';
 import { HistoryRow } from '@/components/body/HistoryRow';
 import { MeasurementEntrySheet, type MeasurementEntrySheetHandle } from '@/components/body/MeasurementEntrySheet';
@@ -17,7 +18,6 @@ import { periodStart, type Period } from '@/components/charts/period';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
@@ -135,9 +135,9 @@ function BodyDetail({
     <Stack.Screen
       options={{
         title: t(`body.kinds.${kind}`),
-        headerRight: () => <IconButton icon="plus" label={t('body.addMeasurement')} size={36} variant="header" onPress={() => entryRef.current?.open({ kind })} />,
       }}
     />
+    <HeaderActions right={[{ kind: 'icon', icon: 'plus', label: t('body.addMeasurement'), onPress: () => entryRef.current?.open({ kind }) }]} />
     <Screen>
       <PeriodControl value={period} onChange={onPeriod} options={BODY_PERIODS} />
       <Card>

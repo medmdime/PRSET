@@ -19,14 +19,15 @@ import { Sheet, type SheetHandle } from '@/components/ui/Sheet';
 import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
-import { TargetRow } from './TargetRow';
+import { TARGET_COLUMNS, TargetRow } from './TargetRow';
+import { targetText } from '../summary-text';
 import { getCatalogExercise, resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
 import { exercises } from '@/db/schema';
 import { formatChrono } from '@/domain/calc';
 import { moveChunk } from '@/domain/reorder';
+import { displayNumbers } from '@/domain/set-numbering';
 import { groupLabel } from '@/domain/supersets';
-import { formatTarget } from '@/domain/targets';
 import { useLocale } from '@/lib/locale';
 import { showToast } from '@/store/toast';
 import { useRoutineEditor } from '@/store/routine-editor';
@@ -67,6 +68,8 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
   const view = resolveExercise(block.exerciseId, (custom as unknown as typeof exercises.$inferSelect[]) ?? [], locale);
   const measure = getCatalogExercise(block.exerciseId)?.t ?? view?.measureType ?? 'weight_reps';
   const group = block.supersetGroup;
+  // Série column: warm-ups carry their mark, the other sets are numbered among themselves (as in the logger).
+  const setMarks = displayNumbers(block.sets).map((v) => (typeof v === 'number' ? String(v) : t('setTypes.short.W')));
 
   const openRest = () => {
     setRestDraft(block.restSeconds ?? restDefaultS);
@@ -152,27 +155,32 @@ export function RoutineBlock({ localId, onOpenTarget }: { localId: string; onOpe
           </MenuView>
         </View>
         <View style={styles.columns}>
-          <Text variant="micro" tone="t3" style={styles.colSet}>
-            {t('workout.columns.set')}
-          </Text>
-          <Text variant="micro" tone="t3" style={styles.colType}>
+          <View style={TARGET_COLUMNS.set}>
+            <Text variant="micro" tone="t3" numberOfLines={1}>
+              {t('workout.columns.set')}
+            </Text>
+          </View>
+          <Text variant="micro" tone="t3" style={TARGET_COLUMNS.type}>
             {t('routines.editor.colType')}
           </Text>
-          <Text variant="micro" tone="t3" style={styles.colTarget}>
+          <Text variant="micro" tone="t3" style={TARGET_COLUMNS.target}>
             {t('routines.editor.colTarget')}
           </Text>
         </View>
-        {block.sets.map((s, idx) => (
-          <TargetRow
-            key={s.id}
-            n={idx + 1}
-            setType={s.setType}
-            text={formatTarget(s, measure, weightUnit)}
-            a11y={t('routines.targets.a11y', { n: idx + 1, type: t(`workout.setTypes.${s.setType}`), target: formatTarget(s, measure, weightUnit) })}
-            onPress={() => onOpenTarget(localId, s.id)}
-            onDelete={() => deleteSet(s.id)}
-          />
-        ))}
+        {block.sets.map((s, idx) => {
+          const target = targetText(t, s, measure, weightUnit, locale);
+          return (
+            <TargetRow
+              key={s.id}
+              label={setMarks[idx] ?? String(idx + 1)}
+              setType={s.setType}
+              text={target}
+              a11y={t('routines.targets.a11y', { n: idx + 1, type: t(`workout.setTypes.${s.setType}`), target })}
+              onPress={() => onOpenTarget(localId, s.id)}
+              onDelete={() => deleteSet(s.id)}
+            />
+          );
+        })}
         <Button title={t('workout.addSet')} variant="ghost" size="sm" style={styles.addSet} onPress={() => addSet(localId)} />
         <Pressable accessibilityRole="button" onPress={openRest}>
           <Text variant="caption" tone="t3">
@@ -242,9 +250,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { flex: 1 },
   columns: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
-  colSet: { width: 40, textAlign: 'center' },
-  colType: { width: 64 },
-  colTarget: { flex: 1 },
   addSet: { height: 44 },
   moving: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   more: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },

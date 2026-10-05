@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/Text';
@@ -16,6 +16,18 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { useTimer, useTimerRemaining } from '@/store/timer';
 import { RestQuickSetSheet, type RestQuickSetHandle } from '@/components/logger/RestQuickSetSheet';
 
+/** Height the banner takes above the end of the list, margin included: the list pads its end by this while a rest runs. */
+export const REST_BANNER_SPACE = 76;
+
+// Built once (layout-animation builders are not cheap to make on every render).
+const BANNER_IN = FadeInDown.duration(duration.base).easing(EASE_OUT);
+const BANNER_OUT = FadeOut.duration(duration.fast).easing(EASE_OUT);
+
+/**
+ * The running rest: ring, time left, −15 / +15 / skip. It floats over the end
+ * of the exercise list (placed by `LoggerExerciseList`), so it stays in view
+ * wherever the list is scrolled and never pushes the row that was just validated.
+ */
 export function RestTimerBanner({ custom }: { custom: typeof exercises.$inferSelect[] }) {
   const { t } = useTranslation();
   const locale = useLocale();
@@ -69,10 +81,10 @@ export function RestTimerBanner({ custom }: { custom: typeof exercises.$inferSel
     <>
       {active ? (
         <Animated.View
-          entering={FadeIn.duration(duration.fast).easing(EASE_OUT)}
-          exiting={FadeOut.duration(duration.fast).easing(EASE_OUT)}
-          layout={LinearTransition.springify().dampingRatio(1).duration(duration.slow)}
-          style={[styles.card, { backgroundColor: c.s2, borderColor: c.line, marginBottom: 4 }]}
+          entering={BANNER_IN}
+          exiting={BANNER_OUT}
+          // Opaque: the list scrolls underneath.
+          style={[styles.card, { backgroundColor: c.sheet, borderColor: c.line }]}
         >
           <View style={styles.row}>
             <TimerRing remainingS={remaining ?? 0} totalS={active.totalS} size={40} />
@@ -82,6 +94,8 @@ export function RestTimerBanner({ custom }: { custom: typeof exercises.$inferSel
               </Text>
               <Pressable
                 onPress={() => sheetRef.current?.present()}
+                accessibilityRole="button"
+                hitSlop={8}
                 accessibilityLabel={t('workout.timer.remainingA11y', { time: remainingText })}
               >
                 <Text variant="timer" tabular>
@@ -134,8 +148,6 @@ export function RestTimerBanner({ custom }: { custom: typeof exercises.$inferSel
 
 const styles = StyleSheet.create({
   card: {
-    marginHorizontal: space.md,
-    marginTop: 0,
     borderRadius: radius.control,
     borderWidth: StyleSheet.hairlineWidth,
   },

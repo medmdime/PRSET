@@ -28,7 +28,6 @@ import { useLoggerUi } from '@/store/logger-ui';
 import { useTimer } from '@/store/timer';
 import { PlateCalculatorSheet } from '@/components/logger/PlateCalculatorSheet';
 import { StaleWorkoutSheet } from '@/components/logger/StaleWorkoutSheet';
-import { LogPastWorkoutSheet, type LogPastWorkoutSheetHandle } from '@/components/workout/LogPastWorkoutSheet';
 import { loggerMargin, space } from '@/theme/tokens';
 
 /** Workout ids whose thumbnails were already warmed (I-007: prefetch once per open). */
@@ -46,11 +45,7 @@ export function LoggerScreenContent() {
   const setTitle = useActiveWorkout((s) => s.setTitle);
   const keepAwake = useSettings((s) => s.keepAwake);
   const staleRef = useRef<SheetHandle>(null);
-  const pastSheetRef = useRef<LogPastWorkoutSheetHandle>(null);
-  // Past-log entry (G-065, spec 02.7): the Accueil ghost link calls
-  // `present({ past: true })`; the T-055 date sheet opens instead of content.
-  const { pastRequest, clearPastRequest, sheetHeaderHeight } = useWorkoutPresentation();
-  const isPastRequest = pastRequest && !workout;
+  const { sheetHeaderHeight } = useWorkoutPresentation();
   const staleDismissedAt = useLoggerUi((s) => s.staleDismissedAt);
   const supersetPick = useLoggerUi((s) => s.supersetPick);
   const cancelSupersetPick = useLoggerUi((s) => s.cancelSupersetPick);
@@ -73,7 +68,7 @@ export function LoggerScreenContent() {
   // I-001: ✕ minimises to the floating mini card (never abandons); the
   // workout stays active in the store and the overlay takes over.
   const { minimise, progress } = useWorkoutPresentation();
-  const onFinish = useFinishWorkout(workout);
+  const onFinish = useFinishWorkout();
   // I-006: stable callback so the memoised list footer keeps its props.
   const handleAddExercise = React.useCallback(() => {
     router.push({ pathname: '/exercise/pick', params: { mode: 'add' } });
@@ -103,13 +98,6 @@ export function LoggerScreenContent() {
     });
     return () => sub.remove();
   }, [workout, staleDismissedAt, isEdit, mode]);
-
-  // Past-log entry (G-065): no active workout + a past request presents the
-  // T-055 date sheet. Confirming calls `startPast` exactly as from Accueil
-  // (mode 'past': frozen chrono, no rest timer).
-  useEffect(() => {
-    if (isPastRequest) pastSheetRef.current?.open();
-  }, [isPastRequest]);
 
   // I-007: warm the disk cache with the thumbnails of the active workout when
   // the logger opens (best-effort, once per workout — never blocks the UI).
@@ -164,12 +152,9 @@ export function LoggerScreenContent() {
     minimise();
   };
 
-  if (!workout) {
-    // Past-log request: the sheet above is presented on mount; without a
-    // workout there is no content to show.
-    if (pastRequest) return <LogPastWorkoutSheet ref={pastSheetRef} onDismiss={clearPastRequest} />;
-    return null;
-  }
+  // Without a workout there is no session to show. ("Log a past workout" has
+  // its date sheet mounted once by `WorkoutPresentationProvider`.)
+  if (!workout) return null;
 
   const customs = (custom as unknown as typeof exercises.$inferSelect[]) ?? [];
   const keyboardVisible = focusedField != null;

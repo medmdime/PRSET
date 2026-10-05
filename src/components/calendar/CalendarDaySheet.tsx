@@ -16,6 +16,8 @@ export interface CalendarDaySheetHandle {
   open: (day: string) => void;
 }
 
+const SNAP_POINTS = ['60%'];
+
 /** Day sheet (spec 06.4): compact cards of the day or the empty state. */
 export const CalendarDaySheet = React.forwardRef<
   CalendarDaySheetHandle,
@@ -25,6 +27,15 @@ export const CalendarDaySheet = React.forwardRef<
   const locale = useLocale() === 'en' ? enUS : fr;
   const inner = useRef<SheetHandle>(null);
   const [day, setDay] = useState<string | null>(null);
+  // "Log this day" opens another sheet. Two native sheets cannot be on screen
+  // from the same page at once, so this one leaves first and the request is
+  // passed on once it is gone.
+  const logAfterDismiss = useRef<string | null>(null);
+  const onDismissed = () => {
+    const pending = logAfterDismiss.current;
+    logAfterDismiss.current = null;
+    if (pending) onLogDay(pending);
+  };
 
   useImperativeHandle(ref, () => ({
     open: (d: string) => {
@@ -37,14 +48,14 @@ export const CalendarDaySheet = React.forwardRef<
   const title = day ? format(new Date(`${day}T12:00:00`), 'EEEE d MMMM', { locale }) : '';
 
   return (
-    <Sheet ref={inner} snapPoints={['60%']} title={t('calendar.dayWorkouts', { date: title })}>
+    <Sheet ref={inner} snapPoints={SNAP_POINTS} title={t('calendar.dayWorkouts', { date: title })} onDismiss={onDismissed}>
       <SheetScrollView contentContainerStyle={styles.list}>
         {list.length === 0 ? (
           <View style={styles.empty}>
             <Text variant="bodySm" tone="t3" align="center">
               {t('calendar.emptyDay')}
             </Text>
-            {day ? <Button title={t('calendar.logThisDay')} variant="secondary" size="md" onPress={() => onLogDay(day)} /> : null}
+            {day ? <Button title={t('calendar.logThisDay')} variant="secondary" size="md" onPress={() => { logAfterDismiss.current = day; inner.current?.dismiss(); }} /> : null}
           </View>
         ) : (
           list.map((w) => <WorkoutCard key={w.id} workout={w} compact />)

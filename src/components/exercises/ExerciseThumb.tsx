@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated'
+import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated'
 
 import { Text } from '@/components/ui/Text'
 import { useTheme } from '@/theme/ThemeProvider'
@@ -28,21 +28,34 @@ const GIF_PLAY_MS = 3000
  *   EASE_IN_OUT), then settles back on frame 0. Static when reduce motion is on.
  * - `gv:` (and legacy) keys: JPG still on disk cache; tap plays the GIF
  *   (expo-image animated) for 3 s, then returns to the still.
+ *
+ * Lists recycle this component: the same instance shows another exercise as
+ * the list scrolls. "Playing" and "failed" are therefore remembered per media
+ * key, and a running animation stops when the key changes, so a recycled tile
+ * never inherits the previous exercise's state. The still shows without a
+ * fade: a cached image is there on the first frame instead of fading in again
+ * every time its row comes back on screen.
  */
 export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name: string; mediaKey: string | null; size?: number; playOnPress?: boolean }) {
   const { c } = useTheme()
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion()
-  const [playing, setPlaying] = useState(false)
-  const [error, setError] = useState(false)
+  const key = mediaKey ?? ''
+  const [playingKey, setPlayingKey] = useState<string | null>(null)
+  const [errorKey, setErrorKey] = useState<string | null>(null)
+  const playing = playingKey === key
+  const error = errorKey === key
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const frame1Opacity = useSharedValue(0)
   const frameStyle = useAnimatedStyle(() => ({ opacity: frame1Opacity.get() }))
   useEffect(() => () => {
+    // Unmount, or the tile was recycled to another exercise: stop the tap-play.
     if (timer.current) clearTimeout(timer.current)
-  }, [])
+    timer.current = null
+    cancelAnimation(frame1Opacity)
+    frame1Opacity.set(0)
+  }, [key, frame1Opacity])
 
-  const key = mediaKey ?? ''
   const frames = mediaFrames(mediaKey)
   const blocked = failed.has(key) || error
   const thumb = !blocked ? mediaUrl(mediaKey, 'thumb') : null
@@ -55,7 +68,7 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
   const onPress = () => {
     if (!playable) return
     if (isFedb && frames != null) {
-      setPlaying(true)
+      setPlayingKey(key)
       const ease = { duration: CROSSFADE_MS, easing: EASE_IN_OUT }
       frame1Opacity.set(
         withSequence(
@@ -68,19 +81,19 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
         ),
       )
       if (timer.current) clearTimeout(timer.current)
-      timer.current = setTimeout(() => setPlaying(false), SETTLE_MS)
+      timer.current = setTimeout(() => setPlayingKey(null), SETTLE_MS)
       return
     }
     if (gif == null) return
-    setPlaying(true)
+    setPlayingKey(key)
     if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => setPlaying(false), GIF_PLAY_MS)
+    timer.current = setTimeout(() => setPlayingKey(null), GIF_PLAY_MS)
   }
 
   const onImageError = (uri: string | null) => (event: { error: string }) => {
     if (__DEV__) console.warn('[media]', uri, event.error)
     failed.add(key)
-    setError(true)
+    setErrorKey(key)
   }
 
   const uri = playing && gif ? gif : thumb
@@ -98,7 +111,7 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
             cachePolicy="memory-disk"
             priority="low"
             contentFit="cover"
-            transition={150}
+            transition={0}
             recyclingKey={key}
             style={[StyleSheet.absoluteFill, { borderRadius: radius.md }]}
             onError={onImageError(frames[0])}
@@ -108,7 +121,7 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
             cachePolicy="memory-disk"
             priority="low"
             contentFit="cover"
-            transition={150}
+            transition={0}
             recyclingKey={`${key}:1`}
             style={[StyleSheet.absoluteFill, { borderRadius: radius.md }, frameStyle]}
             onError={onImageError(frames[1])}
@@ -120,7 +133,7 @@ export function ExerciseThumb({ name, mediaKey, size = 44, playOnPress }: { name
           cachePolicy="memory-disk"
           priority="low"
           contentFit="cover"
-          transition={150}
+          transition={0}
           recyclingKey={key}
           autoplay={playing}
           style={[StyleSheet.absoluteFill, { borderRadius: radius.md }]}

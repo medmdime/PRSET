@@ -112,7 +112,23 @@ export function customToView(e: Exercise): ExerciseView {
  */
 export function buildIndex(custom: Exercise[], locale: CatalogLocale = 'fr'): ExerciseView[] {
   const customViews = custom.filter((e) => e.deletedAt == null && e.archivedAt == null).map(customToView);
-  return [...customViews, ...catalog.exercises.map((e) => catalogToView(e, locale))];
+  return [...customViews, ...catalogViews(locale)];
+}
+
+const viewsByLocale = new Map<CatalogLocale, readonly ExerciseView[]>();
+
+/**
+ * The catalogue as views, built once per locale. The catalogue never changes
+ * at runtime, so every index shares the same view objects: a list row keeps
+ * its identity from one render to the next and memoised rows stay still.
+ */
+export function catalogViews(locale: CatalogLocale = 'fr'): readonly ExerciseView[] {
+  let views = viewsByLocale.get(locale);
+  if (!views) {
+    views = catalog.exercises.map((e) => catalogToView(e, locale));
+    viewsByLocale.set(locale, views);
+  }
+  return views;
 }
 
 export function searchIndex(index: ExerciseView[], query: string, opts: Omit<RankOptions, 'customIds'> = {}): ExerciseView[] {

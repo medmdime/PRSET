@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
@@ -8,6 +8,7 @@ import { enUS, fr } from 'date-fns/locale';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
 
+import { HeaderActions } from '@/components/navigation/header-actions';
 import { Button } from '@/components/ui/Button';
 import { AppBackground } from '@/components/ui/AppBackground';
 import { Card } from '@/components/ui/Card';
@@ -29,14 +30,17 @@ import * as routinesRepo from '@/db/repo/routines';
 import * as workoutsRepo from '@/db/repo/workouts';
 import { enqueueWorkout, processQueue, updateActivity } from '@/integrations/strava/queue';
 import { onWorkoutSaved } from '@/integrations/health/sync';
-import { formatChrono, formatNumber, kgToUnit, workoutDurationS, workoutVolumeKg } from '@/domain/calc';
+import { formatChrono, formatNumber, isWorkingSet, kgToUnit, workoutDurationS, workoutVolumeKg } from '@/domain/calc';
+import { muscleHeat } from '@/domain/muscle-load';
 import { detectRecords, musclesOf } from '@/domain/records';
 import type { Muscle, PrKind, Visibility } from '@/domain/enums';
+import { useReturnToTabs } from '@/hooks/use-return-to-tabs';
+import { setSummaryMounted } from '@/lib/finish-flow';
 import { haptics } from '@/lib/haptics';
 import { newId } from '@/lib/ids';
 import { summaryDestination } from '@/lib/summary-destination';
 import { useLocale } from '@/lib/locale';
-import { useActiveWorkout } from '@/store/active-workout';
+import { useActiveWorkout, type SummaryDraft } from '@/store/active-workout';
 import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 import { notifyWorkoutSaved } from '@/sync/triggers';
@@ -48,8 +52,15 @@ export default function SummaryScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const locale = useLocale();
-  const workout = useActiveWorkout((s) => s.workout);
-  const draft = useActiveWorkout((s) => s.summaryDraft);
+  const returnToTabs = useReturnToTabs();
+  const liveWorkout = useActiveWorkout((s) => s.workout);
+  const liveDraft = useActiveWorkout((s) => s.summaryDraft);
+  // Saving empties the store (no active workout, no draft). The screen keeps
+  // what it was showing until it leaves: without it the page went blank, and
+  // the routine-update sheet that follows a save was never drawn.
+  const [kept, setKept] = useState<{ workout: workoutsRepo.WorkoutTree; draft: SummaryDraft } | null>(null);
+  const workout = liveWorkout ?? kept?.workout ?? null;
+  const draft = liveDraft ?? kept?.draft ?? null;
   const setDraft = useActiveWorkout((s) => s.setSummaryDraft);
   const finish = useActiveWorkout((s) => s.finish);
   const mode = useActiveWorkout((s) => s.mode);
@@ -59,6 +70,11 @@ export default function SummaryScreen() {
   const [picker, setPicker] = useState<'start' | 'end' | null>(null);
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const [saving, setSaving] = useState(false);
+  // Set once the workout is saved: the screen is on its way out.
+  const [saved, setSaved] = useState(false);
+  // Re-entrancy guard of the save: `saving` is state, so two presses in the
+  // same frame (header button and dock button) would both read it as false.
+  const savingRef = useRef(false);
   const [doneId, setDoneId] = useState<string | null>(null);
   const [doneCount, setDoneCount] = useState(0);
   // G-058: title/description keystrokes live in SummaryTextInputs (local
@@ -67,12 +83,30 @@ export default function SummaryScreen() {
   const textRef = useRef<{ title: string | null; description: string | null }>({ title: null, description: null });
   const { data: custom } = useLiveQuery(db.select().from(exercises).where(isNull(exercises.deletedAt)));
   const customs = useMemo(() => (custom ?? []) as unknown as typeof exercises.$inferSelect[], [custom]);
+  // The finish flow opens one summary at a time: it asks this screen whether it is there.
   useEffect(() => {
-    if (!workout && !saving && !sheet && !doneId) router.back();
-    else if (workout && !draft) useActiveWorkout.getState().prepareSummary();
-  }, [workout, draft, router, saving, sheet, doneId]);
+    setSummaryMounted(true);
+    return () => setSummaryMounted(false);
+  }, []);
+  useEffect(() => {
+    // The workout went away under the summary (abandoned elsewhere): nothing to save.
+    if (!liveWorkout && !saving && !saved) router.back();
+    else if (liveWorkout && !liveDraft) useActiveWorkout.getState().prepareSummary();
+  }, [liveWorkout, liveDraft, router, saving, saved]);
   const views = useMemo(() => (workout?.exercises ?? []).map((we) => resolveExercise(we.exerciseId, customs, locale)).filter((v) => v != null), [workout, customs, locale]);
   const { primary, secondary } = useMemo(() => musclesOf(views.map((v) => ({ primaryMuscle: v.primaryMuscle as Muscle, secondaryMuscles: (v.secondaryMuscles ?? []) as Muscle[] }))), [views]);
+  // Muscles worked, by share of the validated working sets: the most worked
+  // muscle is the strongest red, secondary muscles count half.
+  const heat = useMemo(() => {
+    const items = (workout?.exercises ?? []).flatMap((we) => {
+      const view = resolveExercise(we.exerciseId, customs, locale);
+      if (!view) return [];
+      const sets = we.sets.filter((s) => isWorkingSet({ setType: s.setType as 'N', completed: !!s.completed, weightKg: s.weightKg, reps: s.reps })).length;
+      return [{ primaryMuscle: view.primaryMuscle as Muscle, secondaryMuscles: (view.secondaryMuscles ?? []) as Muscle[], sets }];
+    });
+    const levels = muscleHeat(items);
+    return Object.keys(levels).length > 0 ? levels : undefined;
+  }, [workout, customs, locale]);
   const records: SummaryRecordItem[] = useMemo(() => {
     if (!workout) return [];
     const out: SummaryRecordItem[] = [];
@@ -99,40 +133,61 @@ export default function SummaryScreen() {
   const volumeKg = workoutVolumeKg((workout?.exercises ?? []).flatMap((we) => we.sets.map((s) => ({ set: { setType: s.setType as 'N', completed: !!s.completed, weightKg: s.weightKg, reps: s.reps }, measureType: 'weight_reps' as const }))));
   if (!draft) return null;
   const go = (list: number, wid?: string) => {
-    // Spec 03 §3.10b save sequence: records → celebration; no records →
-    // the saved workout's detail (logger stack dismissed with dismissAll
-    // first, then replace); no id → the Séance hub.
+    // Spec 03 §3.10b save sequence: records → celebration (it takes the
+    // summary's place in the logger stack); no records → back on the tabs,
+    // then the saved workout's detail over them; no id → the Séance hub.
     const dest = summaryDestination(list, wid ?? doneId ?? sheet?.workoutId ?? null);
     if (dest.route === 'celebration') router.replace({ pathname: '/logger/celebration', params: { workoutId: dest.workoutId } });
-    else if (dest.route === 'detail') { router.dismissAll(); router.replace({ pathname: '/workout/[id]', params: { id: dest.workoutId } }); }
-    else { router.dismissAll(); router.replace('/(tabs)/(workout)/workout'); }
+    else if (dest.route === 'detail') { const id = dest.workoutId; returnToTabs(() => router.push({ pathname: '/workout/[id]', params: { id } })); }
+    else returnToTabs(() => router.navigate('/(tabs)/(workout)/workout'));
     showToast({ message: t('workout.summary.savedToast') });
   };
   const onSave = async () => {
-    if (saving || !workout) return;
+    if (savingRef.current || !liveWorkout) return;
+    savingRef.current = true;
+    const failed = () => {
+      // Nothing was saved: the workout is still active, the summary stays.
+      savingRef.current = false;
+      setSaving(false);
+      showToast({ message: t('common.error') });
+    };
     // Push the buffered text to the store before reading the draft.
     // An untouched box keeps the draft value (null stays null, never '').
     const title = textRef.current.title ?? draft.title;
     const rawDescription = textRef.current.description ?? draft.description;
     const description = rawDescription === '' ? null : rawDescription;
     setDraft({ title, description });
+    setKept({ workout: liveWorkout, draft: { ...draft, title, description } });
     setSaving(true);
     haptics.medium();
     // Edit mode (T-024): persist the in-memory draft, recompute silently
     // (records recalculated, no celebration), toast, back to the detail.
     if (mode === 'edit') {
-      const updated = await saveEdit({ title, description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
+      let updated: Awaited<ReturnType<typeof saveEdit>>;
+      try {
+        updated = await saveEdit({ title, description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
+      } catch {
+        failed();
+        return;
+      }
+      setSaved(true);
       for (const uri of draft.photos) { try { workoutsRepo.addWorkoutPhoto(db, updated.id, uri); } catch { /* photo skipped */ } }
       // Push title/description edits to Strava when published (spec 16.8).
       // Fire-and-forget: an edit never fails because of Strava.
       void updateActivity(db, updated.id).catch(() => {});
       setSaving(false);
       showToast({ message: t('workout.edit.saved') });
-      router.dismissAll();
-      router.replace({ pathname: '/workout/[id]', params: { id: updated.id } });
+      returnToTabs(() => router.push({ pathname: '/workout/[id]', params: { id: updated.id } }));
       return;
     }
-    const res = await finish({ title, description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
+    let res: Awaited<ReturnType<typeof finish>>;
+    try {
+      res = await finish({ title, description, visibility: draft.visibility, startedAt: draft.startedAt, endedAt: draft.endedAt });
+    } catch {
+      failed();
+      return;
+    }
+    setSaved(true);
     // Drive backup follows ~30 s later, off the critical path (T-082).
     notifyWorkoutSaved();
     for (const uri of draft.photos) { try { workoutsRepo.addWorkoutPhoto(db, res.workout.id, uri); } catch { /* photo skipped */ } }
@@ -145,7 +200,7 @@ export default function SummaryScreen() {
     // Health write (T-113): strength session with duration + estimated kcal.
     // Fire-and-forget: Health never fails the save flow.
     void onWorkoutSaved(db, res.workout.id).catch(() => {});
-    const rid = workout.routineId;
+    const rid = liveWorkout.routineId;
     if (rid) {
       try {
         const diffs = routinesRepo.routineTargetsDiff(db, rid, res.workout.id);
@@ -176,11 +231,7 @@ export default function SummaryScreen() {
         title row with its separate Retour button is gone — the native back
         chevron returns to the logger). J-001: the root app background shows
         through the transparent surface. */}
-    <Stack.Screen
-      options={{
-        headerRight: () => <Button title={t('common.save')} variant="primary" size="sm" onPress={onSave} disabled={saving} loading={saving} />,
-      }}
-    />
+    <HeaderActions right={[{ kind: 'text', role: 'confirm', label: t('common.save'), onPress: onSave, disabled: saving, loading: saving }]} />
     <Screen>
       <SummaryTextInputs kind="title" initialTitle={draft.title} initialDescription={draft.description ?? ''} textRef={textRef} />
       <Pressable onPress={() => setPicker('start')} accessibilityRole="button" style={styles.dateRow}>
@@ -198,13 +249,20 @@ export default function SummaryScreen() {
       {picker ? <DateTimePicker value={new Date(picker === 'start' ? draft.startedAt : draft.endedAt)} mode="datetime" onValueChange={(_, d) => { setDraft(picker === 'start' ? { startedAt: d.getTime() } : { endedAt: d.getTime() }); setPicker(null); }} onDismiss={() => setPicker(null)} /> : null}
       <SummaryStats durationS={durationS} volumeKg={volumeKg} recordCount={records.length} unit={unit} />
       <SummaryRecords items={records} unit={unit} />
-      <Card><Text variant="micro" tone="t3">{t('workout.summary.muscles')}</Text>{primary.length > 0 ? <Silhouette primary={primary} secondary={secondary} width={200} /> : <View style={styles.chips}>{[...primary, ...secondary].map((m) => <Chip key={m} label={t(`muscles.${m}`)} />)}</View>}</Card>
+      <Card><Text variant="micro" tone="t3">{t('workout.summary.muscles')}</Text>{primary.length > 0 ? <View style={styles.silhouette}><Silhouette primary={primary} secondary={secondary} heat={heat} width={240} legend /></View> : <View style={styles.chips}>{[...primary, ...secondary].map((m) => <Chip key={m} label={t(`muscles.${m}`)} />)}</View>}</Card>
       <SummaryTextInputs kind="description" initialTitle={draft.title} initialDescription={draft.description ?? ''} textRef={textRef} />
       <SummaryPhotos photos={draft.photos} onPick={(source) => pickPhotos(source === 'camera')} onRemove={(i) => setDraft({ photos: draft.photos.filter((_, x) => x !== i) })} />
       {/* Strava toggle is inside SummaryVisibility, rendered only when stravaConnected */}
       <SummaryVisibility visibility={draft.visibility} onChange={(v: Visibility) => setDraft({ visibility: v })} publishToStrava={draft.publishToStrava} onPublishChange={(v) => setDraft({ publishToStrava: v })} stravaConnected={stravaConnected} />
       <Button title={t('workout.summary.save')} variant="primary" size="lg" onPress={onSave} disabled={saving} loading={saving} />
-      {sheet ? <UpdateRoutineSheet routineName={sheet.name} diffs={sheet.diffs} onConfirm={() => { try { routinesRepo.applyWorkoutToRoutine(db, sheet.routineId, sheet.workoutId); } catch { /* keep */ } const w = sheet.workoutId; setSheet(null); go(doneCount, w); }} onCancel={() => { const w = doneId ?? sheet.workoutId; setSheet(null); go(doneCount, w); }} /> : null}
+      {/* Always mounted, opened by `open`: see UpdateRoutineSheet. */}
+      <UpdateRoutineSheet
+        open={sheet != null}
+        routineName={sheet?.name ?? ''}
+        diffs={sheet?.diffs ?? []}
+        onConfirm={() => { if (!sheet) return; try { routinesRepo.applyWorkoutToRoutine(db, sheet.routineId, sheet.workoutId); } catch { /* keep */ } const w = sheet.workoutId; setSheet(null); go(doneCount, w); }}
+        onCancel={() => { if (!sheet) return; const w = doneId ?? sheet.workoutId; setSheet(null); go(doneCount, w); }}
+      />
     </Screen>
     {/* J-001: modals that present on their own carry their own background
         copy. It sits behind the content so `Screen` stays the first
@@ -221,6 +279,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dateRow: { padding: space.md },
   chips: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
+  silhouette: { alignItems: 'center', paddingTop: space.sm },
 });
 
 /**

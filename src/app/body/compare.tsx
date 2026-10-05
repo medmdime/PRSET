@@ -12,6 +12,7 @@ import { isNull } from 'drizzle-orm';
 import { format } from 'date-fns';
 import { enUS, fr } from 'date-fns/locale';
 
+import { HeaderActions } from '@/components/navigation/header-actions';
 import { CompareSlider } from '@/components/body/CompareSlider';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -102,9 +103,9 @@ export default function CompareScreen() {
     <Stack.Screen
       options={{
         title: t('photos.compareTitle'),
-        headerRight: () => <Button title={t('photos.export')} variant="ghost" size="sm" disabled={exporting} onPress={onExport} />,
       }}
     />
+    <HeaderActions right={[{ kind: 'text', label: t('photos.export'), disabled: exporting, onPress: onExport }]} />
     <Screen>
       {exporting ? <ActivityIndicator /> : null}
       <CompareSlider ref={exportRef} left={left} right={right} leftLabel={chipLabel(left, weightUnit, locale)} rightLabel={chipLabel(right, weightUnit, locale)} watermark={watermark} />

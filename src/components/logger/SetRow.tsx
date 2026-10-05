@@ -1,7 +1,7 @@
-import React, { useCallback, useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View, type AccessibilityActionEvent, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Extrapolation, ZoomIn, interpolate, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useTranslation } from 'react-i18next';
 import { MenuView, type MenuAction, type NativeActionEvent } from '@expo/ui/community/menu';
@@ -12,8 +12,18 @@ import { IconCheck, IconTrash } from '@/components/ui/icons';
 import { draftDisplay } from '@/domain/keypad';
 import { placeholderFor, repsLabelFor } from '@/domain/placeholders';
 import { haptics } from '@/lib/haptics';
-import { DRAG_HYSTERESIS_PT, SWIPE_DELETE_THRESHOLD_PT, spring } from '@/theme/motion';
-import { radius, space, withAlpha } from '@/theme/tokens';
+import {
+  DRAG_HYSTERESIS_PT,
+  EASE_IN_OUT,
+  EASE_OUT,
+  SET_ROW_COLLAPSE_DELAY_MS,
+  SWIPE_DELETE_FLICK_PT_S,
+  SWIPE_DELETE_THRESHOLD_PT,
+  SWIPE_OVERSHOOT_FRICTION,
+  duration,
+  spring,
+} from '@/theme/motion';
+import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatChrono, formatNumber, kgToUnit } from '@/domain/calc';
 import { useLocale } from '@/lib/locale';
@@ -26,6 +36,18 @@ import type { WorkoutSet } from '@/db/schema';
 import type { MeasureType, SetType } from '@/domain/enums';
 
 export type SetRowField = 'weight' | 'reps' | 'duration' | 'distance' | 'rpe';
+
+/**
+ * Sets that left through the swipe. When one of them comes back (the undo of
+ * the toast), its row mounts collapsed and grows in, like a new set.
+ */
+const swipedAway = new Set<string>();
+
+/** While `present` is 1 the row is not constrained: it takes the height of its content. */
+const UNCONSTRAINED = 10000;
+
+/** The record badge pops in once, when the set becomes a record. Built once (layout-animation builders are not cheap). */
+const BADGE_IN = ZoomIn.duration(duration.base).easing(EASE_OUT);
 
 // I-006: memoised on primitive props only (plus one stable onFocus ref), so a
 // keystroke re-render of one row never cascades to its siblings. No object
@@ -58,6 +80,7 @@ export const SetRow = React.memo(function SetRow({
   onFocus,
   workoutExerciseId,
   setNumber,
+  animateIn,
 }: {
   setId: string;
   setType: SetType;
@@ -86,9 +109,12 @@ export const SetRow = React.memo(function SetRow({
   onFocus: (setId: string, field: SetRowField) => void;
   workoutExerciseId: string;
   setNumber: number;
+  /** The set was added after its table was drawn: the row grows in instead of appearing. */
+  animateIn: boolean;
 }) {
   const { t } = useTranslation();
-  const { c } = useTheme();
+  const { c, a11y } = useTheme();
+  const reduceMotion = a11y.reduceMotion;
   // G-058: per-row focus slice — rows whose set is not focused get null on
   // every focus change and therefore do not re-render.
   const focused = useLoggerUi((s) => (s.focusedField?.setId === setId ? s.focusedField : null));
@@ -103,51 +129,174 @@ export const SetRow = React.memo(function SetRow({
   const deleteSet = useActiveWorkout((s) => s.deleteSet);
   const restoreSet = useActiveWorkout((s) => s.restoreSet);
   const translateX = useSharedValue(0);
+  const dragStart = useSharedValue(0);
   const engagedSv = useSharedValue(false);
-  const rowBg = useSharedValue(0);
+  const trashScale = useSharedValue(1);
+  /** True from the release that deletes: the row no longer answers the finger. */
+  const leaving = useSharedValue(false);
+  const rowWidth = useSharedValue(0);
+  const rowHeight = useSharedValue(0);
+  // 1 = in the table, 0 = collapsed. The height of the row and its opacity
+  // follow it, so the rows below (and the blocks below) move with real layout:
+  // nothing jumps when a set is added or removed.
+  const [startsCollapsed] = useState(() => animateIn || swipedAway.has(setId));
+  const present = useSharedValue(startsCollapsed ? 0 : 1);
+  const needsEnter = useRef(startsCollapsed);
+  // 1 = validated. One value drives the fill of the row and the check button;
+  // no colour of the row depends on React state.
+  const done = useSharedValue(completed ? 1 : 0);
+  const checkScale = useSharedValue(1);
+  /** What the row currently shows (or is animating to), to tell a real change of `completed` from our own. */
+  const shownDone = useRef(completed);
+  const press = useRef<{ committed: boolean } | null>(null);
 
+  useEffect(() => {
+    swipedAway.delete(setId);
+  }, [setId]);
+
+  const showDone = useCallback(
+    (on: boolean, pop: boolean) => {
+      shownDone.current = on;
+      // Reduced motion: both springs land at once — instant fill, no pop.
+      done.set(withSpring(on ? 1 : 0, spring('ui')));
+      if (pop) {
+        checkScale.set(on ? 0.8 : 0.9);
+        checkScale.set(withSpring(1, spring(on ? 'slam' : 'ui')));
+      }
+    },
+    [done, checkScale],
+  );
+
+  // Validated from elsewhere ("validate all", the keyboard's ✓, an undo): follow the store.
+  useEffect(() => {
+    if (shownDone.current !== completed) showDone(completed, false);
+  }, [completed, showDone]);
+
+  const onInnerLayout = (e: LayoutChangeEvent) => {
+    rowHeight.set(e.nativeEvent.layout.height);
+    rowWidth.set(e.nativeEvent.layout.width);
+    if (needsEnter.current) {
+      needsEnter.current = false;
+      present.set(withTiming(1, { duration: duration.base, easing: EASE_OUT }));
+    }
+  };
+
+  // Runs once the row has collapsed: the store removes the set, the toast offers the undo.
   const onDelete = useCallback(() => {
-    deleteSet(setId);
+    swipedAway.add(setId);
     showToast({ message: t('workout.setDeleted'), action: { label: t('common.undo'), onPress: () => restoreSet(setId) } });
-    haptics.rigid();
-  }, [deleteSet, restoreSet, setId, t]);
+    deleteSet(setId).catch(() => {
+      // The set is still there: give the row back.
+      swipedAway.delete(setId);
+      leaving.set(false);
+      translateX.set(0);
+      present.set(withTiming(1, { duration: duration.base, easing: EASE_OUT }));
+    });
+  }, [deleteSet, restoreSet, setId, t, leaving, translateX, present]);
 
-  // Created once: the worklet only touches shared values — the "engaged"
-  // highlight is a shared value driving an Animated.View opacity, never React
-  // state. Past the delete threshold the clamp yields with rubber-band
-  // resistance instead of a hard stop.
+  // Created once: the worklets only touch shared values. The row follows the
+  // finger 1:1 up to the threshold, then with resistance; the destructive
+  // surface comes in from the right edge with it. Released past the threshold
+  // (or flicked), the row leaves, its height closes, then the set is removed.
   const pan = useMemo(
     () =>
       Gesture.Pan()
-        .activeOffsetX([-DRAG_HYSTERESIS_PT, DRAG_HYSTERESIS_PT])
+        .activeOffsetX(-DRAG_HYSTERESIS_PT)
+        .failOffsetX(DRAG_HYSTERESIS_PT)
         .failOffsetY([-10, 10])
+        .onStart((e) => {
+          // The gesture activates after the hysteresis: start from there, not with a jump.
+          dragStart.set(e.translationX);
+        })
         .onUpdate((e) => {
-          const raw = Math.min(0, Math.max(-160, e.translationX));
-          const over = Math.abs(raw) - SWIPE_DELETE_THRESHOLD_PT;
-          translateX.set(over > 0 ? -(SWIPE_DELETE_THRESHOLD_PT + over * 0.4) : raw);
-          // K-007: rigid haptic the moment the threshold is crossed (before
-          // delete), not only after. scheduleOnRN(haptics.rigid) follows the
-          // celebration.tsx precedent; the engaged guard fires it once.
-          const engaged = Math.abs(raw) > SWIPE_DELETE_THRESHOLD_PT;
-          if (engaged && !engagedSv.get()) scheduleOnRN(haptics.rigid);
-          engagedSv.set(engaged);
+          if (leaving.get()) return;
+          const raw = Math.min(0, e.translationX - dragStart.get());
+          const over = -raw - SWIPE_DELETE_THRESHOLD_PT;
+          translateX.set(over > 0 ? -(SWIPE_DELETE_THRESHOLD_PT + over * SWIPE_OVERSHOOT_FRICTION) : raw);
+          const engaged = over > 0;
+          if (engaged !== engagedSv.get()) {
+            engagedSv.set(engaged);
+            trashScale.set(withSpring(engaged ? 1.25 : 1, spring('ui')));
+            // K-007: rigid haptic the moment the threshold is crossed.
+            if (engaged) scheduleOnRN(haptics.rigid);
+          }
         })
         .onEnd((e) => {
-          const shouldDelete = (Math.abs(e.velocityX) > 200 && e.velocityX < 0) || (Math.abs(e.velocityX) <= 200 && translateX.get() < -SWIPE_DELETE_THRESHOLD_PT);
-          const shouldCancel = (Math.abs(e.velocityX) > 200 && e.velocityX > 0) || !shouldDelete;
-          if (shouldDelete) {
-            translateX.set(withSpring(-300, spring('ui', { velocity: e.velocityX })));
-            scheduleOnRN(onDelete);
-          } else if (shouldCancel) {
+          if (leaving.get()) return;
+          const flicked = e.velocityX < -SWIPE_DELETE_FLICK_PT_S && translateX.get() < -DRAG_HYSTERESIS_PT * 3;
+          // A finger going back to the right cancels, wherever the row is.
+          const shouldDelete = e.velocityX < 200 && (engagedSv.get() || flicked);
+          if (!shouldDelete) {
+            engagedSv.set(false);
+            trashScale.set(withSpring(1, spring('ui')));
             translateX.set(withSpring(0, spring('ui', { velocity: e.velocityX })));
+            return;
           }
+          leaving.set(true);
+          if (!engagedSv.get()) scheduleOnRN(haptics.rigid);
+          if (reduceMotion) {
+            present.set(0);
+            scheduleOnRN(onDelete);
+            return;
+          }
+          translateX.set(withSpring(-rowWidth.get(), spring('ui', { velocity: e.velocityX })));
+          present.set(
+            withDelay(
+              SET_ROW_COLLAPSE_DELAY_MS,
+              withTiming(0, { duration: duration.base, easing: EASE_IN_OUT }, (finished) => {
+                if (finished) scheduleOnRN(onDelete);
+              }),
+            ),
+          );
         }),
-    [translateX, engagedSv, onDelete],
+    [translateX, dragStart, engagedSv, trashScale, leaving, rowWidth, present, onDelete, reduceMotion],
   );
 
+  // The same exit without the swipe, for the accessibility action "delete".
+  const collapseAndDelete = () => {
+    leaving.set(true);
+    haptics.rigid();
+    if (reduceMotion) {
+      present.set(0);
+      onDelete();
+      return;
+    }
+    present.set(
+      withTiming(0, { duration: duration.base, easing: EASE_IN_OUT }, (finished) => {
+        if (finished) scheduleOnRN(onDelete);
+      }),
+    );
+  };
+
+  const animatedWrapper = useAnimatedStyle(() => {
+    const p = present.get();
+    return { maxHeight: p >= 1 ? UNCONSTRAINED : rowHeight.get() * p, opacity: p };
+  });
   const animatedRow = useAnimatedStyle(() => ({ transform: [{ translateX: translateX.get() }] }));
-  const animatedDeleteBg = useAnimatedStyle(() => ({ opacity: engagedSv.get() ? 1 : 0 }));
-  const animatedHighlight = useAnimatedStyle(() => ({ opacity: rowBg.get() }));
+  // The destructive surface is as wide as the row and sits against its right
+  // edge: it is uncovered exactly as far as the row has moved.
+  const animatedDeleteBg = useAnimatedStyle(() => {
+    const tx = translateX.get();
+    return { opacity: tx < 0 ? 1 : 0, transform: [{ translateX: Math.max(0, rowWidth.get() + tx) }] };
+  });
+  const animatedTrash = useAnimatedStyle(() => {
+    const pulled = -translateX.get();
+    return {
+      // From the moment the row has cleared the glyph's place, to two thirds of the threshold.
+      opacity: interpolate(pulled, [36, 64], [0, 1], Extrapolation.CLAMP),
+      transform: [{ scale: interpolate(pulled, [36, 64], [0.6, 1], Extrapolation.CLAMP) * trashScale.get() }],
+    };
+  });
+  // The fill sweeps from the check button (right) across the whole row.
+  const animatedFill = useAnimatedStyle(() => {
+    const d = Math.min(1, Math.max(0, done.get()));
+    return { opacity: Math.min(1, d * 3), transform: [{ scaleX: Math.max(0.001, d) }] };
+  });
+  const animatedCheck = useAnimatedStyle(() => ({ transform: [{ scale: checkScale.get() }] }));
+  const animatedCheckFill = useAnimatedStyle(() => {
+    const d = Math.min(1, Math.max(0, done.get()));
+    return { opacity: d, transform: [{ scale: 0.6 + 0.4 * d }] };
+  });
 
   // placeholderFor reads a WorkoutSet-like previous and a target-like object;
   // both are rebuilt here from scalar props (plain consts — they never cross
@@ -200,17 +349,44 @@ export const SetRow = React.memo(function SetRow({
     return patch;
   };
 
+  // Feedback at press-down (fill, pop, haptic); the set is written when the
+  // press completes. A press that turns into a swipe or a scroll is cancelled
+  // by the gesture: the fill goes back and nothing was validated (M-021 §7).
   const handlePressIn = () => {
+    press.current = { committed: false };
     haptics.light();
-    rowBg.set(withSpring(0.08, spring('ui')));
-    const patch = commitPlaceholders();
-    void toggleSet(setId, patch as unknown as Partial<WorkoutSet>).then((res) => {
-      if (res === 'completed') void useTimer.getState().onSetCompleted(workoutExerciseId, Number(setNumber) || index + 1);
-    });
+    showDone(!completed, true);
   };
 
+  const handlePress = () => {
+    const p = press.current;
+    if (p) p.committed = true;
+    else {
+      // Activated without a touch (VoiceOver, switch control): no press-down happened.
+      haptics.light();
+      showDone(!completed, true);
+    }
+    const patch = commitPlaceholders();
+    toggleSet(setId, patch as unknown as Partial<WorkoutSet>)
+      .then((res) => {
+        if (res === 'completed') void useTimer.getState().onSetCompleted(workoutExerciseId, Number(setNumber) || index + 1);
+      })
+      .catch(() => showDone(completed, false));
+  };
+
+  // The press-out and the press do not come in a fixed order (a short tap
+  // delays the press-out), so the cancel is decided one tick later.
   const handlePressOut = () => {
-    rowBg.set(withSpring(0, spring('ui')));
+    const p = press.current;
+    if (!p) return;
+    setTimeout(() => {
+      if (press.current === p) press.current = null;
+      if (!p.committed) showDone(completed, false);
+    }, 0);
+  };
+
+  const handleCheckAction = (e: AccessibilityActionEvent) => {
+    if (e.nativeEvent.actionName === 'delete') collapseAndDelete();
   };
 
   const handlePreviousTap = () => {
@@ -238,34 +414,37 @@ export const SetRow = React.memo(function SetRow({
   const renderFields = () => {
     // K-007: inputs shrink to fit a 393-pt phone (52 pt, duration 64 pt).
     if (measureType === 'duration') {
-      return <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus(setId, 'duration')} width={64} />;
+      return <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus(setId, 'duration')} width={64} flat={completed} />;
     }
     if (measureType === 'cardio') {
       return (
         <>
-          <NumberDisplayField value={distanceVal} placeholder={distancePlace ?? undefined} focused={isFocused('distance')} onPress={() => onFocus(setId, 'distance')} width={52} />
-          <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus(setId, 'duration')} width={52} />
+          <NumberDisplayField value={distanceVal} placeholder={distancePlace ?? undefined} focused={isFocused('distance')} onPress={() => onFocus(setId, 'distance')} width={52} flat={completed} />
+          <NumberDisplayField value={durationVal} placeholder={durationPlaceAlt ?? undefined} focused={isFocused('duration')} onPress={() => onFocus(setId, 'duration')} width={52} flat={completed} />
         </>
       );
     }
     return (
       <>
-        <NumberDisplayField value={weightVal} placeholder={weightPlace ?? undefined} focused={isFocused('weight')} onPress={() => onFocus(setId, 'weight')} width={52} />
-        <NumberDisplayField value={repsVal} placeholder={repsPlace ?? undefined} focused={isFocused('reps')} onPress={() => onFocus(setId, 'reps')} width={52} />
+        <NumberDisplayField value={weightVal} placeholder={weightPlace ?? undefined} focused={isFocused('weight')} onPress={() => onFocus(setId, 'weight')} width={52} flat={completed} />
+        <NumberDisplayField value={repsVal} placeholder={repsPlace ?? undefined} focused={isFocused('reps')} onPress={() => onFocus(setId, 'reps')} width={52} flat={completed} />
       </>
     );
   };
 
   return (
-    <View style={styles.wrapper}>
+    <Animated.View style={[styles.wrapper, animatedWrapper]}>
+      <View style={styles.inner} onLayout={onInnerLayout}>
+      <View style={styles.clip}>
       {/* K-007: the revealed background is c.fail with a white trash glyph
           (c.t1 is white in the default dark register). */}
-      <Animated.View style={[styles.deleteBg, { backgroundColor: c.fail }, animatedDeleteBg]}>
+      <Animated.View pointerEvents="none" style={[styles.deleteBg, { backgroundColor: c.fail }, animatedDeleteBg]} />
+      <Animated.View pointerEvents="none" style={[styles.trash, animatedTrash]}>
         <IconTrash size={20} color={c.t1} />
       </Animated.View>
       <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.row, animatedRow, { backgroundColor: completed ? withAlpha(c.success, 0.08) : 'transparent' }]}>
-          <Animated.View pointerEvents="none" style={[styles.pressHighlight, { backgroundColor: withAlpha(c.success, 0.08) }, animatedHighlight]} />
+        <Animated.View style={[styles.row, animatedRow]}>
+          <Animated.View pointerEvents="none" style={[styles.fill, { backgroundColor: c.successTint }, animatedFill]} />
           {/* K-007: the série cell opens the native MenuView (same pattern as
               WorkoutCard's ⋯ menu); the popover and its overlay are gone. */}
           <MenuView title={t('workout.setTypeSheetTitle')} actions={menuActions} onPressAction={onPressMenuAction} style={styles.serieMenu}>
@@ -292,7 +471,7 @@ export const SetRow = React.memo(function SetRow({
           </Pressable>
           {renderFields()}
           {showRpe ? (
-            <NumberDisplayField value={rpeVal} placeholder={rpePlace ?? undefined} focused={isFocused('rpe')} onPress={() => onFocus(setId, 'rpe')} width={44} />
+            <NumberDisplayField value={rpeVal} placeholder={rpePlace ?? undefined} focused={isFocused('rpe')} onPress={() => onFocus(setId, 'rpe')} width={44} flat={completed} />
           ) : null}
           {/* K-007: ✓ is 36 pt inside a 40-pt cell (board grid tightened to
               fit 393 pt); the PR flag is an absolute corner so nothing
@@ -301,34 +480,50 @@ export const SetRow = React.memo(function SetRow({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('workout.setA11y', { n: String(displayIndex), weight: weightA11y, reps: repsA11y, status: completed ? t('workout.setDone') : t('workout.setTodo') })}
+              accessibilityState={{ selected: completed }}
+              accessibilityActions={[{ name: 'delete', label: t('workout.deleteSet') }]}
+              onAccessibilityAction={handleCheckAction}
               onPressIn={handlePressIn}
+              onPress={handlePress}
               onPressOut={handlePressOut}
               hitSlop={10}
-              style={[styles.check, { backgroundColor: completed ? c.success : 'transparent', borderColor: c.line }]}
             >
-              <IconCheck size={16} color={completed ? c.ink : c.t1} />
+              <Animated.View style={[styles.check, { borderColor: c.line }, animatedCheck]}>
+                <IconCheck size={16} color={c.t1} />
+                <Animated.View style={[styles.checkFill, { backgroundColor: c.success }, animatedCheckFill]}>
+                  <IconCheck size={16} color={c.ink} />
+                </Animated.View>
+              </Animated.View>
             </Pressable>
             {isRecord ? (
-              <View style={[styles.badge, { backgroundColor: c.primary }]}>
+              <Animated.View entering={BADGE_IN} style={[styles.badge, { backgroundColor: c.primary }]}>
                 <Text variant="caption" tone="ink">
                   🏆
                 </Text>
-              </View>
+              </Animated.View>
             ) : null}
           </View>
         </Animated.View>
       </GestureDetector>
-    </View>
+      </View>
+      </View>
+    </Animated.View>
   );
 });
 
 const styles = StyleSheet.create({
   // T-111 font-scale audit: rows are min-height, never fixed — at 130 % they
   // grow in height instead of truncating (no numberOfLines anywhere in the row).
-  wrapper: { minHeight: 48, overflow: 'hidden' },
-  deleteBg: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'flex-end', paddingRight: space.lg },
-  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.sm, borderRadius: radius.row },
-  pressHighlight: { ...StyleSheet.absoluteFill },
+  // Three boxes: `wrapper` is the animated height (add / delete), `inner`
+  // carries the gap above the row so it opens and closes with it, `clip`
+  // rounds the row and hides what the swipe pushes out.
+  wrapper: { overflow: 'hidden' },
+  inner: { paddingTop: space.xs },
+  clip: { minHeight: 48, overflow: 'hidden', borderRadius: radius.row },
+  deleteBg: { ...StyleSheet.absoluteFill },
+  trash: { position: 'absolute', top: 0, bottom: 0, right: space.lg, justifyContent: 'center' },
+  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, gap: space.sm },
+  fill: { ...StyleSheet.absoluteFill, transformOrigin: 'right center' },
   // K-007: the série slot is a fixed 52 pt (num min 20 + gap 4 + pill 28),
   // so the column stays aligned across rows; MenuView owns the tap, hence a
   // plain View trigger (WorkoutCard ⋯ pattern).
@@ -341,6 +536,8 @@ const styles = StyleSheet.create({
   // so the ✓ never leaves the card on a 393-pt phone.
   prevCell: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   check: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  // Covers the ring, border included, when the set is validated.
+  checkFill: { position: 'absolute', top: -1.5, left: -1.5, right: -1.5, bottom: -1.5, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   checkCell: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 0, right: 0, width: 28, height: 16, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
 });

@@ -3,8 +3,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme/ThemeProvider';
+import { headerActions } from '@/components/navigation/header-actions';
 import { nativeHeaderOptions } from '@/components/navigation/native-header';
-import { StreakBadge } from '@/components/home/StreakBadge';
+import { useStreakHeader } from '@/components/home/StreakBadge';
 
 /**
  * Historique tab stack (the journal of workouts; expo-router per-tab Stack): the tab root gets the
@@ -16,15 +17,20 @@ import { StreakBadge } from '@/components/home/StreakBadge';
 export default function HistoryTabLayout() {
   const { c, scheme } = useTheme();
   const { t } = useTranslation();
+  const streak = useStreakHeader();
   return (
+    <>
     <Stack
       // J-001: transparent so the root app background shows through.
       screenOptions={{ ...nativeHeaderOptions(c, scheme), contentStyle: { backgroundColor: 'transparent' } }}
     >
       <Stack.Screen
         name="history"
-        options={{ title: t('tabs.history'), headerRight: () => <StreakBadge compact /> }}
+        options={{ title: t('tabs.history'), ...headerActions({ right: [streak.action] }) }}
       />
     </Stack>
+    {/* iOS: the sheet of the streak item (a bar button item cannot hold one). */}
+    {streak.sheet}
+    </>
   );
 }

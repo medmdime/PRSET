@@ -11,7 +11,7 @@ import { haptics } from '@/lib/haptics';
 import { useUiStore } from '@/store/ui';
 import { ids } from '@/testing/ids';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { space, type Palette } from '@/theme/tokens';
 
 import { TAB_BAR_HEIGHT } from './BannerSlot';
 import type { TabIconName } from './tab-icons';
@@ -23,6 +23,15 @@ export type AppTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof 
 
 /** Height of the fade above the bar: content dissolves before it reaches the icons. */
 const FADE_ABOVE = 40;
+
+/**
+ * Colour of the bar when it is solid (a workout is in progress, or reduced
+ * transparency). The docked session bar resting on it (`SessionSheet`) is
+ * painted with the same value, so the two read as one piece.
+ */
+export function tabBarSolidColor(c: Palette): string {
+  return c.bg;
+}
 
 type TabName = keyof typeof ids.tabs;
 
@@ -61,7 +70,7 @@ export function AppTabBar({ state, descriptors, navigation }: AppTabBarProps) {
       pointerEvents={covered ? 'none' : 'box-none'}
       accessibilityElementsHidden={covered}
       importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
-      style={[styles.container, { height, backgroundColor: solid ? c.bg : 'transparent', borderTopColor: underSession ? c.line : 'transparent' }, slide]}
+      style={[styles.container, { height, backgroundColor: solid ? tabBarSolidColor(c) : 'transparent', borderTopColor: 'transparent' }, slide]}
     >
       {solid ? null : (
         <View style={[StyleSheet.absoluteFill, { top: -FADE_ABOVE }]} pointerEvents="none">

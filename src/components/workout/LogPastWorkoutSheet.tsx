@@ -10,6 +10,7 @@ import { Text } from '@/components/ui/Text';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { useActiveWorkout } from '@/store/active-workout';
 import { confirm } from '@/store/dialog';
+import { showToast } from '@/store/toast';
 import { space } from '@/theme/tokens';
 
 export interface LogPastWorkoutSheetHandle {
@@ -22,10 +23,16 @@ export interface LogPastWorkoutSheetProps {
   onDismiss?: () => void;
 }
 
+/** One stable array: a new one on every render re-declares the detents of the native sheet (G-060). */
+const SNAP_POINTS = ['62%'];
+
 /**
  * « Enregistrer une séance passée » (T-055, spec 03.10): date picker (default
  * today) + time picker (default now − 1 h) + title → `startPast` (mode 'past':
- * chrono frozen, no rest timer) → `/logger`. Blocked when a workout is active.
+ * chrono frozen, no rest timer) → the session opens. Blocked when a workout is active.
+ *
+ * Keep it mounted and call `open()` from the press: a native sheet asked to
+ * open in the commit that mounts it does not open.
  */
 export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, LogPastWorkoutSheetProps>(function LogPastWorkoutSheet({ onDismiss }, ref) {
   const { t } = useTranslation();
@@ -73,6 +80,7 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, L
     try {
       await useActiveWorkout.getState().startPast({ title: finalTitle, startedAt });
     } catch {
+      showToast({ message: t('common.error') });
       return;
     }
     sheetRef.current?.dismiss();
@@ -80,7 +88,7 @@ export const LogPastWorkoutSheet = React.forwardRef<LogPastWorkoutSheetHandle, L
   };
 
   return (
-    <Sheet ref={sheetRef} snapPoints={['62%']} title={t('history.pastSheet.title')} onDismiss={onDismiss}>
+    <Sheet ref={sheetRef} snapPoints={SNAP_POINTS} title={t('history.pastSheet.title')} onDismiss={onDismiss}>
       <View style={styles.content}>
         <Field label={t('history.pastSheet.title')} value={title} onChangeText={setTitle} maxLength={80} inSheet returnKeyType="done" />
         <Text variant="caption" tone="t2">

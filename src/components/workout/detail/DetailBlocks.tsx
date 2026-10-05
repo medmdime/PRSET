@@ -99,34 +99,34 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
       ) : null}
       <Card accessible accessibilityLabel={statsA11y} style={styles.stats}>
         <View style={styles.stat}>
-          <Text variant="numLg" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text variant="numLg" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {formatChrono(durationS)}
           </Text>
-          <Text variant="micro" tone="t3" numberOfLines={1}>
+          <Text variant="micro" tone="t3" align="center" numberOfLines={1}>
             {t('workout.summary.duration')}
           </Text>
         </View>
         <View style={styles.stat}>
-          <Text variant="numLg" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text variant="numLg" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {volumeLabel}
           </Text>
-          <Text variant="micro" tone="t3" numberOfLines={1}>
+          <Text variant="micro" tone="t3" align="center" numberOfLines={1}>
             {t('workout.summary.volume')}
           </Text>
         </View>
         <View style={styles.stat}>
-          <Text variant="numLg" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text variant="numLg" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {workout.setCount}
           </Text>
-          <Text variant="micro" tone="t3" numberOfLines={1}>
+          <Text variant="micro" tone="t3" align="center" numberOfLines={1}>
             {t('workout.summary.sets')}
           </Text>
         </View>
         <View style={styles.stat}>
-          <Text variant="numLg" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text variant="numLg" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             🏆 {workout.prCount}
           </Text>
-          <Text variant="micro" tone="t3" numberOfLines={1}>
+          <Text variant="micro" tone="t3" align="center" numberOfLines={1}>
             {t('workout.summary.records')}
           </Text>
         </View>
@@ -255,8 +255,8 @@ export function DetailBlocks({ workout, views, unit, onOpenExercise, onOpenPhoto
 
 const styles = StyleSheet.create({
   container: { gap: space.md },
-  stats: { flexDirection: 'row', justifyContent: 'space-around' },
-  stat: { flex: 1, alignItems: 'center', gap: space.xs },
+  stats: { flexDirection: 'row', justifyContent: 'space-around', gap: space.sm },
+  stat: { flex: 1, alignItems: 'stretch', gap: space.xs },
   muscles: { gap: space.sm },
   description: { gap: space.xs },
   exercise: { gap: space.sm },

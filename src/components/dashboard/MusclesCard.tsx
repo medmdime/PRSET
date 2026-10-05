@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DonutChart } from '@/components/charts/DonutChart';
 import { ChartFrame } from '@/components/charts/ChartFrame';
-import { heatLevel } from '@/components/silhouette/regions';
+import { heatLevel } from '@/domain/muscle-load';
 import { Silhouette } from '@/components/silhouette/Silhouette';
 import { Card } from '@/components/ui/Card';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -71,7 +71,7 @@ export function MusclesCard({ split, since, period }: { split: MuscleSplit; sinc
       <ChartFrame
         title={t('dashboard.split.title')}
         subtitle={t('dashboard.split.subtitle', { period: t(`periods.${period}`) })}
-        height={view === 'donut' ? 264 : 300}
+        height={view === 'donut' ? 264 : 324}
       >
         <View style={styles.body}>
           <SegmentedControl
@@ -93,7 +93,7 @@ export function MusclesCard({ split, since, period }: { split: MuscleSplit; sinc
             </>
           ) : (
             <>
-              <Silhouette heat={heat} onPressRegion={openRegion} accessibilityLabel={t('dashboard.split.title')} />
+              <Silhouette heat={heat} onPressRegion={openRegion} accessibilityLabel={t('dashboard.split.title')} legend />
               <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setView('donut')}>
                 <Text variant="caption" tone="t2">
                   {t('dashboard.split.toDonut')}

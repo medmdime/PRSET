@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { HEAT_OPACITY, REGIONS, heatLevel, regionsFor } from './regions';
+import { REGIONS, heatLevel, regionLevel, regionsFor } from './regions';
 import type { Muscle } from '@/domain/enums';
 
 const MUSCLES: Muscle[] = ['pectoraux','dos','trapezes','lombaires','epaules','biceps','triceps','avant_bras','abdominaux','quadriceps','ischio_jambiers','fessiers','mollets','adducteurs_abducteurs','cardio','corps_entier'];
@@ -55,6 +55,21 @@ describe('regions', () => {
     expect(heatLevel(0, 10)).toBe(0);
     expect(heatLevel(10, 10)).toBe(4);
     expect(heatLevel(1, 10)).toBe(1);
-    expect(HEAT_OPACITY[4]).toBe(0.9);
+  });
+  test('primary muscles are the strongest red, secondary ones lighter, the rest stays grey', () => {
+    const shown = { primary: ['pectoraux'] as Muscle[], secondary: ['triceps'] as Muscle[] };
+    expect(regionLevel('pectoraux', shown)).toBe(4);
+    expect(regionLevel('triceps', shown)).toBe(2);
+    expect(regionLevel('dos', shown)).toBe(0);
+  });
+  test('whole body lifts every region a little, without hiding the muscles named', () => {
+    expect(regionLevel('dos', { primary: ['corps_entier'] })).toBe(1);
+    expect(regionLevel('dos', { primary: ['corps_entier', 'dos'] })).toBe(4);
+    expect(regionLevel('mollets', { heat: { corps_entier: 4, dos: 3 } })).toBe(1);
+    expect(regionLevel('dos', { heat: { corps_entier: 4, dos: 3 } })).toBe(3);
+  });
+  test('a heat map decides alone: roles are ignored', () => {
+    expect(regionLevel('pectoraux', { primary: ['pectoraux'], heat: { dos: 2 } })).toBe(0);
+    expect(regionLevel('dos', { primary: ['pectoraux'], heat: { dos: 2 } })).toBe(2);
   });
 });

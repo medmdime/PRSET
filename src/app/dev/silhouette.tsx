@@ -18,14 +18,14 @@ export default function SilhouettePreview() {
   const presets: { label: string; body: React.ReactNode }[] = [
     {
       label: 'Primary / secondary',
-      body: <Silhouette primary={['pectoraux']} secondary={['triceps', 'epaules']} width={200} />,
+      body: <Silhouette primary={['pectoraux']} secondary={['triceps', 'epaules']} width={240} legend />,
     },
     {
       label: 'Heatmap',
-      body: <Silhouette heat={{ dos: 4, quadriceps: 2 }} width={200} />,
+      body: <Silhouette heat={{ dos: 4, fessiers: 3, quadriceps: 2, mollets: 1 }} width={240} legend />,
     },
     {
-      label: 'Corps entier (0.3)',
+      label: 'Corps entier',
       body: <Silhouette primary={['corps_entier']} width={200} />,
     },
     {

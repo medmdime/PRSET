@@ -1,7 +1,12 @@
 import { confirm } from '@/store/dialog';
 import i18n from '@/i18n';
+import type { UnvalidatedChoice } from '@/lib/finish-flow';
 
-export async function confirmUnvalidated(count: number): Promise<'validateAll' | 'removeThem' | 'continue'> {
+/**
+ * Unvalidated-sets dialog (spec 03 §3.10a). `count` is the number of sets
+ * that "validate all" would save — blank rows are not counted.
+ */
+export async function confirmUnvalidated(count: number): Promise<UnvalidatedChoice> {
   const title = i18n.t('workout.unvalidated.title', { count });
   const body = i18n.t('workout.unvalidated.body');
   const res = await confirm({
@@ -9,9 +14,8 @@ export async function confirmUnvalidated(count: number): Promise<'validateAll' |
     body,
     confirmLabel: i18n.t('workout.unvalidated.validateAll'),
     cancelLabel: i18n.t('workout.unvalidated.continue'),
-    // G-068: no dead onPress here — the finish flow (use-finish-workout)
-    // owns the action: 'secondary' resolves to 'removeThem' below, which
-    // sets dropUncompleted before continuing to the summary.
+    // G-068: no dead onPress here — the finish flow (`runFinishFlow`) owns
+    // the actions: it validates or drops the sets, then opens the summary.
     secondary: { label: i18n.t('workout.unvalidated.removeThem') },
   });
   if (res === true) return 'validateAll';

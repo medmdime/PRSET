@@ -7,13 +7,13 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { headerActions } from '@/components/navigation/header-actions';
 import { countDuplicates, startImport } from '@/components/import/start-import';
 import { PreviewStats } from '@/components/import/PreviewStats';
 import { useImportData } from '@/components/import/use-import-data';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { IconButton } from '@/components/ui/IconButton';
 import { IconDumbbell, IconFileText } from '@/components/ui/icons';
 import { Progress } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
@@ -217,7 +217,7 @@ export default function ImportScreen() {
     <Stack.Screen
       options={{
         title: t('import.title', { source: sourceLabel(source) }),
-        headerLeft: () => <IconButton icon="chevron-left" label={t('common.back')} size={36} variant="header" onPress={goTutorialBack} />,
+        ...headerActions({ left: [{ kind: 'icon', icon: 'chevron-left', label: t('common.back'), onPress: goTutorialBack }] }),
       }}
     />
     <Screen>

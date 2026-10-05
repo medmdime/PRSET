@@ -2,8 +2,8 @@ import { Stack, useRouter } from 'expo-router';
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { headerActions } from '@/components/navigation/header-actions';
 import { nativeHeaderOptions } from '@/components/navigation/native-header';
-import { IconButton } from '@/components/ui/IconButton';
 import { ids } from '@/testing/ids';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -25,9 +25,7 @@ export default function WorkoutTabLayout() {
         name="workout"
         options={{
           title: t('workout.hubTitle'),
-          headerRight: () => (
-            <IconButton icon="folder" label={t('routines.title')} size={36} variant="header" onPress={onRoutines} testID={ids.workoutTab.routines} />
-          ),
+          ...headerActions({ right: [{ kind: 'icon', icon: 'folder', label: t('routines.title'), onPress: onRoutines, testID: ids.workoutTab.routines }] }),
         }}
       />
     </Stack>

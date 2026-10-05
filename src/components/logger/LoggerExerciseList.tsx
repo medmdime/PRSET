@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExerciseBlock } from '@/components/logger/ExerciseBlock';
-import { RestTimerBanner } from '@/components/logger/RestTimerBanner';
+import { REST_BANNER_SPACE, RestTimerBanner } from '@/components/logger/RestTimerBanner';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -16,6 +16,7 @@ import { exercises } from '@/db/schema';
 import type { WorkoutTree } from '@/db/repo/workouts';
 import { useActiveWorkout } from '@/store/active-workout';
 import { useLoggerUi } from '@/store/logger-ui';
+import { useTimer } from '@/store/timer';
 import { confirm } from '@/store/dialog';
 import { showToast } from '@/store/toast';
 import { ids } from '@/testing/ids';
@@ -60,6 +61,8 @@ export function LoggerExerciseList({
   const addSet = useActiveWorkout((s) => s.addSet);
   const mode = useActiveWorkout((s) => s.mode);
   const isEdit = mode === 'edit';
+  // A boolean, so the list does not re-render on every change of the timer.
+  const resting = useTimer((s) => s.active != null) && mode === 'live';
   const focusedField = useLoggerUi((s) => s.focusedField);
   const blur = useLoggerUi((s) => s.blur);
   const insets = useSafeAreaInsets();
@@ -166,7 +169,10 @@ export function LoggerExerciseList({
     return () => clearTimeout(timer);
   }, [focusedSetId, panelHeight]);
 
+  // What the end of the list keeps clear: the keyboard when it is up, else the home indicator.
+  const endInset = keyboardVisible ? panelHeight : insets.bottom + 16;
   return (
+    <View style={styles.fill}>
     <GestureDetector gesture={listGesture}>
     <Animated.FlatList
       ref={listRef}
@@ -196,22 +202,31 @@ export function LoggerExerciseList({
               {t('workout.edit.banner')}
             </Text>
           </Card>
-        ) : mode === 'live' ? (
-          <RestTimerBanner custom={custom} />
         ) : null
       }
-      contentContainerStyle={[styles.list, { paddingBottom: keyboardVisible ? panelHeight : insets.bottom + 16 }]}
+      contentContainerStyle={[styles.list, { paddingBottom: endInset + (resting ? REST_BANNER_SPACE : 0) }]}
       keyboardShouldPersistTaps="always"
       // K-006: a list drag dismisses the numeric panel (blur flushes the draft).
       onScrollBeginDrag={() => blur()}
       renderItem={renderItem}
     />
     </GestureDetector>
+    {/* The running rest floats over the end of the list: in view wherever the
+        list is, above the keyboard when it is up. It takes no room in the
+        list, so validating a set never moves the row under the thumb. */}
+    {mode === 'live' ? (
+      <View pointerEvents="box-none" style={[styles.restDock, { bottom: endInset - space.sm }]}>
+        <RestTimerBanner custom={custom} />
+      </View>
+    ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   list: { gap: space.lg, padding: loggerMargin },
+  restDock: { position: 'absolute', left: loggerMargin, right: loggerMargin },
   editBanner: { marginBottom: space.xs },
   footer: { paddingTop: space.xs, gap: space.sm },
   footerButton: { alignSelf: 'stretch' },

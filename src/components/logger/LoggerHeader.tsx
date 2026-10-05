@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useTranslation } from 'react-i18next';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { IconChevronDown } from '@/components/ui/icons';
 import { WorkoutMenu } from '@/components/logger/WorkoutMenu';
+import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useChrono } from '@/store/active-workout';
 import { radius, space, type } from '@/theme/tokens';
@@ -83,22 +84,23 @@ export function LoggerHeader({
   );
 }
 
-/** 24-pt gradient scroll edge under the logger header (spec 11.5: mask, no rule). */
+/** The list has to travel this far (pt) under the bar before its edge is fully drawn. */
+const EDGE_APPEARS_OVER = 12;
+
+/**
+ * The lower edge of the logger header: a hairline that is only there while
+ * content is scrolled under the bar. At rest the bar and the list share one
+ * ground and nothing is drawn. (It replaces a 24-pt gradient of the ground
+ * colour laid over the top of the list, which read as a dirty shadow on the
+ * first card.) Driven by the list's scroll offset on the UI thread.
+ */
 export function LoggerScrollEdge() {
   const { c } = useTheme();
-  return (
-    <View style={styles.edge} pointerEvents="none">
-      <Svg width="100%" height={24}>
-        <Defs>
-          <LinearGradient id="loggerEdge" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={c.bg} stopOpacity={1} />
-            <Stop offset="1" stopColor={c.bg} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width="100%" height={24} fill="url(#loggerEdge)" />
-      </Svg>
-    </View>
-  );
+  const { listScrollY } = useWorkoutPresentation();
+  const animated = useAnimatedStyle(() => ({
+    opacity: interpolate(listScrollY.get(), [0, EDGE_APPEARS_OVER], [0, 1], Extrapolation.CLAMP),
+  }));
+  return <Animated.View pointerEvents="none" style={[styles.edge, { backgroundColor: c.line }, animated]} />;
 }
 
 const styles = StyleSheet.create({
@@ -115,5 +117,6 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   titleText: { flexShrink: 1 },
   input: { borderWidth: 1, borderRadius: radius.sm, paddingVertical: space.xs, paddingHorizontal: space.sm },
-  edge: { height: 24, marginBottom: -24, zIndex: 5 },
+  // Absolute, so the measured height of the header does not change.
+  edge: { position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth },
 });

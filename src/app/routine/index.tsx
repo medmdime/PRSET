@@ -7,6 +7,7 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { headerActions } from '@/components/navigation/header-actions';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconButton } from '@/components/ui/IconButton';
@@ -176,16 +177,13 @@ export default function RoutinesScreen() {
       {/* The "new routine" button of the header; the folder button stays in the content (it opens a sheet owned by this screen). */}
       <Stack.Screen
         options={{
-          headerRight: () => (
-            <IconButton icon="plus" label={t('routines.new')} size={36} variant="header" onPress={() => router.push('/routine/edit')} testID={ids.routines.create} />
-          ),
+          ...headerActions({ right: [{ kind: 'icon', icon: 'plus', label: t('routines.new'), onPress: () => router.push('/routine/edit'), testID: ids.routines.create }] }),
         }}
       />
       <FlatList
         data={loading ? [] : rows}
         keyExtractor={(item) => item.key}
         renderItem={renderRow}
-        removeClippedSubviews
         style={styles.listFlex}
         contentInsetAdjustmentBehavior="automatic"
         ListHeaderComponent={listHeader}

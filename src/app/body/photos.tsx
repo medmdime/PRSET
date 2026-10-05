@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { isNull } from 'drizzle-orm';
 
+import { headerActions } from '@/components/navigation/header-actions';
 import { MeasurementEntrySheet, type MeasurementEntrySheetHandle } from '@/components/body/MeasurementEntrySheet';
 import { PhotoTile } from '@/components/body/PhotoTile';
 import { PhotoViewer } from '@/components/body/PhotoViewer';
@@ -185,15 +186,14 @@ export default function ProgressPhotosScreen() {
     <Stack.Screen
       options={{
         title: t('photos.title'),
-        headerRight: () =>
-          selecting ? (
-            <View style={styles.accessoryRow}>
-              <Button title={t('photos.compareNow', { count: selected.length })} variant="primary" size="sm" disabled={selected.length !== 2} onPress={goCompare} />
-              <Button title={t('photos.cancelSelection')} variant="ghost" size="sm" onPress={cancelSelection} />
-            </View>
-          ) : (
-            <Button title={t('photos.compare')} variant="ghost" size="sm" disabled={all.length < 2} onPress={() => setSelecting(true)} />
-          ),
+        ...headerActions({
+          right: selecting
+            ? [
+                { kind: 'text', role: 'confirm', label: t('photos.compareNow', { count: selected.length }), disabled: selected.length !== 2, onPress: goCompare },
+                { kind: 'text', label: t('photos.cancelSelection'), onPress: cancelSelection },
+              ]
+            : [{ kind: 'text', label: t('photos.compare'), disabled: all.length < 2, onPress: () => setSelecting(true) }],
+        }),
       }}
     />
     <Screen fixed>
@@ -239,7 +239,6 @@ const styles = StyleSheet.create({
   list: { flex: 1 },
   content: { gap: space.md, paddingHorizontal: screenMargin, paddingBottom: space.s96 },
   header: { gap: space.sm },
-  accessoryRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   grid: { flexDirection: 'row', gap: space.xs },
   cell: { flex: 1 },
   compareBar: { paddingHorizontal: screenMargin, paddingVertical: space.sm },

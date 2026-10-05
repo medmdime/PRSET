@@ -1,141 +1,125 @@
-import React, { useCallback } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { useTranslation } from 'react-i18next';
 
 import { ExerciseRow } from '@/components/exercises/ExerciseRow';
-import { EXERCISE_HEADER_H, EXERCISE_ROW_H } from '@/components/exercises/exercise-list-layout';
-import type { ExerciseView } from '@/catalog/types';
+import type { ExerciseListItem } from '@/components/exercises/exercise-list-data';
+import { EXERCISE_HEADER_H, EXERCISE_LIST_GAP, EXERCISE_ROW_H, exerciseCellHeight } from '@/components/exercises/exercise-list-layout';
 import { useBottomInset } from '@/components/navigation/BannerSlot';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
-import { useTheme } from '@/theme/ThemeProvider';
-import {screenMargin, space} from '@/theme/tokens';
+import { radius, screenMargin, space } from '@/theme/tokens';
 
 export const ROW_H = EXERCISE_ROW_H;
 export const HEADER_H = EXERCISE_HEADER_H;
 
-export interface ListItem {
-  key: string;
-  type: 'header' | 'row';
-  letter?: string;
-  view?: ExerciseView;
-}
-export interface LayoutItem {
-  length: number;
-  offset: number;
-  index: number;
-}
+export type ListItem = ExerciseListItem;
 
 interface Props {
   isReady: boolean;
   query: string;
-  items: ListItem[];
-  layout: LayoutItem[];
-  sticky: number[];
+  items: readonly ListItem[];
+  /** Stable callback: rows are memoised and receive the exercise id. */
   onPressRow: (id: string) => void;
   onEmptyCta: () => void;
   /** Controls (sort, filter chips) rendered in `ListHeaderComponent` (K-010). */
   header?: React.ReactElement | null;
 }
 
-/** Skeleton / empty state / letter-sticky list of the exercises tab (spec 05.1). */
-export function ExerciseListView({ isReady, query, items, layout, sticky, onPressRow, onEmptyCta, header }: Props) {
+const SKELETON_ROWS = Array.from({ length: 8 }, (_, i) => i);
+
+const keyOf = (item: ListItem) => item.key;
+const typeOf = (item: ListItem) => item.type;
+
+/**
+ * Letter of an A→Z section. No background: the page behind is the app
+ * background image, not a flat colour, so any fill here shows as a block.
+ */
+const LetterHeader = React.memo(function LetterHeader({ letter }: { letter: string }) {
+  return (
+    <View accessibilityRole="header" style={styles.letter}>
+      <Text variant="micro" tone="t3">
+        {letter}
+      </Text>
+    </View>
+  );
+});
+
+/**
+ * The exercises tab list (spec 05.1): a FlashList of letter headers and rows.
+ *
+ * K-010: it is the screen's first descendant at the top edge with
+ * `contentInsetAdjustmentBehavior="automatic"` so the native large title
+ * collapses like Profil; the sort/filter controls render in
+ * `ListHeaderComponent`. One list instance serves the loading, empty and
+ * filled states, so the scroll view is never replaced.
+ *
+ * Cells are recycled: two cell types (`getItemType`), each of constant height
+ * (the gap lives inside the cell — FlashList positions cells itself and
+ * ignores a content `gap`).
+ */
+export function ExerciseListView({ isReady, query, items, onPressRow, onEmptyCta, header }: Props) {
   const { t } = useTranslation();
-  const { c } = useTheme();
-  const bg = c.bg;
   const bottomInset = useBottomInset();
 
   const renderItem = useCallback(
-    ({ item }: { item: ListItem }) =>
+    ({ item }: ListRenderItemInfo<ListItem>) =>
       item.type === 'header' ? (
-        <View style={[styles.stickyHeader, { backgroundColor: bg }]}>
-          <Text variant="micro" tone="t3">
-            {item.letter}
-          </Text>
-        </View>
+        <LetterHeader letter={item.letter} />
       ) : (
-        <ExerciseRow view={item.view!} onPress={() => onPressRow(item.view!.id)} />
+        <View style={styles.cell}>
+          <ExerciseRow view={item.view} onPress={onPressRow} />
+        </View>
       ),
-    [bg, onPressRow],
+    [onPressRow],
   );
 
-  if (!isReady) {
+  const empty = useMemo(() => {
+    if (!isReady) {
+      return (
+        <View style={styles.skeletons}>
+          {SKELETON_ROWS.map((i) => (
+            <Skeleton key={i} height={ROW_H} radius={radius.md} />
+          ))}
+        </View>
+      );
+    }
     return (
-      <FlatList
-        style={styles.flex}
-        data={[] as ListItem[]}
-        keyExtractor={(it) => it.key}
-        renderItem={renderItem}
-        contentInsetAdjustmentBehavior="automatic"
-        ListHeaderComponent={header}
-        ListEmptyComponent={
-          <View style={styles.skeletons}>
-            {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} height={ROW_H} radius={12} />
-            ))}
-          </View>
-        }
-        contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
+      <EmptyState
+        title={query ? t('exercises.emptySearch.title', { query }) : t('exercises.empty')}
+        body={query ? t('exercises.emptySearch.body') : undefined}
+        cta={query ? { title: t('exercises.emptySearch.cta', { query }), onPress: onEmptyCta } : undefined}
       />
     );
-  }
-  if (items.length === 0) {
-    return (
-      <FlatList
-        style={styles.flex}
-        data={[] as ListItem[]}
-        keyExtractor={(it) => it.key}
-        renderItem={renderItem}
-        contentInsetAdjustmentBehavior="automatic"
-        ListHeaderComponent={header}
-        ListEmptyComponent={
-          <EmptyState
-            title={query ? t('exercises.emptySearch.title', { query }) : t('exercises.empty')}
-            body={query ? t('exercises.emptySearch.body') : undefined}
-            cta={
-              query
-                ? {
-                    title: t('exercises.emptySearch.cta', { query }),
-                    onPress: onEmptyCta,
-                  }
-                : undefined
-            }
-          />
-        }
-        contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
-      />
-    );
-  }
+  }, [isReady, query, t, onEmptyCta]);
 
-  // K-010: this FlatList is the screen's first descendant at the top edge
-  // with `contentInsetAdjustmentBehavior="automatic"` so the native large
-  // title collapses and blurs like Profil; the sort/filter controls render
-  // in `ListHeaderComponent`.
+  const contentStyle = useMemo(() => ({ paddingHorizontal: screenMargin, paddingBottom: bottomInset + space.lg }), [bottomInset]);
+
   return (
-    <FlatList
+    <FlashList
       style={styles.flex}
-      data={items}
-      keyExtractor={(it) => it.key}
+      data={isReady ? items : NO_ITEMS}
+      keyExtractor={keyOf}
+      getItemType={typeOf}
       renderItem={renderItem}
-      getItemLayout={(_, i) => layout[i]!}
-      stickyHeaderIndices={sticky}
-      initialNumToRender={20}
-      windowSize={7}
-      maxToRenderPerBatch={10}
-      updateCellsBatchingPeriod={50}
-      removeClippedSubviews
       keyboardShouldPersistTaps="handled"
       contentInsetAdjustmentBehavior="automatic"
       ListHeaderComponent={header}
-      contentContainerStyle={[styles.list, { paddingBottom: bottomInset + 16 }]}
+      ListHeaderComponentStyle={styles.header}
+      ListEmptyComponent={empty}
+      contentContainerStyle={contentStyle}
     />
   );
 }
 
+const NO_ITEMS: readonly ListItem[] = [];
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  header: { paddingBottom: space.sm },
   skeletons: { gap: space.sm },
-  list: { gap: space.xs, paddingHorizontal: screenMargin },
-  stickyHeader: { height: HEADER_H, justifyContent: 'flex-end', paddingBottom: space.xs },
+  cell: { height: exerciseCellHeight('row') },
+  letter: { height: exerciseCellHeight('header'), justifyContent: 'flex-end', paddingBottom: space.xs + EXERCISE_LIST_GAP, paddingHorizontal: space.xs },
 });

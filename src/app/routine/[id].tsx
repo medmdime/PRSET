@@ -3,7 +3,8 @@
 // tap → exercise page), sticky "Démarrer la séance" with the
 // active-workout guard dialog.
 
-import { SheetBackground, SheetCloseButton } from '@/components/navigation/sheet';
+import { HeaderActions, sheetCloseAction } from '@/components/navigation/header-actions';
+import { SheetBackground } from '@/components/navigation/sheet';
 import React, { useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -18,7 +19,7 @@ import { RoutineExerciseCard } from '@/components/routines/RoutineExerciseCard';
 import { Silhouette } from '@/components/silhouette/Silhouette';
 import { FolderSheet, type FolderSheetHandle } from '@/components/routines/FolderSheet';
 import { MoveRoutineSheet, type MoveRoutineSheetHandle } from '@/components/routines/MoveRoutineSheet';
-import { RoutineMenu } from '@/components/routines/RoutineMenu';
+import { RoutineMenu, routineMenuActions, runRoutineMenuAction } from '@/components/routines/RoutineMenu';
 import { RoutineShareSheet, type RoutineShareSheetHandle } from '@/components/routines/RoutineShareSheet';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
 import { resolveExercise } from '@/catalog/index';
@@ -109,15 +110,19 @@ export default function RoutineDetailScreen() {
     }
   };
 
+  const menuTarget = { routineId: routine.id, onMove: (rid: string) => moveRef.current?.present(rid, routine.folderId), onShare: (rid: string) => shareRef.current?.present(rid) };
+
   return (
     <>
       {/* The routine opens as a sheet: name, ✕, menu; the start button stays docked at the bottom. */}
       <Stack.Screen
         options={{
           title: routine.title,
-          headerLeft: () => <SheetCloseButton />,
-          headerRight: () => <RoutineMenu inHeader routineId={routine.id} onMove={(rid) => moveRef.current?.present(rid, routine.folderId)} onShare={(rid) => shareRef.current?.present(rid)} />,
         }}
+      />
+      <HeaderActions
+        left={[sheetCloseAction()]}
+        right={[{ kind: 'menu', label: t('common.options'), actions: routineMenuActions(t), onAction: (action) => runRoutineMenuAction(action, t, router, menuTarget), android: <RoutineMenu inHeader {...menuTarget} /> }]}
       />
       <Screen fixed contentContainerStyle={styles.screen}>
         <ScrollView contentContainerStyle={styles.content}>

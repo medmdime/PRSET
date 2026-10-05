@@ -39,3 +39,20 @@ The ✓ is the most repeated gesture in the app; it must answer at press-down an
 - [ ] // TODO(visual): device check of the ✓ at 120 Hz.
 
 ## Notes (filled by the implementer)
+
+2026-10-05 — implemented in the shared tree, not closed: status and boxes are left as they were because nothing
+below has been seen on a device and the re-render count (criterion 2) was not measured.
+
+- Validate / un-validate: one shared value per row (`done`) drives a `successTint` layer that sweeps from the ✓
+  across the whole row, and the ✓ fill + pop. Feedback starts at press-down; the store write happens when the
+  press completes, so a press that becomes a swipe or a scroll is cancelled and nothing is validated (plan §7).
+  The kg / reps cells lose their box on a validated row (`NumberDisplayField flat`), one render after the fill.
+- Add: a row not in the table's first draw mounts at height 0 and grows (`maxHeight` + opacity, 250 ms). Delete:
+  the row follows the finger, the destructive surface comes in from the right, release past 96 pt (or a flick
+  faster than 800 pt/s) sends the row out, closes its height, then the store removes it. Undo grows it back.
+  The 4-pt gap between rows moved from the table into each row so it opens and closes with the row.
+- Not done: plan §5 (render counter). VoiceOver: the ✓ carries a "Supprimer la série" action.
+- Rest: « Repos m:ss » chip in each block header (`ExerciseRestChip`) opens the rest sheet; the sheet now stores
+  the value for the block (`setRestOverride`). The running rest floats over the end of the list.
+- // TODO(visual): ✓ sweep and pop at 120 Hz; swipe-delete collapse; add-set growth; tint contrast in light;
+  hairline under the header; position of the floating rest banner with and without the keyboard.

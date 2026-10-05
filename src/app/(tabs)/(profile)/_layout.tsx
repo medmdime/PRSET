@@ -2,8 +2,8 @@ import { Stack, useRouter } from 'expo-router';
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { IconButton } from '@/components/ui/IconButton';
 import { useTheme } from '@/theme/ThemeProvider';
+import { headerActions } from '@/components/navigation/header-actions';
 import { nativeHeaderOptions } from '@/components/navigation/native-header';
 
 /** Profile tab stack (H-013): native large title + the settings gear as a header button. */
@@ -21,7 +21,7 @@ export default function ProfileTabLayout() {
         name="profile"
         options={{
           title: t('profile.title'),
-          headerRight: () => <IconButton icon="settings" label={t('profile.settings')} size={36} variant="header" onPress={onSettings} />,
+          ...headerActions({ right: [{ kind: 'icon', icon: 'settings', label: t('profile.settings'), onPress: onSettings }] }),
         }}
       />
     </Stack>

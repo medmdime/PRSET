@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { headerActions } from '@/components/navigation/header-actions';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Screen } from '@/components/ui/Screen';
@@ -115,8 +116,10 @@ export default function ExerciseEditScreen() {
     <Stack.Screen
       options={{
         title: params.id ? t('exercises.form.editTitle') : t('exercises.form.newTitle'),
-        headerLeft: () => <Button title={t('common.cancel')} variant="ghost" size="sm" onPress={() => router.back()} />,
-        headerRight: () => <Button title={t('common.save')} variant="success" size="sm" disabled={!canSave} haptic="light" onPress={onSave} />,
+        ...headerActions({
+          left: [{ kind: 'text', label: t('common.cancel'), onPress: () => router.back() }],
+          right: [{ kind: 'text', role: 'confirm', variant: 'success', label: t('common.save'), disabled: !canSave, onPress: onSave }],
+        }),
       }}
     />
     <Screen fixed>

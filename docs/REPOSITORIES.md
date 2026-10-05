@@ -32,6 +32,7 @@ Types: `Workout`, `WorkoutExercise`, `WorkoutSet`, … from `src/db/schema.ts`.
 | `deleteSet(db, setId)` / `restoreSet(db, setId)` | undo toast (spec 13.3) |
 | `previousPerformance(db, exerciseId, { excludeWorkoutId? })` → `WorkoutSet[]` | the sets of the last completed workout containing the exercise, ordered by position |
 | `finishWorkout(db, workoutId, { endedAt, title?, description?, visibility?, startedAt?, dropUncompleted?, completeAll? })` → `{ workout, records: RecordHit[] }` | sets status completed, computes `volumeKg/setCount/prCount`, writes `pr_flags`, calls `recomputeRecords` |
+| `validateAllSets(db, workoutId, fill?)` → `{ completed, removed }` | "validate all" before the summary: every unvalidated set is completed with its placeholder values (`fill`, by set id); a set with nothing to log is soft-deleted. The workout stays active |
 | `abandonWorkout(db, workoutId)` | soft delete of the active workout |
 | `deleteWorkout(db, workoutId)` → `string[]` touched exercise ids | soft delete + `recomputeRecords` |
 | `restoreWorkout(db, workoutId)` | undo of `deleteWorkout`: resurrects the tree + `recomputeRecords` |

@@ -16,7 +16,9 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { DockedSessionBar } from '@/components/logger/DockedSessionBar';
 import { LoggerScreenContent } from '@/components/logger/LoggerScreenContent';
+import { numericKeyboardPanRef } from '@/components/logger/NumericKeyboard';
 import { useWorkoutPresentation } from '@/components/logger/WorkoutPresentationProvider';
+import { tabBarSolidColor } from '@/components/navigation/AppTabBar';
 import { TAB_BAR_HEIGHT } from '@/components/navigation/BannerSlot';
 import { AppBackground } from '@/components/ui/AppBackground';
 import {
@@ -32,6 +34,7 @@ import {
   velocityInProgress,
 } from '@/domain/session-sheet';
 import { haptics } from '@/lib/haptics';
+import { useLoggerUi } from '@/store/logger-ui';
 import { useUiStore } from '@/store/ui';
 import { ids } from '@/testing/ids';
 import { sessionSheetSpring } from '@/theme/motion';
@@ -95,6 +98,13 @@ export function SessionSheet() {
     return () => setSessionOpen(false);
   }, [isPresented, open, setSessionOpen]);
 
+  // A sheet that docks (✕, drag, back) puts the numeric keyboard away: the
+  // draft is committed and the list gets its end padding back, so the sheet
+  // never reopens on a keyboard nobody asked for.
+  useEffect(() => {
+    if (!open) useLoggerUi.getState().blur();
+  }, [open]);
+
   // Screens under the docked bar leave room for it at the end of their lists.
   useEffect(() => {
     setBannerHeight(isPresented ? SESSION_BAR_HEIGHT : 0);
@@ -110,7 +120,13 @@ export function SessionSheet() {
   const dockedStyle = useAnimatedStyle(() => ({ opacity: dockedOpacity(progress.get()) }));
 
   const pan = useMemo(() => {
-    const gesture = Gesture.Pan().activeOffsetY([-DRAG_SLOP, DRAG_SLOP]).failOffsetX([-SIDEWAYS_SLOP, SIDEWAYS_SLOP]);
+    // The numeric keyboard is inside the sheet and has its own drag (pull it
+    // down to put it away): a touch on its grabber or toolbar is its own, the
+    // sheet only takes what the keyboard has given up.
+    const gesture = Gesture.Pan()
+      .activeOffsetY([-DRAG_SLOP, DRAG_SLOP])
+      .failOffsetX([-SIDEWAYS_SLOP, SIDEWAYS_SLOP])
+      .requireExternalGestureToFail(numericKeyboardPanRef);
     // iOS: the pan runs alongside the list's own scroll, so one movement can
     // bring the list back to its top and then carry the sheet down.
     // Android: with that relation the pan never activates. Without it the
@@ -168,8 +184,10 @@ export function SessionSheet() {
           <Animated.View collapsable={false} pointerEvents={open ? 'auto' : 'none'} style={[styles.fill, contentStyle]}>
             <LoggerScreenContent />
           </Animated.View>
-          <Animated.View collapsable={false} pointerEvents={open ? 'none' : 'auto'} style={[styles.docked, { backgroundColor: c.bg }, dockedStyle]}>
-            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.s2 }]} />
+          {/* The docked bar is the tab bar's own surface (same colour, no veil
+              over it): bar and tabs read as one piece, rounded and hairlined
+              at the top by the sheet. */}
+          <Animated.View collapsable={false} pointerEvents={open ? 'none' : 'auto'} style={[styles.docked, { backgroundColor: tabBarSolidColor(c) }, dockedStyle]}>
             <DockedSessionBar onPress={present} />
           </Animated.View>
           <View pointerEvents="none" style={styles.grabberRow}>

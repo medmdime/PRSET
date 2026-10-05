@@ -6,6 +6,7 @@
 // path strings are used. Attribution also recorded in LICENSES.md.
 
 import type { Muscle } from '@/domain/enums';
+import type { HeatLevel } from '@/domain/muscle-load';
 
 export type View = 'front' | 'back';
 
@@ -586,10 +587,39 @@ export function regionsFor(muscle: Muscle): Region[] {
   return REGIONS.filter((r) => r.muscle === muscle);
 }
 
-export const HEAT_OPACITY = [0, 0.2, 0.4, 0.65, 0.9] as const;
+/** Width of the body-map data in its own units; both views share it. */
+export const VIEWBOX_WIDTH = 724;
 
-export function heatLevel(count: number, max: number): 0 | 1 | 2 | 3 | 4 {
-  if (count <= 0 || max <= 0) return 0;
-  if (count >= max) return 4;
-  return Math.ceil((count / max) * 4) as 0 | 1 | 2 | 3 | 4;
+/** The formula lives in the domain; re-exported for the callers that only know the silhouette. */
+export { heatLevel } from '@/domain/muscle-load';
+
+/** What a silhouette is asked to show: muscles by role, or a heat level per muscle. */
+export interface SilhouetteLevels {
+  primary?: readonly Muscle[];
+  secondary?: readonly Muscle[];
+  heat?: Partial<Record<Muscle, HeatLevel>>;
+}
+
+/** Level of a primary muscle without a heat map: the strongest red. */
+export const PRIMARY_LEVEL: HeatLevel = 4;
+/** Level of a secondary muscle without a heat map: a lighter red. */
+export const SECONDARY_LEVEL: HeatLevel = 2;
+/** Level of every other muscle when the exercise works the whole body. */
+export const WHOLE_BODY_LEVEL: HeatLevel = 1;
+
+/**
+ * Red level of one muscle region, 0 = at rest (grey). With a heat map the map
+ * decides; otherwise primary muscles are the strongest, secondary ones
+ * lighter. "Whole body" has no region of its own: it lifts every region.
+ */
+export function regionLevel(muscle: Muscle, { primary = [], secondary = [], heat }: SilhouetteLevels): HeatLevel {
+  if (heat) {
+    const own = heat[muscle] ?? 0;
+    const whole = (heat.corps_entier ?? 0) > 0 ? WHOLE_BODY_LEVEL : 0;
+    return own > whole ? own : whole;
+  }
+  if (primary.includes(muscle)) return PRIMARY_LEVEL;
+  if (secondary.includes(muscle)) return SECONDARY_LEVEL;
+  if (primary.includes('corps_entier') || secondary.includes('corps_entier')) return WHOLE_BODY_LEVEL;
+  return 0;
 }

@@ -1,23 +1,23 @@
 // Program page (spec 04.4): pageMeta facts, equipment line via equipment.*,
-// collapsible session rows with exercise targets, save → toast with Voir.
+// one card per session (thumbnails folded, exercises with their sets in words
+// unfolded), save → toast with Voir. The scroll view is the screen's root so
+// the native large title insets and collapses it (see the note in the JSX).
 
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { headerActions } from '@/components/navigation/header-actions';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { ProgramSessionCard } from '@/components/routines/ProgramSessionCard';
+import { useBottomInset } from '@/components/navigation/BannerSlot';
 import { getProgram } from '@/catalog/programs';
-import { resolveExercise } from '@/catalog/index';
 import { db } from '@/db/client';
 import { createRoutinesFromProgram, listFolders } from '@/db/repo/routines';
 import { listCustomExercises } from '@/db/repo/exercises';
-import { formatTarget } from '@/domain/targets';
-import { useSettings } from '@/store/settings';
 import { showToast } from '@/store/toast';
 import { haptics } from '@/lib/haptics';
 import { kvGetJSON, kvSetJSON } from '@/lib/mmkv';
@@ -30,9 +30,17 @@ export default function ProgramDetailScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const id = params.id as string;
   const program = getProgram(id);
-  const weightUnit = useSettings((s) => s.weightUnit);
   const locale = useLocale();
-  const [open, setOpen] = useState<string | null>(null);
+  const bottomInset = useBottomInset();
+  // The first session opens unfolded so the page shows real exercises at once; the others preview theirs as thumbnails.
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set([0]));
+  const toggle = (idx: number) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
@@ -89,74 +97,45 @@ export default function ProgramDetailScreen() {
     <Stack.Screen
       options={{
         title: program.name[locale],
-        headerRight: () => (
-          <Button
-            title={alreadySaved ? t('routines.programs.saveAgain') : t('routines.programs.save')}
-            accessibilityLabel={alreadySaved ? t('routines.programs.saveAgain') : t('routines.programs.save')}
-            variant="ghost"
-            size="sm"
-            style={styles.headerAction}
-            onPress={onSave}
-          />
-        ),
+        ...headerActions({
+          right: [{ kind: 'text', label: alreadySaved ? t('routines.programs.saveAgain') : t('routines.programs.save'), androidStyle: styles.headerAction, onPress: onSave }],
+        }),
       }}
     />
-    <Screen fixed contentContainerStyle={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
-        <Text variant="caption" tone="t2">
-          {t('routines.programs.pageMeta', { level: t(`profile.experience.${program.level}`), days: program.daysPerWeek, minutes: program.durationMin })}
-        </Text>
-        <Text variant="caption" tone="t3">
-          {t('routines.programs.equipmentLine', { list: program.equipment.map((e) => t(`equipment.${e}`)).join(', ') })}
-        </Text>
-        <Text variant="bodySm" tone="t2">
-          {program.description[locale]}
-        </Text>
-        <Text variant="micro" tone="t3">
-          {t('routines.programs.sessions')}
-        </Text>
-        {program.routines.map((routine, idx) => {
-          const key = `${idx}`;
-          const expanded = open === key;
-          return (
-            <Card key={key} style={styles.sessionCard}>
-              <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setOpen(expanded ? null : key)} style={styles.sessionHeader}>
-                <Text variant="headline" numberOfLines={1}>
-                  {routine.title}
-                </Text>
-                <Text variant="caption" tone="t3">
-                  {t('routines.programs.exerciseCount', { count: routine.exercises.length })}
-                </Text>
-              </Pressable>
-              {expanded
-                ? routine.exercises.map((ex, exIdx) => {
-                    const view = resolveExercise(ex.exerciseId, custom, locale);
-                    return (
-                      <View key={exIdx} style={styles.exerciseRow}>
-                        <Text variant="bodySm">{view?.name ?? ex.exerciseId}</Text>
-                        {ex.sets.map((s, sIdx) => (
-                          <Text key={sIdx} variant="caption" tone="t3">
-                            {t('routines.detail.setLine', { n: sIdx + 1, target: formatTarget(s, view?.measureType ?? 'weight_reps', weightUnit) })}
-                          </Text>
-                        ))}
-                      </View>
-                    );
-                  })
-                : null}
-            </Card>
-          );
-        })}
-      </ScrollView>
-    </Screen>
+    {/* The scroll view is the root view of the screen, with nothing wrapped
+        around it: the transparent large-title header insets and tracks the
+        first scroll view only. Wrapped in `Screen fixed` it sat below a
+        top padding equal to the live header height: that height shrinks
+        when the large title collapses (and reaches JS debounced), so the
+        whole list jumped up ~50 pt a moment after the scroll started. */}
+    <ScrollView
+      style={styles.fill}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={[styles.content, { paddingBottom: bottomInset + space.xl }]}
+    >
+      <Text variant="caption" tone="t2">
+        {t('routines.programs.pageMeta', { level: t(`profile.experience.${program.level}`), days: program.daysPerWeek, minutes: program.durationMin })}
+      </Text>
+      <Text variant="caption" tone="t3">
+        {t('routines.programs.equipmentLine', { list: program.equipment.map((e) => t(`equipment.${e}`)).join(', ') })}
+      </Text>
+      <Text variant="bodySm" tone="t2">
+        {program.description[locale]}
+      </Text>
+      <Text variant="micro" tone="t3" style={styles.section}>
+        {t('routines.programs.sessions')}
+      </Text>
+      {program.routines.map((routine, idx) => (
+        <ProgramSessionCard key={idx} routine={routine} custom={custom} locale={locale} expanded={open.has(idx)} onToggle={() => toggle(idx)} />
+      ))}
+    </ScrollView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: { gap: space.md, paddingHorizontal: screenMargin, paddingVertical: space.md },
-  sessionCard: { gap: space.sm },
-  sessionHeader: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  exerciseRow: { gap: space.xs, paddingVertical: space.xs },
+  fill: { flex: 1 },
+  content: { gap: space.md, paddingHorizontal: screenMargin, paddingTop: space.sm },
+  section: { marginTop: space.sm },
   headerAction: { borderWidth: 0 },
 });
