@@ -48,6 +48,13 @@ export const DARK = {
   /** Opaque board surface for the numeric keyboard panel (G-067): the list must not show through the keys. */
   keyboard: 'rgba(29,32,39,0.94)',
 
+  /**
+   * Opaque sheet surface: what `s2` looks like over `bg`. For the places where
+   * nothing is drawn behind the sheet's veil — Android bottom sheets, which
+   * have no system material (M-029).
+   */
+  sheet: '#1F1F1F',
+
   /** Modal scrim over content (dialogs). Built with withAlpha so no literal lives outside this file. */
   scrim: withAlpha('#000000', 0.6),
   /** Strong scrim for full-screen media (photo viewer). */
@@ -84,6 +91,7 @@ export const LIGHT = {
 
   /** Opaque board surface for the numeric keyboard panel (G-067): light equivalent of the dark veil. */
   keyboard: 'rgba(245,245,247,0.94)',
+  sheet: '#F2F2F2',
 
   /** Modal scrim over content (dialogs). */
   scrim: withAlpha('#000000', 0.6),

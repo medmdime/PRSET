@@ -31,12 +31,17 @@ export function Toggle({ value, onValueChange, label, description, disabled, tes
       accessibilityLabel={label}
       onPress={() => handleChange(!value)}
       disabled={disabled}
-      style={[styles.row, { minHeight: 56, opacity: disabled ? 0.4 : 1 }]}
+      style={[styles.row, label || description ? null : styles.bare, { minHeight: 56, opacity: disabled ? 0.4 : 1 }]}
     >
-      <View style={styles.texts}>
-        {label ? <Text variant="body">{label}</Text> : null}
-        {description ? <Text variant="caption" tone="t3">{description}</Text> : null}
-      </View>
+      {/* Without a label the toggle is only as wide as its switch, so it can sit at the end of a
+          row that has its own label. An empty stretching column here took the whole row and
+          squeezed that label out of sight (M-029). */}
+      {label || description ? (
+        <View style={styles.texts}>
+          {label ? <Text variant="body">{label}</Text> : null}
+          {description ? <Text variant="caption" tone="t3">{description}</Text> : null}
+        </View>
+      ) : null}
       <Switch
         accessibilityLabel={label}
         value={value}
@@ -53,4 +58,6 @@ export function Toggle({ value, onValueChange, label, description, disabled, tes
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.lg, paddingHorizontal: space.lg, paddingVertical: space.sm },
   texts: { flex: 1, gap: space.xxs },
+  // A toggle with no text of its own: no side padding, the row around it has its own.
+  bare: { paddingHorizontal: 0 },
 });

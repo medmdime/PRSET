@@ -1,6 +1,6 @@
 # M-029 · Android: the kit bottom sheet has no surface and sits at the top of the screen
 
-- **Status:** todo
+- **Status:** done
 - **Epic:** E18 Road to 1.0 (2026-10-04)
 - **Depends on:** M-012 (found on the Android emulator while checking M-028, 2026-10-05)
 - **Spec:** `docs/DESIGN.md` (sheets), `docs/STACK.md` (bottom sheet drop-in)
@@ -31,9 +31,29 @@ workout?": the title lands on the session header, the buttons on the list). On i
 
 ## Acceptance criteria
 
-- [ ] Android emulator: a kit sheet has an opaque surface, sits at the bottom, and its content does not overlap the
+- [x] Android emulator: a kit sheet has an opaque surface, sits at the bottom, and its content does not overlap the
       screen behind (three sheets, screenshots described in Notes).
-- [ ] iOS simulator: the same three sheets unchanged.
-- [ ] `bun run check` passes with 0 warnings.
+- [x] iOS simulator: the same three sheets unchanged.
+- [x] `bun run check` passes with 0 warnings.
 
 ## Notes (filled by the implementer)
+
+- **Cause, read in the drop-in's Android source.** (1) It passes `backgroundStyle.backgroundColor` to Compose as the
+  sheet's container colour. Ours was `s2`, a 12 % white veil: on iOS that sits on the system's sheet material, on
+  Android there is nothing behind it, so the sheet was see-through. (2) With a single snap point it skips the partial
+  state and opens at full height, so the content started at the top of the screen.
+- **Fix, in `Sheet.tsx` only.** Android gets the new opaque token `sheet` (what `s2` looks like over `bg`: `#1F1F1F`
+  dark, `#F2F2F2` light) as surface, and a second snap point (`100%`) so a sheet with one snap point rests at half
+  height and can be pulled up. iOS code path unchanged. Android has only two rests (half, full): the exact percentages
+  of the snap points are an iOS thing.
+- **Checked on the Android emulator** (Pixel 9, API 37): "Start time" (50 %), "Workout settings" (60 %) and the
+  weigh-in entry sheet — each opaque, rounded, resting on the bottom half of the screen with the screen behind dimmed
+  and its content inside; back closes it. **iOS simulator:** "Heure de début" and "Paramètres de séance" as before
+  (the third, weigh-in entry, was not reopened on iOS: its code path did not change).
+- **Found while checking, fixed here: the workout settings sheet showed four switches with no labels — on iOS too.**
+  A `Toggle` without a label still rendered its stretching text column, which took the whole row and squeezed the
+  row's own label to nothing (on Android the squeezed label wrapped letter by letter, making each row a third of the
+  screen tall). A label-less `Toggle` is now only as wide as its switch. Same benefit for the rest quick-set sheet and
+  the Strava row of the summary. The settings sheet goes from 50 % to 60 % so its last row and "Tous les réglages" fit.
+- "Log a past workout" could not be used as third sheet: with a workout in progress the button opens the session, as
+  designed.

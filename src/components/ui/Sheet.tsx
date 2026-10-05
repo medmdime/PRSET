@@ -30,6 +30,9 @@ const DEFAULT_SNAP: (string | number)[] = ['50%'];
  */
 const HANDLE_ZONE = 20;
 
+/** The second rest of an Android sheet: full height. */
+const ANDROID_FULL = '100%';
+
 /**
  * I-003: opaque `s2` sheet background with the top hairline for the drop-in's
  * `backgroundComponent` slot (web + API compat). The installed native drop-in
@@ -60,13 +63,24 @@ export const Sheet = forwardRef<SheetHandle, SheetProps>(function Sheet(
 ) {
   const { c } = useTheme();
   const bottomSheetRef = useRef<BottomSheetMethods>(null);
+  // iOS draws the sheet on its own material, so the surface is the `s2` veil.
+  // Android draws exactly the colour it is given, with nothing behind it: a
+  // veil there is a see-through sheet with its content over the screen (M-029).
+  const surface = Platform.OS === 'android' ? c.sheet : c.s2;
 
   useImperativeHandle(ref, () => ({
     present: () => bottomSheetRef.current?.present(),
     dismiss: () => bottomSheetRef.current?.dismiss(),
   }));
 
-  const memoSnapPoints = useMemo(() => snapPoints, [snapPoints]);
+  // Android's sheet has two rests, half and full height, and only uses the
+  // half one when it is given more than one snap point; with a single point
+  // it opens at full height. A second point keeps "one snap point" meaning a
+  // partial sheet on both platforms (it can then be pulled up to full height).
+  const memoSnapPoints = useMemo(
+    () => (Platform.OS === 'android' && snapPoints.length === 1 ? [snapPoints[0]!, ANDROID_FULL] : snapPoints),
+    [snapPoints],
+  );
   // Board: sheets carry handle 36 × 4 in `t4`. The drop-in documents
   // `handleIndicatorStyle` as platform-controlled (no effect on native), but
   // it is still passed for web/compat — the native indicator is hidden
@@ -88,7 +102,7 @@ export const Sheet = forwardRef<SheetHandle, SheetProps>(function Sheet(
       // own 36 × 4 `t4` grabber below is the only one (board: sheets row).
       handleComponent={null}
       handleIndicatorStyle={handleIndicatorStyle}
-      backgroundStyle={[styles.bg, { backgroundColor: c.s2, borderColor: c.line }]}
+      backgroundStyle={[styles.bg, { backgroundColor: surface, borderColor: c.line }]}
       style={detached ? styles.detached : undefined}
     >
       {/* I-016: the opaque `s2` wrapper covers the whole sheet including the
@@ -98,7 +112,7 @@ export const Sheet = forwardRef<SheetHandle, SheetProps>(function Sheet(
         style={[
           styles.content,
           {
-            backgroundColor: c.s2,
+            backgroundColor: surface,
             marginTop: -HANDLE_ZONE,
             paddingTop: space.lg + HANDLE_ZONE,
             borderTopLeftRadius: radius.sheet,

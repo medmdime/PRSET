@@ -40,7 +40,7 @@ export const WorkoutSettingsSheet = React.forwardRef<SheetHandle, object>((_prop
   };
 
   return (
-    <Sheet ref={ref as React.Ref<SheetHandle>} snapPoints={['50%']}>
+    <Sheet ref={ref as React.Ref<SheetHandle>} snapPoints={['60%']}>
       <View style={styles.content}>
         <Text variant="headline">{t('workout.menu.settings')}</Text>
         <View style={styles.row}>
