@@ -1,14 +1,6 @@
-<!-- PRSET monogram on transparent (ticket T-112 §5): white monogram at
-     62 % width. Source for `android-icon-monochrome.png` (1024) and
-     `splash-icon.png` (400 × 400). -->
+<!-- PRSET mark, flat: a tilted barbell with a four-point spark (a new record), white on
+     transparent, centred at 68 % width. The vector form of the app icon; same geometry
+     as `src/components/brand/Monogram.tsx`. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <g fill="#FFFFFF" transform="translate(195.2 195.2) scale(9.9)">
-    <rect x="20" y="10" width="9" height="44"/>
-    <rect x="20" y="10" width="25" height="9"/>
-    <rect x="36" y="10" width="9" height="24"/>
-    <rect x="20" y="25" width="25" height="9"/>
-    <rect x="10" y="29" width="44" height="6" rx="3"/>
-    <rect x="5" y="24" width="6" height="16" rx="2"/>
-    <rect x="53" y="24" width="6" height="16" rx="2"/>
-  </g>
+  <path fill="#FFFFFF" d="M401.82 580.86L592.1 503.98A22.31 22.31 0 0 1 621.14 516.31L634.51 549.4A22.31 22.31 0 0 1 622.18 578.44L431.9 655.32A22.31 22.31 0 0 1 402.86 642.99L389.49 609.9A22.31 22.31 0 0 1 401.82 580.86ZM342.82 530.12L424.71 732.81A51.31 51.31 0 0 1 396.36 799.6L375.68 807.96A51.31 51.31 0 0 1 308.89 779.6L227 576.91A51.31 51.31 0 0 1 255.35 510.12L276.03 501.77A51.31 51.31 0 0 1 342.82 530.12ZM715.11 379.7L797 582.39A51.31 51.31 0 0 1 768.65 649.18L747.97 657.54A51.31 51.31 0 0 1 681.18 629.19L599.29 426.5A51.31 51.31 0 0 1 627.64 359.71L648.32 351.35A51.31 51.31 0 0 1 715.11 379.7ZM227.96 615.02L283.11 751.53A31.23 31.23 0 0 1 265.85 792.18L259.65 794.69A31.23 31.23 0 0 1 218.99 777.43L163.84 640.92A31.23 31.23 0 0 1 181.1 600.27L187.3 597.76A31.23 31.23 0 0 1 227.96 615.02ZM805.01 381.87L860.16 518.38A31.23 31.23 0 0 1 842.9 559.04L836.7 561.54A31.23 31.23 0 0 1 796.04 544.29L740.89 407.78A31.23 31.23 0 0 1 758.15 367.12L764.35 364.62A31.23 31.23 0 0 1 805.01 381.87ZM767.42 216.04Q783.48 266.9 834.34 282.97Q783.48 299.03 767.42 349.89Q751.36 299.03 700.5 282.97Q751.36 266.9 767.42 216.04Z"/>
 </svg>

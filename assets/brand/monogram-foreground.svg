@@ -1,14 +1,6 @@
-<!-- PRSET monogram, Android adaptive-icon foreground (ticket T-112 §5):
-     transparent 1024 × 1024 with the monogram inside the 20 % safe zone
-     (central 60 %, 614 px) so launchers never clip the bar or plates. -->
+<!-- PRSET mark, Android themed-icon (monochrome) layer: the flat barbell-with-spark
+     placed exactly where the barbell sits in `android-icon-foreground.png`
+     (the icon scaled to 2/3 about the centre, inside the launcher safe zone). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <g fill="#FFFFFF" transform="translate(204.8 204.8) scale(9.6)">
-    <rect x="20" y="10" width="9" height="44"/>
-    <rect x="20" y="10" width="25" height="9"/>
-    <rect x="36" y="10" width="9" height="24"/>
-    <rect x="20" y="25" width="25" height="9"/>
-    <rect x="10" y="29" width="44" height="6" rx="3"/>
-    <rect x="5" y="24" width="6" height="16" rx="2"/>
-    <rect x="53" y="24" width="6" height="16" rx="2"/>
-  </g>
+  <path fill="#FFFFFF" d="M456.14 508.06L569.88 462.11A13.33 13.33 0 0 1 587.23 469.47L595.23 489.25A13.33 13.33 0 0 1 587.86 506.61L474.12 552.56A13.33 13.33 0 0 1 456.77 545.19L448.77 525.41A13.33 13.33 0 0 1 456.14 508.06ZM420.88 477.72L469.83 598.88A30.67 30.67 0 0 1 452.88 638.8L440.52 643.79A30.67 30.67 0 0 1 400.6 626.85L351.65 505.7A30.67 30.67 0 0 1 368.59 465.77L380.96 460.78A30.67 30.67 0 0 1 420.88 477.72ZM643.4 387.82L692.35 508.97A30.67 30.67 0 0 1 675.41 548.89L663.04 553.89A30.67 30.67 0 0 1 623.12 536.94L574.17 415.79A30.67 30.67 0 0 1 591.12 375.87L603.48 370.87A30.67 30.67 0 0 1 643.4 387.82ZM352.22 528.47L385.19 610.06A18.67 18.67 0 0 1 374.87 634.36L371.16 635.86A18.67 18.67 0 0 1 346.86 625.55L313.9 543.96A18.67 18.67 0 0 1 324.21 519.66L327.92 518.16A18.67 18.67 0 0 1 352.22 528.47ZM697.14 389.12L730.1 470.71A18.67 18.67 0 0 1 719.79 495.01L716.08 496.51A18.67 18.67 0 0 1 691.78 486.19L658.81 404.6A18.67 18.67 0 0 1 669.13 380.3L672.84 378.8A18.67 18.67 0 0 1 697.14 389.12ZM674.67 290Q684.27 320.4 714.67 330Q684.27 339.6 674.67 370Q665.07 339.6 634.67 330Q665.07 320.4 674.67 290Z"/>
 </svg>

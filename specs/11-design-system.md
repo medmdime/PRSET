@@ -32,7 +32,9 @@ Corollaires opérationnels :
   - le **timer de repos** se « décharge » disque par disque autour de l'anneau ;
   - un **record** déclenche un « slam » de disque doré (animation ≤ 1,5 s, spring).
   C'est l'élément mémorable ; tout le reste demeure sobre et discipliné.
-- Logo : wordmark « PRSET » en chasse serrée + monogramme « P » traversé d'une barre.
+- Logo : wordmark « PRSET » en chasse serrée + icône : un haltère de verre incliné, surmonté d'un
+  éclat à quatre branches (le record), sur le halo bleu · violet · sarcelle du fond de l'app. La
+  version à plat (`Monogram`, icône thématique Android) reprend la même silhouette en une couleur.
 
 ## 11.2 Couleurs (thème sombre = référence)
 

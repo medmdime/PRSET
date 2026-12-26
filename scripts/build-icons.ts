@@ -1,10 +1,17 @@
 #!/usr/bin/env bun
-// Renders the PRSET brand assets from the hand-drawn sources in
-// `assets/brand/*.svg` (spec 11 §11.1, ticket T-112 §5).
+// Renders the vector-derived PRSET brand assets from `assets/brand/*.svg`.
 //   bun run icons:build
-// Edit the SVG, rebuild, commit the PNGs. Needs one rasterizer, tried in
-// order: `rsvg-convert`, `magick`/`convert`, `bunx sharp-cli` (SVG via
-// libvips — the fallback used on machines with nothing installed).
+// The app icon is raster art (a glass barbell with a spark on the app's glow),
+// exported once and committed as is — this script does not rebuild it:
+//   assets/images/icon.png                     1024, the icon itself
+//   assets/images/android-icon-background.png  the glow alone, icon scaled to 2/3
+//   assets/images/android-icon-foreground.png  the barbell alone, same placement
+//   assets/images/splash-icon.png              the barbell alone on transparent
+//   assets/images/favicon.png                  icon.png at 48
+// What is rendered here is the flat mark: edit the SVG, rebuild, commit the PNG.
+// Needs one rasterizer, tried in order: `rsvg-convert`, `magick`/`convert`,
+// `bunx sharp-cli` (SVG via libvips — the fallback used on machines with nothing
+// installed).
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
@@ -21,10 +28,7 @@ interface Target {
 }
 
 const TARGETS: Target[] = [
-  { src: 'monogram.svg', dest: 'icon.png', size: 1024 },
-  { src: 'monogram-foreground.svg', dest: 'android-icon-foreground.png', size: 1024 },
-  { src: 'monogram-transparent.svg', dest: 'android-icon-monochrome.png', size: 1024 },
-  { src: 'monogram-transparent.svg', dest: 'splash-icon.png', size: 400 },
+  { src: 'monogram-foreground.svg', dest: 'android-icon-monochrome.png', size: 1024 },
 ];
 
 function have(cmd: string): boolean {
